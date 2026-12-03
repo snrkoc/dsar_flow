@@ -3,6 +3,7 @@ from datetime import date
 
 import streamlit as st
 
+import ai
 import storage
 
 st.set_page_config(page_title="DSAR Flow", layout="wide")
@@ -12,13 +13,36 @@ st.caption("Learning prototype. Use synthetic data only. Not legal advice.")
 db = storage.connect()
 
 st.header("New request")
+message = st.text_area("Request text (optional, not saved)")
+if st.button("Suggest type"):
+    try:
+        st.session_state["suggestion"] = (message, ai.classify(message))
+    except ValueError as error:
+        st.error(str(error))
+    except Exception as error:  # model not running or not installed
+        st.warning(f"No suggestion available, choose the type yourself. ({error})")
+
+suggested = None
+stored = st.session_state.get("suggestion")
+if stored and stored[0] == message:  # ignore a suggestion made for an older text
+    suggested = stored[1]
+    st.info(f"Model suggestion: **{suggested}**. Check it: the model can be wrong.")
 with st.form("new_case", clear_on_submit=True):
     requester = st.text_input("Requester name")
     received = st.date_input("Received on", value=date.today(), max_value=date.today())
     law = st.selectbox("Applicable law", ["nLPD", "GDPR", "both"])
+    types = ["access", "erasure", "rectification", "other"]
+    request_type = st.selectbox(
+        "Request type (you decide)",
+        types,
+        index=types.index(suggested) if suggested in types else None,
+    )
     if st.form_submit_button("Register request"):
         try:
-            case_id = storage.add_case(db, requester, received, law)
+            if request_type is None:
+                raise ValueError("Choose a request type")
+            case_id = storage.add_case(db, requester, received, law, request_type, suggested)
+            st.session_state.pop("suggestion", None)
             st.success(f"Case {case_id} registered.")
         except ValueError as error:
             st.error(str(error))

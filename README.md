@@ -11,6 +11,7 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 - Lists cases by urgency
 - Enforces the order `new -> in_review -> approved -> sent`, so approval cannot be skipped
 - Keeps an audit log of who changed what, and when
+- Suggests a request type with a local model (Ollama, `llama3.2:3b`); a person decides
 
 ## Run it
 
@@ -18,10 +19,23 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+ollama pull llama3.2:3b   # needs the Ollama app
 streamlit run app.py
 ```
 
 Tests: `python3 -m unittest -v`
+
+## Classifier results (small synthetic sets, English and French)
+
+| Prompt | Set | Correct |
+| --- | --- | --- |
+| First version | development (20) | 15 |
+| Improved | development (20) | 17 |
+| Improved | holdout (14) | 13 |
+
+The improved prompt still labelled some real access requests as `other`. These sets are too small to claim a general accuracy.
+
+Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 
 ## Known limitations
 
@@ -29,11 +43,12 @@ Tests: `python3 -m unittest -v`
 - No login or roles: the actor name is typed in and not verified
 - The audit log is not tamper-proof
 - Identity verification of the requester is not covered
-- No AI features yet
+- The model can miss real requests, so an "other" suggestion must still be read by a person
+- Due dates follow the access-request rules for every type, which is a simplification
 
 ## Planned
 
-- Request classification and reply drafting with a local model, with human approval
+- Reply drafting with a local model, with human approval
 - Masking of personal data before any model call
 - Identity check step and deadline extension notices
 

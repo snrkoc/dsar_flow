@@ -20,6 +20,9 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
                status    TEXT NOT NULL DEFAULT 'new'
            )"""
     )
+    columns = [row["name"] for row in conn.execute("PRAGMA table_info(cases)")]
+    if "request_type" not in columns:  # upgrades a database made by an earlier version
+        conn.execute("ALTER TABLE cases ADD COLUMN request_type TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS events (
                id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,16 +54,20 @@ def list_events(conn, case_id: int) -> list:
     ).fetchall()
 
 
-def add_case(conn, requester: str, received: date, law: str) -> int:
+def add_case(conn, requester: str, received: date, law: str,
+             request_type: str = "access", suggested: str = None) -> int:
     if not requester.strip():
         raise ValueError("Requester name is empty")
     due = due_date(received, law)
     with conn:  # commits on success
         cursor = conn.execute(
-            "INSERT INTO cases (requester, received, law, due) VALUES (?, ?, ?, ?)",
-            (requester.strip(), received.isoformat(), law, due.isoformat()),
+            "INSERT INTO cases (requester, received, law, due, request_type) VALUES (?, ?, ?, ?, ?)",
+            (requester.strip(), received.isoformat(), law, due.isoformat(), request_type),
         )
-        _log(conn, cursor.lastrowid, "system", "case registered")
+        note = f"case registered as {request_type}"
+        if suggested:
+            note += f" (model suggested {suggested})"
+        _log(conn, cursor.lastrowid, "system", note)
     return cursor.lastrowid
 
 
