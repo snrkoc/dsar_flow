@@ -8,7 +8,8 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 
 - Registers a request with its receipt date and applicable law
 - Calculates the response due date (nLPD: 30 days; GDPR: one month; both: the earlier date)
-- Lists cases by urgency
+- Lists cases by urgency and flags due dates that fall on a weekend
+- Records one deadline extension with its reason (GDPR: at most two further months)
 - Enforces the order `new -> in_review -> approved -> sent`, so approval cannot be skipped
 - Keeps an audit log of who changed what, and when
 - Suggests a request type with a local model (Ollama, `llama3.2:3b`); a person decides
@@ -39,7 +40,8 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 
 ## Known limitations
 
-- Weekends, public holidays and deadline extensions are not handled
+- Weekend due dates are flagged but not moved; public holidays are not handled
+- The extension notice itself is not generated or sent by the tool
 - No login or roles: the actor name is typed in and not verified
 - The audit log is not tamper-proof
 - Identity verification of the requester is not covered
@@ -50,7 +52,7 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 
 - Reply drafting with a local model, with human approval
 - Masking of personal data before any model call
-- Identity check step and deadline extension notices
+- Identity check step and drafting of extension notices
 
 ## How it was built
 

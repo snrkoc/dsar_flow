@@ -24,6 +24,19 @@ def due_date(received: date, law: str) -> date:
     raise ValueError(f"Unknown law: {law}")
 
 
+def is_weekend(day: date) -> bool:
+    return day.weekday() >= 5  # Saturday or Sunday
+
+
+def latest_extension(received: date, law: str):
+    """Latest date an extension may set, or None if no fixed maximum is coded.
+
+    GDPR Art. 12(3): up to two further months. nLPD (Art. 18(2) OPDo): the new
+    timeframe must be announced, with no fixed maximum in that article.
+    """
+    return add_months(received, 3) if law in ("GDPR", "both") else None
+
+
 if __name__ == "__main__":
     received = date.fromisoformat(input("Request received on (YYYY-MM-DD): ").strip())
     for law in ("nLPD", "GDPR", "both"):

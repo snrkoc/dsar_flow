@@ -48,6 +48,27 @@ class StorageTests(unittest.TestCase):
             storage.set_status(self.db, case_id, "in_review", "  ")
         self.assertEqual(len(storage.list_events(self.db, case_id)), 1)
 
+    def test_extension_is_saved_and_logged_once(self):
+        case_id = self.new_case()  # due 2027-01-02
+        args = (self.db, case_id, date(2027, 2, 1), "Many systems", "DPO Test")
+        storage.extend_case(*args, today=date(2026, 12, 20))
+        self.assertEqual(storage.list_cases(self.db)[0]["due"], "2027-02-01")
+        self.assertIn("Many systems", storage.list_events(self.db, case_id)[-1]["action"])
+        with self.assertRaises(ValueError):
+            storage.extend_case(*args, today=date(2026, 12, 21))
+
+    def test_extension_refused(self):
+        case_id = storage.add_case(self.db, "Anna Test", date(2026, 12, 3), "GDPR")
+        bad = [
+            (date(2027, 2, 1), "Reason", date(2027, 1, 10)),  # notice too late
+            (date(2027, 4, 1), "Reason", date(2026, 12, 20)),  # beyond GDPR maximum
+            (date(2027, 1, 1), "Reason", date(2026, 12, 20)),  # not later
+            (date(2027, 2, 1), " ", date(2026, 12, 20)),       # no reason
+        ]
+        for new_due, reason, today in bad:
+            with self.assertRaises(ValueError):
+                storage.extend_case(self.db, case_id, new_due, reason, "DPO Test", today=today)
+
     def test_invalid_input(self):
         with self.assertRaises(ValueError):
             storage.add_case(self.db, "  ", date(2026, 12, 3), "nLPD")

@@ -2,7 +2,7 @@
 import sqlite3
 from datetime import date, datetime
 
-from deadlines import due_date
+from deadlines import due_date, latest_extension
 
 STATUSES = ("new", "in_review", "approved", "sent")
 
@@ -94,6 +94,33 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
         if cursor.rowcount == 0:
             raise ValueError("Case was changed by someone else, reload the page")
         _log(conn, case_id, actor, f"{old} -> {status}")
+
+
+def extend_case(conn, case_id: int, new_due: date, reason: str, actor: str,
+                today: date = None) -> None:
+    """Record that the requester was told about a later date. Once per case."""
+    today = today or date.today()
+    reason, actor = reason.strip(), actor.strip()
+    if not actor or not reason:
+        raise ValueError("Name and reason are required")
+    case = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
+    if case is None:
+        raise ValueError(f"No case with id {case_id}")
+    if case["status"] == "sent":
+        raise ValueError("This case is closed")
+    if any(e["action"].startswith("deadline extended") for e in list_events(conn, case_id)):
+        raise ValueError("This case was already extended")
+    old_due = date.fromisoformat(case["due"])
+    if today > old_due:
+        raise ValueError("Too late: notice must be given before the due date")
+    if new_due <= old_due:
+        raise ValueError("The new date must be after the current due date")
+    limit = latest_extension(date.fromisoformat(case["received"]), case["law"])
+    if limit and new_due > limit:
+        raise ValueError(f"Latest possible date is {limit}")
+    with conn:
+        conn.execute("UPDATE cases SET due = ? WHERE id = ?", (new_due.isoformat(), case_id))
+        _log(conn, case_id, actor, f"deadline extended {old_due} -> {new_due}: {reason}")
 
 
 if __name__ == "__main__":

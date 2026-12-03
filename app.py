@@ -1,9 +1,10 @@
 """DSAR Flow: first screen (learning prototype, synthetic data only)."""
-from datetime import date
+from datetime import date, timedelta
 
 import streamlit as st
 
 import ai
+import deadlines
 import storage
 
 st.set_page_config(page_title="DSAR Flow", layout="wide")
@@ -55,6 +56,7 @@ else:
     for case in cases:
         days = (date.fromisoformat(case["due"]) - date.today()).days
         case["days_left"] = None if case["status"] == "sent" else days
+        case["weekend_due"] = deadlines.is_weekend(date.fromisoformat(case["due"]))
     st.dataframe(cases, hide_index=True)
 
     st.header("Case actions")
@@ -73,6 +75,24 @@ else:
                 st.rerun()
             except ValueError as error:
                 st.error(str(error))
+
+    if current != "sent":
+        with st.expander("Extend the deadline"):
+            st.caption("Use only after the requester has been told the new date and why.")
+            old_due = date.fromisoformat(by_id[case_id]["due"])
+            new_due = st.date_input("New due date", value=old_due + timedelta(days=30),
+                                    key=f"due_{case_id}")
+            reason = st.text_input("Reason", key=f"reason_{case_id}")
+            extender = st.text_input("Your name", key=f"extender_{case_id}")
+            told = st.checkbox("The requester has been informed", key=f"told_{case_id}")
+            if st.button("Save extension"):
+                try:
+                    if not told:
+                        raise ValueError("Inform the requester first")
+                    storage.extend_case(db, case_id, new_due, reason, extender)
+                    st.rerun()
+                except ValueError as error:
+                    st.error(str(error))
 
     st.subheader("Audit log")
     events = [dict(row) for row in storage.list_events(db, case_id)]
