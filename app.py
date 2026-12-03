@@ -1,0 +1,60 @@
+"""DSAR Flow: first screen (learning prototype, synthetic data only)."""
+from datetime import date
+
+import streamlit as st
+
+import storage
+
+st.set_page_config(page_title="DSAR Flow", layout="wide")
+st.title("DSAR Flow")
+st.caption("Learning prototype. Use synthetic data only. Not legal advice.")
+
+db = storage.connect()
+
+st.header("New request")
+with st.form("new_case", clear_on_submit=True):
+    requester = st.text_input("Requester name")
+    received = st.date_input("Received on", value=date.today(), max_value=date.today())
+    law = st.selectbox("Applicable law", ["nLPD", "GDPR", "both"])
+    if st.form_submit_button("Register request"):
+        try:
+            case_id = storage.add_case(db, requester, received, law)
+            st.success(f"Case {case_id} registered.")
+        except ValueError as error:
+            st.error(str(error))
+
+st.header("Cases")
+cases = [dict(row) for row in storage.list_cases(db)]
+if not cases:
+    st.info("No cases yet.")
+else:
+    for case in cases:
+        days = (date.fromisoformat(case["due"]) - date.today()).days
+        case["days_left"] = None if case["status"] == "sent" else days
+    st.dataframe(cases, hide_index=True)
+
+    st.header("Case actions")
+    by_id = {case["id"]: case for case in cases}
+    case_id = st.selectbox("Case id", list(by_id))
+    current = by_id[case_id]["status"]
+    target = storage.next_status(current)
+    st.write(f"Current status: **{current}**")
+    if target is None:
+        st.info("This case is closed.")
+    else:
+        actor = st.text_input("Your name")
+        if st.button(f"Move to {target}"):
+            try:
+                storage.set_status(db, case_id, target, actor)
+                st.rerun()
+            except ValueError as error:
+                st.error(str(error))
+
+    st.subheader("Audit log")
+    events = [dict(row) for row in storage.list_events(db, case_id)]
+    if events:
+        st.dataframe(events, hide_index=True)
+    else:
+        st.write("No entries for this case.")
+
+db.close()

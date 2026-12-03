@@ -1,0 +1,96 @@
+"""Case register for data access requests, stored in SQLite (synthetic data only)."""
+import sqlite3
+from datetime import date, datetime
+
+from deadlines import due_date
+
+STATUSES = ("new", "in_review", "approved", "sent")
+
+
+def connect(path: str = "dsar.db") -> sqlite3.Connection:
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS cases (
+               id        INTEGER PRIMARY KEY AUTOINCREMENT,
+               requester TEXT NOT NULL,
+               received  TEXT NOT NULL,
+               law       TEXT NOT NULL,
+               due       TEXT NOT NULL,
+               status    TEXT NOT NULL DEFAULT 'new'
+           )"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS events (
+               id      INTEGER PRIMARY KEY AUTOINCREMENT,
+               case_id INTEGER NOT NULL,
+               at      TEXT NOT NULL,
+               actor   TEXT NOT NULL,
+               action  TEXT NOT NULL
+           )"""
+    )
+    return conn
+
+
+def next_status(status: str):
+    """The only status allowed after `status`, or None if the case is finished."""
+    position = STATUSES.index(status)
+    return STATUSES[position + 1] if position + 1 < len(STATUSES) else None
+
+
+def _log(conn, case_id: int, actor: str, action: str) -> None:
+    conn.execute(
+        "INSERT INTO events (case_id, at, actor, action) VALUES (?, ?, ?, ?)",
+        (case_id, datetime.now().astimezone().isoformat(timespec="seconds"), actor, action),
+    )
+
+
+def list_events(conn, case_id: int) -> list:
+    return conn.execute(
+        "SELECT at, actor, action FROM events WHERE case_id = ? ORDER BY id", (case_id,)
+    ).fetchall()
+
+
+def add_case(conn, requester: str, received: date, law: str) -> int:
+    if not requester.strip():
+        raise ValueError("Requester name is empty")
+    due = due_date(received, law)
+    with conn:  # commits on success
+        cursor = conn.execute(
+            "INSERT INTO cases (requester, received, law, due) VALUES (?, ?, ?, ?)",
+            (requester.strip(), received.isoformat(), law, due.isoformat()),
+        )
+        _log(conn, cursor.lastrowid, "system", "case registered")
+    return cursor.lastrowid
+
+
+def list_cases(conn) -> list:
+    """All cases, most urgent first."""
+    return conn.execute("SELECT * FROM cases ORDER BY due, id").fetchall()
+
+
+def set_status(conn, case_id: int, status: str, actor: str) -> None:
+    """Move a case one step forward and record who did it."""
+    actor = actor.strip()
+    if not actor:
+        raise ValueError("Enter your name before changing a status")
+    case = conn.execute("SELECT status FROM cases WHERE id = ?", (case_id,)).fetchone()
+    if case is None:
+        raise ValueError(f"No case with id {case_id}")
+    old = case["status"]
+    if status != next_status(old):
+        raise ValueError(f"Not allowed: {old} -> {status}")
+    with conn:  # status change and log entry are saved together
+        cursor = conn.execute(
+            "UPDATE cases SET status = ? WHERE id = ? AND status = ?", (status, case_id, old)
+        )
+        if cursor.rowcount == 0:
+            raise ValueError("Case was changed by someone else, reload the page")
+        _log(conn, case_id, actor, f"{old} -> {status}")
+
+
+if __name__ == "__main__":
+    db = connect()
+    add_case(db, "Test Person", date(2026, 11, 12), "nLPD")
+    for case in list_cases(db):
+        print(dict(case))
