@@ -5,6 +5,7 @@ import streamlit as st
 
 import ai
 import deadlines
+import intake
 import storage
 
 st.set_page_config(page_title="DSAR Flow", layout="wide")
@@ -13,8 +14,15 @@ st.caption("Learning prototype. Use synthetic data only. Not legal advice.")
 
 db = storage.connect()
 
+st.header("Inbox")
+if st.button("Check inbox"):
+    for line in intake.process_inbox(db) or ["No new messages."]:
+        st.write(line)
+
 st.header("New request")
-message = st.text_area("Request text (optional, not saved)")
+form_number = st.session_state.setdefault("form_number", 0)  # new key = empty text box
+message = st.text_area("Request text (optional, saved with the case)",
+                       key=f"message_{form_number}")
 if st.button("Suggest type"):
     try:
         st.session_state["suggestion"] = (message, ai.classify(message))
@@ -42,11 +50,23 @@ with st.form("new_case", clear_on_submit=True):
         try:
             if request_type is None:
                 raise ValueError("Choose a request type")
-            case_id = storage.add_case(db, requester, received, law, request_type, suggested)
+            case_id = storage.add_case(db, requester, received, law, request_type, suggested,
+                                       message=message.strip() or None)
             st.session_state.pop("suggestion", None)
-            st.success(f"Case {case_id} registered.")
+            st.session_state["form_number"] += 1
+            st.session_state["registered"] = case_id
+            st.rerun()
         except ValueError as error:
             st.error(str(error))
+if "registered" in st.session_state:
+    st.success(f"Case {st.session_state.pop('registered')} registered.")
+
+def open_selected_case(ids):
+    """Clicking a row in the table opens that case below."""
+    rows = st.session_state["case_table"].selection.rows
+    if rows:
+        st.session_state["case_id"] = ids[rows[0]]
+
 
 st.header("Cases")
 cases = [dict(row) for row in storage.list_cases(db)]
@@ -57,15 +77,43 @@ else:
         days = (date.fromisoformat(case["due"]) - date.today()).days
         case["days_left"] = None if case["status"] == "sent" else days
         case["weekend_due"] = deadlines.is_weekend(date.fromisoformat(case["due"]))
-    st.dataframe(cases, hide_index=True)
+    st.caption("Select a row (box on the left) to open the case and read the message.")
+    st.dataframe(
+        [{key: value for key, value in case.items() if key != "message"} for case in cases],
+        hide_index=True,
+        key="case_table",
+        on_select=lambda: open_selected_case([case["id"] for case in cases]),
+        selection_mode="single-row",
+    )
 
     st.header("Case actions")
     by_id = {case["id"]: case for case in cases}
-    case_id = st.selectbox("Case id", list(by_id))
+    case_id = st.selectbox("Case id", list(by_id), key="case_id")
+    case = by_id[case_id]
+    st.subheader(f"Message from {case['requester']}")
+    text = case["message"] or intake.find_processed_message(
+        case_id, case["requester"], case["received"])
+    with st.container(border=True):
+        # st.text shows the message as plain text: links or formatting in it stay inactive
+        st.text(text or "No message saved for this case.")
     current = by_id[case_id]["status"]
     target = storage.next_status(current)
     st.write(f"Current status: **{current}**")
-    if target is None:
+    if by_id[case_id]["needs_review"]:
+        st.warning("Opened automatically. Read the message above, then confirm.")
+        types = ["access", "erasure", "rectification", "other"]
+        guess = by_id[case_id]["request_type"]
+        kind = st.selectbox("Type", types, key=f"kind_{case_id}",
+                            index=types.index(guess) if guess in types else None)
+        case_law = st.selectbox("Law", ["nLPD", "GDPR", "both"], index=2, key=f"law_{case_id}")
+        confirmer = st.text_input("Your name", key=f"confirmer_{case_id}")
+        if st.button("Confirm case"):
+            try:
+                storage.confirm_case(db, case_id, kind, case_law, confirmer)
+                st.rerun()
+            except ValueError as error:
+                st.error(str(error))
+    elif target is None:
         st.info("This case is closed.")
     else:
         actor = st.text_input("Your name")
@@ -76,7 +124,7 @@ else:
             except ValueError as error:
                 st.error(str(error))
 
-    if current != "sent":
+    if current != "sent" and not by_id[case_id]["needs_review"]:
         with st.expander("Extend the deadline"):
             st.caption("Use only after the requester has been told the new date and why.")
             old_due = date.fromisoformat(by_id[case_id]["due"])

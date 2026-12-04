@@ -23,6 +23,10 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     columns = [row["name"] for row in conn.execute("PRAGMA table_info(cases)")]
     if "request_type" not in columns:  # upgrades a database made by an earlier version
         conn.execute("ALTER TABLE cases ADD COLUMN request_type TEXT")
+    if "needs_review" not in columns:
+        conn.execute("ALTER TABLE cases ADD COLUMN needs_review INTEGER NOT NULL DEFAULT 0")
+    if "message" not in columns:
+        conn.execute("ALTER TABLE cases ADD COLUMN message TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS events (
                id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,14 +59,17 @@ def list_events(conn, case_id: int) -> list:
 
 
 def add_case(conn, requester: str, received: date, law: str,
-             request_type: str = "access", suggested: str = None) -> int:
+             request_type: str = "access", suggested: str = None,
+             needs_review: bool = False, message: str = None) -> int:
     if not requester.strip():
         raise ValueError("Requester name is empty")
     due = due_date(received, law)
     with conn:  # commits on success
         cursor = conn.execute(
-            "INSERT INTO cases (requester, received, law, due, request_type) VALUES (?, ?, ?, ?, ?)",
-            (requester.strip(), received.isoformat(), law, due.isoformat(), request_type),
+            "INSERT INTO cases (requester, received, law, due, request_type, needs_review,"
+            " message) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (requester.strip(), received.isoformat(), law, due.isoformat(), request_type,
+             int(needs_review), message),
         )
         note = f"case registered as {request_type}"
         if suggested:
@@ -81,12 +88,16 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
     actor = actor.strip()
     if not actor:
         raise ValueError("Enter your name before changing a status")
-    case = conn.execute("SELECT status FROM cases WHERE id = ?", (case_id,)).fetchone()
+    case = conn.execute(
+        "SELECT status, needs_review FROM cases WHERE id = ?", (case_id,)
+    ).fetchone()
     if case is None:
         raise ValueError(f"No case with id {case_id}")
     old = case["status"]
     if status != next_status(old):
         raise ValueError(f"Not allowed: {old} -> {status}")
+    if case["needs_review"]:
+        raise ValueError("Confirm the type and law of this case first")
     with conn:  # status change and log entry are saved together
         cursor = conn.execute(
             "UPDATE cases SET status = ? WHERE id = ? AND status = ?", (status, case_id, old)
@@ -94,6 +105,25 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
         if cursor.rowcount == 0:
             raise ValueError("Case was changed by someone else, reload the page")
         _log(conn, case_id, actor, f"{old} -> {status}")
+
+
+def confirm_case(conn, case_id: int, request_type: str, law: str, actor: str) -> None:
+    """A person confirms what was filled in automatically."""
+    actor = actor.strip()
+    if not actor:
+        raise ValueError("Name is required")
+    if request_type not in ("access", "erasure", "rectification", "other"):
+        raise ValueError("Choose a request type")
+    case = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
+    if case is None or not case["needs_review"]:
+        raise ValueError("Nothing to confirm for this case")
+    due = due_date(date.fromisoformat(case["received"]), law)
+    with conn:
+        conn.execute(
+            "UPDATE cases SET request_type = ?, law = ?, due = ?, needs_review = 0 WHERE id = ?",
+            (request_type, law, due.isoformat(), case_id),
+        )
+        _log(conn, case_id, actor, f"confirmed type {request_type}, law {law}, due {due}")
 
 
 def extend_case(conn, case_id: int, new_due: date, reason: str, actor: str,
@@ -108,6 +138,8 @@ def extend_case(conn, case_id: int, new_due: date, reason: str, actor: str,
         raise ValueError(f"No case with id {case_id}")
     if case["status"] == "sent":
         raise ValueError("This case is closed")
+    if case["needs_review"]:
+        raise ValueError("Confirm the type and law of this case first")
     if any(e["action"].startswith("deadline extended") for e in list_events(conn, case_id)):
         raise ValueError("This case was already extended")
     old_due = date.fromisoformat(case["due"])

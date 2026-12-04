@@ -7,11 +7,13 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 ## What it does today
 
 - Registers a request with its receipt date and applicable law
+- Opens cases automatically from text files in `inbox/` (`python3 intake.py --demo`, or `--watch`); a person must confirm type and law
 - Calculates the response due date (nLPD: 30 days; GDPR: one month; both: the earlier date)
 - Lists cases by urgency and flags due dates that fall on a weekend
 - Records one deadline extension with its reason (GDPR: at most two further months)
 - Enforces the order `new -> in_review -> approved -> sent`, so approval cannot be skipped
 - Keeps an audit log of who changed what, and when
+- Shows the request message inside the case, as plain text
 - Suggests a request type with a local model (Ollama, `llama3.2:3b`); a person decides
 
 ## Run it
@@ -44,6 +46,7 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 - The extension notice itself is not generated or sent by the tool
 - No login or roles: the actor name is typed in and not verified
 - The audit log is not tamper-proof
+- Message text is stored unencrypted in the local database, with no retention or deletion rule yet
 - Identity verification of the requester is not covered
 - The model can miss real requests, so an "other" suggestion must still be read by a person
 - Due dates follow the access-request rules for every type, which is a simplification
