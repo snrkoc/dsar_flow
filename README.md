@@ -16,6 +16,7 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 - Shows the request message inside the case, as plain text
 - Verifies identity automatically only if name and email match the synthetic `customers.csv` and DMARC passed; otherwise a person records the check
 - Blocks approval until identity is verified
+- Collects a verified customer's records from synthetic CRM, billing and support files into a PDF (marked as draft until approved); internal notes are held back for review
 - Suggests a request type with a local model (Ollama, `llama3.2:3b`); a person decides
 
 ## Run it
@@ -59,6 +60,7 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 - Reply drafting with a local model, with human approval
 - Masking of personal data before any model call
 - Drafting of extension notices
+- Check of the report wording and content against nLPD Art. 25 and GDPR Art. 15
 
 ## How it was built
 

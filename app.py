@@ -5,7 +5,9 @@ import streamlit as st
 
 import ai
 import deadlines
+import identity
 import intake
+import report
 import storage
 
 st.set_page_config(page_title="DSAR Flow", layout="wide")
@@ -66,6 +68,13 @@ def open_selected_case(ids):
     rows = st.session_state["case_table"].selection.rows
     if rows:
         st.session_state["case_id"] = ids[rows[0]]
+
+
+def storage_log_download(case_id, approved):
+    connection = storage.connect()
+    kind = "report" if approved else "draft report"
+    storage.log_event(connection, case_id, "system", f"{kind} downloaded")
+    connection.close()
 
 
 st.header("Cases")
@@ -164,6 +173,42 @@ else:
                     st.rerun()
                 except ValueError as error:
                     st.error(str(error))
+
+    st.subheader("Access report (PDF)")
+    if case["request_type"] != "access":
+        st.caption("Only for access requests.")
+    elif case["needs_review"] or not case["identity"] or current == "new":
+        st.caption("Available once the case is confirmed, identity is verified and the case "
+                   "is in review.")
+    elif not case["customer_id"]:
+        customers = {c["customer_id"]: f"{c['customer_id']} - {c['name']} ({c['email']})"
+                     for c in identity.load_customers()}
+        chosen = st.selectbox("Customer record", list(customers), index=None,
+                              format_func=customers.get, key=f"customer_{case_id}")
+        linker = st.text_input("Your name", key=f"linker_{case_id}")
+        if st.button("Link record"):
+            try:
+                storage.link_customer(db, case_id, chosen, linker)
+                st.rerun()
+            except ValueError as error:
+                st.error(str(error))
+    else:
+        records, held_back = report.collect(case["customer_id"])
+        for source, rows in records.items():
+            st.write(f"**{report.SOURCES[source]}**: {len(rows)} record(s)")
+            if rows:
+                st.dataframe(rows, hide_index=True)
+        if held_back:
+            st.warning(f"{held_back} internal note(s) may name other people and are left out. "
+                       "Review them in the source files before approving.")
+        approved = current in ("approved", "sent")
+        st.download_button(
+            "Download PDF" if approved else "Download draft PDF",
+            data=report.build_pdf(case, case["customer_id"], approved),
+            file_name=f"case{case_id}_{'report' if approved else 'draft'}.pdf",
+            mime="application/pdf",
+            on_click=storage_log_download, args=(case_id, approved),
+        )
 
     st.subheader("Audit log")
     events = [dict(row) for row in storage.list_events(db, case_id)]

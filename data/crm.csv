@@ -1,0 +1,4 @@
+customer_id,name,email,phone,address,internal_note
+C001,Anna Example,anna@example.com,+41 00 000 00 01,"Rue Fictive 1, 1000 Lausanne",Referred by Paul Imaginaire
+C002,Marc Exemple,marc@example.com,+41 00 000 00 02,"Chemin Inventé 2, 1400 Yverdon",
+C003,Lea Sample,lea@example.com,+41 00 000 00 03,"Avenue Test 3, 1350 Orbe",

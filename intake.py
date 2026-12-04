@@ -71,6 +71,9 @@ def process_inbox(db, inbox: Path = INBOX, classify=ai.classify, customers=None)
                                        fields.get("mail-check", ""), customers)
         if verified:
             storage.verify_identity(db, case_id, why, "system")
+            email = fields["email"].lower()
+            match = next(c for c in customers if c["email"].lower() == email)
+            storage.link_customer(db, case_id, match["customer_id"], "system")
         path.replace(done / f"case{case_id}-{time.time_ns()}-{path.name}")
         state = "identity verified" if verified else f"identity NOT verified: {why}"
         report.append(f"{path.name}: case {case_id} opened, suggested type {label}, {state}")

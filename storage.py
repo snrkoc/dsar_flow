@@ -29,6 +29,8 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
         conn.execute("ALTER TABLE cases ADD COLUMN message TEXT")
     if "identity" not in columns:  # NULL means not verified
         conn.execute("ALTER TABLE cases ADD COLUMN identity TEXT")
+    if "customer_id" not in columns:
+        conn.execute("ALTER TABLE cases ADD COLUMN customer_id TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS events (
                id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -127,6 +129,27 @@ def verify_identity(conn, case_id: int, method: str, actor: str) -> None:
         if cursor.rowcount == 0:
             raise ValueError("Case not found or already verified")
         _log(conn, case_id, actor, f"identity verified: {method}")
+
+
+def link_customer(conn, case_id: int, customer_id: str, actor: str) -> None:
+    """Tie a verified case to one record in the customer database."""
+    actor = actor.strip()
+    if not customer_id or not actor:
+        raise ValueError("Customer record and name are required")
+    with conn:
+        cursor = conn.execute(
+            "UPDATE cases SET customer_id = ? WHERE id = ? AND identity IS NOT NULL"
+            " AND customer_id IS NULL",
+            (customer_id, case_id),
+        )
+        if cursor.rowcount == 0:
+            raise ValueError("Identity not verified, or case already linked")
+        _log(conn, case_id, actor, f"linked to customer {customer_id}")
+
+
+def log_event(conn, case_id: int, actor: str, action: str) -> None:
+    with conn:
+        _log(conn, case_id, actor, action)
 
 
 def confirm_case(conn, case_id: int, request_type: str, law: str, actor: str) -> None:

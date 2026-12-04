@@ -1,0 +1,4 @@
+customer_id,invoice,date,amount_chf,status
+C001,F-1001,2026-03-14,120.00,paid
+C001,F-1042,2026-09-02,89.50,paid
+C002,F-1010,2026-04-20,45.00,open
