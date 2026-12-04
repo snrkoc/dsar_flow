@@ -27,6 +27,8 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
         conn.execute("ALTER TABLE cases ADD COLUMN needs_review INTEGER NOT NULL DEFAULT 0")
     if "message" not in columns:
         conn.execute("ALTER TABLE cases ADD COLUMN message TEXT")
+    if "identity" not in columns:  # NULL means not verified
+        conn.execute("ALTER TABLE cases ADD COLUMN identity TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS events (
                id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -89,7 +91,7 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
     if not actor:
         raise ValueError("Enter your name before changing a status")
     case = conn.execute(
-        "SELECT status, needs_review FROM cases WHERE id = ?", (case_id,)
+        "SELECT status, needs_review, identity FROM cases WHERE id = ?", (case_id,)
     ).fetchone()
     if case is None:
         raise ValueError(f"No case with id {case_id}")
@@ -98,6 +100,8 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
         raise ValueError(f"Not allowed: {old} -> {status}")
     if case["needs_review"]:
         raise ValueError("Confirm the type and law of this case first")
+    if status in ("approved", "sent") and not case["identity"]:
+        raise ValueError("Verify the requester's identity first")
     with conn:  # status change and log entry are saved together
         cursor = conn.execute(
             "UPDATE cases SET status = ? WHERE id = ? AND status = ?", (status, case_id, old)
@@ -105,6 +109,24 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
         if cursor.rowcount == 0:
             raise ValueError("Case was changed by someone else, reload the page")
         _log(conn, case_id, actor, f"{old} -> {status}")
+
+
+METHODS = ("reply from the registered email address", "customer portal login",
+           "identity document seen (no copy kept)", "other check")
+
+
+def verify_identity(conn, case_id: int, method: str, actor: str) -> None:
+    """Record how identity was checked. No document or number is stored."""
+    method, actor = (method or "").strip(), actor.strip()
+    if not method or not actor:
+        raise ValueError("Method and name are required")
+    with conn:
+        cursor = conn.execute(
+            "UPDATE cases SET identity = ? WHERE id = ? AND identity IS NULL", (method, case_id)
+        )
+        if cursor.rowcount == 0:
+            raise ValueError("Case not found or already verified")
+        _log(conn, case_id, actor, f"identity verified: {method}")
 
 
 def confirm_case(conn, case_id: int, request_type: str, law: str, actor: str) -> None:

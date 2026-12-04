@@ -14,6 +14,8 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 - Enforces the order `new -> in_review -> approved -> sent`, so approval cannot be skipped
 - Keeps an audit log of who changed what, and when
 - Shows the request message inside the case, as plain text
+- Verifies identity automatically only if name and email match the synthetic `customers.csv` and DMARC passed; otherwise a person records the check
+- Blocks approval until identity is verified
 - Suggests a request type with a local model (Ollama, `llama3.2:3b`); a person decides
 
 ## Run it
@@ -47,7 +49,8 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 - No login or roles: the actor name is typed in and not verified
 - The audit log is not tamper-proof
 - Message text is stored unencrypted in the local database, with no retention or deletion rule yet
-- Identity verification of the requester is not covered
+- The mail check is simulated by a `Mail-Check` line in the text file; a real system must take it from the mail server, never from the message
+- A registered mailbox can itself be compromised; replies should go only to the registered address
 - The model can miss real requests, so an "other" suggestion must still be read by a person
 - Due dates follow the access-request rules for every type, which is a simplification
 
@@ -55,7 +58,7 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 
 - Reply drafting with a local model, with human approval
 - Masking of personal data before any model call
-- Identity check step and drafting of extension notices
+- Drafting of extension notices
 
 ## How it was built
 

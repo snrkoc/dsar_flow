@@ -99,6 +99,29 @@ else:
     current = by_id[case_id]["status"]
     target = storage.next_status(current)
     st.write(f"Current status: **{current}**")
+    if case["identity"]:
+        st.success(f"Identity verified: {case['identity']}")
+    else:
+        st.error("Identity NOT verified. The case cannot be approved or sent.")
+        with st.expander("Verify identity", expanded=True):
+            st.caption("Ask the requester to verify. Copy this text; the tool sends nothing.")
+            st.code(
+                f"Bonjour {case['requester']},\n\n"
+                f"Nous avons reçu votre demande le {case['received']}. Avant de la traiter, "
+                "nous devons vérifier votre identité. Merci de nous écrire depuis l'adresse "
+                "e-mail enregistrée chez nous ou de vous connecter à votre espace client.\n\n"
+                "Meilleures salutations",
+                language=None, wrap_lines=True)
+            method = st.selectbox("How was identity checked?", storage.METHODS, index=None,
+                                  key=f"method_{case_id}")
+            verifier = st.text_input("Your name", key=f"verifier_{case_id}")
+            if st.button("Record verification"):
+                try:
+                    storage.verify_identity(db, case_id, method, verifier)
+                    st.rerun()
+                except ValueError as error:
+                    st.error(str(error))
+
     if by_id[case_id]["needs_review"]:
         st.warning("Opened automatically. Read the message above, then confirm.")
         types = ["access", "erasure", "rectification", "other"]

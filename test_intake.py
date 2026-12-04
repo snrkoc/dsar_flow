@@ -43,6 +43,16 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(find(1, "Anna Test", "2026-12-01", self.inbox), "Send me my data.")
         self.assertIsNone(find(1, "Someone Else", "2026-12-01", self.inbox))
 
+    def test_identity_filled_only_when_proven(self):
+        customers = [{"customer_id": "C1", "name": "Anna Test", "email": "a@example.com"}]
+        text = "From: Anna Test\nEmail: a@example.com\n{}Date: 2026-12-01\n\nMy data please."
+        for name, mail in (("a.txt", "Mail-Check: dmarc=pass\n"), ("b.txt", "")):
+            (self.inbox / name).write_text(text.format(mail), encoding="utf-8")
+        intake.process_inbox(self.db, self.inbox, lambda t: "access", customers)
+        found = {case["id"]: case["identity"] for case in storage.list_cases(self.db)}
+        self.assertIn("C1", found[1])
+        self.assertIsNone(found[2])
+
     def test_case_opens_even_if_model_fails(self):
         def broken(text):
             raise ConnectionError

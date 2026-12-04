@@ -27,12 +27,13 @@ class StorageTests(unittest.TestCase):
 
     def test_full_path_is_logged(self):
         case_id = self.new_case()
+        storage.verify_identity(self.db, case_id, "portal", "DPO Test")
         for status in ("in_review", "approved", "sent"):
             storage.set_status(self.db, case_id, status, "DPO Test")
         events = storage.list_events(self.db, case_id)
-        self.assertEqual(len(events), 4)
-        self.assertEqual(events[2]["action"], "in_review -> approved")
-        self.assertEqual(events[2]["actor"], "DPO Test")
+        self.assertEqual(len(events), 5)
+        self.assertEqual(events[3]["action"], "in_review -> approved")
+        self.assertEqual(events[3]["actor"], "DPO Test")
 
     def test_cannot_skip_approval(self):
         case_id = self.new_case()
@@ -41,6 +42,14 @@ class StorageTests(unittest.TestCase):
         storage.set_status(self.db, case_id, "in_review", "DPO Test")
         with self.assertRaises(ValueError):
             storage.set_status(self.db, case_id, "sent", "DPO Test")
+
+    def test_no_approval_without_identity(self):
+        case_id = self.new_case()
+        storage.set_status(self.db, case_id, "in_review", "DPO Test")
+        with self.assertRaises(ValueError):
+            storage.set_status(self.db, case_id, "approved", "DPO Test")
+        storage.verify_identity(self.db, case_id, "portal", "DPO Test")
+        storage.set_status(self.db, case_id, "approved", "DPO Test")
 
     def test_name_is_required(self):
         case_id = self.new_case()

@@ -2,7 +2,11 @@
 
 File format:
     From: Anna Example
+    Email: anna@example.com
+    Mail-Check: dmarc=pass
     Date: 2026-12-03
+
+Email and Mail-Check are optional. Mail-Check simulates the receiving mail server's result.
 
     message text...
 """
@@ -12,17 +16,23 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import ai
+import identity
 import storage
 
 INBOX = Path(__file__).parent / "inbox"
 
 
-def parse(content: str):
-    header, _, body = content.replace("\r\n", "\n").partition("\n\n")
+def headers(content: str) -> dict:
     fields = {}
-    for line in header.splitlines():
+    for line in content.replace("\r\n", "\n").partition("\n\n")[0].splitlines():
         key, _, value = line.partition(":")
-        fields[key.strip().lower()] = value.strip()
+        fields.setdefault(key.strip().lower(), value.strip())
+    return fields
+
+
+def parse(content: str):
+    body = content.replace("\r\n", "\n").partition("\n\n")[2]
+    fields = headers(content)
     if not fields.get("from") or not body.strip():
         raise ValueError("'From:' line or message text is missing")
     received = date.fromisoformat(fields.get("date", ""))
@@ -31,15 +41,18 @@ def parse(content: str):
     return fields["from"], received, body.strip()
 
 
-def process_inbox(db, inbox: Path = INBOX, classify=ai.classify) -> list:
+def process_inbox(db, inbox: Path = INBOX, classify=ai.classify, customers=None) -> list:
     """Create one case per file. Returns a line of text for each file."""
     done, failed = inbox / "processed", inbox / "failed"
     done.mkdir(parents=True, exist_ok=True)
     failed.mkdir(exist_ok=True)
+    if customers is None:
+        customers = identity.load_customers()
     report = []
     for path in sorted(inbox.glob("*.txt")):
         try:
-            requester, received, body = parse(path.read_text(encoding="utf-8"))
+            content = path.read_text(encoding="utf-8")
+            requester, received, body = parse(content)
         except ValueError as error:
             path.replace(failed / f"{time.time_ns()}-{path.name}")
             report.append(f"{path.name}: NOT registered ({error})")
@@ -53,8 +66,14 @@ def process_inbox(db, inbox: Path = INBOX, classify=ai.classify) -> list:
         case_id = storage.add_case(db, requester, received, "both",
                                    request_type=label, suggested=label, needs_review=True,
                                    message=body)
+        fields = headers(content)
+        verified, why = identity.check(requester, fields.get("email", ""),
+                                       fields.get("mail-check", ""), customers)
+        if verified:
+            storage.verify_identity(db, case_id, why, "system")
         path.replace(done / f"case{case_id}-{time.time_ns()}-{path.name}")
-        report.append(f"{path.name}: case {case_id} opened, suggested type {label}")
+        state = "identity verified" if verified else f"identity NOT verified: {why}"
+        report.append(f"{path.name}: case {case_id} opened, suggested type {label}, {state}")
     return report
 
 
@@ -77,16 +96,18 @@ def find_processed_message(case_id: int, requester: str, received: str,
 def create_demo_messages(inbox: Path = INBOX) -> None:
     inbox.mkdir(exist_ok=True)
     today = date.today()
-    samples = [
-        ("anna.txt", "Anna Example", today,
+    samples = [  # file, name, email, mail check, date, text
+        ("anna.txt", "Anna Example", "anna@example.com", "dmarc=pass", today,
          "Please send me all the personal data you hold about me."),
-        ("marc.txt", "Marc Exemple", today - timedelta(days=5),
-         "Merci de supprimer toutes mes données personnelles."),
-        ("lea.txt", "Lea Sample", today - timedelta(days=1),
-         "What are your opening hours?"),
+        ("marc.txt", "Marc Exemple", "marc.private@example.org", "dmarc=pass",
+         today - timedelta(days=5), "Merci de supprimer toutes mes données personnelles."),
+        ("lea.txt", "Lea Sample", "lea@example.com", "dmarc=fail", today - timedelta(days=1),
+         "Please send me a copy of my customer file."),
     ]
-    for name, sender, day, text in samples:
-        (inbox / name).write_text(f"From: {sender}\nDate: {day}\n\n{text}\n", encoding="utf-8")
+    for name, sender, email, mail_check, day, text in samples:
+        (inbox / name).write_text(
+            f"From: {sender}\nEmail: {email}\nMail-Check: {mail_check}\nDate: {day}\n\n{text}\n",
+            encoding="utf-8")
 
 
 if __name__ == "__main__":
