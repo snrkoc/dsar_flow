@@ -1,12 +1,20 @@
-# DSAR Flow
+# Castrum DPO
 
-A learning prototype that tracks data access requests under the Swiss nLPD (FADP) and the EU GDPR.
+A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD (FADP) and, where it applies, the EU GDPR. Each duty is a module in the top menu. The first module, Accès (formerly DSAR Flow), tracks data access requests end to end; the others are placeholders for now.
 
 > Not legal advice and not production software. Use synthetic data only.
 
-![DSAR Flow: request list, reminders and the DPO decision step (synthetic data)](docs/screenshot.png)
+![Accès module: request list, reminders and the DPO decision step (synthetic data)](docs/screenshot.png)
 
-## What it does today
+## Structure
+
+- `app.py`: entry point, top menu (`st.navigation`) and shared styling
+- `modules/acces.py`: Accès, data subject access requests (nLPD art. 25 ff., GDPR art. 15)
+- `modules/registre.py`, `policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
+- `ui.py`: helpers shared by the pages
+- `test_app.py`: AppTest smoke test of every page
+
+## What the Accès module does today
 
 - Registers a request with its receipt date, the channel it came through (e-mail, phone, post, in person; any form is valid for the right of access) and the applicable law
 - Reads new mail from an IMAP mailbox such as a Gmail test account (optional, see below) and opens cases automatically from it and from text files in `inbox/` (`python3 intake.py --demo`, or `--watch`); a person must confirm type and law
@@ -60,6 +68,8 @@ The improved prompt still labelled some real access requests as `other`. These s
 Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 
 ## Known limitations
+
+- The automatic daily inbox check runs only while the Accès page is open
 
 - Weekend due dates are flagged but not moved; public holidays are not handled
 - The extension notice itself is not generated or sent by the tool
