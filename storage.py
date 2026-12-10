@@ -1,7 +1,10 @@
 """Case register for data access requests, stored in SQLite (synthetic data only)."""
+import json
 import sqlite3
+import uuid
 from datetime import date, datetime
 
+import registre_check as rc
 from deadlines import due_date, latest_extension
 
 STATUSES = ("new", "in_review", "approved", "sent", "closed")
@@ -50,6 +53,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
                action  TEXT NOT NULL
            )"""
     )
+    _create_registre_tables(conn)
     return conn
 
 
@@ -379,6 +383,283 @@ def extend_case(conn, case_id: int, new_due: date, reason: str, actor: str,
     with conn:
         conn.execute("UPDATE cases SET due = ? WHERE id = ?", (new_due.isoformat(), case_id))
         _log(conn, case_id, actor, f"deadline extended {old_due} -> {new_due}: {reason}")
+
+
+# --- Registre module: organisations, register check, processing activities --------------------
+# Every Registre record carries org_id, and every read and write checks it (multi-tenant).
+
+ORG_FIELDS = ("name", "legal_form", "uid_number", "address", "postcode", "town", "canton",
+              "country", "contact_email", "contact_phone", "adviser_name", "adviser_email",
+              "role", "gdpr_applies", "eu_representative")
+# Activity fields stored as JSON lists (or list of dicts for data_categories and transfers)
+ACTIVITY_LIST_FIELDS = ("sub_purposes", "data_subjects", "data_categories", "sensitive",
+                        "recipients", "security", "transfers", "joint_controllers")
+ACTIVITY_TEXT_FIELDS = ("name", "role", "controller_name", "purpose", "data_subjects_note",
+                        "recipients_note", "security_note", "status", "owner")
+
+
+def _now() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def _create_registre_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS organisations (
+               id TEXT PRIMARY KEY, name TEXT NOT NULL, legal_form TEXT NOT NULL,
+               uid_number TEXT, address TEXT, postcode TEXT, town TEXT, canton TEXT,
+               country TEXT, contact_email TEXT, contact_phone TEXT, adviser_name TEXT,
+               adviser_email TEXT, role TEXT NOT NULL DEFAULT 'controller',
+               gdpr_applies TEXT NOT NULL DEFAULT 'unsure', eu_representative TEXT,
+               created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS register_checks (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               reference_year INTEGER NOT NULL, headcount TEXT NOT NULL, excluded TEXT NOT NULL,
+               collaborators INTEGER NOT NULL, sensitive_large_scale TEXT NOT NULL,
+               high_risk_profiling TEXT NOT NULL, gdpr_art9_art10 TEXT, gdpr_occasional_only TEXT,
+               gdpr_likely_risk TEXT, result_nlpd TEXT NOT NULL, scope_nlpd TEXT,
+               result_gdpr TEXT NOT NULL, reasons TEXT NOT NULL, decision TEXT NOT NULL,
+               note TEXT, confirmed_by TEXT NOT NULL, confirmed_at TEXT NOT NULL,
+               rule_version TEXT NOT NULL)"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS processing_activities (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'controller', controller_name TEXT,
+               purpose TEXT NOT NULL, sub_purposes TEXT NOT NULL DEFAULT '[]',
+               data_subjects TEXT NOT NULL DEFAULT '[]', data_subjects_note TEXT,
+               data_categories TEXT NOT NULL DEFAULT '[]', sensitive TEXT NOT NULL DEFAULT '[]',
+               recipients TEXT NOT NULL DEFAULT '[]', recipients_note TEXT,
+               security TEXT NOT NULL DEFAULT '[]', security_note TEXT,
+               transfers TEXT NOT NULL DEFAULT '[]', joint_controllers TEXT NOT NULL DEFAULT '[]',
+               status TEXT NOT NULL DEFAULT 'draft', owner TEXT,
+               created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               UNIQUE (org_id, ref))"""
+    )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS registre_events (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL)"""
+    )
+
+
+def _registre_log(conn, org_id: str, actor: str, action: str) -> None:
+    conn.execute("INSERT INTO registre_events (org_id, at, actor, action) VALUES (?, ?, ?, ?)",
+                 (org_id, _now(), actor, action))
+
+
+def _require_actor(actor: str) -> str:
+    actor = (actor or "").strip()
+    if not actor:
+        raise ValueError("Enter your name first")
+    return actor
+
+
+def _check_org_fields(fields: dict) -> dict:
+    unknown = set(fields) - set(ORG_FIELDS)
+    if unknown:
+        raise ValueError(f"Unknown organisation fields: {sorted(unknown)}")
+    clean = {k: (v.strip() if isinstance(v, str) else v) for k, v in fields.items()}
+    if "name" in clean and not clean["name"]:
+        raise ValueError("Organisation name is empty")
+    if "legal_form" in clean and clean["legal_form"] not in rc.LEGAL_FORMS:
+        raise ValueError("Unknown legal form")
+    if "role" in clean and clean["role"] not in rc.ROLES:
+        raise ValueError("Unknown role")
+    if "gdpr_applies" in clean and clean["gdpr_applies"] not in (rc.YES, rc.NO, rc.UNSURE):
+        raise ValueError("GDPR answer must be yes, no or unsure")
+    return clean
+
+
+def add_organisation(conn, actor: str, name: str, legal_form: str, **fields) -> str:
+    actor = _require_actor(actor)
+    clean = _check_org_fields({"name": name, "legal_form": legal_form, **fields})
+    org_id, now = str(uuid.uuid4()), _now()
+    columns = ["id", *clean, "created_at", "updated_at"]
+    with conn:
+        conn.execute(f"INSERT INTO organisations ({', '.join(columns)}) "
+                     f"VALUES ({', '.join('?' * len(columns))})",
+                     (org_id, *clean.values(), now, now))
+        _registre_log(conn, org_id, actor, f"organisation created: {clean['name']}")
+    return org_id
+
+
+def update_organisation(conn, org_id: str, actor: str, **fields) -> None:
+    actor = _require_actor(actor)
+    clean = _check_org_fields(fields)
+    if not clean:
+        return
+    get_organisation(conn, org_id)  # raises if unknown
+    with conn:
+        conn.execute(f"UPDATE organisations SET {', '.join(f'{k} = ?' for k in clean)}, "
+                     "updated_at = ? WHERE id = ?", (*clean.values(), _now(), org_id))
+        _registre_log(conn, org_id, actor, "organisation updated: " + ", ".join(sorted(clean)))
+
+
+def list_organisations(conn) -> list:
+    return conn.execute("SELECT * FROM organisations ORDER BY name").fetchall()
+
+
+def get_organisation(conn, org_id: str):
+    row = conn.execute("SELECT * FROM organisations WHERE id = ?", (org_id,)).fetchone()
+    if row is None:
+        raise ValueError("No such organisation")
+    return row
+
+
+def save_register_check(conn, org_id: str, actor: str, reference_year: int, headcount: dict,
+                        sensitive_large_scale: str, high_risk_profiling: str,
+                        excluded: set = frozenset(), gdpr_art9_art10: str = "unsure",
+                        gdpr_occasional_only: str = "unsure", gdpr_likely_risk: str = "unsure",
+                        decision: str = None, note: str = "") -> int:
+    """Compute the suggested result, store it with the person's confirmed decision.
+
+    decision is what the person confirms (one of the result values); by default the suggestion.
+    A decision that differs from the suggestion needs a note.
+    """
+    actor = _require_actor(actor)
+    org = get_organisation(conn, org_id)
+    collaborators = rc.total_collaborators(headcount, set(excluded))
+    nlpd = rc.check_nlpd(org["legal_form"], collaborators, sensitive_large_scale,
+                         high_risk_profiling)
+    gdpr = rc.check_gdpr(org["gdpr_applies"], collaborators, gdpr_art9_art10,
+                         gdpr_occasional_only, gdpr_likely_risk)
+    decision = decision or nlpd.status
+    if decision not in (rc.REQUIRED, rc.EXEMPT, rc.TO_REVIEW, rc.OUT_OF_SCOPE):
+        raise ValueError("Unknown decision")
+    note = (note or "").strip()
+    if decision != nlpd.status and not note:
+        raise ValueError("Explain why your decision differs from the suggestion")
+    reasons = {"nlpd": nlpd.reasons, "gdpr": gdpr.reasons}
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO register_checks (org_id, reference_year, headcount, excluded,"
+            " collaborators, sensitive_large_scale, high_risk_profiling, gdpr_art9_art10,"
+            " gdpr_occasional_only, gdpr_likely_risk, result_nlpd, scope_nlpd, result_gdpr,"
+            " reasons, decision, note, confirmed_by, confirmed_at, rule_version)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, int(reference_year), json.dumps(headcount), json.dumps(sorted(excluded)),
+             collaborators, sensitive_large_scale, high_risk_profiling, gdpr_art9_art10,
+             gdpr_occasional_only, gdpr_likely_risk, nlpd.status, nlpd.scope, gdpr.status,
+             json.dumps(reasons, ensure_ascii=False), decision, note, actor, _now(),
+             rc.RULE_VERSION))
+        _registre_log(conn, org_id, actor, f"register check {reference_year}: suggested "
+                      f"{nlpd.status}, confirmed {decision} (GDPR: {gdpr.status})")
+    return cursor.lastrowid
+
+
+def latest_register_check(conn, org_id: str):
+    row = conn.execute("SELECT * FROM register_checks WHERE org_id = ? ORDER BY id DESC LIMIT 1",
+                       (org_id,)).fetchone()
+    if row is None:
+        return None
+    check = dict(row)
+    for key in ("headcount", "excluded", "reasons"):
+        check[key] = json.loads(check[key])
+    return check
+
+
+def _check_activity_fields(fields: dict) -> dict:
+    unknown = set(fields) - set(ACTIVITY_LIST_FIELDS) - set(ACTIVITY_TEXT_FIELDS)
+    if unknown:
+        raise ValueError(f"Unknown activity fields: {sorted(unknown)}")
+    clean = {}
+    for key, value in fields.items():
+        if key in ACTIVITY_TEXT_FIELDS:
+            clean[key] = value.strip() if isinstance(value, str) else value
+        else:
+            clean[key] = list(value or [])
+    if "name" in clean and not clean["name"]:
+        raise ValueError("Activity name is empty")
+    if "purpose" in clean and not clean["purpose"]:
+        raise ValueError("Purpose is required (LPD art. 12 al. 2 let. b)")
+    if "role" in clean and clean["role"] not in ("controller", "processor"):
+        raise ValueError("Role must be controller or processor")
+    if "status" in clean and clean["status"] not in rc.ACTIVITY_STATUSES:
+        raise ValueError("Unknown status")
+    checks = {"data_subjects": rc.DATA_SUBJECTS, "sensitive": rc.SENSITIVE_CATEGORIES,
+              "recipients": rc.RECIPIENTS, "security": rc.SECURITY_MEASURES}
+    for key, options in checks.items():
+        if key in clean and set(clean[key]) - set(options):
+            raise ValueError(f"Unknown value in {key}")
+    for item in clean.get("data_categories", []):
+        if item.get("category") not in rc.DATA_CATEGORIES:
+            raise ValueError("Unknown data category")
+    for item in clean.get("transfers", []):
+        if not (item.get("country") or "").strip():
+            raise ValueError("Each transfer needs a country (LPD art. 12 al. 2 let. g)")
+        if item.get("safeguard") not in rc.SAFEGUARDS:
+            raise ValueError("Each transfer needs a safeguard (LPD art. 16 and 17)")
+    return clean
+
+
+def add_activity(conn, org_id: str, actor: str, name: str, purpose: str, **fields) -> int:
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    clean = _check_activity_fields({"name": name, "purpose": purpose, **fields})
+    if clean.get("role") == "processor" and not clean.get("controller_name"):
+        raise ValueError("A processor entry names the controller (LPD art. 12 al. 3)")
+    count = conn.execute("SELECT COUNT(*) FROM processing_activities WHERE org_id = ?",
+                         (org_id,)).fetchone()[0]
+    ref, now = f"REF-{count + 1:03d}", _now()
+    values = {k: json.dumps(v, ensure_ascii=False) if k in ACTIVITY_LIST_FIELDS else v
+              for k, v in clean.items()}
+    columns = ["org_id", "ref", *values, "created_at", "updated_at", "updated_by"]
+    with conn:
+        cursor = conn.execute(
+            f"INSERT INTO processing_activities ({', '.join(columns)}) "
+            f"VALUES ({', '.join('?' * len(columns))})",
+            (org_id, ref, *values.values(), now, now, actor))
+        _registre_log(conn, org_id, actor, f"activity {ref} created: {clean['name']}")
+    return cursor.lastrowid
+
+
+def update_activity(conn, org_id: str, activity_id: int, actor: str, **fields) -> None:
+    actor = _require_actor(actor)
+    current = get_activity(conn, org_id, activity_id)  # also checks the organisation
+    clean = _check_activity_fields(fields)
+    if not clean:
+        return
+    role = clean.get("role", current["role"])
+    controller = clean.get("controller_name", current["controller_name"])
+    if role == "processor" and not controller:
+        raise ValueError("A processor entry names the controller (LPD art. 12 al. 3)")
+    values = {k: json.dumps(v, ensure_ascii=False) if k in ACTIVITY_LIST_FIELDS else v
+              for k, v in clean.items()}
+    with conn:
+        conn.execute(
+            f"UPDATE processing_activities SET {', '.join(f'{k} = ?' for k in values)}, "
+            "updated_at = ?, updated_by = ? WHERE id = ? AND org_id = ?",
+            (*values.values(), _now(), actor, activity_id, org_id))
+        _registre_log(conn, org_id, actor,
+                      f"activity {current['ref']} updated: " + ", ".join(sorted(clean)))
+
+
+def _activity_dict(row) -> dict:
+    activity = dict(row)
+    for key in ACTIVITY_LIST_FIELDS:
+        activity[key] = json.loads(activity[key])
+    return activity
+
+
+def list_activities(conn, org_id: str) -> list:
+    rows = conn.execute("SELECT * FROM processing_activities WHERE org_id = ? ORDER BY ref",
+                        (org_id,)).fetchall()
+    return [_activity_dict(row) for row in rows]
+
+
+def get_activity(conn, org_id: str, activity_id: int) -> dict:
+    row = conn.execute("SELECT * FROM processing_activities WHERE id = ? AND org_id = ?",
+                       (activity_id, org_id)).fetchone()
+    if row is None:
+        raise ValueError("No such activity in this organisation")
+    return _activity_dict(row)
+
+
+def list_registre_events(conn, org_id: str) -> list:
+    return conn.execute("SELECT at, actor, action FROM registre_events WHERE org_id = ? "
+                        "ORDER BY id", (org_id,)).fetchall()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Smoke test of the Streamlit app: every page of the top menu loads without an error.
+"""Streamlit app tests: every page of the top menu loads, and the Registre flow works.
 
 Runs in a temporary working folder, so the test uses a fresh dsar.db and never the demo one.
 """
@@ -12,7 +12,6 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
-    "modules/registre.py": "Registre des activités de traitement",
     "modules/policy.py": "Policy",
     "modules/dpia.py": "DPIA",
     "modules/incidents.py": "Incidents",
@@ -61,6 +60,50 @@ class AppSmokeTest(unittest.TestCase):
         for page, title in PLACEHOLDERS.items():
             with self.subTest(page=page):
                 self.assertIn(title, self.casebars(self.run_app(page)))
+
+    def registre(self):
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.switch_page("modules/registre.py")
+        return app.run()
+
+    def click(self, app, label):
+        next(b for b in app.button if b.label == label).click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+
+    def test_registre_creates_organisation_then_checks_and_records(self):
+        app = self.registre()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("Registre des activités de traitement", self.casebars(app))
+        app.text_input(key="new_name").input("Association Exemple")
+        app.text_input(key="new_org_actor").input("Adviser Test")
+        self.click(app, "Create organisation")
+        self.assertEqual(app.selectbox(key="reg_org").format_func(app.selectbox(key="reg_org").value),
+                         "Association Exemple")
+
+        # Step 1: 2 part-time staff and 180 volunteers, large-scale health data -> required
+        app.text_input(key="reg_actor").input("Adviser Test")
+        app.number_input(key="reg_count_part_time").set_value(2)
+        app.number_input(key="reg_count_volunteers").set_value(180).run()
+        self.assertTrue(any("**182**" in m.value for m in app.markdown))
+        app.radio(key="reg_sensitive").set_value("yes").run()
+        self.assertEqual(next(s for s in app.selectbox if s.label == "Your decision (nLPD)").value, "required")
+        self.click(app, "Confirm and save")
+        self.assertTrue(any("Last confirmed check" in m.value for m in app.markdown))
+
+        # Step 2: a first processing activity gets REF-001
+        app.text_input(key="reg_actor").input("Adviser Test").run()
+        form_inputs = [t for t in app.text_input if t.label == "Name of the activity"]
+        form_inputs[0].input("Member management")
+        next(t for t in app.text_input if t.label.startswith("Main purpose")).input(
+            "Manage memberships and fees")
+        self.click(app, "Save activity")
+        self.assertIn("REF-001", app.dataframe[0].value["Ref"].tolist())
+
+    def test_registre_shows_error_without_name(self):
+        app = self.registre()
+        app.text_input(key="new_name").input("Association Exemple")
+        self.click(app, "Create organisation")
+        self.assertTrue(app.error)
 
     def test_data_maps_page_runs(self):
         # AppTest resolves this page to the default one; the real server serves it at /data-maps.

@@ -10,9 +10,10 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 
 - `app.py`: entry point, top menu (`st.navigation`) and shared styling
 - `modules/acces.py`: Accès, data subject access requests (nLPD art. 25 ff., GDPR art. 15)
-- `modules/registre.py`, `policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
+- `modules/registre.py`: Registre, register of processing activities (LPD art. 12, OPDo art. 24): check whether a register is required, then one fiche per activity (based on the CNIL basic template, adapted to the nLPD); logic in `registre_check.py`
+- `modules/policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
 - `ui.py`: helpers shared by the pages
-- `test_app.py`: AppTest smoke test of every page
+- `test_app.py`: AppTest tests of every page and of the Registre flow
 
 ## What the Accès module does today
 

@@ -1,0 +1,121 @@
+import unittest
+
+import registre_check as rc
+import storage
+
+
+class RegistreStorageTests(unittest.TestCase):
+    def setUp(self):
+        self.db = storage.connect(":memory:")
+        self.org = storage.add_organisation(self.db, "Adviser Test", "Association Exemple",
+                                            "association", town="Lausanne", canton="VD",
+                                            gdpr_applies="no")
+
+    def tearDown(self):
+        self.db.close()
+
+    def activity(self, org=None, **extra):
+        fields = {"data_subjects": ["members"], "recipients": ["internal"],
+                  "data_categories": [{"category": "identity", "description": "Name, address",
+                                       "retention": "Membership plus 2 years"}]}
+        fields.update(extra)
+        return storage.add_activity(self.db, org or self.org, "Adviser Test",
+                                    "Member management", "Manage memberships and fees", **fields)
+
+    # organisations
+    def test_organisation_is_stored_and_logged(self):
+        org = storage.get_organisation(self.db, self.org)
+        self.assertEqual((org["name"], org["canton"], org["role"]),
+                         ("Association Exemple", "VD", "controller"))
+        self.assertIn("organisation created", storage.list_registre_events(self.db, self.org)[0]["action"])
+
+    def test_organisation_validation(self):
+        with self.assertRaises(ValueError):
+            storage.add_organisation(self.db, "A", " ", "association")
+        with self.assertRaises(ValueError):
+            storage.add_organisation(self.db, "A", "Club", "club")
+        with self.assertRaises(ValueError):
+            storage.add_organisation(self.db, "", "Club", "association")
+        with self.assertRaises(ValueError):
+            storage.add_organisation(self.db, "A", "Club", "association", password="x")
+
+    def test_update_organisation(self):
+        storage.update_organisation(self.db, self.org, "Adviser Test", gdpr_applies="yes")
+        self.assertEqual(storage.get_organisation(self.db, self.org)["gdpr_applies"], "yes")
+        with self.assertRaises(ValueError):
+            storage.update_organisation(self.db, "missing", "Adviser Test", town="Bern")
+
+    # register check
+    def test_check_stores_suggestion_and_decision(self):
+        storage.save_register_check(self.db, self.org, "Adviser Test", 2027,
+                                    {"part_time": 2, "volunteers": 30}, rc.NO, rc.NO)
+        check = storage.latest_register_check(self.db, self.org)
+        self.assertEqual(check["collaborators"], 32)
+        self.assertEqual((check["result_nlpd"], check["decision"]), (rc.EXEMPT, rc.EXEMPT))
+        self.assertEqual(check["result_gdpr"], rc.NOT_APPLICABLE)
+        self.assertEqual(check["rule_version"], rc.RULE_VERSION)
+
+    def test_large_scale_gives_risky_only_scope(self):
+        storage.save_register_check(self.db, self.org, "Adviser Test", 2027,
+                                    {"volunteers": 180}, rc.YES, rc.NO)
+        check = storage.latest_register_check(self.db, self.org)
+        self.assertEqual((check["result_nlpd"], check["scope_nlpd"]), (rc.REQUIRED, "risky_only"))
+
+    def test_different_decision_needs_a_note(self):
+        with self.assertRaises(ValueError):
+            storage.save_register_check(self.db, self.org, "Adviser Test", 2027, {"full_time": 1},
+                                        rc.NO, rc.NO, decision=rc.REQUIRED)
+        storage.save_register_check(self.db, self.org, "Adviser Test", 2027, {"full_time": 1},
+                                    rc.NO, rc.NO, decision=rc.REQUIRED, note="Keep one anyway")
+        self.assertEqual(storage.latest_register_check(self.db, self.org)["decision"], rc.REQUIRED)
+
+    def test_no_check_yet(self):
+        self.assertIsNone(storage.latest_register_check(self.db, self.org))
+
+    # processing activities
+    def test_activity_gets_reference_and_lists(self):
+        self.activity()
+        self.activity()
+        refs = [a["ref"] for a in storage.list_activities(self.db, self.org)]
+        self.assertEqual(refs, ["REF-001", "REF-002"])
+        first = storage.list_activities(self.db, self.org)[0]
+        self.assertEqual(first["data_categories"][0]["retention"], "Membership plus 2 years")
+
+    def test_activity_requires_purpose_and_known_values(self):
+        with self.assertRaises(ValueError):
+            storage.add_activity(self.db, self.org, "A", "Newsletter", " ")
+        with self.assertRaises(ValueError):
+            self.activity(sensitive=["religion"])
+        with self.assertRaises(ValueError):
+            self.activity(transfers=[{"country": "États-Unis", "safeguard": "privacy_shield"}])
+        with self.assertRaises(ValueError):
+            self.activity(transfers=[{"country": " ", "safeguard": "adequacy"}])
+
+    def test_processor_entry_names_controller(self):
+        with self.assertRaises(ValueError):
+            self.activity(role="processor")
+        self.activity(role="processor", controller_name="Fédération Exemple")
+
+    def test_activities_are_separated_by_organisation(self):
+        other = storage.add_organisation(self.db, "A", "Autre association", "association")
+        activity_id = self.activity()
+        self.activity(org=other)
+        self.assertEqual(len(storage.list_activities(self.db, self.org)), 1)
+        self.assertEqual(storage.list_activities(self.db, other)[0]["ref"], "REF-001")
+        with self.assertRaises(ValueError):
+            storage.get_activity(self.db, other, activity_id)
+        with self.assertRaises(ValueError):
+            storage.update_activity(self.db, other, activity_id, "A", status="active")
+
+    def test_update_activity_is_logged(self):
+        activity_id = self.activity()
+        storage.update_activity(self.db, self.org, activity_id, "Adviser Test", status="active",
+                                security=["backup", "access_control"])
+        activity = storage.get_activity(self.db, self.org, activity_id)
+        self.assertEqual((activity["status"], activity["security"]),
+                         ("active", ["backup", "access_control"]))
+        self.assertIn("REF-001 updated", storage.list_registre_events(self.db, self.org)[-1]["action"])
+
+
+if __name__ == "__main__":
+    unittest.main()
