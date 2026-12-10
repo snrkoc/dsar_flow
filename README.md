@@ -13,6 +13,7 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 - `modules/registre.py`: Registre, register of processing activities (LPD art. 12, OPDo art. 24): check whether a register is required, then one fiche per activity (based on the CNIL basic template, adapted to the nLPD); logic in `registre_check.py`
 - `modules/policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
 - `ui.py`: helpers shared by the pages
+- `localities.py`, `data/swiss_localities.csv`: Swiss postcodes, towns and cantons for the address picker. Source: Federal Office of Topography swisstopo, official directory of towns and cities (free geodata, OGD). Refresh monthly with `python tools/update_localities.py`
 - `test_app.py`: AppTest tests of every page and of the Registre flow
 
 ## What the Accès module does today
