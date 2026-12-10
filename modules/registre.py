@@ -260,7 +260,7 @@ with st.container(border=True, key="reg_box"):
         check = storage.latest_register_check(db, org_id)
         stamp = date.today().isoformat()
         tools_left.download_button(
-            "Export Excel (CNIL layout)", registre_export.to_xlsx(org, activities, check),
+            "Export Excel", registre_export.to_xlsx(org, activities, check),
             file_name=f"registre_{stamp}.xlsx", key="reg_export_xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         tools_mid.download_button("Export PDF", registre_export.to_pdf(org, activities, check),

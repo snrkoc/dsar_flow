@@ -110,7 +110,7 @@ class AppSmokeTest(unittest.TestCase):
         self.click(app, "Add an example fiche")
         self.assertIn("Gestion des clients (exemple)", app.dataframe[0].value["Activity"].tolist())
         labels = [b.label for b in app.get("download_button")]
-        self.assertIn("Export Excel (CNIL layout)", labels)
+        self.assertIn("Export Excel", labels)
         self.assertIn("Export PDF", labels)
 
     def test_registre_shows_error_without_name(self):
