@@ -12,6 +12,7 @@ import streamlit as st
 
 import localities
 import registre_check as rc
+import registre_export
 import storage
 
 db = storage.connect()
@@ -84,10 +85,21 @@ def organisation_form(key: str, org=None) -> dict:
                                          key=f"{key}_email"),
         "contact_phone": right.text_input("Contact phone", org.get("contact_phone") or "",
                                           key=f"{key}_phone"),
-        "adviser_name": left.text_input("Data protection adviser (optional, LPD art. 10)",
-                                        org.get("adviser_name") or "", key=f"{key}_adviser"),
+        "responsible_name": left.text_input(
+            "Responsible person (e.g. president, director)", org.get("responsible_name") or "",
+            key=f"{key}_responsible"),
         "uid_number": right.text_input("UID number (CHE-…)", org.get("uid_number") or "",
                                        key=f"{key}_uid"),
+        "adviser_name": left.text_input("Data protection adviser (optional, LPD art. 10)",
+                                        org.get("adviser_name") or "", key=f"{key}_adviser"),
+        "adviser_company": right.text_input("Adviser's company (if external)",
+                                            org.get("adviser_company") or "",
+                                            key=f"{key}_adviser_company"),
+        "adviser_email": left.text_input("Adviser's e-mail", org.get("adviser_email") or "",
+                                         key=f"{key}_adviser_email"),
+        "eu_representative": right.text_input(
+            "EU representative (only if the GDPR applies and there is no EU office)",
+            org.get("eu_representative") or "", key=f"{key}_eu_rep"),
     })
     roles, answers = list(rc.ROLES), list(ANSWERS)
     values["role"] = left.selectbox("Role", roles, format_func=rc.ROLES.get, key=f"{key}_role",
@@ -95,7 +107,7 @@ def organisation_form(key: str, org=None) -> dict:
     values["gdpr_applies"] = right.selectbox(
         "Does the GDPR apply?", answers, format_func=ANSWERS.get, key=f"{key}_gdpr",
         index=answers.index(org.get("gdpr_applies", rc.UNSURE)),
-        help="Usually yes if the association is established in the EU, offers its services to "
+        help="Usually yes if the organisation is established in the EU, offers its services to "
              "people in the EU or monitors their behaviour (GDPR art. 3). A person decides.")
     return values
 
@@ -135,7 +147,7 @@ with st.container(border=True, key="reg_box"):
 
     # --- Step 1: is a register required? -------------------------------------------------------
     with tab_check:
-        st.info(rc.HELP_FR)
+        st.info(rc.help_text(org["legal_form"]))
         last = storage.latest_register_check(db, org_id)
         if last:
             st.markdown(f"**Last confirmed check ({last['reference_year']}):** "
@@ -232,13 +244,40 @@ with st.container(border=True, key="reg_box"):
             table = pd.DataFrame([{
                 "Ref": a["ref"], "Activity": a["name"], "Purpose": a["purpose"],
                 "Sensitive": "yes" if a["sensitive"] else "no",
-                "Abroad": ", ".join(t["country"] for t in a["transfers"]) or "-",
-                "Status": rc.ACTIVITY_STATUSES[a["status"]], "Updated": a["updated_at"][:10],
+                "Abroad": ", ".join(
+                    f"{t['country']} ({rc.ADEQUACY_LABELS[rc.adequacy(t['country'])[0]].lower()})"
+                    for t in a["transfers"]) or "-",
+                "Status": rc.ACTIVITY_STATUSES[a["status"]], "Created": a["created_at"][:10],
+                "Updated": a["updated_at"][:10],
             } for a in activities])
             st.dataframe(table, hide_index=True, width="stretch")
         else:
-            st.caption("No activity recorded yet. Typical ones for an association: member "
-                       "management, donations, volunteers, newsletter, events.")
+            st.caption("No activity recorded yet. Typical ones: "
+                       + ("member management, donations, volunteers, newsletter, events."
+                          if rc.is_nonprofit(org["legal_form"])
+                          else "customers, staff and payroll, suppliers, recruitment, website."))
+        tools_left, tools_mid, tools_right = st.columns(3)
+        check = storage.latest_register_check(db, org_id)
+        stamp = date.today().isoformat()
+        tools_left.download_button(
+            "Export Excel (CNIL layout)", registre_export.to_xlsx(org, activities, check),
+            file_name=f"registre_{stamp}.xlsx", key="reg_export_xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        tools_mid.download_button("Export PDF", registre_export.to_pdf(org, activities, check),
+                                  file_name=f"registre_{stamp}.pdf", mime="application/pdf",
+                                  key="reg_export_pdf")
+        if tools_right.button("Add an example fiche", key="reg_example",
+                              help="A fictional example to adapt, as in the CNIL template (tab 4)."):
+            try:
+                example = rc.example_activity(org["legal_form"])
+                st.session_state["reg_activity_next"] = storage.add_activity(
+                    db, org_id, actor, example.pop("name"), example.pop("purpose"), **example)
+                st.rerun()
+            except ValueError as error:
+                st.error(str(error))
+        st.caption("The FDPIC can ask for the register during an investigation (LPD art. 49 "
+                   "al. 3, art. 50); these exports give a copy to send. There is no duty to send "
+                   "it otherwise (only federal bodies declare theirs, art. 12 al. 4).")
 
         choices = ["new"] + [a["id"] for a in activities]
         if "reg_activity_next" in st.session_state:  # open a newly created activity
@@ -251,7 +290,10 @@ with st.container(border=True, key="reg_box"):
                          "controller_name": "", "data_subjects": [], "data_subjects_note": "",
                          "data_categories": [], "sensitive": [], "recipients": [],
                          "recipients_note": "", "security": [], "security_note": "",
-                         "transfers": [], "status": "draft", "owner": ""})
+                         "transfers": [], "joint_controllers": [], "status": "draft",
+                         "owner": ""})
+        with st.expander("How to fill in a fiche"):
+            st.markdown(rc.FICHE_HELP_FR)
 
         with st.form(f"activity_{chosen}"):
             left, right = st.columns(2)
@@ -269,7 +311,10 @@ with st.container(border=True, key="reg_box"):
                                           current["controller_name"] or "")
 
             st.markdown("**People and data** (let. c)")
-            subjects = st.multiselect("Categories of people", list(rc.DATA_SUBJECTS.values()),
+            joint = st.text_input("Joint controllers, separated by commas (if any)",
+                                  ", ".join(current["joint_controllers"]))
+            subjects = st.multiselect("Categories of people",
+                                      labels(rc.DATA_SUBJECTS, rc.subject_order(org["legal_form"])),
                                       labels(rc.DATA_SUBJECTS, current["data_subjects"]))
             subjects_note = st.text_input("Details on the people", current["data_subjects_note"] or "")
             category_rows = pd.DataFrame(
@@ -310,7 +355,11 @@ with st.container(border=True, key="reg_box"):
                 transfer_rows, num_rows="dynamic", hide_index=True, width="stretch",
                 column_config={"Safeguard": st.column_config.SelectboxColumn(
                     options=list(rc.SAFEGUARDS.values()), required=True)})
-            owner = st.text_input("Owner in the association", current["owner"] or "")
+            if current["transfers"]:
+                for row in current["transfers"]:
+                    status_key, note = rc.adequacy(row["country"])
+                    st.caption(f"{plain(row['country'])}: {rc.ADEQUACY_LABELS[status_key]}. {note}")
+            owner = st.text_input("Owner in the organisation", current["owner"] or "")
 
             if st.form_submit_button("Save activity", type="primary"):
                 safeguard_keys = {label: key for key, label in rc.SAFEGUARDS.items()}
@@ -336,6 +385,7 @@ with st.container(border=True, key="reg_box"):
                         for row in edited_transfers.to_dict("records")
                         if row.get("Country") or row.get("Recipient")],
                     "owner": owner,
+                    "joint_controllers": [part.strip() for part in joint.split(",") if part.strip()],
                 }
                 try:
                     if chosen == "new":

@@ -394,8 +394,8 @@ MAX_TEXT = 200  # organisation fields are short; longer input is refused
 CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ORG_FIELDS = ("name", "legal_form", "uid_number", "address", "postcode", "town", "canton",
-              "country", "contact_email", "contact_phone", "adviser_name", "adviser_email",
-              "role", "gdpr_applies", "eu_representative")
+              "country", "contact_email", "contact_phone", "responsible_name", "adviser_name",
+              "adviser_email", "adviser_company", "role", "gdpr_applies", "eu_representative")
 # Activity fields stored as JSON lists (or list of dicts for data_categories and transfers)
 ACTIVITY_LIST_FIELDS = ("sub_purposes", "data_subjects", "data_categories", "sensitive",
                         "recipients", "security", "transfers", "joint_controllers")
@@ -417,6 +417,10 @@ def _create_registre_tables(conn) -> None:
                gdpr_applies TEXT NOT NULL DEFAULT 'unsure', eu_representative TEXT,
                created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"""
     )
+    org_columns = [row["name"] for row in conn.execute("PRAGMA table_info(organisations)")]
+    for column in ("responsible_name", "adviser_company"):  # added after the first version
+        if column not in org_columns:
+            conn.execute(f"ALTER TABLE organisations ADD COLUMN {column} TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS register_checks (
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
@@ -639,6 +643,8 @@ def update_activity(conn, org_id: str, activity_id: int, actor: str, **fields) -
     actor = _require_actor(actor)
     current = get_activity(conn, org_id, activity_id)  # also checks the organisation
     clean = _check_activity_fields(fields)
+    clean = {k: v for k, v in clean.items()
+             if (v or None) != (current[k] or None)}  # write and log real changes only
     if not clean:
         return
     role = clean.get("role", current["role"])

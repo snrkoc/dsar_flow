@@ -117,5 +117,27 @@ class RegistreStorageTests(unittest.TestCase):
         self.assertIn("REF-001 updated", storage.list_registre_events(self.db, self.org)[-1]["action"])
 
 
+class MigrationTest(unittest.TestCase):
+    def test_old_organisation_table_gets_new_columns(self):
+        import os
+        import sqlite3
+        import tempfile
+        folder = tempfile.mkdtemp()
+        path = os.path.join(folder, "old.db")
+        old = sqlite3.connect(path)
+        old.execute("CREATE TABLE organisations (id TEXT PRIMARY KEY, name TEXT NOT NULL, "
+                    "legal_form TEXT NOT NULL, uid_number TEXT, address TEXT, postcode TEXT, "
+                    "town TEXT, canton TEXT, country TEXT, contact_email TEXT, contact_phone TEXT, "
+                    "adviser_name TEXT, adviser_email TEXT, role TEXT NOT NULL DEFAULT 'controller', "
+                    "gdpr_applies TEXT NOT NULL DEFAULT 'unsure', eu_representative TEXT, "
+                    "created_at TEXT NOT NULL, updated_at TEXT NOT NULL)")
+        old.commit()
+        old.close()
+        db = storage.connect(path)
+        org = storage.add_organisation(db, "T", "Org", "association", responsible_name="Anna")
+        self.assertEqual(storage.get_organisation(db, org)["responsible_name"], "Anna")
+        db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

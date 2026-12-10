@@ -99,6 +99,20 @@ class AppSmokeTest(unittest.TestCase):
         self.click(app, "Save activity")
         self.assertIn("REF-001", app.dataframe[0].value["Ref"].tolist())
 
+    def test_registre_example_and_exports(self):
+        app = self.registre()
+        app.text_input(key="new_name").input("Exemple SA")
+        app.selectbox(key="new_form").set_value("sa")
+        app.text_input(key="new_org_actor").input("Adviser Test")
+        self.click(app, "Create organisation")
+        self.assertTrue(any("entreprises" in m.value for m in app.info))  # company wording
+        app.text_input(key="reg_actor").input("Adviser Test").run()
+        self.click(app, "Add an example fiche")
+        self.assertIn("Gestion des clients (exemple)", app.dataframe[0].value["Activity"].tolist())
+        labels = [b.label for b in app.get("download_button")]
+        self.assertIn("Export Excel (CNIL layout)", labels)
+        self.assertIn("Export PDF", labels)
+
     def test_registre_shows_error_without_name(self):
         app = self.registre()
         app.text_input(key="new_name").input("Association Exemple")

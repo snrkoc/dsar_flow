@@ -59,6 +59,11 @@ SENSITIVE_CATEGORIES = {
     "social_aid": "Social assistance measures",
 }
 
+def help_text(legal_form: str) -> str:
+    """Plain-language help: the approved association text, or its company version."""
+    return HELP_FR if is_nonprofit(legal_form) else HELP_FR_COMPANY
+
+
 HELP_FR = """**Faut-il tenir un registre ?** Les associations de moins de 250 collaborateurs au 1er janvier \
 n'ont en principe pas l'obligation de tenir un registre. Comptez chaque personne qui travaille pour \
 l'association, quel que soit son temps de travail : employés à plein temps ou à temps partiel, apprentis \
@@ -72,6 +77,26 @@ registre doit couvrir au moins ces traitements-là.
 **Conseil :** même sans obligation, un registre vous aide à savoir quelles données vous avez, où elles \
 se trouvent et qui y a accès. Castrum DPO l'utilise aussi pour répondre aux demandes d'accès et rédiger \
 votre déclaration de protection des données."""
+
+HELP_FR_COMPANY = """**Faut-il tenir un registre ?** Les entreprises et autres organismes de droit privé de \
+moins de 250 collaborateurs au 1er janvier n'ont en principe pas l'obligation de tenir un registre. \
+Comptez chaque personne qui travaille pour l'entreprise, quel que soit son taux d'occupation : \
+employés à plein temps ou à temps partiel et apprentis. Les clients et les fournisseurs ne comptent pas.
+
+**Exception :** même avec moins de 250 collaborateurs, l'entreprise doit tenir un registre si elle \
+traite régulièrement des données sensibles sur beaucoup de personnes (par exemple des données de santé \
+de ses clients ou de ses patients), ou si elle fait du profilage à risque élevé. Dans ce cas, le \
+registre doit couvrir au moins ces traitements-là.
+
+**Conseil :** même sans obligation, un registre vous aide à savoir quelles données vous avez, où elles \
+se trouvent et qui y a accès. Castrum DPO l'utilise aussi pour répondre aux demandes d'accès et rédiger \
+votre déclaration de protection des données."""
+
+FICHE_HELP_FR = """**Une fiche par activité.** Une activité est un ensemble d'opérations qui servent un même but, \
+par exemple « Gestion des membres », « Paie du personnel » ou « Newsletter ». Pour chaque fiche, indiquez \
+au minimum : le but, les catégories de personnes et de données, les destinataires, la durée de \
+conservation, les mesures de sécurité et, si les données vont à l'étranger, le pays et la garantie \
+(LPD art. 12 al. 2). Mettez la fiche à jour quand l'activité change, et relisez-la au moins une fois par an."""
 
 
 @dataclass
@@ -199,11 +224,30 @@ ROLES = {"controller": "Controller (responsable du traitement)",
          "processor": "Processor (sous-traitant)", "both": "Both"}
 ACTIVITY_STATUSES = {"draft": "Draft", "active": "Active", "retired": "Retired"}
 DATA_SUBJECTS = {
-    "members": "Members", "committee": "Committee members", "volunteers": "Volunteers",
+    "members": "Members", "committee": "Committee or board members", "volunteers": "Volunteers",
     "donors": "Donors", "beneficiaries": "Beneficiaries", "staff": "Staff",
-    "applicants": "Job applicants", "subscribers": "Newsletter subscribers",
+    "applicants": "Job applicants", "customers": "Customers", "prospects": "Prospects",
+    "suppliers": "Suppliers and their contacts", "patients": "Patients",
+    "users": "Users of a website or app", "subscribers": "Newsletter subscribers",
     "minors": "Minors", "other": "Other (specify)",
 }
+# Non-profit legal forms see the association wording and examples first; companies see theirs.
+NONPROFIT_FORMS = ("association", "foundation", "cooperative")
+NONPROFIT_SUBJECTS = ("members", "committee", "volunteers", "donors", "beneficiaries", "staff",
+                      "applicants", "subscribers", "minors", "patients", "customers", "prospects",
+                      "suppliers", "users", "other")
+COMPANY_SUBJECTS = ("staff", "applicants", "customers", "prospects", "suppliers", "users",
+                    "subscribers", "patients", "minors", "committee", "members", "volunteers",
+                    "donors", "beneficiaries", "other")
+
+
+def is_nonprofit(legal_form: str) -> bool:
+    return legal_form in NONPROFIT_FORMS
+
+
+def subject_order(legal_form: str) -> list:
+    """Categories of people, the usual ones for this kind of organisation first."""
+    return list(NONPROFIT_SUBJECTS if is_nonprofit(legal_form) else COMPANY_SUBJECTS)
 DATA_CATEGORIES = {
     "identity": "Identity, contact details, images",
     "personal_life": "Personal life (family situation, habits)",
@@ -248,3 +292,75 @@ ADEQUACY_NOTES = {
     "États-Unis": "Only for organisations certified under the Swiss-US Data Privacy Framework.",
     "Canada": "Only where the federal PIPEDA or an essentially similar provincial law applies.",
 }
+
+COUNTRY_ALIASES = {
+    "switzerland": "Suisse", "schweiz": "Suisse", "svizzera": "Suisse", "ch": "Suisse",
+    "germany": "Allemagne", "deutschland": "Allemagne", "austria": "Autriche",
+    "belgium": "Belgique", "spain": "Espagne", "italy": "Italie", "netherlands": "Pays-Bas",
+    "ireland": "Irlande", "united kingdom": "Royaume-Uni", "uk": "Royaume-Uni",
+    "usa": "États-Unis", "us": "États-Unis", "united states": "États-Unis",
+    "etats-unis": "États-Unis", "norway": "Norvège", "sweden": "Suède", "denmark": "Danemark",
+    "finland": "Finlande", "poland": "Pologne", "portugal": "Portugal", "luxembourg": "Luxembourg",
+    "liechtenstein": "Liechtenstein", "israel": "Israël", "new zealand": "Nouvelle-Zélande",
+}
+
+
+def adequacy(country: str) -> tuple:
+    """(status, note) for a destination country under OPDo annex 1.
+
+    status: "switzerland" (not abroad), "adequate", "conditional" (see note) or "not_listed"
+    (a safeguard of LPD art. 16 al. 2 or a derogation of art. 17 is needed).
+    """
+    name = (country or "").strip()
+    name = COUNTRY_ALIASES.get(name.casefold(), name)
+    match = next((c for c in ADEQUATE_COUNTRIES if c.casefold() == name.casefold()), None)
+    if name.casefold() == "suisse":
+        return "switzerland", "Not a disclosure abroad."
+    if match in ADEQUACY_NOTES:
+        return "conditional", ADEQUACY_NOTES[match]
+    if match:
+        return "adequate", "Adequate protection (OPDo annex 1)."
+    return "not_listed", "Not in OPDo annex 1: a safeguard (LPD art. 16 al. 2) or a derogation " \
+                         "(art. 17) is needed."
+
+
+ADEQUACY_LABELS = {"switzerland": "Switzerland", "adequate": "Adequate",
+                   "conditional": "Adequate under conditions", "not_listed": "Not adequate"}
+
+
+def example_activity(legal_form: str) -> dict:
+    """A fictional example fiche (CNIL tab 4), to adapt and not to copy as it is."""
+    if is_nonprofit(legal_form):
+        return {
+            "name": "Gestion des membres (exemple)",
+            "purpose": "Gérer les adhésions, les cotisations et la communication avec les membres",
+            "sub_purposes": ["Encaisser les cotisations", "Convoquer l'assemblée générale",
+                             "Envoyer les informations de l'association"],
+            "data_subjects": ["members", "committee"],
+            "data_categories": [
+                {"category": "identity", "description": "Nom, prénom, adresse, e-mail, téléphone",
+                 "retention": "Durée de l'adhésion, puis 2 ans"},
+                {"category": "financial", "description": "Cotisations payées",
+                 "retention": "10 ans (pièces comptables)"}],
+            "recipients": ["internal", "processors"],
+            "recipients_note": "Comité; fournisseur du logiciel de gestion des membres (Suisse)",
+            "security": ["access_control", "backup"],
+            "security_note": "Accès limité au comité, mots de passe individuels, sauvegarde mensuelle",
+            "status": "draft",
+        }
+    return {
+        "name": "Gestion des clients (exemple)",
+        "purpose": "Gérer les commandes, la facturation et le service après-vente",
+        "sub_purposes": ["Traiter les commandes", "Facturer", "Répondre aux demandes du support"],
+        "data_subjects": ["customers"],
+        "data_categories": [
+            {"category": "identity", "description": "Nom, adresse, e-mail, téléphone",
+             "retention": "Durée de la relation commerciale, puis 2 ans"},
+            {"category": "financial", "description": "Factures et paiements",
+             "retention": "10 ans (pièces comptables)"}],
+        "recipients": ["internal", "processors"],
+        "recipients_note": "Service commercial; fiduciaire; hébergeur du logiciel de gestion",
+        "security": ["access_control", "backup", "encryption"],
+        "security_note": "Accès par rôle, chiffrement des sauvegardes",
+        "status": "draft",
+    }
