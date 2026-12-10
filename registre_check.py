@@ -1,11 +1,11 @@
-"""Castrum DPO, module Registre: is a register of processing activities required?
+"""Castrum DPO, module RoPA: is a record of processing activities required?
 
 Pure functions, no Streamlit and no database, so the legal logic can be tested on its own.
 The tool only suggests a result with its reasons; a person confirms it.
 
 Legal basis, read on Fedlex and EUR-Lex on 10 December 2026:
-- LPD (RS 235.1) art. 12 al. 1 and al. 4; OPDo (RS 235.11) art. 24
-- OPDo explanatory report, p. 29 and 49-50: head count regardless of activity rate;
+- FADP (RS 235.1) art. 12 para. 1 and para. 4; DPO (RS 235.11) art. 24
+- DPO explanatory report, p. 29 and 49-50: head count regardless of activity rate;
   "large scale" = large quantities of data or many people, isolated cases excluded;
   a body that is not exempt only registers the activities covered by art. 24 let. a or b
 - FDPIC, "Protection des données dans les associations": volunteers are counted
@@ -26,30 +26,30 @@ HEADCOUNT_TYPES = [
     ("full_time", "Full-time staff", True, "explanatory report: regardless of activity rate"),
     ("part_time", "Part-time staff (any rate, also 20 %)", True,
      "explanatory report: regardless of activity rate"),
-    ("volunteers", "Volunteers (bénévoles)", True, "FDPIC: volunteers included"),
+    ("volunteers", "Volunteers", True, "FDPIC: volunteers included"),
     ("apprentices", "Apprentices", True, "assumption"),
-    ("temporary", "Temporary staff (intérimaires)", True,
+    ("temporary", "Temporary agency staff", True,
      "assumption: depends on the working relationship"),
-    ("interns", "Interns (stagiaires)", True, "assumption: depends on the working relationship"),
+    ("interns", "Interns", True, "assumption: depends on the working relationship"),
     ("board_working", "Board members who work for the association", True,
      "assumption: depends on role and working relationship"),
     ("consultants", "Independent consultants", False, "assumption: usually not"),
 ]
 DEPENDS = {"temporary", "interns", "board_working"}
 
-# Legal forms (key -> label); federal bodies follow their own rules (LPD art. 12 al. 4).
+# Legal forms (key -> label); federal bodies follow their own rules (FADP art. 12 para. 4).
 LEGAL_FORMS = {
     "association": "Association (CC art. 60 ff.)",
     "foundation": "Foundation",
     "cooperative": "Cooperative",
-    "sarl": "Sàrl / GmbH",
-    "sa": "SA / AG",
+    "sarl": "Limited liability company (Sàrl / GmbH)",
+    "sa": "Company limited by shares (SA / AG)",
     "sole_trader": "Sole trader",
     "natural_person": "Natural person",
     "federal_body": "Federal body",
 }
 
-# The 6 sensitive data categories of LPD art. 5 let. c.
+# The 6 sensitive data categories of FADP art. 5 let. c.
 SENSITIVE_CATEGORIES = {
     "beliefs": "Religious, philosophical, political or trade union views or activities",
     "health": "Health, intimate sphere, racial or ethnic origin",
@@ -60,8 +60,45 @@ SENSITIVE_CATEGORIES = {
 }
 
 def help_text(legal_form: str) -> str:
-    """Plain-language help: the approved association text, or its company version."""
-    return HELP_FR if is_nonprofit(legal_form) else HELP_FR_COMPANY
+    """Plain-language help: the association text, or its company version (English for now)."""
+    return HELP_EN if is_nonprofit(legal_form) else HELP_EN_COMPANY
+
+
+# English versions of the help texts Koc approved in French (10 December 2026). The French
+# texts below are kept for the French version of the app.
+HELP_EN = """**Do we have to keep a record?** Associations with fewer than 250 collaborators on \
+1 January are, as a rule, not required to keep a record of processing activities. Count every \
+person who works for the association, whatever their working time: full-time or part-time \
+employees, apprentices and volunteers. Members who only pay a membership fee do not count.
+
+**Exception:** even with fewer than 250 collaborators, the association must keep a record if it \
+regularly processes sensitive data about many people (for example health or social aid data of \
+its beneficiaries), or if it carries out high-risk profiling. In that case, the record must cover \
+at least those processing activities.
+
+**Tip:** even without a duty, a record helps you know which data you hold, where it is and who \
+has access to it. Castrum DPO also uses it to answer access requests and to draft your privacy \
+notice."""
+
+HELP_EN_COMPANY = """**Do we have to keep a record?** Companies and other private-law bodies with \
+fewer than 250 collaborators on 1 January are, as a rule, not required to keep a record of \
+processing activities. Count every person who works for the company, whatever their activity \
+rate: full-time or part-time employees and apprentices. Customers and suppliers do not count.
+
+**Exception:** even with fewer than 250 collaborators, the company must keep a record if it \
+regularly processes sensitive data about many people (for example health data of its customers \
+or patients), or if it carries out high-risk profiling. In that case, the record must cover at \
+least those processing activities.
+
+**Tip:** even without a duty, a record helps you know which data you hold, where it is and who \
+has access to it. Castrum DPO also uses it to answer access requests and to draft your privacy \
+notice."""
+
+FICHE_HELP_EN = """**One entry per activity.** An activity is a set of operations that serve one \
+purpose, for example "Member management", "Staff payroll" or "Newsletter". For each entry, give \
+at least: the purpose, the categories of people and of data, the recipients, the retention \
+period, the security measures and, if data goes abroad, the country and the safeguard (FADP \
+art. 12 para. 2). Update the entry when the activity changes, and review it at least once a year."""
 
 
 HELP_FR = """**Faut-il tenir un registre ?** Les associations de moins de 250 collaborateurs au 1er janvier \
@@ -145,7 +182,7 @@ def large_scale_hint(sensitive_categories: set, regular: bool) -> str:
 
 def check_nlpd(legal_form: str, collaborators: int, sensitive_large_scale: str,
                high_risk_profiling: str) -> Result:
-    """Suggested answer under the nLPD: is a register required (LPD art. 12, OPDo art. 24)?"""
+    """Suggested answer under the FADP: is a register required (FADP art. 12, DPO art. 24)?"""
     if legal_form not in LEGAL_FORMS:
         raise ValueError(f"unknown legal form: {legal_form}")
     for answer in (sensitive_large_scale, high_risk_profiling):
@@ -153,34 +190,34 @@ def check_nlpd(legal_form: str, collaborators: int, sensitive_large_scale: str,
             raise ValueError(f"answer must be yes, no or unsure, not {answer!r}")
     if legal_form == "federal_body":
         return Result(OUT_OF_SCOPE, [("Federal bodies follow their own rules and declare their "
-                                      "register to the FDPIC.", "LPD art. 12 al. 4")])
+                                      "register to the FDPIC.", "FADP art. 12 para. 4")])
 
     small = legal_form == "natural_person" or collaborators < THRESHOLD
     if not small:
         return Result(REQUIRED, [(f"{collaborators} collaborators on 1 January: the exemption "
-                                  f"only applies below {THRESHOLD}.", "LPD art. 12 al. 1, OPDo art. 24")],
+                                  f"only applies below {THRESHOLD}.", "FADP art. 12 para. 1, DPO art. 24")],
                       scope="all")
 
     risks = []
     if sensitive_large_scale == YES:
-        risks.append(("Sensitive data are processed on a large scale.", "OPDo art. 24 let. a"))
+        risks.append(("Sensitive data are processed on a large scale.", "DPO art. 24 let. a"))
     if high_risk_profiling == YES:
-        risks.append(("The processing includes high-risk profiling.", "OPDo art. 24 let. b"))
+        risks.append(("The processing includes high-risk profiling.", "DPO art. 24 let. b"))
     if risks:
         return Result(REQUIRED, risks + [("Only the activities concerned must be in the register.",
-                                          "OPDo explanatory report, art. 24")], scope="risky_only")
+                                          "DPO explanatory report, art. 24")], scope="risky_only")
 
     if UNSURE in (sensitive_large_scale, high_risk_profiling):
         return Result(TO_REVIEW, [("At least one risk question is answered 'unsure': a person must "
                                    "decide before the organisation is treated as exempt.",
-                                   "OPDo art. 24 let. a and b")])
+                                   "DPO art. 24 let. a and b")])
 
     who = ("A natural person" if legal_form == "natural_person"
            else f"{collaborators} collaborators on 1 January (below {THRESHOLD})")
     return Result(EXEMPT, [(f"{who}, no large-scale sensitive data and no high-risk profiling.",
-                            "OPDo art. 24"),
+                            "DPO art. 24"),
                            ("Keeping a register voluntarily is still recommended.",
-                            "OPDo explanatory report, art. 24")])
+                            "DPO explanatory report, art. 24")])
 
 
 def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_only: str,
@@ -220,8 +257,8 @@ def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_on
 
 # Choice lists for the register fiche, adapted from the CNIL basic register template (tab 5) to
 # Swiss associations. Free text is always allowed next to them.
-ROLES = {"controller": "Controller (responsable du traitement)",
-         "processor": "Processor (sous-traitant)", "both": "Both"}
+ROLES = {"controller": "Controller", "processor": "Processor",
+         "both": "Both controller and processor"}
 ACTIVITY_STATUSES = {"draft": "Draft", "active": "Active", "retired": "Retired"}
 DATA_SUBJECTS = {
     "members": "Members", "committee": "Committee or board members", "volunteers": "Volunteers",
@@ -254,7 +291,7 @@ DATA_CATEGORIES = {
     "financial": "Economic and financial information (fees, donations, bank details)",
     "connection": "Connection data (IP address, logs)",
     "location": "Location data",
-    "avs": "AVS number",
+    "avs": "Social security number (AVS/AHV)",
     "other": "Other (specify)",
 }
 RECIPIENTS = {
@@ -269,17 +306,17 @@ SECURITY_MEASURES = {
     "backup": "Backups", "encryption": "Encryption", "access_control": "User access control",
     "processor_control": "Control of processors", "other": "Other measures (specify)",
 }
-# Safeguards for disclosure abroad: LPD art. 16 al. 1 and 2, art. 17 (CNIL list replaced:
+# Safeguards for disclosure abroad: FADP art. 16 para. 1 and 2, art. 17 (CNIL list replaced:
 # Privacy Shield is invalid since 2020).
 SAFEGUARDS = {
-    "adequacy": "Adequate country (OPDo annex 1)",
-    "treaty": "International treaty (art. 16 al. 2 let. a)",
-    "contract_clauses": "Contract clauses notified to the FDPIC (art. 16 al. 2 let. b)",
-    "standard_clauses": "Standard clauses approved or recognised by the FDPIC (art. 16 al. 2 let. d)",
-    "bcr": "Binding corporate rules (art. 16 al. 2 let. e)",
+    "adequacy": "Adequate country (DPO annex 1)",
+    "treaty": "International treaty (art. 16 para. 2 let. a)",
+    "contract_clauses": "Contract clauses notified to the FDPIC (art. 16 para. 2 let. b)",
+    "standard_clauses": "Standard clauses approved or recognised by the FDPIC (art. 16 para. 2 let. d)",
+    "bcr": "Binding corporate rules (art. 16 para. 2 let. e)",
     "derogation": "Derogation (art. 17), e.g. explicit consent",
 }
-# OPDo annex 1, state 1 December 2025 (read on Fedlex on 10 December 2026).
+# DPO annex 1, state 1 December 2025 (read on Fedlex on 10 December 2026).
 ADEQUATE_COUNTRIES = [
     "Allemagne", "Andorre", "Argentine", "Autriche", "Belgique", "Bulgarie", "Canada", "Chypre",
     "Croatie", "Danemark", "Espagne", "Estonie", "Finlande", "France", "Gibraltar", "Grèce",
@@ -288,6 +325,22 @@ ADEQUATE_COUNTRIES = [
     "Nouvelle-Zélande", "Pays-Bas", "Pologne", "Portugal", "Tchéquie", "Roumanie",
     "Royaume-Uni", "Slovaquie", "Slovénie", "Suède", "Uruguay", "États-Unis",
 ]
+# English names of the annex 1 countries, for display and input.
+COUNTRY_NAMES_EN = {
+    "Allemagne": "Germany", "Andorre": "Andorra", "Argentine": "Argentina", "Autriche": "Austria",
+    "Belgique": "Belgium", "Bulgarie": "Bulgaria", "Canada": "Canada", "Chypre": "Cyprus",
+    "Croatie": "Croatia", "Danemark": "Denmark", "Espagne": "Spain", "Estonie": "Estonia",
+    "Finlande": "Finland", "France": "France", "Gibraltar": "Gibraltar", "Grèce": "Greece",
+    "Guernesey": "Guernsey", "Hongrie": "Hungary", "Île de Man": "Isle of Man",
+    "Îles Féroé": "Faroe Islands", "Irlande": "Ireland", "Islande": "Iceland", "Israël": "Israel",
+    "Italie": "Italy", "Jersey": "Jersey", "Lettonie": "Latvia", "Liechtenstein": "Liechtenstein",
+    "Lituanie": "Lithuania", "Luxembourg": "Luxembourg", "Malte": "Malta", "Monaco": "Monaco",
+    "Norvège": "Norway", "Nouvelle-Zélande": "New Zealand", "Pays-Bas": "Netherlands",
+    "Pologne": "Poland", "Portugal": "Portugal", "Tchéquie": "Czechia", "Roumanie": "Romania",
+    "Royaume-Uni": "United Kingdom", "Slovaquie": "Slovakia", "Slovénie": "Slovenia",
+    "Suède": "Sweden", "Uruguay": "Uruguay", "États-Unis": "United States",
+}
+ADEQUATE_COUNTRIES_EN = sorted(COUNTRY_NAMES_EN[name] for name in ADEQUATE_COUNTRIES)
 ADEQUACY_NOTES = {
     "États-Unis": "Only for organisations certified under the Swiss-US Data Privacy Framework.",
     "Canada": "Only where the federal PIPEDA or an essentially similar provincial law applies.",
@@ -305,11 +358,15 @@ COUNTRY_ALIASES = {
 }
 
 
+COUNTRY_ALIASES.update({english.casefold(): french for french, english in COUNTRY_NAMES_EN.items()})
+COUNTRY_ALIASES.update({"czech republic": "Tchéquie", "great britain": "Royaume-Uni"})
+
+
 def adequacy(country: str) -> tuple:
-    """(status, note) for a destination country under OPDo annex 1.
+    """(status, note) for a destination country under DPO annex 1.
 
     status: "switzerland" (not abroad), "adequate", "conditional" (see note) or "not_listed"
-    (a safeguard of LPD art. 16 al. 2 or a derogation of art. 17 is needed).
+    (a safeguard of FADP art. 16 para. 2 or a derogation of art. 17 is needed).
     """
     name = (country or "").strip()
     name = COUNTRY_ALIASES.get(name.casefold(), name)
@@ -319,8 +376,8 @@ def adequacy(country: str) -> tuple:
     if match in ADEQUACY_NOTES:
         return "conditional", ADEQUACY_NOTES[match]
     if match:
-        return "adequate", "Adequate protection (OPDo annex 1)."
-    return "not_listed", "Not in OPDo annex 1: a safeguard (LPD art. 16 al. 2) or a derogation " \
+        return "adequate", "Adequate protection (DPO annex 1)."
+    return "not_listed", "Not in DPO annex 1: a safeguard (FADP art. 16 para. 2) or a derogation " \
                          "(art. 17) is needed."
 
 
@@ -329,40 +386,40 @@ ADEQUACY_LABELS = {"switzerland": "Switzerland", "adequate": "Adequate",
 
 
 def example_activity(legal_form: str) -> dict:
-    """A fictional example fiche (CNIL tab 4), to adapt and not to copy as it is."""
+    """A fictional example entry (CNIL tab 4), to adapt and not to copy as it is."""
     if is_nonprofit(legal_form):
         return {
-            "name": "Gestion des membres (exemple)",
-            "purpose": "Gérer les adhésions, les cotisations et la communication avec les membres",
-            "sub_purposes": ["Encaisser les cotisations", "Convoquer l'assemblée générale",
-                             "Envoyer les informations de l'association"],
+            "name": "Member management (example)",
+            "purpose": "Manage memberships, fees and communication with members",
+            "sub_purposes": ["Collect membership fees", "Convene the general assembly",
+                             "Send news about the association"],
             "data_subjects": ["members", "committee"],
             "data_categories": [
-                {"category": "identity", "description": "Nom, prénom, adresse, e-mail, téléphone",
-                 "retention": "Durée de l'adhésion, puis 2 ans"},
-                {"category": "financial", "description": "Cotisations payées",
-                 "retention": "10 ans (pièces comptables)"}],
+                {"category": "identity", "description": "Name, first name, address, e-mail, phone",
+                 "retention": "Duration of membership, then 2 years"},
+                {"category": "financial", "description": "Fees paid",
+                 "retention": "10 years (accounting records)"}],
             "recipients": [
-                {"type": "internal", "detail": "Comité"},
-                {"type": "processors", "detail": "Fournisseur du logiciel de gestion des membres (Suisse)"}],
+                {"type": "internal", "detail": "Committee"},
+                {"type": "processors", "detail": "Provider of the membership software (Switzerland)"}],
             "security": ["access_control", "backup"],
-            "security_note": "Accès limité au comité, mots de passe individuels, sauvegarde mensuelle",
+            "security_note": "Access limited to the committee, personal passwords, monthly backup",
             "status": "draft",
         }
     return {
-        "name": "Gestion des clients (exemple)",
-        "purpose": "Gérer les commandes, la facturation et le service après-vente",
-        "sub_purposes": ["Traiter les commandes", "Facturer", "Répondre aux demandes du support"],
+        "name": "Customer management (example)",
+        "purpose": "Manage orders, invoicing and after-sales service",
+        "sub_purposes": ["Process orders", "Invoice", "Answer support requests"],
         "data_subjects": ["customers"],
         "data_categories": [
-            {"category": "identity", "description": "Nom, adresse, e-mail, téléphone",
-             "retention": "Durée de la relation commerciale, puis 2 ans"},
-            {"category": "financial", "description": "Factures et paiements",
-             "retention": "10 ans (pièces comptables)"}],
+            {"category": "identity", "description": "Name, address, e-mail, phone",
+             "retention": "Duration of the business relationship, then 2 years"},
+            {"category": "financial", "description": "Invoices and payments",
+             "retention": "10 years (accounting records)"}],
         "recipients": [
-            {"type": "internal", "detail": "Service commercial"},
-            {"type": "processors", "detail": "Fiduciaire; hébergeur du logiciel de gestion"}],
+            {"type": "internal", "detail": "Sales team"},
+            {"type": "processors", "detail": "Fiduciary; host of the management software"}],
         "security": ["access_control", "backup", "encryption"],
-        "security_note": "Accès par rôle, chiffrement des sauvegardes",
+        "security_note": "Role-based access, encrypted backups",
         "status": "draft",
     }

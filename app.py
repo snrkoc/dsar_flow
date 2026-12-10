@@ -13,7 +13,7 @@ st.markdown("""<style>
 .block-container {padding-top: 4.5rem; max-width: 1400px;}  /* room for the top menu */
 .topbar {display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#1e3a8a,#1d4ed8); color:#fff;
          border:0; border-radius:10px; padding:.7rem 1.2rem; margin-bottom:1rem;}
-.st-key-soon_box, .st-key-reg_box, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+.st-key-soon_box, .st-key-reg_box, .st-key-reg_entry, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
 .casebar {background:#e0e7ff; color:#1e3a8a; font-weight:600; font-size:1.05rem;
           padding:.6rem 1rem; margin:0 -1rem .9rem; border-bottom:1px solid #c7d2fe;}
 .st-key-tile_all button, .st-key-tile_overdue button, .st-key-tile_soon button {
@@ -40,8 +40,8 @@ st.markdown('<div class="topbar"><b>Castrum DPO</b><span>Entreprise Fictive SA Â
 navigation = st.navigation([
     st.Page("modules/acces.py", title="AccÃ¨s", icon=":material/inbox:", url_path="acces",
             default=True),
-    st.Page("modules/registre.py", title="Registre", icon=":material/list_alt:",
-            url_path="registre"),
+    st.Page("modules/ropa.py", title="RoPA", icon=":material/list_alt:",
+            url_path="ropa"),
     st.Page("modules/policy.py", title="Policy", icon=":material/policy:", url_path="policy"),
     st.Page("modules/data_maps.py", title="Data maps", icon=":material/account_tree:",
             url_path="data-maps"),

@@ -540,9 +540,11 @@ def add_organisation(conn, actor: str, name: str, legal_form: str, **fields) -> 
 def update_organisation(conn, org_id: str, actor: str, **fields) -> None:
     actor = _require_actor(actor)
     clean = _check_org_fields(fields)
+    current = dict(get_organisation(conn, org_id))  # raises if unknown
+    clean = {k: v for k, v in clean.items()
+             if (v or None) != (current.get(k) or None)}  # write and log real changes only
     if not clean:
         return
-    get_organisation(conn, org_id)  # raises if unknown
     with conn:
         conn.execute(f"UPDATE organisations SET {', '.join(f'{k} = ?' for k in clean)}, "
                      "updated_at = ? WHERE id = ?", (*clean.values(), _now(), org_id))
@@ -632,7 +634,7 @@ def _check_activity_fields(fields: dict) -> dict:
     if "name" in clean and not clean["name"]:
         raise ValueError("Activity name is empty")
     if "purpose" in clean and not clean["purpose"]:
-        raise ValueError("Purpose is required (LPD art. 12 al. 2 let. b)")
+        raise ValueError("Purpose is required (FADP art. 12 para. 2 let. b)")
     if "role" in clean and clean["role"] not in ("controller", "processor"):
         raise ValueError("Role must be controller or processor")
     if "status" in clean and clean["status"] not in rc.ACTIVITY_STATUSES:
@@ -650,9 +652,9 @@ def _check_activity_fields(fields: dict) -> dict:
             raise ValueError("Unknown data category")
     for item in clean.get("transfers", []):
         if not (item.get("country") or "").strip():
-            raise ValueError("Each transfer needs a country (LPD art. 12 al. 2 let. g)")
+            raise ValueError("Each transfer needs a country (FADP art. 12 para. 2 let. g)")
         if item.get("safeguard") not in rc.SAFEGUARDS:
-            raise ValueError("Each transfer needs a safeguard (LPD art. 16 and 17)")
+            raise ValueError("Each transfer needs a safeguard (FADP art. 16 and 17)")
     return clean
 
 
@@ -661,7 +663,7 @@ def add_activity(conn, org_id: str, actor: str, name: str, purpose: str, **field
     get_organisation(conn, org_id)
     clean = _check_activity_fields({"name": name, "purpose": purpose, **fields})
     if clean.get("role") == "processor" and not clean.get("controller_name"):
-        raise ValueError("A processor entry names the controller (LPD art. 12 al. 3)")
+        raise ValueError("A processor entry names the controller (FADP art. 12 para. 3)")
     count = conn.execute("SELECT COUNT(*) FROM processing_activities WHERE org_id = ?",
                          (org_id,)).fetchone()[0]
     ref, now = f"REF-{count + 1:03d}", _now()
@@ -688,7 +690,7 @@ def update_activity(conn, org_id: str, activity_id: int, actor: str, **fields) -
     role = clean.get("role", current["role"])
     controller = clean.get("controller_name", current["controller_name"])
     if role == "processor" and not controller:
-        raise ValueError("A processor entry names the controller (LPD art. 12 al. 3)")
+        raise ValueError("A processor entry names the controller (FADP art. 12 para. 3)")
     values = {k: json.dumps(v, ensure_ascii=False) if k in ACTIVITY_LIST_FIELDS else v
               for k, v in clean.items()}
     with conn:

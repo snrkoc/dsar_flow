@@ -1,4 +1,4 @@
-"""Streamlit app tests: every page of the top menu loads, and the Registre flow works.
+"""Streamlit app tests: every page of the top menu loads, and the RoPA flow works.
 
 Runs in a temporary working folder, so the test uses a fresh dsar.db and never the demo one.
 """
@@ -63,7 +63,7 @@ class AppSmokeTest(unittest.TestCase):
 
     def registre(self):
         app = AppTest.from_file(APP, default_timeout=30)
-        app.switch_page("modules/registre.py")
+        app.switch_page("modules/ropa.py")
         return app.run()
 
     def click(self, app, label):
@@ -73,7 +73,7 @@ class AppSmokeTest(unittest.TestCase):
     def test_registre_creates_organisation_then_checks_and_records(self):
         app = self.registre()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        self.assertIn("Registre des activités de traitement", self.casebars(app))
+        self.assertIn("Record of Processing Activities (RoPA)", self.casebars(app))
         app.text_input(key="new_name").input("Association Exemple")
         app.text_input(key="new_org_actor").input("Adviser Test")
         self.click(app, "Create organisation")
@@ -86,9 +86,11 @@ class AppSmokeTest(unittest.TestCase):
         app.number_input(key="reg_count_volunteers").set_value(180).run()
         self.assertTrue(any("**182**" in m.value for m in app.markdown))
         app.radio(key="reg_sensitive").set_value("yes").run()
-        self.assertEqual(next(s for s in app.selectbox if s.label == "Your decision (nLPD)").value, "required")
+        self.assertEqual(next(s for s in app.selectbox if s.label == "Your decision (FADP)").value, "required")
         self.click(app, "Confirm and save")
-        self.assertTrue(any("Last confirmed check" in m.value for m in app.markdown))
+        self.assertTrue(any("Check saved: record required (" in m.value for m in app.success))
+        self.assertTrue(any("Last confirmed check" in c.value for c in app.caption))
+        self.assertEqual(app.metric[0].value, "Record required")
 
         # Step 2: a first processing activity gets REF-001
         app.text_input(key="reg_actor").input("Adviser Test").run()
@@ -98,6 +100,15 @@ class AppSmokeTest(unittest.TestCase):
             "Manage memberships and fees")
         self.click(app, "Save activity")
         self.assertIn("REF-001", app.dataframe[0].value["Ref"].tolist())
+        self.assertTrue(any("Activity saved as REF-001" in m.value for m in app.success))
+        self.click(app, "Save activity")  # saved again without changes
+        self.assertTrue(any("Nothing changed" in m.value for m in app.success))
+
+    def test_registre_save_without_name_says_not_saved(self):
+        app = self.start_org()
+        app.text_input(key="reg_actor").input("").run()
+        self.click(app, "Confirm and save")
+        self.assertTrue(any("Not saved: Enter your name first" in e.value for e in app.error))
 
     def test_registre_example_and_exports(self):
         app = self.registre()
@@ -105,10 +116,11 @@ class AppSmokeTest(unittest.TestCase):
         app.selectbox(key="new_form").set_value("sa")
         app.text_input(key="new_org_actor").input("Adviser Test")
         self.click(app, "Create organisation")
-        self.assertTrue(any("entreprises" in m.value for m in app.info))  # company wording
+        self.assertTrue(any("Companies and other private-law bodies" in m.value
+                            for m in app.markdown))  # company wording
         app.text_input(key="reg_actor").input("Adviser Test").run()
-        self.click(app, "Add an example fiche")
-        self.assertIn("Gestion des clients (exemple)", app.dataframe[0].value["Activity"].tolist())
+        self.click(app, "Add an example")
+        self.assertIn("Customer management (example)", app.dataframe[0].value["Activity"].tolist())
         labels = [b.label for b in app.get("download_button")]
         self.assertIn("Export Excel", labels)
         self.assertIn("Export PDF", labels)
@@ -136,12 +148,12 @@ class AppSmokeTest(unittest.TestCase):
             self.click(app, "Suggest activities")
             self.assertTrue(any("keyword rules only" in w.value for w in app.warning))
             ticked = [c.label for c in app.checkbox if c.key.startswith("reg_draft_") and c.value]
-            self.assertEqual(sorted(ticked), ["Envoi de la newsletter", "Gestion des bénévoles",
-                                              "Gestion des donateurs", "Suivi des bénéficiaires"])
-            self.click(app, "Add selected as draft fiches")
+            self.assertEqual(sorted(ticked), ["Beneficiary support", "Donor management",
+                                              "Newsletter", "Volunteer management"])
+            self.click(app, "Add selected as draft entries")
             self.assertEqual(app.dataframe[0].value["Ref"].tolist(),
                              ["REF-001", "REF-002", "REF-003", "REF-004"])
-            box = next(c for c in app.checkbox if c.label == "Gestion des bénévoles")
+            box = next(c for c in app.checkbox if c.label == "Volunteer management")
             self.assertTrue(box.disabled)  # already in the register
         finally:
             registre_ai.suggest_activities = original
@@ -155,7 +167,7 @@ class AppSmokeTest(unittest.TestCase):
             app.text_area(key="reg_draft_text").input("Une petite entreprise.")
             self.click(app, "Suggest activities")
             ticked = [c.label for c in app.checkbox if c.key.startswith("reg_draft_") and c.value]
-            self.assertEqual(sorted(ticked), ["Comptabilité", "Gestion du personnel"])
+            self.assertEqual(sorted(ticked), ["Accounting", "Staff management"])
             self.assertTrue(any("Suggested by AI" in c.value for c in app.caption))
         finally:
             registre_ai.suggest_activities = original
@@ -173,7 +185,7 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual(app.dataframe[0].value["Sensitive"].tolist(), ["yes"])
         hint = next(m for m in app.multiselect if m.key.startswith("reg_hint_cat"))
         self.assertEqual(hint.value, ["health"])
-        self.assertTrue(any("Fiches with sensitive data" in m.value for m in app.markdown))
+        self.assertTrue(any("Entries with sensitive data" in m.value for m in app.markdown))
 
     def test_registre_shows_error_without_name(self):
         app = self.registre()

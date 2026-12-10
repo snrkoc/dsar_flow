@@ -38,8 +38,8 @@ class ExportTest(unittest.TestCase):
         for name in workbook.namelist():
             minidom.parseString(workbook.read(name))  # every part is well-formed XML
         names = workbook.read("xl/workbook.xml").decode()
-        self.assertIn('name="Registre"', names)
-        self.assertIn('name="REF-001 Gestion des membres (ex"', names)  # 31-character limit
+        self.assertIn('name="RoPA"', names)
+        self.assertIn('name="REF-001 Member management (exam"', names)  # 31-character limit
         first = workbook.read("xl/worksheets/sheet1.xml").decode()
         for text in ("Association Exemple", "Anna Présidente", "Conseil Exemple Sàrl",
                      "exempt (30 collaborators)", "REF-001"):
@@ -58,7 +58,7 @@ class ExportTest(unittest.TestCase):
 
     def test_pdf_contains_the_register(self):
         text = pypdf.PdfReader(io.BytesIO(rx.to_pdf(*self.data()))).pages[0].extract_text()
-        for expected in ("Registre des activités de traitement", "Association Exemple",
+        for expected in ("Record of processing activities (RoPA)", "Association Exemple",
                          "REF-001", "Purpose (let. b)", "Not adequate"):
             self.assertIn(expected, text)
 
@@ -78,9 +78,11 @@ class AdequacyAndExamplesTest(unittest.TestCase):
         self.assertEqual(rc.adequacy("")[0], "not_listed")
 
     def test_company_and_association_texts(self):
-        self.assertIn("associations", rc.help_text("association"))
-        self.assertIn("entreprises", rc.help_text("sarl"))
-        self.assertNotIn("bénévoles", rc.help_text("sa"))
+        self.assertIn("Associations with fewer than 250", rc.help_text("association"))
+        self.assertIn("Companies and other private-law bodies", rc.help_text("sarl"))
+        self.assertNotIn("volunteers", rc.help_text("sa"))
+        self.assertIn("associations", rc.HELP_FR)  # French kept for the French version
+        self.assertIn("entreprises", rc.HELP_FR_COMPANY)
         self.assertEqual(rc.subject_order("sa")[0], "staff")
         self.assertEqual(rc.subject_order("association")[0], "members")
         self.assertEqual(sorted(rc.subject_order("sa")), sorted(rc.DATA_SUBJECTS))

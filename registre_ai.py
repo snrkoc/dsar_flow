@@ -1,10 +1,10 @@
-"""AI help for the Registre, with a local model. Rules decide, the AI drafts, a person confirms.
+"""AI help for the RoPA (record of processing activities), with a local model. Rules decide, the AI drafts, a person confirms.
 
 - suggest_activities: picks catalogue keys from a short description of the organisation. It
   can only answer with keys of registre_catalogue; it never writes fiche text.
 - keyword_activities: fixed keyword rules on the same description, so that suggestions do not
   depend on the model alone and still work without it.
-- flag_sensitive: fixed keyword rules that point at sensitive data (LPD art. 5 let. c) in the
+- flag_sensitive: fixed keyword rules that point at sensitive data (FADP art. 5 let. c) in the
   free text of a fiche. Tested with llama3.2:3b, the model was not reliable enough for this
   (it flagged ordinary contact data, or missed medical certificates), so rules do it.
 Everything here is a suggestion. The page shows it and a person decides.

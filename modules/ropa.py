@@ -1,0 +1,687 @@
+"""Castrum DPO, module RoPA: record of processing activities (FADP art. 12, DPO art. 24).
+
+Step 1 answers "do we have to keep a record?"; step 2 records one entry per processing
+activity, following the CNIL basic register template adapted to Swiss law.
+The tool suggests; a person confirms. Learning prototype, synthetic data only.
+All text is in English for now; a French version of the whole app comes later.
+"""
+import re
+from datetime import date
+
+import pandas as pd
+import streamlit as st
+
+import localities
+import registre_ai
+import registre_catalogue as catalogue
+import registre_check as rc
+import registre_export
+import storage
+
+db = storage.connect()
+
+STATUS_TEXT = {
+    rc.REQUIRED: ":red-badge[Record required]",
+    rc.EXEMPT: ":green-badge[Exempt]",
+    rc.TO_REVIEW: ":orange-badge[To review]",
+    rc.OUT_OF_SCOPE: ":gray-badge[Out of scope]",
+    rc.NOT_APPLICABLE: ":gray-badge[Not applicable]",
+}
+DECISION_LABELS = {rc.REQUIRED: "Record required", rc.EXEMPT: "Exempt",
+                   rc.TO_REVIEW: "To review", rc.OUT_OF_SCOPE: "Out of scope"}
+ACTIVITY_BADGES = {"draft": ":gray-badge[Draft]", "active": ":green-badge[Active]",
+                   "retired": ":orange-badge[Retired]"}
+ANSWERS = {rc.NO: "No", rc.YES: "Yes", rc.UNSURE: "Not sure"}
+HINT_TEXT = {
+    "no": "No sensitive data selected: no large-scale sensitive processing.",
+    "unlikely": "Sensitive data only in isolated cases: usually not large scale.",
+    "possible": "Sensitive data processed regularly: look at the number of people and the volume.",
+    "likely": "Health or social aid data processed regularly: probably large scale "
+              "(the FDPIC names health and social action associations).",
+}
+EMPTY_ACTIVITY = {"name": "", "purpose": "", "sub_purposes": [], "role": "controller",
+                  "controller_name": "", "data_subjects": [], "data_subjects_note": "",
+                  "data_categories": [], "sensitive": [], "recipients": [], "recipients_note": "",
+                  "security": [], "security_note": "", "transfers": [], "joint_controllers": [],
+                  "status": "draft", "owner": ""}
+
+
+def plain(text) -> str:
+    """User text shown inside markdown: escape markdown characters so it stays plain text."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|<>:~$])", r"\\\1", str(text))
+
+
+def cell(value) -> str:
+    """Text of a data_editor cell; an empty cell comes back as None or NaN."""
+    return "" if value is None or pd.isna(value) else str(value).strip()
+
+
+def labels(options: dict, keys) -> list:
+    return [options[key] for key in keys if key in options]
+
+
+def keys_of(options: dict, chosen_labels) -> list:
+    reverse = {label: key for key, label in options.items()}
+    return [reverse[label] for label in chosen_labels]
+
+
+def show_reasons(reasons) -> None:
+    for sentence, reference in reasons:
+        st.markdown(f"- {sentence} :gray[({reference})]")
+
+
+# --- Feedback after a save --------------------------------------------------------------------
+# A save ends with st.rerun(), which would wipe a message shown before it. The message is kept in
+# the session, then shown once as a toast and once next to the button that saved.
+
+def flash(area: str, text: str) -> None:
+    st.session_state["ropa_flash"] = {"area": area, "text": text}
+
+
+FLASH = st.session_state.pop("ropa_flash", None)
+if FLASH:
+    st.toast(FLASH["text"], icon=":material/check_circle:")
+
+
+def show_flash(area: str) -> None:
+    if FLASH and FLASH["area"] == area:
+        st.success(FLASH["text"], icon=":material/check_circle:")
+
+
+def section(title: str, note: str = "") -> None:
+    st.markdown(f"**{title}**" + (f" :gray[{note}]" if note else ""))
+
+
+def organisation_form(key: str, org=None) -> dict:
+    """Organisation fields; returns the values entered."""
+    org = dict(org) if org else {}
+    left, right = st.columns(2)
+    forms = list(rc.LEGAL_FORMS)
+    values = {
+        "name": left.text_input("Name", org.get("name", ""), key=f"{key}_name"),
+        "legal_form": right.selectbox("Legal form", forms, key=f"{key}_form",
+                                      index=forms.index(org.get("legal_form", "association")),
+                                      format_func=rc.LEGAL_FORMS.get),
+        "address": left.text_input("Address", org.get("address") or "", key=f"{key}_address"),
+    }
+    places = localities.load()
+    if places:  # official directory available: pick from it, typing filters the list
+        current = localities.find(org.get("postcode") or "", org.get("town") or "")
+        place = right.selectbox("Postcode and town", places, format_func=localities.label,
+                                index=places.index(current) if current else None,
+                                placeholder="Type a postcode or a town", key=f"{key}_place",
+                                help=f"Official list of Swiss localities ({localities.SOURCE}).")
+        values.update(dict(zip(("postcode", "town", "canton"), place or ("", "", ""))))
+    else:  # no directory file: free text, checked on save
+        values["postcode"] = right.text_input("Postcode", org.get("postcode") or "",
+                                              key=f"{key}_postcode", max_chars=4)
+        values["town"] = left.text_input("Town", org.get("town") or "", key=f"{key}_town")
+        cantons = ["", *localities.CANTONS]
+        values["canton"] = right.selectbox("Canton", cantons, key=f"{key}_canton",
+                                           index=cantons.index(org.get("canton") or ""))
+    values.update({
+        "contact_email": left.text_input("Contact e-mail", org.get("contact_email") or "",
+                                         key=f"{key}_email"),
+        "contact_phone": right.text_input("Contact phone", org.get("contact_phone") or "",
+                                          key=f"{key}_phone"),
+        "responsible_name": left.text_input(
+            "Responsible person (e.g. president, director)", org.get("responsible_name") or "",
+            key=f"{key}_responsible"),
+        "uid_number": right.text_input("UID number (CHE-…)", org.get("uid_number") or "",
+                                       key=f"{key}_uid"),
+        "adviser_name": left.text_input("Data protection adviser (optional, FADP art. 10)",
+                                        org.get("adviser_name") or "", key=f"{key}_adviser"),
+        "adviser_company": right.text_input("Adviser's company (if external)",
+                                            org.get("adviser_company") or "",
+                                            key=f"{key}_adviser_company"),
+        "adviser_email": left.text_input("Adviser's e-mail", org.get("adviser_email") or "",
+                                         key=f"{key}_adviser_email"),
+        "eu_representative": right.text_input(
+            "EU representative (only if the GDPR applies and there is no EU office)",
+            org.get("eu_representative") or "", key=f"{key}_eu_rep"),
+    })
+    roles, answers = list(rc.ROLES), list(ANSWERS)
+    values["role"] = left.selectbox("Role", roles, format_func=rc.ROLES.get, key=f"{key}_role",
+                                    index=roles.index(org.get("role", "controller")))
+    values["gdpr_applies"] = right.selectbox(
+        "Does the GDPR apply?", answers, format_func=ANSWERS.get, key=f"{key}_gdpr",
+        index=answers.index(org.get("gdpr_applies", rc.UNSURE)),
+        help="Usually yes if the organisation is established in the EU, offers its services to "
+             "people in the EU or monitors their behaviour (GDPR art. 3). A person decides.")
+    return values
+
+
+def draft_register(org, activities, actor) -> None:
+    """Suggest catalogue activities from a description; a person ticks and confirms."""
+    st.caption("Describe the organisation in a few sentences. The local AI and fixed keyword "
+               "rules suggest typical activities from the Castrum DPO catalogue; you tick the ones "
+               "that apply. Ticked activities become draft entries with prefilled fields to adapt. "
+               "The AI only chooses from the catalogue, and your text stays on this computer.")
+    description = st.text_area(
+        "What does your organisation do?", key="reg_draft_text",
+        max_chars=registre_ai.MAX_DESCRIPTION,
+        placeholder="e.g. Association in Lausanne giving social aid to migrants, with 40 "
+                    "volunteers. We receive donations and send a newsletter.")
+    if st.button("Suggest activities", key="reg_draft_suggest", icon=":material/auto_awesome:"):
+        if not description.strip():
+            st.error("Describe the organisation first.")
+        else:
+            rules = registre_ai.keyword_activities(description, org["legal_form"])
+            with st.spinner("Asking the local model…"):
+                try:
+                    ai_keys = registre_ai.suggest_activities(description, org["legal_form"])
+                    note = ""
+                except registre_ai.AIUnavailable as error:
+                    ai_keys, note = [], f"{error}. These suggestions come from keyword rules only."
+            previous = st.session_state.get("reg_draft", {})
+            st.session_state["reg_draft"] = {"org": org["id"], "ai": ai_keys, "rules": rules,
+                                             "note": note, "round": previous.get("round", 0) + 1}
+    draft = st.session_state.get("reg_draft")
+    if draft and draft["org"] != org["id"]:
+        draft = None
+    if draft and draft["note"]:
+        st.warning(draft["note"])
+    existing = {a["name"].casefold() for a in activities}
+    round_ = draft["round"] if draft else 0
+    selected = []
+    columns = st.columns(2)
+    for position, key in enumerate(catalogue.entries_for(org["legal_form"])):
+        entry = catalogue.CATALOGUE[key]
+        sources = [label for label, keys in (("AI", draft["ai"] if draft else []),
+                                             ("keywords", draft["rules"] if draft else []))
+                   if key in keys]
+        present = entry["name"].casefold() in existing
+        column = columns[position % 2]
+        if column.checkbox(entry["name"], value=bool(sources) and not present, disabled=present,
+                           key=f"reg_draft_{key}_{round_}", help=entry["purpose"]):
+            selected.append(key)
+        notes = []
+        if present:
+            notes.append("already in the record")
+        elif sources:
+            notes.append("suggested by " + " and ".join(sources))
+        if entry.get("check_sensitive"):
+            notes.append("check for sensitive data")
+        if notes:
+            text = ", ".join(notes)
+            column.caption(text[0].upper() + text[1:])
+    if st.button("Add selected as draft entries", type="primary", key="reg_draft_add",
+                 disabled=not selected):
+        try:
+            for key in selected:
+                fiche = catalogue.draft_fiche(key)
+                storage.add_activity(db, org["id"], actor, fiche.pop("name"), fiche.pop("purpose"),
+                                     **fiche)
+            st.session_state.pop("reg_draft", None)
+            flash("activities", f"{len(selected)} draft entr{'y' if len(selected) == 1 else 'ies'} "
+                                "added. Open each one to adapt it.")
+            st.rerun()
+        except ValueError as error:
+            st.error(str(error))
+
+
+def sensitive_flags(activity, actor) -> None:
+    """Warn when the entry's text points at sensitive data that is neither ticked nor dismissed."""
+    flags = registre_ai.open_flags(activity)
+    if not flags:
+        return
+    lines = [f"- **{rc.SENSITIVE_CATEGORIES[key]}**: found "
+             + ", ".join(f"“{plain(term)}”" for term in terms) for key, terms in flags.items()]
+    st.warning("This entry probably contains sensitive data (FADP art. 5 let. c). You decide; "
+               "the choice is recorded in the journal.\n\n" + "\n".join(lines),
+               icon=":material/warning:")
+    mark, dismiss, _ = st.columns([1, 1, 3])
+    if mark.button("Mark as sensitive", key=f"reg_flag_mark_{activity['id']}"):
+        change = {"sensitive": [k for k in rc.SENSITIVE_CATEGORIES
+                                if k in activity["sensitive"] or k in flags]}
+        message = "Marked as sensitive data."
+    elif dismiss.button("Not sensitive", key=f"reg_flag_dismiss_{activity['id']}"):
+        change = {"sensitive_dismissed": [k for k in rc.SENSITIVE_CATEGORIES
+                                          if k in activity["sensitive_dismissed"] or k in flags]}
+        message = "Recorded as not sensitive."
+    else:
+        return
+    try:
+        storage.update_activity(db, activity["org_id"], activity["id"], actor, **change)
+        flash("activity", message)
+        st.rerun()
+    except ValueError as error:
+        st.error(str(error))
+
+
+def summary(org_id: str, activities: list) -> None:
+    """Key figures at the top of the page."""
+    last = storage.latest_register_check(db, org_id)
+    duty = DECISION_LABELS.get(last["decision"], last["decision"]) if last else "Not checked"
+    cards = st.columns(5)
+    cards[0].metric("Record duty", duty,
+                    help=f"Last confirmed check: {last['confirmed_at'][:10]}" if last else
+                    "Answer the questions in the Obligation check tab.")
+    cards[1].metric("Activities", len(activities))
+    cards[2].metric("Active", sum(a["status"] == "active" for a in activities))
+    cards[3].metric("With sensitive data", sum(bool(a["sensitive"]) for a in activities))
+    cards[4].metric("Disclosed abroad", sum(bool(a["transfers"]) for a in activities))
+
+
+with st.container(border=True, key="reg_box"):
+    st.markdown('<div class="casebar">Record of Processing Activities (RoPA)</div>',
+                unsafe_allow_html=True)
+    organisations = storage.list_organisations(db)
+
+    if not organisations:
+        st.markdown("#### Start with your organisation")
+        st.caption("Its details appear in the record as the controller "
+                   "(FADP art. 12 para. 2 let. a).")
+        with st.form("new_org"):
+            values = organisation_form("new")
+            creator = st.text_input("Your name", key="new_org_actor")
+            if st.form_submit_button("Create organisation", type="primary"):
+                try:
+                    name, form = values.pop("name"), values.pop("legal_form")
+                    storage.add_organisation(db, creator, name, form, **values)
+                    st.session_state["reg_actor"] = creator.strip()  # no need to type it again
+                    flash("top", f"Organisation “{name}” created.")
+                    st.rerun()
+                except ValueError as error:
+                    st.error(f"Not saved: {error}", icon=":material/error:")
+        st.stop()
+
+    by_id = {org["id"]: org for org in organisations}
+    if "reg_org_next" in st.session_state:  # select a newly created organisation
+        st.session_state["reg_org"] = st.session_state.pop("reg_org_next")
+    top_left, top_right = st.columns([3, 2])
+    org_id = top_left.selectbox("Organisation", list(by_id),
+                                format_func=lambda key: by_id[key]["name"], key="reg_org")
+    actor = top_right.text_input("Your name", key="reg_actor", placeholder="Needed to save",
+                                 help="Recorded in the journal with every change.")
+    org = storage.get_organisation(db, org_id)
+    activities = storage.list_activities(db, org_id)
+    summary(org_id, activities)
+    show_flash("top")
+
+    tab_check, tab_activities, tab_org, tab_log = st.tabs(
+        [":material/fact_check: Obligation check", ":material/list_alt: Activities",
+         ":material/apartment: Organisation", ":material/history: Journal"])
+
+    # --- Step 1: is a record required? ---------------------------------------------------------
+    with tab_check:
+        last = storage.latest_register_check(db, org_id)
+        with st.expander("When is a record required?", expanded=last is None,
+                         icon=":material/help:"):
+            st.markdown(rc.help_text(org["legal_form"]))
+        questions, result = st.columns([3, 2], gap="large")
+
+        with questions:
+            with st.container(border=True):
+                section("1. Collaborators on 1 January", "(DPO art. 24)")
+                year = st.number_input("Reference year", 2023, 2100, date.today().year,
+                                       key="reg_year")
+                counts = {}
+                columns = st.columns(4)
+                previous = last["headcount"] if last else {}
+                for position, (key, label, counted, basis) in enumerate(rc.HEADCOUNT_TYPES):
+                    counts[key] = columns[position % 4].number_input(
+                        label, 0, 100000, int(previous.get(key, 0)), key=f"reg_count_{key}",
+                        help=("Counted. " if counted else "Not counted. ") + f"Basis: {basis}.")
+                depends = [key for key, *_ in rc.HEADCOUNT_TYPES if key in rc.DEPENDS]
+                type_labels = {key: label for key, label, *_ in rc.HEADCOUNT_TYPES}
+                excluded = st.multiselect(
+                    "Leave out (only if their working relationship does not make them "
+                    "collaborators)", depends, format_func=type_labels.get, key="reg_excluded")
+                total = rc.total_collaborators(counts, set(excluded))
+                st.markdown(f"Total counted: **{total}** collaborators "
+                            f"(threshold {rc.THRESHOLD}; members who only pay a fee are not "
+                            "counted).")
+
+            with st.container(border=True):
+                section("2. Sensitive data on a large scale?", "(DPO art. 24 let. a)")
+                ticked = {key for a in activities for key in a["sensitive"]}
+                short = {key: label.split(",")[0] for key, label in rc.SENSITIVE_CATEGORIES.items()}
+                marked = [f"{a['ref']} ({', '.join(short[k] for k in a['sensitive'])})"
+                          for a in activities if a["sensitive"]]
+                unchecked = [a["ref"] for a in activities if registre_ai.open_flags(a)]
+                if marked:
+                    st.markdown("Entries with sensitive data: " + plain("; ".join(marked)))
+                if unchecked:
+                    st.warning("Possible sensitive data not yet reviewed in "
+                               + ", ".join(unchecked) + ". Open the entry in Activities to "
+                               "decide.", icon=":material/warning:")
+                with st.expander("Help me decide"):
+                    st.caption("There is no number in the law. Answer these questions; the tool "
+                               "gives a hint, you decide.")
+                    categories = st.multiselect(
+                        "Which sensitive data do you process?", list(rc.SENSITIVE_CATEGORIES),
+                        [key for key in rc.SENSITIVE_CATEGORIES if key in ticked],
+                        format_func=rc.SENSITIVE_CATEGORIES.get,
+                        key="reg_hint_cat_" + "-".join(sorted(ticked)),
+                        help="Prefilled from the sensitive data ticked in the entries.")
+                    regular = st.checkbox("Regularly and continuously (not only in isolated "
+                                          "cases)", key="reg_hint_regular")
+                    people = st.number_input("About how many people are concerned?", 0,
+                                             10000000, 0, key="reg_hint_people")
+                    st.markdown(f"Hint: {HINT_TEXT[rc.large_scale_hint(set(categories), regular)]}")
+                    if people:
+                        st.caption(f"{people} people concerned. Also consider the volume per "
+                                   "person, how long and how widely the data are processed.")
+                sensitive = st.radio("Does the organisation process sensitive data on a large "
+                                     "scale?", list(ANSWERS), format_func=ANSWERS.get,
+                                     horizontal=True, key="reg_sensitive")
+
+            with st.container(border=True):
+                section("3. High-risk profiling?", "(DPO art. 24 let. b)")
+                profiling = st.radio(
+                    "Does the organisation combine data to assess essential aspects of people's "
+                    "personality automatically (high-risk profiling, FADP art. 5 let. g)?",
+                    list(ANSWERS), format_func=ANSWERS.get, horizontal=True, key="reg_profiling")
+
+            gdpr_answers = {"art9": rc.UNSURE, "occasional": rc.UNSURE, "risk": rc.UNSURE}
+            if org["gdpr_applies"] != rc.NO:
+                with st.container(border=True):
+                    section("4. GDPR", "(art. 30 para. 5)")
+                    gdpr_answers["art9"] = st.radio(
+                        "Special categories (GDPR art. 9) or criminal data (art. 10)?",
+                        list(ANSWERS), format_func=ANSWERS.get, horizontal=True,
+                        key="reg_gdpr_art9")
+                    gdpr_answers["occasional"] = st.radio(
+                        "Is all processing only occasional? (A member list kept all year is "
+                        "not.)", list(ANSWERS), format_func=ANSWERS.get, horizontal=True,
+                        key="reg_gdpr_occ")
+                    gdpr_answers["risk"] = st.radio(
+                        "Is the processing likely to result in a risk to people's rights?",
+                        list(ANSWERS), format_func=ANSWERS.get, horizontal=True,
+                        key="reg_gdpr_risk")
+
+        nlpd = rc.check_nlpd(org["legal_form"], total, sensitive, profiling)
+        gdpr = rc.check_gdpr(org["gdpr_applies"], total, gdpr_answers["art9"],
+                             gdpr_answers["occasional"], gdpr_answers["risk"])
+        with result:
+            with st.container(border=True):
+                section("Result")
+                st.markdown(f"Suggestion, Swiss law (FADP): {STATUS_TEXT[nlpd.status]}")
+                show_reasons(nlpd.reasons)
+                if nlpd.scope == "risky_only":
+                    st.caption("Only the activities with large-scale sensitive data or high-risk "
+                               "profiling must be in the record; recording the others is "
+                               "recommended.")
+                st.markdown(f"Suggestion, GDPR: {STATUS_TEXT[gdpr.status]}")
+                show_reasons(gdpr.reasons)
+                st.divider()
+                decisions = [rc.REQUIRED, rc.EXEMPT, rc.TO_REVIEW, rc.OUT_OF_SCOPE]
+                decision = st.selectbox("Your decision (FADP)", decisions,
+                                        index=decisions.index(nlpd.status),
+                                        format_func=DECISION_LABELS.get,
+                                        key=f"reg_decision_{nlpd.status}")  # resets with suggestion
+                note = st.text_input("Note (required if your decision differs from the "
+                                     "suggestion)", key="reg_note")
+                if st.button("Confirm and save", type="primary", key="reg_save_check",
+                             width="stretch", icon=":material/check:"):
+                    try:
+                        storage.save_register_check(
+                            db, org_id, actor, int(year), counts, sensitive, profiling,
+                            set(excluded), gdpr_answers["art9"], gdpr_answers["occasional"],
+                            gdpr_answers["risk"], decision, note)
+                        flash("check", f"Check saved: {DECISION_LABELS[decision].lower()} "
+                                       f"({int(year)}).")
+                        st.rerun()
+                    except ValueError as error:
+                        st.error(f"Not saved: {error}", icon=":material/error:")
+                show_flash("check")
+                if last:
+                    st.caption(f"Last confirmed check ({last['reference_year']}): "
+                               f"{DECISION_LABELS.get(last['decision'], last['decision'])}, "
+                               f"{last['collaborators']} collaborators, by "
+                               f"{plain(last['confirmed_by'])} on {last['confirmed_at'][:10]}.")
+
+    # --- Step 2: one entry per processing activity ---------------------------------------------
+    with tab_activities:
+        show_flash("activities")
+        if activities:
+            table = pd.DataFrame([{
+                "Ref": a["ref"], "Activity": a["name"], "Purpose": a["purpose"],
+                "Sensitive": "yes" if a["sensitive"] else (
+                    "to check" if registre_ai.open_flags(a) else "no"),
+                "Abroad": ", ".join(
+                    f"{t['country']} ({rc.ADEQUACY_LABELS[rc.adequacy(t['country'])[0]].lower()})"
+                    for t in a["transfers"]) or "-",
+                "Status": rc.ACTIVITY_STATUSES[a["status"]], "Created": a["created_at"][:10],
+                "Updated": a["updated_at"][:10],
+            } for a in activities])
+            st.dataframe(table, hide_index=True, width="stretch")
+        else:
+            st.info("No activity recorded yet. Start from a description below, add an example, "
+                    "or create a new entry.", icon=":material/info:")
+
+        tools = st.columns(4)
+        check = storage.latest_register_check(db, org_id)
+        stamp = date.today().isoformat()
+        tools[0].download_button(
+            "Export Excel", registre_export.to_xlsx(org, activities, check),
+            file_name=f"ropa_{stamp}.xlsx", key="reg_export_xlsx", width="stretch",
+            icon=":material/table_view:",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        tools[1].download_button("Export PDF", registre_export.to_pdf(org, activities, check),
+                                 file_name=f"ropa_{stamp}.pdf", mime="application/pdf",
+                                 key="reg_export_pdf", width="stretch",
+                                 icon=":material/picture_as_pdf:")
+        if tools[2].button("Add an example", key="reg_example", width="stretch",
+                           icon=":material/lightbulb:",
+                           help="A fictional example to adapt, as in the CNIL template (tab 4)."):
+            try:
+                example = rc.example_activity(org["legal_form"])
+                st.session_state["reg_activity_next"] = storage.add_activity(
+                    db, org_id, actor, example.pop("name"), example.pop("purpose"), **example)
+                flash("activity", "Example added. Adapt it to your organisation.")
+                st.rerun()
+            except ValueError as error:
+                st.error(f"Not saved: {error}", icon=":material/error:")
+        if tools[3].button("New activity", key="reg_new", width="stretch", icon=":material/add:"):
+            st.session_state["reg_activity_next"] = "new"
+            st.rerun()
+        st.caption("The FDPIC can ask for the record during an investigation (FADP art. 49 "
+                   "para. 3, art. 50); these exports give a copy to send. There is no duty to send "
+                   "it otherwise (only federal bodies declare theirs, art. 12 para. 4).")
+
+        with st.expander("Draft the record from a description", expanded=not activities,
+                         icon=":material/auto_awesome:"):
+            draft_register(org, activities, actor)
+
+        choices = ["new"] + [a["id"] for a in activities]
+        if "reg_activity_next" in st.session_state:  # open a newly created activity
+            st.session_state["reg_activity"] = st.session_state.pop("reg_activity_next")
+        names = {a["id"]: f"{a['ref']} · {a['name']}" for a in activities}
+        chosen = st.selectbox("Open", choices, key="reg_activity",
+                              format_func=lambda key: "＋ New activity" if key == "new" else names[key])
+        current = (storage.get_activity(db, org_id, chosen) if chosen != "new"
+                   else dict(EMPTY_ACTIVITY))
+
+        with st.container(border=True, key="reg_entry"):
+            if chosen == "new":
+                st.markdown("#### New activity")
+            else:
+                st.markdown(f"#### {plain(current['ref'])} · {plain(current['name'])} "
+                            f"{ACTIVITY_BADGES[current['status']]}")
+                st.caption(f"Last updated {current['updated_at'][:16].replace('T', ' ')} "
+                           f"by {plain(current['updated_by'])}")
+            show_flash("activity")
+            if chosen != "new":
+                sensitive_flags(current, actor)
+            with st.expander("How to fill in an entry", icon=":material/help:"):
+                st.markdown(rc.FICHE_HELP_EN)
+
+            with st.form(f"activity_{chosen}", border=False):
+                section("Activity and purpose", "(let. b)")
+                left, right = st.columns([3, 1])
+                name = left.text_input("Name of the activity", current["name"])
+                statuses = list(rc.ACTIVITY_STATUSES)
+                status = right.selectbox("Status", statuses,
+                                         index=statuses.index(current["status"]),
+                                         format_func=rc.ACTIVITY_STATUSES.get)
+                purpose = st.text_input("Main purpose (FADP art. 12 para. 2 let. b)",
+                                        current["purpose"])
+                sub_purposes = st.text_area("Sub-purposes, one per line",
+                                            "\n".join(current["sub_purposes"]), height=100)
+                left, right = st.columns(2)
+                role = left.selectbox("Role in this activity", ["controller", "processor"],
+                                      index=["controller", "processor"].index(current["role"]),
+                                      format_func=rc.ROLES.get)
+                controller = right.text_input(
+                    "Controller (only for a processor entry, art. 12 para. 3)",
+                    current["controller_name"] or "")
+                joint = st.text_input("Joint controllers, separated by commas (if any)",
+                                      ", ".join(current["joint_controllers"]))
+
+                st.divider()
+                section("People and data", "(let. c and e)")
+                subjects = st.multiselect(
+                    "Categories of people",
+                    labels(rc.DATA_SUBJECTS, rc.subject_order(org["legal_form"])),
+                    labels(rc.DATA_SUBJECTS, current["data_subjects"]))
+                subjects_note = st.text_input("Details on the people",
+                                              current["data_subjects_note"] or "")
+                category_rows = pd.DataFrame(
+                    [{"Category": rc.DATA_CATEGORIES[row["category"]],
+                      "Description": row.get("description", ""),
+                      "Retention": row.get("retention", "")}
+                     for row in current["data_categories"]],
+                    columns=["Category", "Description", "Retention"])
+                st.caption("Categories of personal data and how long they are kept. Click the "
+                           "empty row to add one.")
+                edited_categories = st.data_editor(
+                    category_rows, num_rows="dynamic", hide_index=True, width="stretch",
+                    column_config={"Category": st.column_config.SelectboxColumn(
+                        options=list(rc.DATA_CATEGORIES.values()), required=True),
+                        "Retention": st.column_config.TextColumn(
+                            help="Period or criteria, if possible (let. e)")})
+                sensitive_data = st.multiselect(
+                    "Sensitive data (FADP art. 5 let. c)", list(rc.SENSITIVE_CATEGORIES.values()),
+                    labels(rc.SENSITIVE_CATEGORIES, current["sensitive"]))
+
+                st.divider()
+                section("Recipients", "(let. d)")
+                recipient_rows = pd.DataFrame(
+                    [{"Type": rc.RECIPIENTS[row["type"]], "Description": row.get("detail", "")}
+                     for row in current["recipients"]], columns=["Type", "Description"])
+                edited_recipients = st.data_editor(
+                    recipient_rows, num_rows="dynamic", hide_index=True, width="stretch",
+                    column_config={
+                        "Type": st.column_config.SelectboxColumn(
+                            options=list(rc.RECIPIENTS.values()), required=True),
+                        "Description": st.column_config.TextColumn(
+                            help="Who exactly, e.g. the committee, a newsletter provider in "
+                                 "Switzerland")})
+                recipients_note = st.text_input("General note on recipients (optional)",
+                                                current["recipients_note"] or "")
+
+                st.divider()
+                section("Security measures", "(let. f)")
+                security = st.multiselect("Measures", list(rc.SECURITY_MEASURES.values()),
+                                          labels(rc.SECURITY_MEASURES, current["security"]))
+                security_note = st.text_input("General description of security measures",
+                                              current["security_note"] or "")
+
+                st.divider()
+                section("Disclosure abroad", "(let. g)")
+                st.caption("Countries with adequate protection (DPO annex 1, state 1 December "
+                           "2025): " + ", ".join(rc.ADEQUATE_COUNTRIES_EN) + ". United States: "
+                           "only organisations certified under the Swiss-US Data Privacy "
+                           "Framework.")
+                transfer_rows = pd.DataFrame(
+                    [{"Recipient": row.get("recipient", ""), "Country": row["country"],
+                      "Safeguard": rc.SAFEGUARDS[row["safeguard"]], "Note": row.get("note", "")}
+                     for row in current["transfers"]],
+                    columns=["Recipient", "Country", "Safeguard", "Note"])
+                edited_transfers = st.data_editor(
+                    transfer_rows, num_rows="dynamic", hide_index=True, width="stretch",
+                    column_config={"Safeguard": st.column_config.SelectboxColumn(
+                        options=list(rc.SAFEGUARDS.values()), required=True)})
+                for row in current["transfers"]:
+                    status_key, adequacy_note = rc.adequacy(row["country"])
+                    st.caption(f"{plain(row['country'])}: {rc.ADEQUACY_LABELS[status_key]}. "
+                               f"{adequacy_note}")
+
+                st.divider()
+                owner = st.text_input("Owner in the organisation", current["owner"] or "")
+                submitted = st.form_submit_button(
+                    "Save activity", type="primary", icon=":material/save:")
+
+            show_flash("activity_saved")  # next to the button that saved
+            if submitted:
+                safeguard_keys = {label: key for key, label in rc.SAFEGUARDS.items()}
+                category_keys = {label: key for key, label in rc.DATA_CATEGORIES.items()}
+                recipient_keys = {label: key for key, label in rc.RECIPIENTS.items()}
+                fields = {
+                    "status": status, "role": role, "controller_name": controller,
+                    "sub_purposes": [line.strip() for line in sub_purposes.splitlines()
+                                     if line.strip()],
+                    "data_subjects": keys_of(rc.DATA_SUBJECTS, subjects),
+                    "data_subjects_note": subjects_note,
+                    "data_categories": [
+                        {"category": category_keys.get(row["Category"]),
+                         "description": cell(row["Description"]),
+                         "retention": cell(row["Retention"])}
+                        for row in edited_categories.to_dict("records") if cell(row["Category"])],
+                    "sensitive": keys_of(rc.SENSITIVE_CATEGORIES, sensitive_data),
+                    "recipients": [
+                        {"type": recipient_keys.get(row["Type"]), "detail": cell(row["Description"])}
+                        for row in edited_recipients.to_dict("records") if cell(row["Type"])],
+                    "recipients_note": recipients_note,
+                    "security": keys_of(rc.SECURITY_MEASURES, security),
+                    "security_note": security_note,
+                    "transfers": [
+                        {"recipient": cell(row["Recipient"]), "country": cell(row["Country"]),
+                         "safeguard": safeguard_keys.get(cell(row["Safeguard"])),
+                         "note": cell(row["Note"])}
+                        for row in edited_transfers.to_dict("records")
+                        if cell(row["Country"]) or cell(row["Recipient"])],
+                    "owner": owner,
+                    "joint_controllers": [part.strip() for part in joint.split(",")
+                                          if part.strip()],
+                }
+                try:
+                    if chosen == "new":
+                        new_id = storage.add_activity(db, org_id, actor, name, purpose, **fields)
+                        st.session_state["reg_activity_next"] = new_id
+                        ref = storage.get_activity(db, org_id, new_id)["ref"]
+                        flash("activity_saved", f"Activity saved as {ref}.")
+                    else:
+                        before = storage.get_activity(db, org_id, chosen)["updated_at"]
+                        storage.update_activity(db, org_id, chosen, actor, name=name,
+                                                purpose=purpose, **fields)
+                        changed = storage.get_activity(db, org_id, chosen)["updated_at"] != before
+                        flash("activity_saved", f"{current['ref']} saved." if changed
+                              else "Nothing changed, so nothing was saved.")
+                    st.rerun()
+                except ValueError as error:
+                    st.error(f"Not saved: {error}", icon=":material/error:")
+
+    # --- Organisation details ------------------------------------------------------------------
+    with tab_org:
+        show_flash("organisation")
+        with st.form("edit_org"):
+            values = organisation_form("edit", org)
+            if st.form_submit_button("Save organisation", type="primary", icon=":material/save:"):
+                try:
+                    storage.update_organisation(db, org_id, actor, **values)
+                    flash("organisation", "Organisation saved.")
+                    st.rerun()
+                except ValueError as error:
+                    st.error(f"Not saved: {error}", icon=":material/error:")
+        with st.expander("Add another organisation", icon=":material/add:"):
+            with st.form("another_org"):
+                extra = organisation_form("another")
+                if st.form_submit_button("Create organisation"):
+                    try:
+                        name, form = extra.pop("name"), extra.pop("legal_form")
+                        st.session_state["reg_org_next"] = storage.add_organisation(
+                            db, actor, name, form, **extra)
+                        flash("top", f"Organisation “{name}” created.")
+                        st.rerun()
+                    except ValueError as error:
+                        st.error(f"Not saved: {error}", icon=":material/error:")
+
+    with tab_log:
+        events = storage.list_registre_events(db, org_id)
+        st.dataframe(pd.DataFrame([dict(event) for event in reversed(events)],
+                                  columns=["at", "actor", "action"]).rename(
+                         columns={"at": "When", "actor": "Who", "action": "What"}),
+                     hide_index=True, width="stretch")

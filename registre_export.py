@@ -1,7 +1,7 @@
-"""Castrum DPO, module Registre: export of the register as Excel (CNIL layout) and PDF.
+"""Castrum DPO, module RoPA: export of the record as Excel (CNIL layout) and PDF.
 
 The register is kept by the organisation. The FDPIC can ask for it during an investigation
-(LPD art. 49 al. 3, art. 50 al. 1 let. a); these exports give a readable copy to send.
+(FADP art. 49 para. 3, art. 50 para. 1 let. a); these exports give a readable copy to send.
 The Excel file is written with the standard library only (no extra dependency).
 """
 import io
@@ -21,7 +21,7 @@ def _names(options: dict, keys) -> str:
 
 
 def controller_rows(org) -> list:
-    """Identity block of the register (LPD art. 12 al. 2 let. a; CNIL tab 2)."""
+    """Identity block of the register (FADP art. 12 para. 2 let. a; CNIL tab 2)."""
     org = dict(org)
     address = " ".join(part for part in (org.get("address"), org.get("postcode"), org.get("town"))
                        if part)
@@ -54,12 +54,12 @@ def list_rows(activities) -> list:
 
 
 def fiche_rows(activity) -> list:
-    """One register fiche (CNIL tab 3), with the LPD art. 12 al. 2 letter for each block."""
+    """One register fiche (CNIL tab 3), with the FADP art. 12 para. 2 letter for each block."""
     a = activity
     rows = [("Ref", a["ref"]), ("Activity", a["name"]),
             ("Role", rc.ROLES.get(a["role"], a["role"]))]
     if a.get("controller_name"):
-        rows.append(("Controller (art. 12 al. 3)", a["controller_name"]))
+        rows.append(("Controller (art. 12 para. 3)", a["controller_name"]))
     if a.get("joint_controllers"):
         rows.append(("Joint controllers", ", ".join(a["joint_controllers"])))
     rows.append(("Purpose (let. b)", a["purpose"]))
@@ -143,13 +143,13 @@ def _sheet_xml(rows, bold_rows=(0,)) -> str:
 
 
 def to_xlsx(org, activities, check=None) -> bytes:
-    """Workbook: 'Registre' (controller + list) and one sheet per fiche, as in the CNIL template."""
+    """Workbook: 'RoPA' (controller + list) and one sheet per entry, as in the CNIL template."""
     generated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
-    first = ([("Registre des activités de traitement", ""), ("Generated", generated)]
+    first = ([("Record of processing activities (RoPA)", ""), ("Generated", generated)]
              + controller_rows(org) + _check_rows(check) + [("", "")])
-    sheets = [("Registre", first + list_rows(activities),
+    sheets = [("RoPA", first + list_rows(activities),
                {0, len(first)})]
-    used = {"Registre"}
+    used = {"RoPA"}
     for a in activities:
         sheets.append((_sheet_name(f"{a['ref']} {a['name']}", used), fiche_rows(a), {0}))
 
@@ -212,7 +212,7 @@ class _RegisterPDF(FPDF):
     def footer(self):
         self.set_y(-12)
         self.set_font("Helvetica", "", 8)
-        self.cell(0, 5, _latin(f"Castrum DPO - register of processing activities - page "
+        self.cell(0, 5, _latin(f"Castrum DPO - record of processing activities - page "
                                f"{self.page_no()}"), align="C")
 
 
@@ -221,10 +221,10 @@ def to_pdf(org, activities, check=None) -> bytes:
     pdf.set_auto_page_break(True, margin=16)
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 15)
-    pdf.cell(0, 9, _latin("Registre des activités de traitement"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 9, _latin("Record of processing activities (RoPA)"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     pdf.cell(0, 6, _latin(f"Generated {datetime.now().astimezone():%Y-%m-%d %H:%M} · "
-                          "LPD art. 12"), new_x="LMARGIN", new_y="NEXT")
+                          "FADP art. 12"), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2)
 
     def block(rows):
