@@ -65,7 +65,7 @@ def process_inbox(db, inbox: Path = INBOX, classify=ai.classify, customers=None)
         # 'both' gives the earlier due date until a person confirms the law.
         case_id = storage.add_case(db, requester, received, "both",
                                    request_type=label, suggested=label, needs_review=True,
-                                   message=body)
+                                   message=body, channel="email")
         fields = headers(content)
         verified, why = identity.check(requester, fields.get("email", ""),
                                        fields.get("mail-check", ""), customers)

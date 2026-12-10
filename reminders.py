@@ -1,0 +1,61 @@
+"""Reminders for open cases. Run `python reminders.py` (e.g. every morning) for a text digest."""
+from datetime import date
+
+import deadlines
+import storage
+
+ORDER = {"overdue": 0, "today": 1, "soon": 2, "action": 3, "info": 4}
+
+
+def collect(conn, today: date = None) -> list:
+    today = today or date.today()
+    items = []
+
+    def add(case, level, text):
+        items.append({"case_id": case["id"], "requester": case["requester"],
+                      "level": level, "text": text})
+
+    for case in storage.list_cases(conn):
+        received = date.fromisoformat(case["received"])
+        due = date.fromisoformat(case["due"])
+        age, left = (today - received).days, (due - today).days
+        status = case["status"]
+        if status in storage.OPEN:
+            if left < 0:
+                add(case, "overdue", f"Overdue by {-left} day(s) (due {due}). Answer now and "
+                    "document why it is late.")
+            elif left == 0:
+                add(case, "today", f"DUE TODAY ({due}). Answer today, or tell the requester "
+                    "about a later date before the day ends and record the extension.")
+            elif left == 1:
+                add(case, "soon", f"Due TOMORROW ({due}). Finish the decision and the "
+                    "delivery today if you can.")
+            elif left <= 5:
+                add(case, "soon", f"Due in {left} day(s) ({due}). If more time is needed, tell "
+                    "the requester before the due date and record the extension.")
+            if left >= 0 and deadlines.is_weekend(due):
+                add(case, "soon", f"The due date {due} is a weekend: plan to answer the "
+                    "working day before.")
+            if case["needs_review"] and age >= 2:
+                add(case, "action", f"Type and law not confirmed for {age} days.")
+            elif not case["needs_review"] and not case["identity"] and age >= 3:
+                add(case, "action", f"Identity still not verified after {age} days.")
+            if (status == "approved" and case["request_type"] == "access"
+                    and not case["delivery"]):
+                add(case, "action", "Approved, but the delivery method is not recorded.")
+        elif status == "sent":
+            add(case, "info", "Answer sent. Close the case to record the processing time.")
+    return sorted(items, key=lambda item: (ORDER[item["level"]], item["case_id"]))
+
+
+def digest(items: list) -> str:
+    if not items:
+        return "No reminders."
+    return "\n".join(f"[{i['level'].upper()}] case {i['case_id']} ({i['requester']}): {i['text']}"
+                     for i in items)
+
+
+if __name__ == "__main__":
+    connection = storage.connect()
+    print(digest(collect(connection)))
+    connection.close()

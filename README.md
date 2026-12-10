@@ -4,19 +4,25 @@ A learning prototype that tracks data access requests under the Swiss nLPD (FADP
 
 > Not legal advice and not production software. Use synthetic data only.
 
+![DSAR Flow: request list, reminders and the DPO decision step (synthetic data)](docs/screenshot.png)
+
 ## What it does today
 
-- Registers a request with its receipt date and applicable law
-- Opens cases automatically from text files in `inbox/` (`python3 intake.py --demo`, or `--watch`); a person must confirm type and law
+- Registers a request with its receipt date, the channel it came through (e-mail, phone, post, in person; any form is valid for the right of access) and the applicable law
+- Reads new mail from an IMAP mailbox such as a Gmail test account (optional, see below) and opens cases automatically from it and from text files in `inbox/` (`python3 intake.py --demo`, or `--watch`); a person must confirm type and law
 - Calculates the response due date (nLPD: 30 days; GDPR: one month; both: the earlier date)
 - Lists cases by urgency and flags due dates that fall on a weekend
 - Records one deadline extension with its reason (GDPR: at most two further months)
-- Enforces the order `new -> in_review -> approved -> sent`, so approval cannot be skipped
+- Enforces the order `new -> in_review -> approved -> sent -> closed`, so approval cannot be skipped. Each case shows where it stands in the 5-stage procedure (Enregistrer, Identifier, Traiter, Répondre, Clôturer); closing records how many days the answer took and whether the deadline was met, and the case list shows open, overdue and average figures
 - Keeps an audit log of who changed what, and when
 - Shows the request message inside the case, as plain text
 - Verifies identity automatically only if name and email match the synthetic `customers.csv` and DMARC passed; otherwise a person records the check
-- Blocks approval until identity is verified
-- Collects a verified customer's records from synthetic CRM, billing and support files into a PDF (marked as draft until approved); internal notes are held back for review
+- Blocks approval until identity is verified and the DPO has recorded a decision (full answer, partial answer, refusal or deferral; a legal ground from art. 26 nLPD and a reason are mandatory except for a full answer). A full or partial answer also needs a confirmed pre-approval check: complete and correct, requester's own data only. The reply letter says the answer is free of charge
+- The synthetic register of processing activities says where each system is hosted, who the processor is, how long data is kept and how it is secured; the report shows location, processor and safeguards for transfers abroad, never the security measures
+- Records how the approved answer is delivered (encrypted file with the password sent through another channel, registered post, or encrypted USB key in person); the case cannot be marked as sent without it. The report ends with a lexicon explaining the field names and codes it contains
+- While the page is open, the inbox is checked automatically once a day from 10:30 (a missed check is made up when the page is opened later) and a notice lists any new requests; set `DSAR_AUTO_INBOX=0` to switch this off
+- A reminder list (overdue, due soon, waiting for confirmation or identity, delivery missing) on the page and as `python reminders.py`; fixed-wording draft letters in French (acknowledgement of receipt, identity request, extension notice, reply letter that follows the DPO decision and the delivery method) that you copy; the tool sends nothing
+- Collects a verified customer's records from synthetic CRM, billing and support files into a PDF (marked as draft until approved); internal notes are shown to the DPO and stay out of the report unless the DPO answers fully and confirms they name no one else
 - Suggests a request type with a local model (Ollama, `llama3.2:3b`); a person decides
 
 ## Run it
@@ -29,7 +35,17 @@ ollama pull llama3.2:3b   # needs the Ollama app
 streamlit run app.py
 ```
 
-Tests: `python3 -m unittest -v`
+Tests: `python3 -m unittest -v` (the PDF tests need `pip install pypdf`)
+
+### Optional: connect a Gmail test mailbox
+
+Use a new, dedicated mailbox and synthetic requests only.
+
+1. In the Google account turn on 2-step verification, then create an app password (Google account, Security, App passwords).
+2. Copy `.env.example` to `.env` and fill in the address and the app password. `.env` is ignored by git; never commit it.
+3. Start the app. "Check inbox" and the daily automatic check now read unread mail, save each message as a file in `inbox/`, mark it as read and open cases as before. The tool never sends, deletes or moves mail.
+
+The DMARC result is taken from the first `Authentication-Results` header only if it names the trusted server (`mx.google.com` by default). A forged header added by the sender is ignored. Attachments are not read.
 
 ## Classifier results (small synthetic sets, English and French)
 
@@ -50,16 +66,20 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 - No login or roles: the actor name is typed in and not verified
 - The audit log is not tamper-proof
 - Message text is stored unencrypted in the local database, with no retention or deletion rule yet
-- The mail check is simulated by a `Mail-Check` line in the text file; a real system must take it from the mail server, never from the message
+- For files dropped into `inbox/` the mail check is simulated by a `Mail-Check` line; with a connected mailbox it comes from the trusted server's `Authentication-Results` header, never from the message text
+- An app password gives full access to the mailbox: use a dedicated test account
 - A registered mailbox can itself be compromised; replies should go only to the registered address
 - The model can miss real requests, so an "other" suggestion must still be read by a person
 - Due dates follow the access-request rules for every type, which is a simplification
 
+## Scope
+
+Only the right of access is handled end to end. Erasure, rectification and "other" requests can be registered but have no workflow of their own; data portability (art. 28 nLPD) and the other neighbouring rights are not built. Special cases from the course (video surveillance, blacklist enquiries, police requests that need a prosecutor's order) are out of scope. The tool does not separate a person's employee and customer capacities: the synthetic data has no HR source, so the DPO must keep HR data out of a customer answer.
+
 ## Planned
 
-- Reply drafting with a local model, with human approval
+- Optional wording help from a local model for free-text parts of letters (the legal parts stay fixed), with human approval
 - Masking of personal data before any model call
-- Drafting of extension notices
 - Check of the report wording and content against nLPD Art. 25 and GDPR Art. 15
 
 ## How it was built

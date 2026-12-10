@@ -1,0 +1,15 @@
+term,meaning
+customer_id,Numéro de client
+name,Nom et prénom
+email,Adresse e-mail
+phone,Numéro de téléphone
+address,Adresse postale
+invoice,Numéro de facture
+date,Date
+amount_chf,Montant en francs suisses (CHF)
+status,État de la facture ou du dossier
+paid,Payée
+open,Ouverte (pas encore payée)
+ticket,Numéro de ticket d'assistance
+subject,Objet de la demande d'assistance
+internal_note,Note interne du service

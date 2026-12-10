@@ -1,4 +1,4 @@
-source,purpose,retention,origin,recipients
-crm,Gestion de la relation client,Durée du contrat plus 2 ans,Fournies par vous,Prestataire d'hébergement informatique (Suisse)
-billing,Facturation et comptabilité,10 ans (obligation comptable),Établies à partir de vos commandes,Fiduciaire (Suisse)
-support,Traitement de vos demandes d'assistance,3 ans après la clôture,Fournies par vous,Aucun
+source,purpose,retention,origin,recipients,location,processor,security,abroad_safeguard
+crm,Gestion de la relation client,Durée du contrat plus 2 ans,Fournies par vous,Prestataire d'hébergement informatique (Suisse),Centre de calcul en Suisse,HostCH SA (hébergeur),"Encryption at rest, role-based access, daily backup",
+billing,Facturation et comptabilité,10 ans (obligation comptable),Établies à partir de vos commandes,Fiduciaire (Suisse),"Serveur interne, Suisse",Fiduciaire Exemple SA,"Access limited to finance, encrypted exports",
+support,Traitement de vos demandes d'assistance,3 ans après la clôture,Fournies par vous,Éditeur du logiciel de support (Irlande),"Cloud de l'éditeur, Irlande",HelpDesk Ltd (éditeur SaaS),"Two-factor login, audit log, data processing agreement",décision d'adéquation du Conseil fédéral (Irlande)
