@@ -10,7 +10,7 @@ st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layo
 
 st.markdown("""<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
-.block-container {padding-top: 1rem; max-width: 1400px;}
+.block-container {padding-top: 4.5rem; max-width: 1400px;}  /* room for the top menu */
 .topbar {display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#1e3a8a,#1d4ed8); color:#fff;
          border:0; border-radius:10px; padding:.7rem 1.2rem; margin-bottom:1rem;}
 .st-key-soon_box, .st-key-reg_box, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box {padding:0 1rem 1rem; overflow:hidden; background:#fff;}

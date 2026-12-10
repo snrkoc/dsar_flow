@@ -1,9 +1,11 @@
 """Case register for data access requests, stored in SQLite (synthetic data only)."""
 import json
+import re
 import sqlite3
 import uuid
 from datetime import date, datetime
 
+import localities
 import registre_check as rc
 from deadlines import due_date, latest_extension
 
@@ -388,6 +390,9 @@ def extend_case(conn, case_id: int, new_due: date, reason: str, actor: str,
 # --- Registre module: organisations, register check, processing activities --------------------
 # Every Registre record carries org_id, and every read and write checks it (multi-tenant).
 
+MAX_TEXT = 200  # organisation fields are short; longer input is refused
+CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ORG_FIELDS = ("name", "legal_form", "uid_number", "address", "postcode", "town", "canton",
               "country", "contact_email", "contact_phone", "adviser_name", "adviser_email",
               "role", "gdpr_applies", "eu_representative")
@@ -461,6 +466,21 @@ def _check_org_fields(fields: dict) -> dict:
     if unknown:
         raise ValueError(f"Unknown organisation fields: {sorted(unknown)}")
     clean = {k: (v.strip() if isinstance(v, str) else v) for k, v in fields.items()}
+    for key, value in clean.items():
+        if isinstance(value, str):
+            if len(value) > MAX_TEXT:
+                raise ValueError(f"{key} is too long (at most {MAX_TEXT} characters)")
+            if CONTROL_CHARS.search(value):
+                raise ValueError(f"{key} contains control characters")
+    if clean.get("contact_email") and not EMAIL.match(clean["contact_email"]):
+        raise ValueError("The contact e-mail address is not valid")
+    if clean.get("adviser_email") and not EMAIL.match(clean["adviser_email"]):
+        raise ValueError("The adviser e-mail address is not valid")
+    if clean.get("country", "CH") in ("CH", "", None):
+        problems = localities.check(clean.get("postcode") or "", clean.get("town") or "",
+                                    clean.get("canton") or "")
+        if problems:
+            raise ValueError("; ".join(problems))
     if "name" in clean and not clean["name"]:
         raise ValueError("Organisation name is empty")
     if "legal_form" in clean and clean["legal_form"] not in rc.LEGAL_FORMS:

@@ -4,11 +4,13 @@ Step 1 answers "do we have to keep a register?"; step 2 records one fiche per pr
 activity, following the CNIL basic register template adapted to the nLPD.
 The tool suggests; a person confirms. Learning prototype, synthetic data only.
 """
+import re
 from datetime import date
 
 import pandas as pd
 import streamlit as st
 
+import localities
 import registre_check as rc
 import storage
 
@@ -29,6 +31,11 @@ HINT_TEXT = {
     "likely": "Health or social aid data processed regularly: probably large scale "
               "(the FDPIC names health and social action associations).",
 }
+
+
+def plain(text) -> str:
+    """User text shown inside markdown: escape markdown characters so it stays plain text."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|<>:~$])", r"\\\1", str(text))
 
 
 def labels(options: dict, keys) -> list:
@@ -56,9 +63,23 @@ def organisation_form(key: str, org=None) -> dict:
                                       index=forms.index(org.get("legal_form", "association")),
                                       format_func=rc.LEGAL_FORMS.get),
         "address": left.text_input("Address", org.get("address") or "", key=f"{key}_address"),
-        "postcode": right.text_input("Postcode", org.get("postcode") or "", key=f"{key}_postcode"),
-        "town": left.text_input("Town", org.get("town") or "", key=f"{key}_town"),
-        "canton": right.text_input("Canton", org.get("canton") or "VD", key=f"{key}_canton"),
+    }
+    places = localities.load()
+    if places:  # official directory available: pick from it, typing filters the list
+        current = localities.find(org.get("postcode") or "", org.get("town") or "")
+        place = right.selectbox("Postcode and town", places, format_func=localities.label,
+                                index=places.index(current) if current else None,
+                                placeholder="Type a postcode or a town", key=f"{key}_place",
+                                help=f"Official list of Swiss localities ({localities.SOURCE}).")
+        values.update(dict(zip(("postcode", "town", "canton"), place or ("", "", ""))))
+    else:  # no directory file: free text, checked on save
+        values["postcode"] = right.text_input("Postcode", org.get("postcode") or "",
+                                              key=f"{key}_postcode", max_chars=4)
+        values["town"] = left.text_input("Town", org.get("town") or "", key=f"{key}_town")
+        cantons = ["", *localities.CANTONS]
+        values["canton"] = right.selectbox("Canton", cantons, key=f"{key}_canton",
+                                           index=cantons.index(org.get("canton") or ""))
+    values.update({
         "contact_email": left.text_input("Contact e-mail", org.get("contact_email") or "",
                                          key=f"{key}_email"),
         "contact_phone": right.text_input("Contact phone", org.get("contact_phone") or "",
@@ -67,7 +88,7 @@ def organisation_form(key: str, org=None) -> dict:
                                         org.get("adviser_name") or "", key=f"{key}_adviser"),
         "uid_number": right.text_input("UID number (CHE-…)", org.get("uid_number") or "",
                                        key=f"{key}_uid"),
-    }
+    })
     roles, answers = list(rc.ROLES), list(ANSWERS)
     values["role"] = left.selectbox("Role", roles, format_func=rc.ROLES.get, key=f"{key}_role",
                                     index=roles.index(org.get("role", "controller")))
@@ -119,7 +140,7 @@ with st.container(border=True, key="reg_box"):
         if last:
             st.markdown(f"**Last confirmed check ({last['reference_year']}):** "
                         f"{STATUS_TEXT[last['decision']]} · {last['collaborators']} collaborators · "
-                        f"by {last['confirmed_by']} on {last['confirmed_at'][:10]}")
+                        f"by {plain(last['confirmed_by'])} on {last['confirmed_at'][:10]}")
 
         st.markdown("**1. Collaborators on 1 January**")
         year = st.number_input("Reference year", 2023, 2100, date.today().year, key="reg_year")

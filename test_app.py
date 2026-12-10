@@ -105,6 +105,24 @@ class AppSmokeTest(unittest.TestCase):
         self.click(app, "Create organisation")
         self.assertTrue(app.error)
 
+    def test_registre_postcode_picker_uses_official_list(self):
+        import localities
+        rows = (("1003", "Lausanne", "VD"), ("1700", "Fribourg", "FR"))
+        original = localities.load
+        localities.load = lambda path=None: rows
+        try:
+            app = self.registre()
+            picker = app.selectbox(key="new_place")
+            self.assertEqual(picker.options, ["1003 Lausanne (VD)", "1700 Fribourg (FR)"])
+            app.text_input(key="new_name").input("Association Exemple")
+            app.text_input(key="new_org_actor").input("Adviser Test")
+            picker.set_value(rows[1])
+            self.click(app, "Create organisation")
+            app.tabs  # page now shows the organisation
+            self.assertEqual(app.selectbox(key="edit_place").value, rows[1])
+        finally:
+            localities.load = original
+
     def test_data_maps_page_runs(self):
         # AppTest resolves this page to the default one; the real server serves it at /data-maps.
         self.run_app("modules/data_maps.py")
