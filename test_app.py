@@ -86,7 +86,7 @@ class AppSmokeTest(unittest.TestCase):
         app.number_input(key="reg_count_volunteers").set_value(180).run()
         self.assertTrue(any("**182**" in m.value for m in app.markdown))
         app.radio(key="reg_sensitive").set_value("yes").run()
-        self.assertEqual(next(s for s in app.selectbox if s.label == "Your decision (FADP)").value, "required")
+        self.assertEqual(next(s for s in app.selectbox if s.label == "Your decision (Swiss law)").value, "required")
         self.click(app, "Confirm and save")
         self.assertTrue(any("Check saved: record required (" in m.value for m in app.success))
         self.assertTrue(any("Last confirmed check" in c.value for c in app.caption))

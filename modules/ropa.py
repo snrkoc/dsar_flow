@@ -1,4 +1,4 @@
-"""Castrum DPO, module RoPA: record of processing activities (FADP art. 12, DPO art. 24).
+"""Castrum DPO, module RoPA: record of processing activities (FADP art. 12, OPDo art. 24).
 
 Step 1 answers "do we have to keep a record?"; step 2 records one entry per processing
 activity, following the CNIL basic register template adapted to Swiss law.
@@ -309,11 +309,13 @@ with st.container(border=True, key="reg_box"):
         with st.expander("When is a record required?", expanded=last is None,
                          icon=":material/help:"):
             st.markdown(rc.help_text(org["legal_form"]))
+            st.caption(rc.LEGAL_REFERENCES)
         questions, result = st.columns([3, 2], gap="large")
 
         with questions:
             with st.container(border=True):
-                section("1. Collaborators on 1 January", "(DPO art. 24)")
+                section("1. Collaborators on 1 January",
+                        "(Ordinance on Data Protection, OPDo art. 24)")
                 year = st.number_input("Reference year", 2023, 2100, date.today().year,
                                        key="reg_year")
                 counts = {}
@@ -334,7 +336,7 @@ with st.container(border=True, key="reg_box"):
                             "counted).")
 
             with st.container(border=True):
-                section("2. Sensitive data on a large scale?", "(DPO art. 24 let. a)")
+                section("2. Sensitive data on a large scale?", "(OPDo art. 24 let. a)")
                 ticked = {key for a in activities for key in a["sensitive"]}
                 short = {key: label.split(",")[0] for key, label in rc.SENSITIVE_CATEGORIES.items()}
                 marked = [f"{a['ref']} ({', '.join(short[k] for k in a['sensitive'])})"
@@ -368,7 +370,7 @@ with st.container(border=True, key="reg_box"):
                                      horizontal=True, key="reg_sensitive")
 
             with st.container(border=True):
-                section("3. High-risk profiling?", "(DPO art. 24 let. b)")
+                section("3. High-risk profiling?", "(OPDo art. 24 let. b)")
                 profiling = st.radio(
                     "Does the organisation combine data to assess essential aspects of people's "
                     "personality automatically (high-risk profiling, FADP art. 5 let. g)?",
@@ -397,7 +399,8 @@ with st.container(border=True, key="reg_box"):
         with result:
             with st.container(border=True):
                 section("Result")
-                st.markdown(f"Suggestion, Swiss law (FADP): {STATUS_TEXT[nlpd.status]}")
+                st.markdown(f"Suggestion, Swiss law (FADP art. 12, OPDo art. 24): "
+                            f"{STATUS_TEXT[nlpd.status]}")
                 show_reasons(nlpd.reasons)
                 if nlpd.scope == "risky_only":
                     st.caption("Only the activities with large-scale sensitive data or high-risk "
@@ -407,7 +410,7 @@ with st.container(border=True, key="reg_box"):
                 show_reasons(gdpr.reasons)
                 st.divider()
                 decisions = [rc.REQUIRED, rc.EXEMPT, rc.TO_REVIEW, rc.OUT_OF_SCOPE]
-                decision = st.selectbox("Your decision (FADP)", decisions,
+                decision = st.selectbox("Your decision (Swiss law)", decisions,
                                         index=decisions.index(nlpd.status),
                                         format_func=DECISION_LABELS.get,
                                         key=f"reg_decision_{nlpd.status}")  # resets with suggestion
@@ -426,6 +429,7 @@ with st.container(border=True, key="reg_box"):
                     except ValueError as error:
                         st.error(f"Not saved: {error}", icon=":material/error:")
                 show_flash("check")
+                st.caption(rc.LEGAL_REFERENCES)
                 if last:
                     st.caption(f"Last confirmed check ({last['reference_year']}): "
                                f"{DECISION_LABELS.get(last['decision'], last['decision'])}, "
@@ -507,6 +511,7 @@ with st.container(border=True, key="reg_box"):
                 sensitive_flags(current, actor)
             with st.expander("How to fill in an entry", icon=":material/help:"):
                 st.markdown(rc.FICHE_HELP_EN)
+                st.caption(rc.LEGAL_REFERENCES)
 
             with st.form(f"activity_{chosen}", border=False):
                 section("Activity and purpose", "(let. b)")
@@ -581,7 +586,7 @@ with st.container(border=True, key="reg_box"):
 
                 st.divider()
                 section("Disclosure abroad", "(let. g)")
-                st.caption("Countries with adequate protection (DPO annex 1, state 1 December "
+                st.caption("Countries with adequate protection (OPDo annex 1, state 1 December "
                            "2025): " + ", ".join(rc.ADEQUATE_COUNTRIES_EN) + ". United States: "
                            "only organisations certified under the Swiss-US Data Privacy "
                            "Framework.")

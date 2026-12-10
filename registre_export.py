@@ -145,7 +145,8 @@ def _sheet_xml(rows, bold_rows=(0,)) -> str:
 def to_xlsx(org, activities, check=None) -> bytes:
     """Workbook: 'RoPA' (controller + list) and one sheet per entry, as in the CNIL template."""
     generated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
-    first = ([("Record of processing activities (RoPA)", ""), ("Generated", generated)]
+    first = ([("Record of processing activities (RoPA)", ""), ("Generated", generated),
+              ("References", rc.LEGAL_REFERENCES)]
              + controller_rows(org) + _check_rows(check) + [("", "")])
     sheets = [("RoPA", first + list_rows(activities),
                {0, len(first)})]
@@ -225,6 +226,7 @@ def to_pdf(org, activities, check=None) -> bytes:
     pdf.set_font("Helvetica", "", 9)
     pdf.cell(0, 6, _latin(f"Generated {datetime.now().astimezone():%Y-%m-%d %H:%M} · "
                           "FADP art. 12"), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(0, 5, _latin(rc.LEGAL_REFERENCES), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2)
 
     def block(rows):

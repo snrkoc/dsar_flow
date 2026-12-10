@@ -4,8 +4,8 @@ Pure functions, no Streamlit and no database, so the legal logic can be tested o
 The tool only suggests a result with its reasons; a person confirms it.
 
 Legal basis, read on Fedlex and EUR-Lex on 10 December 2026:
-- FADP (RS 235.1) art. 12 para. 1 and para. 4; DPO (RS 235.11) art. 24
-- DPO explanatory report, p. 29 and 49-50: head count regardless of activity rate;
+- FADP (RS 235.1) art. 12 para. 1 and para. 4; OPDo (RS 235.11) art. 24
+- OPDo explanatory report, p. 29 and 49-50: head count regardless of activity rate;
   "large scale" = large quantities of data or many people, isolated cases excluded;
   a body that is not exempt only registers the activities covered by art. 24 let. a or b
 - FDPIC, "Protection des données dans les associations": volunteers are counted
@@ -58,6 +58,12 @@ SENSITIVE_CATEGORIES = {
     "prosecution": "Criminal or administrative prosecution or sanctions",
     "social_aid": "Social assistance measures",
 }
+
+# The laws behind the short references used in the page and in the exports.
+LEGAL_REFERENCES = ("FADP: Federal Act on Data Protection (nLPD, SR 235.1). "
+                    "OPDo: Ordinance on Data Protection (SR 235.11; in English also \"DPO\"). "
+                    "GDPR: EU General Data Protection Regulation.")
+
 
 def help_text(legal_form: str) -> str:
     """Plain-language help: the association text, or its company version (English for now)."""
@@ -182,7 +188,7 @@ def large_scale_hint(sensitive_categories: set, regular: bool) -> str:
 
 def check_nlpd(legal_form: str, collaborators: int, sensitive_large_scale: str,
                high_risk_profiling: str) -> Result:
-    """Suggested answer under the FADP: is a register required (FADP art. 12, DPO art. 24)?"""
+    """Suggested answer under the FADP: is a record required (FADP art. 12, OPDo art. 24)?"""
     if legal_form not in LEGAL_FORMS:
         raise ValueError(f"unknown legal form: {legal_form}")
     for answer in (sensitive_large_scale, high_risk_profiling):
@@ -190,34 +196,34 @@ def check_nlpd(legal_form: str, collaborators: int, sensitive_large_scale: str,
             raise ValueError(f"answer must be yes, no or unsure, not {answer!r}")
     if legal_form == "federal_body":
         return Result(OUT_OF_SCOPE, [("Federal bodies follow their own rules and declare their "
-                                      "register to the FDPIC.", "FADP art. 12 para. 4")])
+                                      "record to the FDPIC.", "FADP art. 12 para. 4")])
 
     small = legal_form == "natural_person" or collaborators < THRESHOLD
     if not small:
         return Result(REQUIRED, [(f"{collaborators} collaborators on 1 January: the exemption "
-                                  f"only applies below {THRESHOLD}.", "FADP art. 12 para. 1, DPO art. 24")],
+                                  f"only applies below {THRESHOLD}.", "FADP art. 12 para. 1, OPDo art. 24")],
                       scope="all")
 
     risks = []
     if sensitive_large_scale == YES:
-        risks.append(("Sensitive data are processed on a large scale.", "DPO art. 24 let. a"))
+        risks.append(("Sensitive data are processed on a large scale.", "OPDo art. 24 let. a"))
     if high_risk_profiling == YES:
-        risks.append(("The processing includes high-risk profiling.", "DPO art. 24 let. b"))
+        risks.append(("The processing includes high-risk profiling.", "OPDo art. 24 let. b"))
     if risks:
-        return Result(REQUIRED, risks + [("Only the activities concerned must be in the register.",
-                                          "DPO explanatory report, art. 24")], scope="risky_only")
+        return Result(REQUIRED, risks + [("Only the activities concerned must be in the record.",
+                                          "OPDo explanatory report, art. 24")], scope="risky_only")
 
     if UNSURE in (sensitive_large_scale, high_risk_profiling):
         return Result(TO_REVIEW, [("At least one risk question is answered 'unsure': a person must "
                                    "decide before the organisation is treated as exempt.",
-                                   "DPO art. 24 let. a and b")])
+                                   "OPDo art. 24 let. a and b")])
 
     who = ("A natural person" if legal_form == "natural_person"
            else f"{collaborators} collaborators on 1 January (below {THRESHOLD})")
     return Result(EXEMPT, [(f"{who}, no large-scale sensitive data and no high-risk profiling.",
-                            "DPO art. 24"),
-                           ("Keeping a register voluntarily is still recommended.",
-                            "DPO explanatory report, art. 24")])
+                            "OPDo art. 24"),
+                           ("Keeping a record voluntarily is still recommended.",
+                            "OPDo explanatory report, art. 24")])
 
 
 def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_only: str,
@@ -309,14 +315,14 @@ SECURITY_MEASURES = {
 # Safeguards for disclosure abroad: FADP art. 16 para. 1 and 2, art. 17 (CNIL list replaced:
 # Privacy Shield is invalid since 2020).
 SAFEGUARDS = {
-    "adequacy": "Adequate country (DPO annex 1)",
+    "adequacy": "Adequate country (OPDo annex 1)",
     "treaty": "International treaty (art. 16 para. 2 let. a)",
     "contract_clauses": "Contract clauses notified to the FDPIC (art. 16 para. 2 let. b)",
     "standard_clauses": "Standard clauses approved or recognised by the FDPIC (art. 16 para. 2 let. d)",
     "bcr": "Binding corporate rules (art. 16 para. 2 let. e)",
     "derogation": "Derogation (art. 17), e.g. explicit consent",
 }
-# DPO annex 1, state 1 December 2025 (read on Fedlex on 10 December 2026).
+# OPDo annex 1, state 1 December 2025 (read on Fedlex on 10 December 2026).
 ADEQUATE_COUNTRIES = [
     "Allemagne", "Andorre", "Argentine", "Autriche", "Belgique", "Bulgarie", "Canada", "Chypre",
     "Croatie", "Danemark", "Espagne", "Estonie", "Finlande", "France", "Gibraltar", "Grèce",
@@ -363,7 +369,7 @@ COUNTRY_ALIASES.update({"czech republic": "Tchéquie", "great britain": "Royaume
 
 
 def adequacy(country: str) -> tuple:
-    """(status, note) for a destination country under DPO annex 1.
+    """(status, note) for a destination country under OPDo annex 1.
 
     status: "switzerland" (not abroad), "adequate", "conditional" (see note) or "not_listed"
     (a safeguard of FADP art. 16 para. 2 or a derogation of art. 17 is needed).
@@ -376,8 +382,8 @@ def adequacy(country: str) -> tuple:
     if match in ADEQUACY_NOTES:
         return "conditional", ADEQUACY_NOTES[match]
     if match:
-        return "adequate", "Adequate protection (DPO annex 1)."
-    return "not_listed", "Not in DPO annex 1: a safeguard (FADP art. 16 para. 2) or a derogation " \
+        return "adequate", "Adequate protection (OPDo annex 1)."
+    return "not_listed", "Not in OPDo annex 1: a safeguard (FADP art. 16 para. 2) or a derogation " \
                          "(art. 17) is needed."
 
 

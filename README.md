@@ -10,7 +10,7 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 
 - `app.py`: entry point, top menu (`st.navigation`) and shared styling
 - `modules/acces.py`: Accès, data subject access requests (nLPD art. 25 ff., GDPR art. 15)
-- `modules/ropa.py`: RoPA, record of processing activities (FADP art. 12, DPO art. 24): check whether a record is required, then one entry per activity (based on the CNIL basic template, adapted to Swiss law); logic in `registre_check.py`
+- `modules/ropa.py`: RoPA, record of processing activities (FADP art. 12, OPDo art. 24): check whether a record is required, then one entry per activity (based on the CNIL basic template, adapted to Swiss law); logic in `registre_check.py`
 - `modules/policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
 - `ui.py`: helpers shared by the pages
 - `registre_export.py`: Excel (CNIL layout, no extra dependency) and PDF export of the register

@@ -48,7 +48,7 @@ class NlpdCheckTest(unittest.TestCase):
         result = rc.check_nlpd("association", 80, rc.NO, rc.NO)
         self.assertEqual(result.status, rc.EXEMPT)
         self.assertEqual(result.scope, "")
-        self.assertIn("DPO art. 24", [ref for _, ref in result.reasons])
+        self.assertIn("OPDo art. 24", [ref for _, ref in result.reasons])
 
     def test_250_or_more_is_required_for_all(self):
         result = rc.check_nlpd("association", 250, rc.NO, rc.NO)
@@ -60,12 +60,12 @@ class NlpdCheckTest(unittest.TestCase):
     def test_large_scale_sensitive_data_requires_risky_activities_only(self):
         result = rc.check_nlpd("association", 182, rc.YES, rc.NO)
         self.assertEqual((result.status, result.scope), (rc.REQUIRED, "risky_only"))
-        self.assertIn("DPO art. 24 let. a", [ref for _, ref in result.reasons])
+        self.assertIn("OPDo art. 24 let. a", [ref for _, ref in result.reasons])
 
     def test_high_risk_profiling_requires_register(self):
         result = rc.check_nlpd("foundation", 10, rc.NO, rc.YES)
         self.assertEqual(result.status, rc.REQUIRED)
-        self.assertIn("DPO art. 24 let. b", [ref for _, ref in result.reasons])
+        self.assertIn("OPDo art. 24 let. b", [ref for _, ref in result.reasons])
 
     def test_unsure_is_never_exempt(self):
         self.assertEqual(rc.check_nlpd("association", 20, rc.UNSURE, rc.NO).status, rc.TO_REVIEW)

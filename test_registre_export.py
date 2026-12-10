@@ -58,7 +58,8 @@ class ExportTest(unittest.TestCase):
 
     def test_pdf_contains_the_register(self):
         text = pypdf.PdfReader(io.BytesIO(rx.to_pdf(*self.data()))).pages[0].extract_text()
-        for expected in ("Record of processing activities (RoPA)", "Association Exemple",
+        for expected in ("Record of processing activities (RoPA)", "Ordinance on Data Protection",
+                         "Association Exemple",
                          "REF-001", "Purpose (let. b)", "Not adequate"):
             self.assertIn(expected, text)
 
