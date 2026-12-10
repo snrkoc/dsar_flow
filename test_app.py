@@ -113,6 +113,68 @@ class AppSmokeTest(unittest.TestCase):
         self.assertIn("Export Excel", labels)
         self.assertIn("Export PDF", labels)
 
+    def start_org(self, legal_form="association"):
+        app = self.registre()
+        app.text_input(key="new_name").input("Association Exemple")
+        app.selectbox(key="new_form").set_value(legal_form)
+        app.text_input(key="new_org_actor").input("Adviser Test")
+        self.click(app, "Create organisation")
+        app.text_input(key="reg_actor").input("Adviser Test").run()
+        return app
+
+    def test_registre_draft_from_description_without_model(self):
+        import registre_ai
+
+        def unavailable(*args, **kwargs):
+            raise registre_ai.AIUnavailable("Local model not available (ConnectionError)")
+        original = registre_ai.suggest_activities
+        registre_ai.suggest_activities = unavailable
+        try:
+            app = self.start_org()
+            app.text_area(key="reg_draft_text").input(
+                "Aide sociale aux migrants à Lausanne, 40 bénévoles, dons et newsletter.")
+            self.click(app, "Suggest activities")
+            self.assertTrue(any("keyword rules only" in w.value for w in app.warning))
+            ticked = [c.label for c in app.checkbox if c.key.startswith("reg_draft_") and c.value]
+            self.assertEqual(sorted(ticked), ["Envoi de la newsletter", "Gestion des bénévoles",
+                                              "Gestion des donateurs", "Suivi des bénéficiaires"])
+            self.click(app, "Add selected as draft fiches")
+            self.assertEqual(app.dataframe[0].value["Ref"].tolist(),
+                             ["REF-001", "REF-002", "REF-003", "REF-004"])
+            box = next(c for c in app.checkbox if c.label == "Gestion des bénévoles")
+            self.assertTrue(box.disabled)  # already in the register
+        finally:
+            registre_ai.suggest_activities = original
+
+    def test_registre_draft_uses_model_suggestions(self):
+        import registre_ai
+        original = registre_ai.suggest_activities
+        registre_ai.suggest_activities = lambda text, form: ["staff", "accounting"]
+        try:
+            app = self.start_org("sarl")
+            app.text_area(key="reg_draft_text").input("Une petite entreprise.")
+            self.click(app, "Suggest activities")
+            ticked = [c.label for c in app.checkbox if c.key.startswith("reg_draft_") and c.value]
+            self.assertEqual(sorted(ticked), ["Comptabilité", "Gestion du personnel"])
+            self.assertTrue(any("Suggested by AI" in c.value for c in app.caption))
+        finally:
+            registre_ai.suggest_activities = original
+
+    def test_registre_sensitive_flag_feeds_obligation(self):
+        app = self.start_org()
+        next(t for t in app.text_input if t.label == "Name of the activity").input("Camp d'été")
+        next(t for t in app.text_input if t.label.startswith("Main purpose")).input(
+            "Organiser le camp et recueillir les certificats médicaux")
+        self.click(app, "Save activity")
+        self.assertEqual(app.dataframe[0].value["Sensitive"].tolist(), ["to check"])
+        self.assertTrue(any("probably contains sensitive data" in w.value for w in app.warning))
+        self.assertTrue(any("not yet reviewed in REF-001" in w.value for w in app.warning))
+        self.click(app, "Mark as sensitive")
+        self.assertEqual(app.dataframe[0].value["Sensitive"].tolist(), ["yes"])
+        hint = next(m for m in app.multiselect if m.key.startswith("reg_hint_cat"))
+        self.assertEqual(hint.value, ["health"])
+        self.assertTrue(any("Fiches with sensitive data" in m.value for m in app.markdown))
+
     def test_registre_shows_error_without_name(self):
         app = self.registre()
         app.text_input(key="new_name").input("Association Exemple")

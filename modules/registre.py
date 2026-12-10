@@ -11,6 +11,8 @@ import pandas as pd
 import streamlit as st
 
 import localities
+import registre_ai
+import registre_catalogue as catalogue
 import registre_check as rc
 import registre_export
 import storage
@@ -37,6 +39,11 @@ HINT_TEXT = {
 def plain(text) -> str:
     """User text shown inside markdown: escape markdown characters so it stays plain text."""
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|<>:~$])", r"\\\1", str(text))
+
+
+def cell(value) -> str:
+    """Text of a data_editor cell; an empty cell comes back as None or NaN."""
+    return "" if value is None or pd.isna(value) else str(value).strip()
 
 
 def labels(options: dict, keys) -> list:
@@ -112,6 +119,96 @@ def organisation_form(key: str, org=None) -> dict:
     return values
 
 
+def draft_register(org, activities, actor) -> None:
+    """Suggest catalogue activities from a description; a person ticks and confirms."""
+    st.caption("Describe the organisation in a few sentences. The local AI and fixed keyword "
+               "rules suggest typical activities from the Castrum DPO catalogue; you tick the ones "
+               "that apply. Ticked activities become draft fiches with prefilled fields to adapt. "
+               "The AI only chooses from the catalogue, and your text stays on this computer.")
+    description = st.text_area(
+        "What does your organisation do?", key="reg_draft_text",
+        max_chars=registre_ai.MAX_DESCRIPTION,
+        placeholder="e.g. Association in Lausanne giving social aid to migrants, with 40 "
+                    "volunteers. We receive donations and send a newsletter.")
+    if st.button("Suggest activities", key="reg_draft_suggest"):
+        if not description.strip():
+            st.error("Describe the organisation first.")
+        else:
+            rules = registre_ai.keyword_activities(description, org["legal_form"])
+            try:
+                ai_keys, note = registre_ai.suggest_activities(description, org["legal_form"]), ""
+            except registre_ai.AIUnavailable as error:
+                ai_keys, note = [], f"{error}. These suggestions come from keyword rules only."
+            previous = st.session_state.get("reg_draft", {})
+            st.session_state["reg_draft"] = {"org": org["id"], "ai": ai_keys, "rules": rules,
+                                             "note": note, "round": previous.get("round", 0) + 1}
+    draft = st.session_state.get("reg_draft")
+    if draft and draft["org"] != org["id"]:
+        draft = None
+    if draft and draft["note"]:
+        st.warning(draft["note"])
+    existing = {a["name"].casefold() for a in activities}
+    round_ = draft["round"] if draft else 0
+    selected = []
+    columns = st.columns(2)
+    for position, key in enumerate(catalogue.entries_for(org["legal_form"])):
+        entry = catalogue.CATALOGUE[key]
+        sources = [label for label, keys in (("AI", draft["ai"] if draft else []),
+                                             ("keywords", draft["rules"] if draft else []))
+                   if key in keys]
+        present = entry["name"].casefold() in existing
+        column = columns[position % 2]
+        if column.checkbox(entry["name"], value=bool(sources) and not present, disabled=present,
+                           key=f"reg_draft_{key}_{round_}", help=entry["purpose"]):
+            selected.append(key)
+        notes = []
+        if present:
+            notes.append("already in the register")
+        elif sources:
+            notes.append("suggested by " + " and ".join(sources))
+        if entry.get("check_sensitive"):
+            notes.append("check for sensitive data")
+        if notes:
+            text = ", ".join(notes)
+            column.caption(text[0].upper() + text[1:])
+    if st.button("Add selected as draft fiches", type="primary", key="reg_draft_add",
+                 disabled=not selected):
+        try:
+            for key in selected:
+                fiche = catalogue.draft_fiche(key)
+                storage.add_activity(db, org["id"], actor, fiche.pop("name"), fiche.pop("purpose"),
+                                     **fiche)
+            st.session_state.pop("reg_draft", None)
+            st.rerun()
+        except ValueError as error:
+            st.error(str(error))
+
+
+def sensitive_flags(activity, actor) -> None:
+    """Warn when the fiche text points at sensitive data that is neither ticked nor dismissed."""
+    flags = registre_ai.open_flags(activity)
+    if not flags:
+        return
+    lines = [f"- **{rc.SENSITIVE_CATEGORIES[key]}**: found "
+             + ", ".join(f"“{plain(term)}”" for term in terms) for key, terms in flags.items()]
+    st.warning("This fiche probably contains sensitive data (LPD art. 5 let. c). You decide; "
+               "the choice is recorded in the journal.\n\n" + "\n".join(lines))
+    mark, dismiss = st.columns(2)
+    if mark.button("Mark as sensitive", key=f"reg_flag_mark_{activity['id']}"):
+        change = {"sensitive": [k for k in rc.SENSITIVE_CATEGORIES
+                                if k in activity["sensitive"] or k in flags]}
+    elif dismiss.button("Not sensitive", key=f"reg_flag_dismiss_{activity['id']}"):
+        change = {"sensitive_dismissed": [k for k in rc.SENSITIVE_CATEGORIES
+                                          if k in activity["sensitive_dismissed"] or k in flags]}
+    else:
+        return
+    try:
+        storage.update_activity(db, activity["org_id"], activity["id"], actor, **change)
+        st.rerun()
+    except ValueError as error:
+        st.error(str(error))
+
+
 with st.container(border=True, key="reg_box"):
     st.markdown('<div class="casebar">Registre des activités de traitement</div>',
                 unsafe_allow_html=True)
@@ -173,12 +270,26 @@ with st.container(border=True, key="reg_box"):
                     f"(threshold {rc.THRESHOLD}; members who only pay a fee are not counted).")
 
         st.markdown("**2. Sensitive data on a large scale?** (OPDo art. 24 let. a)")
+        fiches = storage.list_activities(db, org_id)
+        ticked = {key for a in fiches for key in a["sensitive"]}
+        short = {key: label.split(",")[0] for key, label in rc.SENSITIVE_CATEGORIES.items()}
+        marked = [f"{a['ref']} ({', '.join(short[k] for k in a['sensitive'])})"
+                  for a in fiches if a["sensitive"]]
+        unchecked = [a["ref"] for a in fiches if registre_ai.open_flags(a)]
+        if marked:
+            st.markdown("Fiches with sensitive data: " + plain("; ".join(marked)))
+        if unchecked:
+            st.warning("Possible sensitive data not yet reviewed in " + ", ".join(unchecked)
+                       + ". Open the fiche in Activities to decide.")
         with st.expander("Help me decide"):
             st.caption("There is no number in the law. Answer these questions; the tool gives a "
                        "hint, you decide.")
             categories = st.multiselect("Which sensitive data do you process?",
                                         list(rc.SENSITIVE_CATEGORIES),
-                                        format_func=rc.SENSITIVE_CATEGORIES.get, key="reg_hint_cat")
+                                        [key for key in rc.SENSITIVE_CATEGORIES if key in ticked],
+                                        format_func=rc.SENSITIVE_CATEGORIES.get,
+                                        key="reg_hint_cat_" + "-".join(sorted(ticked)),
+                                        help="Prefilled from the sensitive data ticked in the fiches.")
             regular = st.checkbox("Regularly and continuously (not only in isolated cases)",
                                   key="reg_hint_regular")
             people = st.number_input("About how many people are concerned?", 0, 10000000, 0,
@@ -243,7 +354,8 @@ with st.container(border=True, key="reg_box"):
         if activities:
             table = pd.DataFrame([{
                 "Ref": a["ref"], "Activity": a["name"], "Purpose": a["purpose"],
-                "Sensitive": "yes" if a["sensitive"] else "no",
+                "Sensitive": "yes" if a["sensitive"] else (
+                    "to check" if registre_ai.open_flags(a) else "no"),
                 "Abroad": ", ".join(
                     f"{t['country']} ({rc.ADEQUACY_LABELS[rc.adequacy(t['country'])[0]].lower()})"
                     for t in a["transfers"]) or "-",
@@ -279,6 +391,9 @@ with st.container(border=True, key="reg_box"):
                    "al. 3, art. 50); these exports give a copy to send. There is no duty to send "
                    "it otherwise (only federal bodies declare theirs, art. 12 al. 4).")
 
+        with st.expander("Draft the register from a description", expanded=not activities):
+            draft_register(org, activities, actor)
+
         choices = ["new"] + [a["id"] for a in activities]
         if "reg_activity_next" in st.session_state:  # open a newly created activity
             st.session_state["reg_activity"] = st.session_state.pop("reg_activity_next")
@@ -292,6 +407,8 @@ with st.container(border=True, key="reg_box"):
                          "recipients_note": "", "security": [], "security_note": "",
                          "transfers": [], "joint_controllers": [], "status": "draft",
                          "owner": ""})
+        if chosen != "new":
+            sensitive_flags(current, actor)
         with st.expander("How to fill in a fiche"):
             st.markdown(rc.FICHE_HELP_FR)
 
@@ -381,20 +498,22 @@ with st.container(border=True, key="reg_box"):
                     "data_subjects_note": subjects_note,
                     "data_categories": [
                         {"category": category_keys.get(row["Category"]),
-                         "description": row["Description"] or "", "retention": row["Retention"] or ""}
-                        for row in edited_categories.to_dict("records") if row.get("Category")],
+                         "description": cell(row["Description"]),
+                         "retention": cell(row["Retention"])}
+                        for row in edited_categories.to_dict("records") if cell(row["Category"])],
                     "sensitive": keys_of(rc.SENSITIVE_CATEGORIES, sensitive_data),
                     "recipients": [
-                        {"type": recipient_keys.get(row["Type"]), "detail": row["Description"] or ""}
-                        for row in edited_recipients.to_dict("records") if row.get("Type")],
+                        {"type": recipient_keys.get(row["Type"]), "detail": cell(row["Description"])}
+                        for row in edited_recipients.to_dict("records") if cell(row["Type"])],
                     "recipients_note": recipients_note,
                     "security": keys_of(rc.SECURITY_MEASURES, security),
                     "security_note": security_note,
                     "transfers": [
-                        {"recipient": row["Recipient"] or "", "country": row["Country"] or "",
-                         "safeguard": safeguard_keys.get(row["Safeguard"]), "note": row["Note"] or ""}
+                        {"recipient": cell(row["Recipient"]), "country": cell(row["Country"]),
+                         "safeguard": safeguard_keys.get(cell(row["Safeguard"])),
+                         "note": cell(row["Note"])}
                         for row in edited_transfers.to_dict("records")
-                        if row.get("Country") or row.get("Recipient")],
+                        if cell(row["Country"]) or cell(row["Recipient"])],
                     "owner": owner,
                     "joint_controllers": [part.strip() for part in joint.split(",") if part.strip()],
                 }

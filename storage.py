@@ -1,5 +1,6 @@
 """Case register for data access requests, stored in SQLite (synthetic data only)."""
 import json
+import math
 import re
 import sqlite3
 import uuid
@@ -398,7 +399,8 @@ ORG_FIELDS = ("name", "legal_form", "uid_number", "address", "postcode", "town",
               "adviser_email", "adviser_company", "role", "gdpr_applies", "eu_representative")
 # Activity fields stored as JSON lists (or list of dicts for data_categories and transfers)
 ACTIVITY_LIST_FIELDS = ("sub_purposes", "data_subjects", "data_categories", "sensitive",
-                        "recipients", "security", "transfers", "joint_controllers")
+                        "recipients", "security", "transfers", "joint_controllers",
+                        "sensitive_dismissed")
 ACTIVITY_TEXT_FIELDS = ("name", "role", "controller_name", "purpose", "data_subjects_note",
                         "recipients_note", "security_note", "status", "owner")
 
@@ -446,6 +448,11 @@ def _create_registre_tables(conn) -> None:
                created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
                UNIQUE (org_id, ref))"""
     )
+    activity_columns = [row["name"] for row in
+                        conn.execute("PRAGMA table_info(processing_activities)")]
+    if "sensitive_dismissed" not in activity_columns:  # sensitive-data flags a person dismissed
+        conn.execute("ALTER TABLE processing_activities "
+                     "ADD COLUMN sensitive_dismissed TEXT NOT NULL DEFAULT '[]'")
     _migrate_recipients(conn)
     conn.execute(
         """CREATE TABLE IF NOT EXISTS registre_events (
@@ -605,6 +612,13 @@ def latest_register_check(conn, org_id: str):
     return check
 
 
+def _clean_rows(rows: list) -> list:
+    """Rows of data_categories, recipients and transfers: an empty table cell (None or NaN)
+    becomes an empty string, so that no NaN reaches the database or the exports."""
+    return [{k: ("" if v is None or (isinstance(v, float) and math.isnan(v)) else v)
+             for k, v in row.items()} if isinstance(row, dict) else row for row in rows]
+
+
 def _check_activity_fields(fields: dict) -> dict:
     unknown = set(fields) - set(ACTIVITY_LIST_FIELDS) - set(ACTIVITY_TEXT_FIELDS)
     if unknown:
@@ -614,7 +628,7 @@ def _check_activity_fields(fields: dict) -> dict:
         if key in ACTIVITY_TEXT_FIELDS:
             clean[key] = value.strip() if isinstance(value, str) else value
         else:
-            clean[key] = list(value or [])
+            clean[key] = _clean_rows(list(value or []))
     if "name" in clean and not clean["name"]:
         raise ValueError("Activity name is empty")
     if "purpose" in clean and not clean["purpose"]:
@@ -624,7 +638,7 @@ def _check_activity_fields(fields: dict) -> dict:
     if "status" in clean and clean["status"] not in rc.ACTIVITY_STATUSES:
         raise ValueError("Unknown status")
     checks = {"data_subjects": rc.DATA_SUBJECTS, "sensitive": rc.SENSITIVE_CATEGORIES,
-              "security": rc.SECURITY_MEASURES}
+              "sensitive_dismissed": rc.SENSITIVE_CATEGORIES, "security": rc.SECURITY_MEASURES}
     for item in clean.get("recipients", []):  # one row per recipient: type and description
         if not isinstance(item, dict) or item.get("type") not in rc.RECIPIENTS:
             raise ValueError("Each recipient needs a known type")
@@ -689,7 +703,7 @@ def update_activity(conn, org_id: str, activity_id: int, actor: str, **fields) -
 def _activity_dict(row) -> dict:
     activity = dict(row)
     for key in ACTIVITY_LIST_FIELDS:
-        activity[key] = json.loads(activity[key])
+        activity[key] = _clean_rows(json.loads(activity[key]))
     return activity
 
 

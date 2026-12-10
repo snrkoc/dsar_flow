@@ -177,5 +177,61 @@ class MigrationTest(unittest.TestCase):
         db.close()
 
 
+    def test_old_activity_table_gets_dismissed_flags(self):
+        import os
+        import sqlite3
+        import tempfile
+        path = os.path.join(tempfile.mkdtemp(), "old.db")
+        old = sqlite3.connect(path)
+        old.execute("CREATE TABLE processing_activities (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    "org_id TEXT NOT NULL, ref TEXT NOT NULL, name TEXT NOT NULL, "
+                    "role TEXT NOT NULL DEFAULT 'controller', controller_name TEXT, "
+                    "purpose TEXT NOT NULL, sub_purposes TEXT NOT NULL DEFAULT '[]', "
+                    "data_subjects TEXT NOT NULL DEFAULT '[]', data_subjects_note TEXT, "
+                    "data_categories TEXT NOT NULL DEFAULT '[]', sensitive TEXT NOT NULL DEFAULT '[]', "
+                    "recipients TEXT NOT NULL DEFAULT '[]', recipients_note TEXT, "
+                    "security TEXT NOT NULL DEFAULT '[]', security_note TEXT, "
+                    "transfers TEXT NOT NULL DEFAULT '[]', joint_controllers TEXT NOT NULL DEFAULT '[]', "
+                    "status TEXT NOT NULL DEFAULT 'draft', owner TEXT, created_at TEXT NOT NULL, "
+                    "updated_at TEXT NOT NULL, updated_by TEXT NOT NULL, UNIQUE (org_id, ref))")
+        old.execute("INSERT INTO processing_activities (org_id, ref, name, purpose, created_at, "
+                    "updated_at, updated_by) VALUES ('o', 'REF-001', 'x', 'y', 'n', 'n', 'T')")
+        old.commit()
+        old.close()
+        db = storage.connect(path)
+        self.assertEqual(storage.list_activities(db, "o")[0]["sensitive_dismissed"], [])
+        db.close()
+
+
+class SensitiveDecisionTest(unittest.TestCase):
+    def test_dismissed_flags_are_stored_checked_and_logged(self):
+        db = storage.connect(":memory:")
+        org = storage.add_organisation(db, "T", "Org", "association")
+        activity_id = storage.add_activity(db, org, "T", "Camp", "Recueillir les certificats médicaux")
+        storage.update_activity(db, org, activity_id, "T", sensitive_dismissed=["health"])
+        self.assertEqual(storage.get_activity(db, org, activity_id)["sensitive_dismissed"], ["health"])
+        self.assertIn("sensitive_dismissed", storage.list_registre_events(db, org)[-1]["action"])
+        with self.assertRaises(ValueError):
+            storage.update_activity(db, org, activity_id, "T", sensitive_dismissed=["gossip"])
+        db.close()
+
+
+class EmptyCellTest(unittest.TestCase):
+    def test_empty_table_cells_are_stored_as_empty_text(self):
+        db = storage.connect(":memory:")
+        org = storage.add_organisation(db, "T", "Org", "association")
+        rows = [{"category": "other", "description": "x", "retention": float("nan")}]
+        activity_id = storage.add_activity(db, org, "T", "Camp", "Organiser", data_categories=rows)
+        stored = storage.get_activity(db, org, activity_id)["data_categories"]
+        self.assertEqual(stored[0]["retention"], "")
+        events = len(storage.list_registre_events(db, org))
+        storage.update_activity(db, org, activity_id, "T", data_categories=rows)
+        self.assertEqual(len(storage.list_registre_events(db, org)), events)  # no change logged
+        db.execute("UPDATE processing_activities SET data_categories = "
+                   "'[{\"category\": \"other\", \"retention\": NaN}]'")  # saved before the fix
+        self.assertEqual(storage.get_activity(db, org, activity_id)["data_categories"][0]["retention"], "")
+        db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

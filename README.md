@@ -14,6 +14,8 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 - `modules/policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
 - `ui.py`: helpers shared by the pages
 - `registre_export.py`: Excel (CNIL layout, no extra dependency) and PDF export of the register
+- `registre_catalogue.py`: fixed catalogue of typical processing activities (associations and companies); each entry becomes a prefilled draft fiche
+- `registre_ai.py`: drafts a register from a short description (the local model only picks catalogue entries, keyword rules add their own suggestions and work without the model) and flags probable sensitive data (LPD art. 5 let. c) in fiche text with fixed keyword rules; a person decides
 - `localities.py`, `data/swiss_localities.csv`: Swiss postcodes, towns and cantons for the address picker. Source: Federal Office of Topography swisstopo, official directory of towns and cities (free geodata, OGD). Refresh monthly with `python tools/update_localities.py`
 - `test_app.py`: AppTest tests of every page and of the Registre flow
 
