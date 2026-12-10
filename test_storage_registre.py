@@ -15,7 +15,7 @@ class RegistreStorageTests(unittest.TestCase):
         self.db.close()
 
     def activity(self, org=None, **extra):
-        fields = {"data_subjects": ["members"], "recipients": ["internal"],
+        fields = {"data_subjects": ["members"], "recipients": [{"type": "internal", "detail": "Committee"}],
                   "data_categories": [{"category": "identity", "description": "Name, address",
                                        "retention": "Membership plus 2 years"}]}
         fields.update(extra)
@@ -115,6 +115,44 @@ class RegistreStorageTests(unittest.TestCase):
         self.assertEqual((activity["status"], activity["security"]),
                          ("active", ["backup", "access_control"]))
         self.assertIn("REF-001 updated", storage.list_registre_events(self.db, self.org)[-1]["action"])
+
+
+class RecipientRowsTest(unittest.TestCase):
+    def setUp(self):
+        self.db = storage.connect(":memory:")
+        self.org = storage.add_organisation(self.db, "T", "Org", "association")
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_recipients_are_rows_with_a_description(self):
+        rows = [{"type": "internal", "detail": "Comité"},
+                {"type": "processors", "detail": "Newsletter provider (Suisse)"}]
+        activity_id = storage.add_activity(self.db, self.org, "T", "Newsletter", "Inform members",
+                                           recipients=rows)
+        self.assertEqual(storage.get_activity(self.db, self.org, activity_id)["recipients"], rows)
+
+    def test_old_type_list_is_refused(self):
+        with self.assertRaises(ValueError):
+            storage.add_activity(self.db, self.org, "T", "Newsletter", "Inform", recipients=["internal"])
+        with self.assertRaises(ValueError):
+            storage.add_activity(self.db, self.org, "T", "Newsletter", "Inform",
+                                 recipients=[{"type": "friends", "detail": ""}])
+
+    def test_old_records_are_migrated_without_loss(self):
+        now = "2026-12-10T00:00:00+01:00"
+        for ref, types, note in (("REF-001", '["processors"]', "Newsletter provider"),
+                                 ("REF-002", '["internal", "partners"]', "Comité; Fédération")):
+            self.db.execute("INSERT INTO processing_activities (org_id, ref, name, purpose, "
+                            "recipients, recipients_note, created_at, updated_at, updated_by) "
+                            "VALUES (?, ?, 'x', 'y', ?, ?, ?, ?, 'T')",
+                            (self.org, ref, types, note, now, now))
+        storage._migrate_recipients(self.db)
+        single, several = storage.list_activities(self.db, self.org)
+        self.assertEqual(single["recipients"], [{"type": "processors", "detail": "Newsletter provider"}])
+        self.assertEqual(single["recipients_note"], "")
+        self.assertEqual([r["type"] for r in several["recipients"]], ["internal", "partners"])
+        self.assertEqual(several["recipients_note"], "Comité; Fédération")
 
 
 class MigrationTest(unittest.TestCase):

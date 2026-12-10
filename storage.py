@@ -446,11 +446,32 @@ def _create_registre_tables(conn) -> None:
                created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
                UNIQUE (org_id, ref))"""
     )
+    _migrate_recipients(conn)
     conn.execute(
         """CREATE TABLE IF NOT EXISTS registre_events (
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
                at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL)"""
     )
+
+
+def _migrate_recipients(conn) -> None:
+    """Recipients were a list of types plus one shared note; now one row per type.
+
+    Old rows become {"type": ..., "detail": ""}; with a single type the shared note becomes its
+    description, otherwise the note stays as the general note. Nothing is lost.
+    """
+    rows = conn.execute("SELECT id, recipients, recipients_note FROM processing_activities "
+                        "WHERE recipients LIKE '[\"%'").fetchall()
+    for row in rows:
+        types = json.loads(row["recipients"])
+        note = row["recipients_note"] or ""
+        single = len(types) == 1 and note
+        recipients = [{"type": t, "detail": note if single else ""} for t in types]
+        conn.execute("UPDATE processing_activities SET recipients = ?, recipients_note = ? "
+                     "WHERE id = ?", (json.dumps(recipients, ensure_ascii=False),
+                                      "" if single else note, row["id"]))
+    if rows:
+        conn.commit()
 
 
 def _registre_log(conn, org_id: str, actor: str, action: str) -> None:
@@ -603,7 +624,10 @@ def _check_activity_fields(fields: dict) -> dict:
     if "status" in clean and clean["status"] not in rc.ACTIVITY_STATUSES:
         raise ValueError("Unknown status")
     checks = {"data_subjects": rc.DATA_SUBJECTS, "sensitive": rc.SENSITIVE_CATEGORIES,
-              "recipients": rc.RECIPIENTS, "security": rc.SECURITY_MEASURES}
+              "security": rc.SECURITY_MEASURES}
+    for item in clean.get("recipients", []):  # one row per recipient: type and description
+        if not isinstance(item, dict) or item.get("type") not in rc.RECIPIENTS:
+            raise ValueError("Each recipient needs a known type")
     for key, options in checks.items():
         if key in clean and set(clean[key]) - set(options):
             raise ValueError(f"Unknown value in {key}")

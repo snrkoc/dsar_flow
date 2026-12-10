@@ -74,8 +74,13 @@ def fiche_rows(activity) -> list:
                                            else "") if p)))
     rows.append(("Sensitive data (art. 5 let. c)", _names(rc.SENSITIVE_CATEGORIES, a["sensitive"])
                  or "none"))
-    rows.append(("Recipients (let. d)", _names(rc.RECIPIENTS, a["recipients"])
-                 + (f" ({a['recipients_note']})" if a.get("recipients_note") else "")))
+    if not a["recipients"]:
+        rows.append(("Recipients (let. d)", "none"))
+    for item in a["recipients"]:
+        rows.append((f"Recipient: {rc.RECIPIENTS.get(item['type'], item['type'])}",
+                     item.get("detail") or ""))
+    if a.get("recipients_note"):
+        rows.append(("Recipients, general note", a["recipients_note"]))
     rows.append(("Security measures (let. f)", _names(rc.SECURITY_MEASURES, a["security"])
                  + (f" ({a['security_note']})" if a.get("security_note") else "")))
     if not a["transfers"]:

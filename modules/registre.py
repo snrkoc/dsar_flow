@@ -333,9 +333,17 @@ with st.container(border=True, key="reg_box"):
                 labels(rc.SENSITIVE_CATEGORIES, current["sensitive"]))
 
             st.markdown("**Recipients and security** (let. d and f)")
-            recipients = st.multiselect("Categories of recipients", list(rc.RECIPIENTS.values()),
-                                        labels(rc.RECIPIENTS, current["recipients"]))
-            recipients_note = st.text_input("Details on recipients (e.g. newsletter provider)",
+            recipient_rows = pd.DataFrame(
+                [{"Type": rc.RECIPIENTS[row["type"]], "Description": row.get("detail", "")}
+                 for row in current["recipients"]], columns=["Type", "Description"])
+            edited_recipients = st.data_editor(
+                recipient_rows, num_rows="dynamic", hide_index=True, width="stretch",
+                column_config={
+                    "Type": st.column_config.SelectboxColumn(
+                        options=list(rc.RECIPIENTS.values()), required=True),
+                    "Description": st.column_config.TextColumn(
+                        help="Who exactly, e.g. the committee, a newsletter provider in Switzerland")})
+            recipients_note = st.text_input("General note on recipients (optional)",
                                             current["recipients_note"] or "")
             security = st.multiselect("Security measures", list(rc.SECURITY_MEASURES.values()),
                                       labels(rc.SECURITY_MEASURES, current["security"]))
@@ -364,6 +372,7 @@ with st.container(border=True, key="reg_box"):
             if st.form_submit_button("Save activity", type="primary"):
                 safeguard_keys = {label: key for key, label in rc.SAFEGUARDS.items()}
                 category_keys = {label: key for key, label in rc.DATA_CATEGORIES.items()}
+                recipient_keys = {label: key for key, label in rc.RECIPIENTS.items()}
                 fields = {
                     "status": status, "role": role, "controller_name": controller,
                     "sub_purposes": [line.strip() for line in sub_purposes.splitlines()
@@ -375,7 +384,9 @@ with st.container(border=True, key="reg_box"):
                          "description": row["Description"] or "", "retention": row["Retention"] or ""}
                         for row in edited_categories.to_dict("records") if row.get("Category")],
                     "sensitive": keys_of(rc.SENSITIVE_CATEGORIES, sensitive_data),
-                    "recipients": keys_of(rc.RECIPIENTS, recipients),
+                    "recipients": [
+                        {"type": recipient_keys.get(row["Type"]), "detail": row["Description"] or ""}
+                        for row in edited_recipients.to_dict("records") if row.get("Type")],
                     "recipients_note": recipients_note,
                     "security": keys_of(rc.SECURITY_MEASURES, security),
                     "security_note": security_note,

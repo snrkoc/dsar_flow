@@ -342,8 +342,9 @@ def example_activity(legal_form: str) -> dict:
                  "retention": "Durée de l'adhésion, puis 2 ans"},
                 {"category": "financial", "description": "Cotisations payées",
                  "retention": "10 ans (pièces comptables)"}],
-            "recipients": ["internal", "processors"],
-            "recipients_note": "Comité; fournisseur du logiciel de gestion des membres (Suisse)",
+            "recipients": [
+                {"type": "internal", "detail": "Comité"},
+                {"type": "processors", "detail": "Fournisseur du logiciel de gestion des membres (Suisse)"}],
             "security": ["access_control", "backup"],
             "security_note": "Accès limité au comité, mots de passe individuels, sauvegarde mensuelle",
             "status": "draft",
@@ -358,8 +359,9 @@ def example_activity(legal_form: str) -> dict:
              "retention": "Durée de la relation commerciale, puis 2 ans"},
             {"category": "financial", "description": "Factures et paiements",
              "retention": "10 ans (pièces comptables)"}],
-        "recipients": ["internal", "processors"],
-        "recipients_note": "Service commercial; fiduciaire; hébergeur du logiciel de gestion",
+        "recipients": [
+            {"type": "internal", "detail": "Service commercial"},
+            {"type": "processors", "detail": "Fiduciaire; hébergeur du logiciel de gestion"}],
         "security": ["access_control", "backup", "encryption"],
         "security_note": "Accès par rôle, chiffrement des sauvegardes",
         "status": "draft",
