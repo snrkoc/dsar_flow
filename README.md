@@ -1,6 +1,6 @@
 # Castrum DPO
 
-A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD (FADP) and, where it applies, the EU GDPR. Each duty is a module in the top menu. The first module, Accès (formerly DSAR Flow), tracks data access requests end to end; the others are placeholders for now.
+A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD (FADP) and, where it applies, the EU GDPR. Each duty is a module in the top menu. Two modules are built: Requests (formerly Accès and DSAR Flow) tracks data access requests end to end, and RoPA keeps the record of processing activities; the others are placeholders for now.
 
 > Not legal advice and not production software. Use synthetic data only.
 
@@ -8,10 +8,10 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 
 ## Structure
 
-- `app.py`: entry point, top menu (`st.navigation`) and shared styling
+- `app.py`: entry point, top bar (brand and one link per module) and shared styling
 - `modules/acces.py`: Accès, data subject access requests (nLPD art. 25 ff., GDPR art. 15)
 - `modules/ropa.py`: RoPA, record of processing activities (FADP art. 12, OPDo art. 24): check whether a record is required, then one entry per activity (based on the CNIL basic template, adapted to Swiss law); logic in `registre_check.py`
-- `modules/policy.py`, `data_maps.py`, `dpia.py`, `incidents.py`: planned modules (placeholder pages)
+- `modules/dashboard.py`, `diagnostic.py`, `vendors.py`, `information.py`, `incidents.py`, `security.py`, `dpia.py`, `documents.py`: planned modules (placeholder pages). Menu order: Dashboard, Diagnostic, RoPA, Vendors and transfers, Information, Requests (`modules/acces.py`), Incidents, Security, DPIA, Documents
 - `ui.py`: helpers shared by the pages
 - `registre_export.py`: Excel (CNIL layout, no extra dependency) and PDF export of the register
 - `registre_catalogue.py`: fixed catalogue of typical processing activities (associations and companies); each entry becomes a prefilled draft fiche

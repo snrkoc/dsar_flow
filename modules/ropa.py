@@ -29,8 +29,6 @@ STATUS_TEXT = {
 }
 DECISION_LABELS = {rc.REQUIRED: "Record required", rc.EXEMPT: "Exempt",
                    rc.TO_REVIEW: "To review", rc.OUT_OF_SCOPE: "Out of scope"}
-ACTIVITY_BADGES = {"draft": ":gray-badge[Draft]", "active": ":green-badge[Active]",
-                   "retired": ":orange-badge[Retired]"}
 ANSWERS = {rc.NO: "No", rc.YES: "Yes", rc.UNSURE: "Not sure"}
 HINT_TEXT = {
     "no": "No sensitive data selected: no large-scale sensitive processing.",
@@ -90,6 +88,14 @@ def show_flash(area: str) -> None:
 
 def section(title: str, note: str = "") -> None:
     st.markdown(f"**{title}**" + (f" :gray[{note}]" if note else ""))
+
+
+def card(key: str, title: str, note: str = ""):
+    """A box whose title bar opens and closes it (styled like the Accès bars, see app.py)."""
+    label = f"**{plain(title)}**" + (f" :gray[{plain(note)}]" if note else "")
+    return st.expander(label, expanded=True, key=key)
+
+
 
 
 def organisation_form(key: str, org=None) -> dict:
@@ -308,14 +314,15 @@ with st.container(border=True, key="reg_box"):
         last = storage.latest_register_check(db, org_id)
         with st.expander("When is a record required?", expanded=last is None,
                          icon=":material/help:"):
-            st.markdown(rc.help_text(org["legal_form"]))
-            st.caption(rc.LEGAL_REFERENCES)
+            with st.container(key="reg_help"):  # smaller text, see app.py
+                st.markdown(rc.help_text(org["legal_form"]))
+                st.caption(rc.LEGAL_REFERENCES)
         questions, result = st.columns([3, 2], gap="large")
 
         with questions:
-            with st.container(border=True):
-                section("1. Collaborators on 1 January",
-                        "(Ordinance on Data Protection, OPDo art. 24)")
+            with card("reg_card_1", "1. Collaborators", "Ordinance on Data Protection, OPDo art. 24"):
+                st.caption("Count the people who work for the organisation on 1 January of the "
+                           "reference year.")
                 year = st.number_input("Reference year", 2023, 2100, date.today().year,
                                        key="reg_year")
                 counts = {}
@@ -335,8 +342,7 @@ with st.container(border=True, key="reg_box"):
                             f"(threshold {rc.THRESHOLD}; members who only pay a fee are not "
                             "counted).")
 
-            with st.container(border=True):
-                section("2. Sensitive data on a large scale?", "(OPDo art. 24 let. a)")
+            with card("reg_card_2", "2. Sensitive data on a large scale?", "OPDo art. 24 let. a"):
                 ticked = {key for a in activities for key in a["sensitive"]}
                 short = {key: label.split(",")[0] for key, label in rc.SENSITIVE_CATEGORIES.items()}
                 marked = [f"{a['ref']} ({', '.join(short[k] for k in a['sensitive'])})"
@@ -348,7 +354,7 @@ with st.container(border=True, key="reg_box"):
                     st.warning("Possible sensitive data not yet reviewed in "
                                + ", ".join(unchecked) + ". Open the entry in Activities to "
                                "decide.", icon=":material/warning:")
-                with st.expander("Help me decide"):
+                with st.popover("Help me decide", icon=":material/help:"):
                     st.caption("There is no number in the law. Answer these questions; the tool "
                                "gives a hint, you decide.")
                     categories = st.multiselect(
@@ -369,8 +375,7 @@ with st.container(border=True, key="reg_box"):
                                      "scale?", list(ANSWERS), format_func=ANSWERS.get,
                                      horizontal=True, key="reg_sensitive")
 
-            with st.container(border=True):
-                section("3. High-risk profiling?", "(OPDo art. 24 let. b)")
+            with card("reg_card_3", "3. High-risk profiling?", "OPDo art. 24 let. b"):
                 profiling = st.radio(
                     "Does the organisation combine data to assess essential aspects of people's "
                     "personality automatically (high-risk profiling, FADP art. 5 let. g)?",
@@ -378,8 +383,7 @@ with st.container(border=True, key="reg_box"):
 
             gdpr_answers = {"art9": rc.UNSURE, "occasional": rc.UNSURE, "risk": rc.UNSURE}
             if org["gdpr_applies"] != rc.NO:
-                with st.container(border=True):
-                    section("4. GDPR", "(art. 30 para. 5)")
+                with card("reg_card_4", "4. GDPR", "art. 30 para. 5"):
                     gdpr_answers["art9"] = st.radio(
                         "Special categories (GDPR art. 9) or criminal data (art. 10)?",
                         list(ANSWERS), format_func=ANSWERS.get, horizontal=True,
@@ -397,8 +401,7 @@ with st.container(border=True, key="reg_box"):
         gdpr = rc.check_gdpr(org["gdpr_applies"], total, gdpr_answers["art9"],
                              gdpr_answers["occasional"], gdpr_answers["risk"])
         with result:
-            with st.container(border=True):
-                section("Result")
+            with card("reg_card_result", "Result"):
                 st.markdown(f"Suggestion, Swiss law (FADP art. 12, OPDo art. 24): "
                             f"{STATUS_TEXT[nlpd.status]}")
                 show_reasons(nlpd.reasons)
@@ -498,18 +501,17 @@ with st.container(border=True, key="reg_box"):
         current = (storage.get_activity(db, org_id, chosen) if chosen != "new"
                    else dict(EMPTY_ACTIVITY))
 
-        with st.container(border=True, key="reg_entry"):
-            if chosen == "new":
-                st.markdown("#### New activity")
-            else:
-                st.markdown(f"#### {plain(current['ref'])} · {plain(current['name'])} "
-                            f"{ACTIVITY_BADGES[current['status']]}")
+        entry_title = ("New activity" if chosen == "new"
+                       else f"{current['ref']} · {current['name']}")
+        entry_note = "" if chosen == "new" else rc.ACTIVITY_STATUSES[current["status"]]
+        with card(f"reg_entry_{chosen}", entry_title, entry_note):
+            if chosen != "new":
                 st.caption(f"Last updated {current['updated_at'][:16].replace('T', ' ')} "
                            f"by {plain(current['updated_by'])}")
             show_flash("activity")
             if chosen != "new":
                 sensitive_flags(current, actor)
-            with st.expander("How to fill in an entry", icon=":material/help:"):
+            with st.popover("How to fill in an entry", icon=":material/help:"):
                 st.markdown(rc.FICHE_HELP_EN)
                 st.caption(rc.LEGAL_REFERENCES)
 

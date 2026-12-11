@@ -12,10 +12,17 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
-    "modules/policy.py": "Policy",
-    "modules/dpia.py": "DPIA",
+    "modules/dashboard.py": "Dashboard",
+    "modules/diagnostic.py": "Diagnostic",
+    "modules/vendors.py": "Vendors and transfers",
+    "modules/information.py": "Information",
     "modules/incidents.py": "Incidents",
+    "modules/security.py": "Security",
+    "modules/dpia.py": "DPIA",
+    "modules/documents.py": "Documents",
 }
+MENU = ["Dashboard", "Diagnostic", "RoPA", "Vendors and transfers", "Information", "Requests",
+        "Incidents", "Security", "DPIA", "Documents"]
 
 
 class AppSmokeTest(unittest.TestCase):
@@ -211,9 +218,13 @@ class AppSmokeTest(unittest.TestCase):
         finally:
             localities.load = original
 
-    def test_data_maps_page_runs(self):
-        # AppTest resolves this page to the default one; the real server serves it at /data-maps.
-        self.run_app("modules/data_maps.py")
+    def test_top_bar_has_brand_and_ten_modules(self):
+        app = self.run_app()
+        self.assertTrue(any('class="brand">Castrum DPO' in m.value for m in app.markdown))
+        links = [link.label for link in app.get("page_link")]
+        self.assertEqual(links, [name for name in MENU if name != "Requests"])  # current page
+        self.assertTrue(any('class="current">Requests' in m.value for m in app.markdown))
+        self.assertFalse(any("Entreprise Fictive SA" in m.value for m in app.markdown))
 
 
 if __name__ == "__main__":
