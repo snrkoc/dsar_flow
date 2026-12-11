@@ -59,9 +59,9 @@ def fiche_rows(activity) -> list:
     rows = [("Ref", a["ref"]), ("Activity", a["name"]),
             ("Role", rc.ROLES.get(a["role"], a["role"]))]
     if a.get("controller_name"):
-        rows.append(("Controller (art. 12 para. 3)", a["controller_name"]))
+        rows.append(("Data controller (art. 12 para. 3)", a["controller_name"]))
     if a.get("joint_controllers"):
-        rows.append(("Joint controllers", ", ".join(a["joint_controllers"])))
+        rows.append(("Joint data controllers", ", ".join(a["joint_controllers"])))
     rows.append(("Purpose (let. b)", a["purpose"]))
     for number, sub in enumerate(a.get("sub_purposes") or [], 1):
         rows.append((f"Sub-purpose {number}", sub))

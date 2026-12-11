@@ -19,14 +19,13 @@ APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
     "modules/dashboard.py": "Dashboard",
     "modules/diagnostic.py": "Diagnostic",
-    "modules/vendors.py": "Vendors and transfers",
     "modules/information.py": "Information",
     "modules/incidents.py": "Incidents",
     "modules/security.py": "Security",
     "modules/dpia.py": "DPIA",
     "modules/documents.py": "Documents",
 }
-MENU = ["Dashboard", "Diagnostic", "RoPA", "Vendors and transfers", "Information", "Requests",
+MENU = ["Dashboard", "Diagnostic", "RoPA", "Processors and transfers", "Information", "Requests",
         "Incidents", "Security", "DPIA", "Documents"]
 
 
@@ -299,6 +298,96 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual(links, ["Castrum DPO"] + [name for name in MENU if name != "Requests"])
         self.assertTrue(any('class="current">Requests' in m.value for m in app.markdown))
         self.assertFalse(any("Entreprise Fictive SA" in m.value for m in app.markdown))
+
+
+    def test_processors_add_from_ropa_then_complete(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Asso Cloud", "association")
+        activity = storage.add_activity(
+            db, org, "demo", "Members", "Manage members",
+            recipients=[{"type": "processors", "detail": "Infomaniak"}],
+            transfers=[{"recipient": "Mailer Inc", "country": "India",
+                        "safeguard": "derogation", "note": ""}])
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.switch_page("modules/processors.py")
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("Processors and transfers", self.casebars(app))
+        self.assertTrue(any("Data controller: **Asso Cloud**" in m.value for m in app.markdown))
+        # both names from the RoPA are offered; India from the RoPA shows in the abroad tab
+        self.assertTrue(any("**Infomaniak**" in m.value for m in app.markdown))
+        self.assertTrue(any("India" in str(d.value) for d in app.dataframe))
+        widget(app.button, "dp_add_0").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.list_processors(db, org)
+        self.assertEqual([(p["ref"], p["name"], p["activity_ids"]) for p in saved],
+                         [("DP-001", "Infomaniak", [activity])])
+        self.assertTrue(any("Infomaniak added" in m.value for m in app.toast))
+        # the new entry is open: no contract yet, so action is needed
+        self.assertTrue(any("No data processing agreement yet" in m.value for m in app.markdown))
+        next(s for s in app.selectbox if s.label == "Data processing agreement").set_value(
+            "signed")
+        next(r for r in app.radio if r.label.startswith("Have you checked")).set_value("yes")
+        next(b for b in app.button if b.label == "Save data processor").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertEqual(storage.list_processors(db, org)[0]["contract_status"], "signed")
+        self.assertTrue(any("DP-001 saved" in m.value for m in app.success))
+        self.assertFalse(any("No data processing agreement yet" in m.value
+                             for m in app.markdown))
+        db.close()
+
+    def test_processors_new_entry_abroad_needs_safeguard(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Asso Abroad", "association")
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.switch_page("modules/processors.py")
+        app.run()
+        next(t for t in app.text_input if t.label == "Name of the data processor").input(
+            "Far Cloud")
+        next(s for s in app.selectbox if s.label == "Country where the data is stored"
+             ).set_value("Japan")
+        next(b for b in app.button if b.label == "Save data processor").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        self.assertEqual(storage.list_processors(db, org)[0]["hosting_country"], "Japan")
+        db.close()
+        self.assertTrue(any("Japan: not in OPDo annex 1" in m.value for m in app.markdown))
+        self.assertEqual(app.metric[2].value, "1")  # data abroad
+
+
+    def test_ropa_activity_links_to_processors_and_back(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Asso Link", "association")
+        activity = storage.add_activity(
+            db, org, "demo", "Newsletter", "Send the newsletter",
+            recipients=[{"type": "processors", "detail": "MailBox AG"}])
+        db.close()
+        app = self.registre()
+        widget(app.selectbox, "reg_activity").set_value(activity).run()
+        self.assertTrue(any("not in Processors and transfers yet" in m.value
+                            for m in app.markdown))
+        widget(app.button, f"reg_dp_add_{activity}_0").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.list_processors(db, org)
+        self.assertEqual([(p["name"], p["activity_ids"]) for p in saved],
+                         [("MailBox AG", [activity])])
+        # the processor page offers the way back to the activity
+        page = AppTest.from_file(APP, default_timeout=30)
+        page.session_state["dp_open_next"] = saved[0]["id"]
+        page.switch_page("modules/processors.py")
+        page.run()
+        self.assertFalse(page.exception, [e.value for e in page.exception])
+        self.assertIn("Open in RoPA", [b.label for b in page.button])
+        # and the activity now lists it as linked, with an Open button
+        app = self.registre()
+        widget(app.selectbox, "reg_activity").set_value(activity).run()
+        self.assertTrue(any(str(b.key).startswith(f"reg_dp_open_{saved[0]['id']}__")
+                            for b in app.button))
+        db.close()
 
 
 if __name__ == "__main__":

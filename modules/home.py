@@ -16,9 +16,9 @@ MODULES = [
     ("modules/ropa.py", "RoPA",
      "Record of processing activities: check whether a record is required, then describe "
      "each activity, its data, recipients and transfers abroad.", True),
-    ("modules/vendors.py", "Vendors and transfers",
-     "Service providers that process data for you, their contracts, and data sent to other "
-     "countries with the safeguards used.", False),
+    ("modules/processors.py", "Processors and transfers",
+     "Data processors (outside services that handle data for you, such as the cloud), their "
+     "contracts, and data sent to other countries with the safeguards used.", True),
     ("modules/information.py", "Information",
      "Privacy notices drafted from the record, so what you tell people matches what you do.",
      False),

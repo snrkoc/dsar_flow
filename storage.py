@@ -7,6 +7,7 @@ import uuid
 from datetime import date, datetime
 
 import localities
+import processors as pr
 import registre_check as rc
 from deadlines import due_date, latest_extension
 
@@ -59,6 +60,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
            )"""
     )
     _create_registre_tables(conn)
+    _create_processor_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -748,7 +750,7 @@ def add_activity(conn, org_id: str, actor: str, name: str, purpose: str, **field
     get_organisation(conn, org_id)
     clean = _check_activity_fields({"name": name, "purpose": purpose, **fields})
     if clean.get("role") == "processor" and not clean.get("controller_name"):
-        raise ValueError("A processor entry names the controller (FADP art. 12 para. 3)")
+        raise ValueError("A data processor entry names the data controller (FADP art. 12 para. 3)")
     count = conn.execute("SELECT COUNT(*) FROM processing_activities WHERE org_id = ?",
                          (org_id,)).fetchone()[0]
     ref, now = f"REF-{count + 1:03d}", _now()
@@ -775,7 +777,7 @@ def update_activity(conn, org_id: str, activity_id: int, actor: str, **fields) -
     role = clean.get("role", current["role"])
     controller = clean.get("controller_name", current["controller_name"])
     if role == "processor" and not controller:
-        raise ValueError("A processor entry names the controller (FADP art. 12 para. 3)")
+        raise ValueError("A data processor entry names the data controller (FADP art. 12 para. 3)")
     values = {k: json.dumps(v, ensure_ascii=False) if k in ACTIVITY_LIST_FIELDS else v
               for k, v in clean.items()}
     with conn:
@@ -811,6 +813,147 @@ def get_activity(conn, org_id: str, activity_id: int) -> dict:
 def list_registre_events(conn, org_id: str) -> list:
     return conn.execute("SELECT at, actor, action FROM registre_events WHERE org_id = ? "
                         "ORDER BY id", (org_id,)).fetchall()
+
+
+
+# --- Data processors and disclosures abroad (LPD art. 9, 16, 17) ------------------------------
+# One row per data processor of an organisation; journal entries go to registre_events.
+
+PROCESSOR_TEXT_FIELDS = ("name", "service_type", "service", "contact", "hosting_country",
+                         "provider_country", "safeguard", "contract_status", "contract_date",
+                         "review_date", "security_checked", "sub_processors", "secrecy", "note")
+PROCESSOR_LIST_FIELDS = ("data_categories", "access_countries", "activity_ids")
+MAX_NOTE = 2000
+
+
+def _create_processor_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS processors (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               name TEXT NOT NULL, service_type TEXT NOT NULL DEFAULT 'other', service TEXT,
+               contact TEXT, data_categories TEXT NOT NULL DEFAULT '[]',
+               hosting_country TEXT, provider_country TEXT,
+               access_countries TEXT NOT NULL DEFAULT '[]', safeguard TEXT,
+               contract_status TEXT NOT NULL DEFAULT 'missing', contract_date TEXT,
+               review_date TEXT, security_checked TEXT NOT NULL DEFAULT 'unsure',
+               sub_processors TEXT NOT NULL DEFAULT 'unknown',
+               secrecy TEXT NOT NULL DEFAULT 'no', activity_ids TEXT NOT NULL DEFAULT '[]',
+               note TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+               updated_by TEXT NOT NULL, UNIQUE (org_id, ref))""")
+
+
+def _check_processor_fields(conn, org_id: str, fields: dict) -> dict:
+    unknown = set(fields) - set(PROCESSOR_TEXT_FIELDS) - set(PROCESSOR_LIST_FIELDS)
+    if unknown:
+        raise ValueError(f"Unknown data processor fields: {sorted(unknown)}")
+    clean = {}
+    for key, value in fields.items():
+        if key in PROCESSOR_LIST_FIELDS:
+            clean[key] = [v.strip() if isinstance(v, str) else v for v in (value or [])
+                          if v not in (None, "")]
+        else:
+            value = (value.isoformat() if isinstance(value, date) else value) or ""
+            value = value.strip()
+            limit = MAX_NOTE if key == "note" else MAX_TEXT
+            if len(value) > limit:
+                raise ValueError(f"{key} is too long (at most {limit} characters)")
+            if CONTROL_CHARS.search(value):
+                raise ValueError(f"{key} contains control characters")
+            clean[key] = value
+    if "name" in clean and not clean["name"]:
+        raise ValueError("Enter the name of the data processor")
+    choices = {"service_type": pr.SERVICE_TYPES, "contract_status": pr.CONTRACT_STATUS,
+               "sub_processors": pr.SUB_PROCESSORS, "security_checked": pr.ANSWERS,
+               "secrecy": pr.ANSWERS}
+    for key, options in choices.items():
+        if key in clean and clean[key] not in options:
+            raise ValueError(f"Unknown value for {key}")
+    if clean.get("safeguard") and clean["safeguard"] not in rc.SAFEGUARDS:
+        raise ValueError("Unknown safeguard")
+    for country in [clean.get("hosting_country"), clean.get("provider_country"),
+                    *clean.get("access_countries", [])]:
+        if country and (len(country) > 80 or CONTROL_CHARS.search(country)):
+            raise ValueError("Country name is not valid")
+    if set(clean.get("data_categories", [])) - set(rc.DATA_CATEGORIES):
+        raise ValueError("Unknown data category")
+    if "activity_ids" in clean:
+        ids = [int(i) for i in clean["activity_ids"]]
+        own = {row["id"] for row in conn.execute(
+            "SELECT id FROM processing_activities WHERE org_id = ?", (org_id,))}
+        if set(ids) - own:
+            raise ValueError("A linked activity does not belong to this organisation")
+        clean["activity_ids"] = sorted(set(ids))
+    return clean
+
+
+def add_processor(conn, org_id: str, actor: str, name: str, **fields) -> int:
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    clean = _check_processor_fields(conn, org_id, {"name": name, **fields})
+    last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 4) AS INTEGER)) FROM processors "
+                        "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
+    ref, now = f"DP-{last + 1:03d}", _now()
+    values = {k: json.dumps(v, ensure_ascii=False) if k in PROCESSOR_LIST_FIELDS else v
+              for k, v in clean.items()}
+    columns = ["org_id", "ref", *values, "created_at", "updated_at", "updated_by"]
+    with conn:
+        cursor = conn.execute(
+            f"INSERT INTO processors ({', '.join(columns)}) "
+            f"VALUES ({', '.join('?' * len(columns))})",
+            (org_id, ref, *values.values(), now, now, actor))
+        _registre_log(conn, org_id, actor, f"data processor {ref} created: {clean['name']}")
+    return cursor.lastrowid
+
+
+def update_processor(conn, org_id: str, processor_id: int, actor: str, **fields) -> bool:
+    """Save changes; returns False when nothing changed."""
+    actor = _require_actor(actor)
+    current = get_processor(conn, org_id, processor_id)  # also checks the organisation
+    clean = _check_processor_fields(conn, org_id, fields)
+    clean = {k: v for k, v in clean.items() if (v or None) != (current[k] or None)}
+    if not clean:
+        return False
+    values = {k: json.dumps(v, ensure_ascii=False) if k in PROCESSOR_LIST_FIELDS else v
+              for k, v in clean.items()}
+    with conn:
+        conn.execute(
+            f"UPDATE processors SET {', '.join(f'{k} = ?' for k in values)}, updated_at = ?, "
+            "updated_by = ? WHERE id = ? AND org_id = ?",
+            (*values.values(), _now(), actor, processor_id, org_id))
+        _registre_log(conn, org_id, actor,
+                      f"data processor {current['ref']} updated: " + ", ".join(sorted(clean)))
+    return True
+
+
+def delete_processor(conn, org_id: str, processor_id: int, actor: str) -> None:
+    actor = _require_actor(actor)
+    current = get_processor(conn, org_id, processor_id)
+    with conn:
+        conn.execute("DELETE FROM processors WHERE id = ? AND org_id = ?",
+                     (processor_id, org_id))
+        _registre_log(conn, org_id, actor,
+                      f"data processor {current['ref']} deleted: {current['name']}")
+
+
+def _processor_dict(row) -> dict:
+    processor = dict(row)
+    for key in PROCESSOR_LIST_FIELDS:
+        processor[key] = json.loads(processor[key])
+    return processor
+
+
+def list_processors(conn, org_id: str) -> list:
+    rows = conn.execute("SELECT * FROM processors WHERE org_id = ? ORDER BY ref",
+                        (org_id,)).fetchall()
+    return [_processor_dict(row) for row in rows]
+
+
+def get_processor(conn, org_id: str, processor_id: int) -> dict:
+    row = conn.execute("SELECT * FROM processors WHERE id = ? AND org_id = ?",
+                       (processor_id, org_id)).fetchone()
+    if row is None:
+        raise ValueError("No such data processor in this organisation")
+    return _processor_dict(row)
 
 
 if __name__ == "__main__":

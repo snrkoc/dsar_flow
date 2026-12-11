@@ -280,8 +280,8 @@ def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_on
 
 # Choice lists for the register fiche, adapted from the CNIL basic register template (tab 5) to
 # Swiss associations. Free text is always allowed next to them.
-ROLES = {"controller": "Controller", "processor": "Processor",
-         "both": "Both controller and processor"}
+ROLES = {"controller": "Data controller", "processor": "Data processor",
+         "both": "Both data controller and data processor"}
 ACTIVITY_STATUSES = {"draft": "Draft", "active": "Active", "retired": "Retired"}
 DATA_SUBJECTS = {
     "members": "Members", "committee": "Committee or board members", "volunteers": "Volunteers",
@@ -319,7 +319,7 @@ DATA_CATEGORIES = {
 }
 RECIPIENTS = {
     "internal": "Internal team that processes the data",
-    "processors": "Processors (service providers)",
+    "processors": "Data processors (service providers)",
     "abroad": "Recipients abroad or international organisations",
     "partners": "Institutional or commercial partners",
     "other": "Other (specify)",
@@ -327,7 +327,7 @@ RECIPIENTS = {
 SECURITY_MEASURES = {
     "traceability": "Traceability (logs)", "software": "Software protection (updates, antivirus)",
     "backup": "Backups", "encryption": "Encryption", "access_control": "User access control",
-    "processor_control": "Control of processors", "other": "Other measures (specify)",
+    "processor_control": "Control of data processors", "other": "Other measures (specify)",
 }
 # Safeguards for disclosure abroad: FADP art. 16 para. 1 and 2, art. 17 (CNIL list replaced:
 # Privacy Shield is invalid since 2020).

@@ -46,7 +46,7 @@ class ExportTest(unittest.TestCase):
             self.assertIn(text, first)
         fiche = workbook.read("xl/worksheets/sheet2.xml").decode()
         for text in ("Purpose (let. b)", "Fédération Exemple", "Abroad: Inde", "Not adequate",
-                     "Recipient: Processors (service providers)"):
+                     "Recipient: Data processors (service providers)"):
             self.assertIn(text, fiche)
 
     def test_xlsx_escapes_markup_in_user_text(self):

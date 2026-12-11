@@ -19,8 +19,8 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
 # --- Organisation chosen for the whole tool --------------------------------------------------
 # Every module works on st.session_state["org"]. Page widgets keep their values in session
 # state, so a change of organisation clears them: nothing from one client shows in another.
-KEEP_ON_ORG_CHANGE = {"org", "user", "check_time", "check_time_saved"}
-PAGE_PREFIXES = ("reg_", "new_org_", "edit_", "case_", "req_", "check_", "open_")
+KEEP_ON_ORG_CHANGE = {"org", "org_kept", "user", "check_time", "check_time_saved"}
+PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_")
 
 
 PAGE_KEYS = {"page", "focus", "focus_pending", "manual_check", "inbox_notice", "registered",
@@ -43,6 +43,10 @@ def org_bar(db, storage, legal_forms: dict) -> None:
         _forget_page_state()
     if "org_toast" in st.session_state:
         st.toast(st.session_state.pop("org_toast"), icon=":material/check_circle:")
+    # st.switch_page drops widget values, so the chosen organisation is also kept in a plain
+    # session value and put back after such a page change.
+    if "org" not in st.session_state and st.session_state.get("org_kept") in by_id:
+        st.session_state["org"] = st.session_state["org_kept"]
     if st.session_state.get("org") not in by_id:
         st.session_state.pop("org", None)
     if not by_id:  # first visit: the page itself asks for the organisation, see get_started
@@ -51,6 +55,7 @@ def org_bar(db, storage, legal_forms: dict) -> None:
                       horizontal_alignment="right", gap="small"):
         st.selectbox("Organisation", list(by_id), format_func=by_id.get, key="org",
                      on_change=_forget_page_state, label_visibility="collapsed", width=280)
+        st.session_state["org_kept"] = st.session_state["org"]
         with st.popover("New organisation", icon=":material/add_business:"):
             new_org_form(db, storage, legal_forms, "org_create")
 

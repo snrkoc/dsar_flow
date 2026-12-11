@@ -13,6 +13,7 @@ from functools import partial
 import streamlit as st
 
 import localities
+import processors as pr
 import registre_ai
 import registre_catalogue as catalogue
 import registre_check as rc
@@ -115,6 +116,37 @@ def card(key: str, title: str, note: str = ""):
     return st.expander(label, expanded=True, key=key)
 
 
+
+
+def processor_links(activity: dict) -> None:
+    """Data processors of this activity, kept in the module Processors and transfers."""
+    processors = storage.list_processors(db, activity["org_id"])
+    linked, missing = pr.linked_to_activity(processors, activity)
+    st.markdown("**Data processors of this activity** :gray[(FADP art. 9, details in "
+                "Processors and transfers)]")
+    if not linked and not missing:
+        st.caption("None linked. Add a recipient of type “Data processors” in section 3 with "
+                   "its name, or link this activity from Processors and transfers.")
+    for processor in linked:
+        left, right = st.columns([4, 1], vertical_alignment="center")
+        left.markdown(f"{plain(processor['ref'])} · **{plain(processor['name'])}** "
+                      f":gray[{plain(processor['hosting_country'] or '')}]")
+        if right.button("Open", key=wkey(f"reg_dp_open_{processor['id']}"),
+                        icon=":material/open_in_new:"):
+            st.session_state["dp_open_next"] = processor["id"]
+            st.switch_page("modules/processors.py")
+    for number, name in enumerate(missing):
+        left, right = st.columns([4, 1], vertical_alignment="center")
+        left.markdown(f"**{plain(name)}** :orange-badge[not in Processors and transfers yet]")
+        if right.button("Add", key=wkey(f"reg_dp_add_{activity['id']}_{number}"),
+                        icon=":material/add:",
+                        help="Creates the data processor, linked to this activity, and opens it."):
+            new_id = storage.add_processor(db, activity["org_id"], ui.current_user(), name,
+                                           activity_ids=[activity["id"]])
+            st.session_state["dp_open_next"] = new_id
+            st.session_state["dp_flash"] = {"area": "saved", "text": f"{name} added from "
+                                            f"RoPA {activity['ref']}. Complete its entry."}
+            st.switch_page("modules/processors.py")
 
 
 def organisation_form(key: str, org=None) -> dict:
@@ -303,7 +335,7 @@ with st.container(border=True, key="reg_box"):
     top_left.caption(rc.LEGAL_FORMS.get(org["legal_form"], org["legal_form"]) + " · "
                      + (plain(storage.controller_line(org).split(", ", 1)[1])
                         if ", " in storage.controller_line(org) else "address not entered yet")
-                     + " · controller (FADP art. 12 para. 2 let. a), details in the "
+                     + " · data controller (FADP art. 12 para. 2 let. a), details in the "
                        "Organisation tab")
     actor = ui.current_user()  # recorded in the journal with every change
     top_right.caption(f"Changes are recorded in the journal as **{plain(actor)}**.")
@@ -311,9 +343,13 @@ with st.container(border=True, key="reg_box"):
     summary(org_id, activities)
     show_flash("top")
 
+    tab_names = [":material/fact_check: Obligation check", ":material/list_alt: Activities",
+                 ":material/apartment: Organisation", ":material/history: Journal"]
+    # Coming from another page to open one activity (e.g. Processors and transfers): show the
+    # Activities tab first.
     tab_check, tab_activities, tab_org, tab_log = st.tabs(
-        [":material/fact_check: Obligation check", ":material/list_alt: Activities",
-         ":material/apartment: Organisation", ":material/history: Journal"])
+        tab_names, default=tab_names[1] if st.session_state.get("reg_from_link") else None)
+    st.session_state.pop("reg_from_link", None)
 
     # --- Step 1: is a record required? ---------------------------------------------------------
     with tab_check:
@@ -542,9 +578,9 @@ with st.container(border=True, key="reg_box"):
                                           index=["controller", "processor"].index(current["role"]),
                                           format_func=rc.ROLES.get)
                     controller = right.text_input(
-                        "Controller (only for a processor entry, art. 12 para. 3)",
+                        "Data controller (only for a data processor entry, art. 12 para. 3)",
                         current["controller_name"] or "")
-                    joint = st.text_input("Joint controllers, separated by commas (if any)",
+                    joint = st.text_input("Joint data controllers, separated by commas (if any)",
                                           ", ".join(current["joint_controllers"]))
 
                 with subsection(2, "People and data", "FADP art. 12 para. 2 let. c and e"):
@@ -573,6 +609,9 @@ with st.container(border=True, key="reg_box"):
                         labels(rc.SENSITIVE_CATEGORIES, current["sensitive"]))
 
                 with subsection(3, "Recipients", "FADP art. 12 para. 2 let. d"):
+                    st.caption("Name each data processor in the description. After saving, "
+                               "they appear under “Data processors of this activity” at the end "
+                               "of this entry, linked to Processors and transfers.")
                     recipient_rows = pd.DataFrame(
                         [{"Type": rc.RECIPIENTS[row["type"]], "Description": row.get("detail", "")}
                          for row in current["recipients"]], columns=["Type", "Description"])
@@ -667,6 +706,9 @@ with st.container(border=True, key="reg_box"):
                     st.rerun()
                 except ValueError as error:
                     st.error(f"Not saved: {error}", icon=":material/error:")
+
+            if chosen != "new":
+                processor_links(current)
 
     # --- Organisation details ------------------------------------------------------------------
     with tab_org:

@@ -530,7 +530,7 @@ with right:
                         approved = current in ("approved", "sent", "closed")
                         st.markdown(":green-badge[approved]" if approved
                                     else ":red-badge[DRAFT, not approved]")
-                        st.caption("French report with purpose, retention, origin, processor, "
+                        st.caption("French report with purpose, retention, origin, data processor, "
                                    "recipients and a lexicon of the terms used.")
                         st.download_button(
                             "Download PDF" if approved else "Download draft PDF",

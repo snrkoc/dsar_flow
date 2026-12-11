@@ -76,7 +76,7 @@ PAGES = [
     st.Page("modules/dashboard.py", title="Dashboard", url_path="dashboard"),
     st.Page("modules/diagnostic.py", title="Diagnostic", url_path="diagnostic"),
     st.Page("modules/ropa.py", title="RoPA", url_path="ropa"),
-    st.Page("modules/vendors.py", title="Vendors and transfers", url_path="vendors"),
+    st.Page("modules/processors.py", title="Processors and transfers", url_path="processors"),
     st.Page("modules/information.py", title="Information", url_path="information"),
     st.Page("modules/requests.py", title="Requests", url_path="requests"),
     st.Page("modules/incidents.py", title="Incidents", url_path="incidents"),
