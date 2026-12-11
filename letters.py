@@ -4,7 +4,11 @@ from datetime import date
 import report
 import storage
 
-CLOSING = "Meilleures salutations,\n\n" + report.CONTROLLER.split(",")[0] + "\nService de protection des données"
+def closing(case) -> str:
+    """Signature with the organisation that answers (case["controller"], else the demo one)."""
+    controller = dict(case).get("controller") or report.CONTROLLER
+    return ("Meilleures salutations,\n\n" + controller.split(",")[0]
+            + "\nService de protection des données")
 PASSWORD_CHANNEL_FR = {
     "SMS to the registered phone number": "SMS, au numéro de téléphone enregistré chez nous",
     "phone call": "appel téléphonique",
@@ -13,8 +17,8 @@ PASSWORD_CHANNEL_FR = {
 
 
 def _law_note(case) -> str:
-    return {"nLPD": "l'art. 25 nLPD", "GDPR": "l'art. 15 RGPD",
-            "both": "l'art. 25 nLPD et l'art. 15 RGPD"}[case["law"]]
+    return {"nLPD": "l'art. 25 LPD", "GDPR": "l'art. 15 RGPD",
+            "both": "l'art. 25 LPD et l'art. 15 RGPD"}[case["law"]]
 
 
 def _delivery_paragraph(case) -> str:
@@ -60,7 +64,7 @@ def answer_letter(case) -> str:
         delivery = _delivery_paragraph(case)
         if delivery:
             lines += ["", delivery]
-    return "\n".join(lines + ["", CLOSING])
+    return "\n".join(lines + ["", closing(case)])
 
 
 def extension_notice(case, new_due: date, reason: str) -> str:
@@ -71,7 +75,7 @@ def extension_notice(case, new_due: date, reason: str) -> str:
         f"Nous avons bien reçu votre demande d'accès du {case['received']}. Nous ne serons pas "
         f"en mesure d'y répondre dans le délai initial, fixé au {case['due']}.", "",
         f"Motif : {reason.strip() or '[à compléter]'}", "",
-        f"Nous vous répondrons au plus tard le {new_due}.", "", CLOSING])
+        f"Nous vous répondrons au plus tard le {new_due}.", "", closing(case)])
 
 
 CHANNEL_FR = {"email": "par e-mail", "phone": "par téléphone", "post": "par courrier",
@@ -91,7 +95,7 @@ def acknowledgement(case) -> str:
              "sans vous demander de copie de pièce d'identité."]
     if case.get("request_type") in (None, "access"):
         lines.append("Notre réponse est en principe gratuite.")
-    return "\n".join(lines + ["", CLOSING])
+    return "\n".join(lines + ["", closing(case)])
 
 
 def identity_request(case) -> str:
@@ -101,4 +105,4 @@ def identity_request(case) -> str:
         f"Nous avons reçu votre demande le {case['received']}. Avant de la traiter, nous devons "
         "vérifier votre identité. Merci de nous écrire depuis l'adresse e-mail enregistrée chez "
         "nous ou de vous connecter à votre espace client. Nous ne vous demandons pas de copie "
-        "de pièce d'identité.", "", CLOSING])
+        "de pièce d'identité.", "", closing(case)])

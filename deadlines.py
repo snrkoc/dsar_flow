@@ -12,8 +12,8 @@ def add_months(start: date, months: int) -> date:
 
 
 def due_date(received: date, law: str) -> date:
-    """law: 'nLPD', 'GDPR' or 'both'. Weekends and public holidays are not handled yet."""
-    nlpd = received + timedelta(days=30)  # Art. 25(7) nLPD, Art. 18(1) OPDo
+    """law: 'LPD', 'GDPR' or 'both'. Weekends and public holidays are not handled yet."""
+    nlpd = received + timedelta(days=30)  # Art. 25(7) LPD, Art. 18(1) OPDo
     gdpr = add_months(received, 1)        # Art. 12(3) GDPR
     if law == "nLPD":
         return nlpd
@@ -31,7 +31,7 @@ def is_weekend(day: date) -> bool:
 def latest_extension(received: date, law: str):
     """Latest date an extension may set, or None if no fixed maximum is coded.
 
-    GDPR Art. 12(3): up to two further months. nLPD (Art. 18(2) OPDo): the new
+    GDPR Art. 12(3): up to two further months. LPD (Art. 18(2) OPDo): the new
     timeframe must be announced, with no fixed maximum in that article.
     """
     return add_months(received, 3) if law in ("GDPR", "both") else None

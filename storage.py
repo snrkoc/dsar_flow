@@ -46,6 +46,8 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
         conn.execute("ALTER TABLE cases ADD COLUMN channel TEXT")
     if "include_internal" not in columns:
         conn.execute("ALTER TABLE cases ADD COLUMN include_internal INTEGER NOT NULL DEFAULT 0")
+    if "org_id" not in columns:  # each case belongs to one organisation
+        conn.execute("ALTER TABLE cases ADD COLUMN org_id TEXT")
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS events (
@@ -57,7 +59,35 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
            )"""
     )
     _create_registre_tables(conn)
+    if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
+        with conn:  # cases made before organisations existed belong to the demo organisation
+            conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
     return conn
+
+
+# The prototype's mailbox, customer file and data sources are those of a fictional company,
+# owned by the user "demo" (sign-in with a password comes later).
+DEMO_ORG = "Entreprise Fictive SA (demo)"
+DEMO_USER = "demo"
+
+
+def demo_org_id(conn) -> str:
+    """Id of the demo organisation, created the first time it is needed."""
+    row = conn.execute("SELECT id FROM organisations WHERE name = ? AND owner = ?",
+                       (DEMO_ORG, DEMO_USER)).fetchone()
+    if row:
+        return row["id"]
+    return add_organisation(conn, "system", DEMO_ORG, "sa", address="Rue de l'Exemple 10",
+                            postcode="1003", town="Lausanne", canton="VD",
+                            contact_email="privacy@example.com")
+
+
+def controller_line(org) -> str:
+    """Controller as written on letters and reports: name, address, town, e-mail."""
+    org = dict(org)
+    town = " ".join(part for part in (org.get("postcode"), org.get("town")) if part)
+    return ", ".join(part for part in (org.get("name"), org.get("address"), town,
+                                       org.get("contact_email")) if part)
 
 
 def stage(case) -> int:
@@ -106,25 +136,28 @@ def list_events(conn, case_id: int) -> list:
     ).fetchall()
 
 
-# How the request reached us. Any form is valid for the right of access (art. 25 nLPD).
+# How the request reached us. Any form is valid for the right of access (art. 25 LPD).
 CHANNELS = {"email": "E-mail", "phone": "Phone call", "post": "Letter (post)",
             "in_person": "In person", "web_form": "Web form", "other": "Other"}
 
 
 def add_case(conn, requester: str, received: date, law: str,
              request_type: str = "access", suggested: str = None,
-             needs_review: bool = False, message: str = None, channel: str = None) -> int:
+             needs_review: bool = False, message: str = None, channel: str = None,
+             org_id: str = None) -> int:
+    """New case. Without org_id it goes to the demo organisation, which owns the inbox."""
     if not requester.strip():
         raise ValueError("Requester name is empty")
     if channel is not None and channel not in CHANNELS:
         raise ValueError("Unknown channel")
     due = due_date(received, law)
+    org_id = org_id or demo_org_id(conn)
     with conn:  # commits on success
         cursor = conn.execute(
             "INSERT INTO cases (requester, received, law, due, request_type, needs_review,"
-            " message, channel) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            " message, channel, org_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (requester.strip(), received.isoformat(), law, due.isoformat(), request_type,
-             int(needs_review), message, channel),
+             int(needs_review), message, channel, org_id),
         )
         note = f"case registered as {request_type}"
         if channel:
@@ -135,9 +168,12 @@ def add_case(conn, requester: str, received: date, law: str,
     return cursor.lastrowid
 
 
-def list_cases(conn) -> list:
-    """All cases, most urgent first."""
-    return conn.execute("SELECT * FROM cases ORDER BY due, id").fetchall()
+def list_cases(conn, org_id: str = None) -> list:
+    """Cases of one organisation (all cases without org_id), most urgent first."""
+    if org_id is None:
+        return conn.execute("SELECT * FROM cases ORDER BY due, id").fetchall()
+    return conn.execute("SELECT * FROM cases WHERE org_id = ? ORDER BY due, id",
+                        (org_id,)).fetchall()
 
 
 def set_status(conn, case_id: int, status: str, actor: str) -> None:
@@ -189,12 +225,12 @@ def _summary_text(summary) -> str:
             + ("within the deadline" if summary["on_time"] else "after the deadline"))
 
 
-def stats(conn, today: date = None) -> dict:
+def stats(conn, today: date = None, org_id: str = None) -> dict:
     """Numbers for the overview: open, overdue, due within 5 days, average days to answer."""
     today = today or date.today()
-    open_cases = [c for c in list_cases(conn) if c["status"] in OPEN]
+    open_cases = [c for c in list_cases(conn, org_id) if c["status"] in OPEN]
     left = [(date.fromisoformat(c["due"]) - today).days for c in open_cases]
-    answered = [answer_summary(conn, c["id"]) for c in list_cases(conn)
+    answered = [answer_summary(conn, c["id"]) for c in list_cases(conn, org_id)
                 if c["status"] in ("sent", "closed")]
     answered = [a for a in answered if a]
     return {
@@ -207,17 +243,17 @@ def stats(conn, today: date = None) -> dict:
 
 
 DECISIONS = ("full", "partial", "refused", "deferred")
-# Grounds for refusing, restricting or deferring (art. 26 nLPD): (key, English, French)
+# Grounds for refusing, restricting or deferring (art. 26 LPD): (key, English, French)
 GROUNDS = (
     ("formal_law", "A law provides it, e.g. professional secrecy (art. 26 al. 1 let. a)",
-     "une loi au sens formel le prévoit (art. 26 al. 1 let. a nLPD)"),
+     "une loi au sens formel le prévoit (art. 26 al. 1 let. a LPD)"),
     ("third_party", "Overriding interest of a third party (art. 26 al. 1 let. b)",
-     "les intérêts prépondérants d'un tiers l'exigent (art. 26 al. 1 let. b nLPD)"),
+     "les intérêts prépondérants d'un tiers l'exigent (art. 26 al. 1 let. b LPD)"),
     ("unfounded", "Request manifestly unfounded or abusive (art. 26 al. 1 let. c)",
-     "la demande est manifestement infondée (art. 26 al. 1 let. c nLPD)"),
+     "la demande est manifestement infondée (art. 26 al. 1 let. c LPD)"),
     ("own_interest", "Our overriding interest, and no data is passed to third parties (art. 26 al. 2)",
      "nos intérêts prépondérants l'exigent et les données ne sont pas communiquées à des tiers "
-     "(art. 26 al. 2 nLPD)"),
+     "(art. 26 al. 2 LPD)"),
 )
 
 
@@ -420,9 +456,25 @@ def _create_registre_tables(conn) -> None:
                created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"""
     )
     org_columns = [row["name"] for row in conn.execute("PRAGMA table_info(organisations)")]
-    for column in ("responsible_name", "adviser_company"):  # added after the first version
+    for column in ("responsible_name", "adviser_company", "owner"):  # added later
         if column not in org_columns:
             conn.execute(f"ALTER TABLE organisations ADD COLUMN {column} TEXT")
+    # Each organisation belongs to one user; data made before users existed is the demo's.
+    if conn.execute("SELECT 1 FROM organisations WHERE owner IS NULL LIMIT 1").fetchone():
+        with conn:  # commit at once, so no write lock stays open
+            conn.execute("UPDATE organisations SET owner = ? WHERE owner IS NULL", (DEMO_USER,))
+    # Who may work on an organisation: several users per organisation, each with a role.
+    # Roles are stored now; what each role may do is enforced once sign-in exists.
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS org_members (
+               org_id TEXT NOT NULL, user TEXT NOT NULL, role TEXT NOT NULL,
+               added_at TEXT NOT NULL, PRIMARY KEY (org_id, user))""")
+    if conn.execute("SELECT 1 FROM organisations o WHERE NOT EXISTS (SELECT 1 FROM org_members"
+                    " m WHERE m.org_id = o.id) LIMIT 1").fetchone():
+        with conn:  # the user who created an organisation is its first member, as admin
+            conn.execute("INSERT OR IGNORE INTO org_members (org_id, user, role, added_at) "
+                         "SELECT id, owner, 'admin', created_at FROM organisations "
+                         "WHERE owner IS NOT NULL")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS register_checks (
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
@@ -524,15 +576,22 @@ def _check_org_fields(fields: dict) -> dict:
     return clean
 
 
-def add_organisation(conn, actor: str, name: str, legal_form: str, **fields) -> str:
+def add_organisation(conn, actor: str, name: str, legal_form: str, owner: str = DEMO_USER,
+                     **fields) -> str:
+    """New organisation, owned by the user `owner` (only that user sees it)."""
     actor = _require_actor(actor)
+    owner = (owner or "").strip()
+    if not owner:
+        raise ValueError("No user given for the organisation")
     clean = _check_org_fields({"name": name, "legal_form": legal_form, **fields})
     org_id, now = str(uuid.uuid4()), _now()
-    columns = ["id", *clean, "created_at", "updated_at"]
+    columns = ["id", *clean, "owner", "created_at", "updated_at"]
     with conn:
         conn.execute(f"INSERT INTO organisations ({', '.join(columns)}) "
                      f"VALUES ({', '.join('?' * len(columns))})",
-                     (org_id, *clean.values(), now, now))
+                     (org_id, *clean.values(), owner, now, now))
+        conn.execute("INSERT INTO org_members (org_id, user, role, added_at) VALUES "
+                     "(?, ?, 'admin', ?)", (org_id, owner, now))
         _registre_log(conn, org_id, actor, f"organisation created: {clean['name']}")
     return org_id
 
@@ -551,8 +610,34 @@ def update_organisation(conn, org_id: str, actor: str, **fields) -> None:
         _registre_log(conn, org_id, actor, "organisation updated: " + ", ".join(sorted(clean)))
 
 
-def list_organisations(conn) -> list:
-    return conn.execute("SELECT * FROM organisations ORDER BY name").fetchall()
+def list_organisations(conn, owner: str = None) -> list:
+    """Organisations of one user (all of them without owner, for maintenance and tests)."""
+    if owner is None:
+        return conn.execute("SELECT * FROM organisations ORDER BY name").fetchall()
+    return conn.execute("SELECT o.* FROM organisations o JOIN org_members m "
+                        "ON m.org_id = o.id WHERE m.user = ? ORDER BY o.name",
+                        (owner,)).fetchall()
+
+
+MEMBER_ROLES = {"admin": "Administrator", "editor": "Editor", "viewer": "Read only"}
+
+
+def add_member(conn, org_id: str, user: str, role: str, actor: str) -> None:
+    """Give one more user access to an organisation."""
+    actor, user = _require_actor(actor), (user or "").strip()
+    if not user:
+        raise ValueError("Enter the user name")
+    if role not in MEMBER_ROLES:
+        raise ValueError("Unknown role")
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO org_members (org_id, user, role, added_at) "
+                     "VALUES (?, ?, ?, ?)", (org_id, user, role, _now()))
+        _registre_log(conn, org_id, actor, f"member {user} added as {role}")
+
+
+def list_members(conn, org_id: str) -> list:
+    return conn.execute("SELECT user, role, added_at FROM org_members WHERE org_id = ? "
+                        "ORDER BY user", (org_id,)).fetchall()
 
 
 def get_organisation(conn, org_id: str):

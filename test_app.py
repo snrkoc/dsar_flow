@@ -4,10 +4,15 @@ Runs in a temporary working folder, so the test uses a fresh dsar.db and never t
 """
 import os
 import tempfile
+import sys
 import unittest
+from datetime import date
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
+
+sys.path.insert(0, str(Path(__file__).parent))
+import storage  # noqa: E402
 
 ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
@@ -23,6 +28,11 @@ PLACEHOLDERS = {
 }
 MENU = ["Dashboard", "Diagnostic", "RoPA", "Vendors and transfers", "Information", "Requests",
         "Incidents", "Security", "DPIA", "Documents"]
+
+
+def widget(elements, name):
+    """RoPA widgets are keyed per organisation: <name>__<organisation id>."""
+    return next(e for e in elements if str(e.key).startswith(name + "__"))
 
 
 class AppSmokeTest(unittest.TestCase):
@@ -52,16 +62,58 @@ class AppSmokeTest(unittest.TestCase):
     def casebars(self, app):
         return " ".join(m.value for m in app.markdown if 'class="casebar"' in m.value)
 
-    def test_acces_is_default_page(self):
+    def test_requests_without_organisation_asks_to_create_one(self):
+        app = self.run_app("modules/requests.py")
+        self.assertTrue(any("New organisation" in i.value for i in app.info))
+
+    def test_requests_show_only_cases_of_the_chosen_organisation(self):
+        db = storage.connect()
+        demo = storage.demo_org_id(db)
+        other = storage.add_organisation(db, "Adviser Test", "Other Client", "association")
+        storage.add_case(db, "Demo Person", date.today(), "nLPD")             # demo by default
+        storage.add_case(db, "Client Person", date.today(), "GDPR", org_id=other)
+        db.close()
+        app = self.run_app("modules/requests.py")  # first organisation by name: Entreprise Fictive SA (demo)
+        self.assertEqual(app.selectbox(key="org").value, demo)
+        shown = app.dataframe[0].value.to_string()
+        self.assertIn("Demo Person", shown)
+        self.assertNotIn("Client Person", shown)
+
+    def test_other_user_does_not_see_demo_data(self):
+        db = storage.connect()
+        storage.add_case(db, "Demo Person", date.today(), "nLPD")  # demo organisation
+        db.close()
+        app = self.run_app("modules/requests.py")
+        self.assertTrue(any("Demo Person" in str(d.value) for d in app.dataframe))
+        next(t for t in app.text_input if t.label == "Switch to user").input("ana")
+        next(b for b in app.button if b.label == "Switch").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertTrue(any("New organisation" in i.value for i in app.info))  # no organisation
+        self.assertFalse(any("Demo Person" in str(d.value) for d in app.dataframe))
+        self.create_org(app, "Ana Client")
+        self.assertEqual([app.selectbox(key="org").format_func(o) for o in
+                          [app.selectbox(key="org").value]], ["Ana Client"])
+        self.assertEqual(len(app.selectbox(key="org").options), 1)
+
+    def test_home_is_default_page_with_a_card_per_module(self):
         app = self.run_app()
-        self.assertTrue(any("Castrum DPO" in m.value for m in app.markdown))
+        self.assertIn("Welcome to Castrum DPO", self.casebars(app))
+        cards = [link.label for link in app.get("page_link")][-len(MENU):]
+        self.assertEqual(cards, MENU)
+
+    def test_requests_page(self):
+        storage.demo_org_id(storage.connect())
+        app = self.run_app("modules/requests.py")
         self.assertIn("＋ New request", [b.label for b in app.button])
         self.assertIn("Requests", self.casebars(app))
 
     def test_new_request_form_opens(self):
-        app = self.run_app()
+        storage.demo_org_id(storage.connect())
+        app = self.run_app("modules/requests.py")
         next(b for b in app.button if b.label == "＋ New request").click().run()
         self.assertFalse(app.exception)
+        law = next(box for box in app.selectbox if box.label == "Applicable law")
+        self.assertEqual(law.options, ["LPD", "GDPR", "LPD and GDPR"])
 
     def test_placeholder_pages_load(self):
         for page, title in PLACEHOLDERS.items():
@@ -73,26 +125,43 @@ class AppSmokeTest(unittest.TestCase):
         app.switch_page("modules/ropa.py")
         return app.run()
 
+    def create_org(self, app, name, legal_form="association"):
+        """New organisation from the pop-up in the top bar."""
+        next(t for t in app.text_input if t.label == "Name of the organisation").input(name)
+        next(b for b in app.selectbox if b.label == "Legal form" and b.key is None).set_value(
+            legal_form)
+        next(b for b in app.button if b.label == "Create").click().run()
+
     def click(self, app, label):
         next(b for b in app.button if b.label == label).click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
+
+    def test_new_organisation_from_top_bar_starts_empty(self):
+        app = self.registre()
+        self.create_org(app, "First Client")
+        widget(app.number_input, "reg_count_volunteers").set_value(300).run()
+        widget(app.radio, "reg_sensitive").set_value("yes").run()
+
+        self.create_org(app, "Second Client")
+        org = app.selectbox(key="org")
+        self.assertEqual(org.format_func(org.value), "Second Client")
+        self.assertEqual(widget(app.number_input, "reg_count_volunteers").value, 0)
+        self.assertNotEqual(widget(app.radio, "reg_sensitive").value, "yes")
+
 
     def test_registre_creates_organisation_then_checks_and_records(self):
         app = self.registre()
         self.assertFalse(app.exception, [e.value for e in app.exception])
         self.assertIn("Record of Processing Activities (RoPA)", self.casebars(app))
-        app.text_input(key="new_name").input("Association Exemple")
-        app.text_input(key="new_org_actor").input("Adviser Test")
-        self.click(app, "Create organisation")
-        self.assertEqual(app.selectbox(key="reg_org").format_func(app.selectbox(key="reg_org").value),
+        self.create_org(app, "Association Exemple")
+        self.assertEqual(app.selectbox(key="org").format_func(app.selectbox(key="org").value),
                          "Association Exemple")
 
         # Step 1: 2 part-time staff and 180 volunteers, large-scale health data -> required
-        app.text_input(key="reg_actor").input("Adviser Test")
-        app.number_input(key="reg_count_part_time").set_value(2)
-        app.number_input(key="reg_count_volunteers").set_value(180).run()
+        widget(app.number_input, "reg_count_part_time").set_value(2)
+        widget(app.number_input, "reg_count_volunteers").set_value(180).run()
         self.assertTrue(any("**182**" in m.value for m in app.markdown))
-        app.radio(key="reg_sensitive").set_value("yes").run()
+        widget(app.radio, "reg_sensitive").set_value("yes").run()
         self.assertEqual(next(s for s in app.selectbox if s.label == "Your decision (Swiss law)").value, "required")
         self.click(app, "Confirm and save")
         self.assertTrue(any("Check saved: record required (" in m.value for m in app.success))
@@ -100,7 +169,7 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual(app.metric[0].value, "Record required")
 
         # Step 2: a first processing activity gets REF-001
-        app.text_input(key="reg_actor").input("Adviser Test").run()
+        app.run()
         form_inputs = [t for t in app.text_input if t.label == "Name of the activity"]
         form_inputs[0].input("Member management")
         next(t for t in app.text_input if t.label.startswith("Main purpose")).input(
@@ -111,21 +180,22 @@ class AppSmokeTest(unittest.TestCase):
         self.click(app, "Save activity")  # saved again without changes
         self.assertTrue(any("Nothing changed" in m.value for m in app.success))
 
-    def test_registre_save_without_name_says_not_saved(self):
+    def test_journal_uses_the_signed_in_user(self):
         app = self.start_org()
-        app.text_input(key="reg_actor").input("").run()
         self.click(app, "Confirm and save")
-        self.assertTrue(any("Not saved: Enter your name first" in e.value for e in app.error))
+        self.assertTrue(any("as **demo**" in c.value for c in app.caption))
+        db = storage.connect()
+        org = storage.list_organisations(db, owner="demo")[0]
+        self.assertEqual({e["actor"] for e in storage.list_registre_events(db, org["id"])},
+                         {"demo"})
+        db.close()
 
     def test_registre_example_and_exports(self):
         app = self.registre()
-        app.text_input(key="new_name").input("Exemple SA")
-        app.selectbox(key="new_form").set_value("sa")
-        app.text_input(key="new_org_actor").input("Adviser Test")
-        self.click(app, "Create organisation")
+        self.create_org(app, "Exemple SA", "sa")
         self.assertTrue(any("Companies and other private-law bodies" in m.value
                             for m in app.markdown))  # company wording
-        app.text_input(key="reg_actor").input("Adviser Test").run()
+        app.run()
         self.click(app, "Add an example")
         self.assertIn("Customer management (example)", app.dataframe[0].value["Activity"].tolist())
         labels = [b.label for b in app.get("download_button")]
@@ -134,11 +204,8 @@ class AppSmokeTest(unittest.TestCase):
 
     def start_org(self, legal_form="association"):
         app = self.registre()
-        app.text_input(key="new_name").input("Association Exemple")
-        app.selectbox(key="new_form").set_value(legal_form)
-        app.text_input(key="new_org_actor").input("Adviser Test")
-        self.click(app, "Create organisation")
-        app.text_input(key="reg_actor").input("Adviser Test").run()
+        self.create_org(app, "Association Exemple", legal_form)
+        app.run()
         return app
 
     def test_registre_draft_from_description_without_model(self):
@@ -150,7 +217,7 @@ class AppSmokeTest(unittest.TestCase):
         registre_ai.suggest_activities = unavailable
         try:
             app = self.start_org()
-            app.text_area(key="reg_draft_text").input(
+            widget(app.text_area, "reg_draft_text").input(
                 "Aide sociale aux migrants à Lausanne, 40 bénévoles, dons et newsletter.")
             self.click(app, "Suggest activities")
             self.assertTrue(any("keyword rules only" in w.value for w in app.warning))
@@ -171,7 +238,7 @@ class AppSmokeTest(unittest.TestCase):
         registre_ai.suggest_activities = lambda text, form: ["staff", "accounting"]
         try:
             app = self.start_org("sarl")
-            app.text_area(key="reg_draft_text").input("Une petite entreprise.")
+            widget(app.text_area, "reg_draft_text").input("Une petite entreprise.")
             self.click(app, "Suggest activities")
             ticked = [c.label for c in app.checkbox if c.key.startswith("reg_draft_") and c.value]
             self.assertEqual(sorted(ticked), ["Accounting", "Staff management"])
@@ -196,9 +263,8 @@ class AppSmokeTest(unittest.TestCase):
 
     def test_registre_shows_error_without_name(self):
         app = self.registre()
-        app.text_input(key="new_name").input("Association Exemple")
-        self.click(app, "Create organisation")
-        self.assertTrue(app.error)
+        self.create_org(app, "  ")  # no name
+        self.assertTrue(any("Not saved" in e.value for e in app.error))
 
     def test_registre_postcode_picker_uses_official_list(self):
         import localities
@@ -207,22 +273,20 @@ class AppSmokeTest(unittest.TestCase):
         localities.load = lambda path=None: rows
         try:
             app = self.registre()
-            picker = app.selectbox(key="new_place")
+            self.create_org(app, "Association Exemple")
+            app.run()
+            picker = app.selectbox(key="edit_place")  # Organisation tab
             self.assertEqual(picker.options, ["1003 Lausanne (VD)", "1700 Fribourg (FR)"])
-            app.text_input(key="new_name").input("Association Exemple")
-            app.text_input(key="new_org_actor").input("Adviser Test")
             picker.set_value(rows[1])
-            self.click(app, "Create organisation")
-            app.tabs  # page now shows the organisation
+            self.click(app, "Save organisation")
             self.assertEqual(app.selectbox(key="edit_place").value, rows[1])
         finally:
             localities.load = original
 
     def test_top_bar_has_brand_and_ten_modules(self):
-        app = self.run_app()
-        self.assertTrue(any('class="brand">Castrum DPO' in m.value for m in app.markdown))
+        app = self.run_app("modules/requests.py")
         links = [link.label for link in app.get("page_link")]
-        self.assertEqual(links, [name for name in MENU if name != "Requests"])  # current page
+        self.assertEqual(links, ["Castrum DPO"] + [name for name in MENU if name != "Requests"])
         self.assertTrue(any('class="current">Requests' in m.value for m in app.markdown))
         self.assertFalse(any("Entreprise Fictive SA" in m.value for m in app.markdown))
 

@@ -14,7 +14,7 @@ class LetterTests(unittest.TestCase):
         self.assertIn("en annexe", text)
         self.assertIn("chiffré", text)
         self.assertIn("SMS", text)
-        self.assertIn("art. 25 nLPD et l'art. 15 RGPD", text)
+        self.assertIn("art. 25 LPD et l'art. 15 RGPD", text)
         self.assertNotIn("Motif", text)
 
     def test_acknowledgement_gives_date_deadline_and_free_of_charge(self):
@@ -34,7 +34,7 @@ class LetterTests(unittest.TestCase):
         text = letters.answer_letter(dict(BASE, decision="partial", decision_ground="third_party",
                                           decision_note="Names a colleague"))
         self.assertIn("n'ont pas été communiquées", text)
-        self.assertIn("art. 26 al. 1 let. b nLPD", text)
+        self.assertIn("art. 26 al. 1 let. b LPD", text)
         self.assertIn("Names a colleague", text)
 
     def test_refusal_and_deferral(self):

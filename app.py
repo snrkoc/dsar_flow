@@ -5,6 +5,10 @@ Run with: streamlit run app.py
 """
 import streamlit as st
 
+import registre_check
+import storage
+import ui
+
 st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layout="wide",
                    initial_sidebar_state="collapsed")
 
@@ -30,8 +34,20 @@ st.markdown("""<style>
 [class*="st-key-reg_card"] summary p, [class*="st-key-reg_entry"] summary p {font-size:1.02rem;}
 [class*="st-key-reg_card"] summary span[data-testid="stIconMaterial"],
 [class*="st-key-reg_entry"] summary span[data-testid="stIconMaterial"] {color:#1e3a8a;}
+[class*="st-key-reg_sec"] details {border-color:#e5e7eb;}
+[class*="st-key-reg_sec"] summary {background:#f5f7ff; border-bottom:1px solid #e0e7ff; padding:.4rem .9rem;}
+[class*="st-key-reg_sec"] summary p {font-size:.95rem;}
 .casebar-note {font-weight:400; font-size:.85rem; color:#4f5fa8; margin-left:.4rem;}
 .st-key-reg_help p, .st-key-reg_help li {font-size:.88rem;}
+.st-key-signin {margin-left:auto;}
+.st-key-signin button, .st-key-signin button span {color:#fff !important;}
+.st-key-signin [data-testid="stIconMaterial"] {font-size:1.6rem;}
+.st-key-topnav .st-key-brand [data-testid="stPageLink"] a p {color:#fff !important; font-weight:700 !important;
+    font-size:1.25rem !important; letter-spacing:.02em; margin-right:1.2rem;}
+[class*="st-key-home_card"] {background:#fff;}
+[class*="st-key-home_card"] [data-testid="stPageLink"] a p {font-weight:600; color:#1e3a8a;}
+.st-key-orgbar {margin:-.4rem 0 .6rem;}
+.st-key-orgbar [data-testid="stPopover"] button {min-height:2.2rem;}
 .st-key-topnav {background:linear-gradient(90deg,#1e3a8a,#1d4ed8); border-radius:10px;
                 padding:.65rem 1.2rem; margin-bottom:1rem; flex-wrap:wrap; row-gap:.3rem;}
 .st-key-topnav .brand {color:#fff; font-weight:700; font-size:1.25rem; letter-spacing:.02em;
@@ -55,24 +71,31 @@ st.markdown("""<style>
 
 
 # Top bar: the brand on the left, then one plain link per module (no buttons).
+HOME = st.Page("modules/home.py", title="Home", url_path="home", default=True)
 PAGES = [
     st.Page("modules/dashboard.py", title="Dashboard", url_path="dashboard"),
     st.Page("modules/diagnostic.py", title="Diagnostic", url_path="diagnostic"),
     st.Page("modules/ropa.py", title="RoPA", url_path="ropa"),
     st.Page("modules/vendors.py", title="Vendors and transfers", url_path="vendors"),
     st.Page("modules/information.py", title="Information", url_path="information"),
-    st.Page("modules/acces.py", title="Requests", url_path="requests", default=True),
+    st.Page("modules/requests.py", title="Requests", url_path="requests"),
     st.Page("modules/incidents.py", title="Incidents", url_path="incidents"),
     st.Page("modules/security.py", title="Security", url_path="security"),
     st.Page("modules/dpia.py", title="DPIA", url_path="dpia"),
     st.Page("modules/documents.py", title="Documents", url_path="documents"),
 ]
-navigation = st.navigation(PAGES, position="hidden")
+navigation = st.navigation([HOME, *PAGES], position="hidden")
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="medium"):
-    st.markdown('<span class="brand">Castrum DPO</span>', unsafe_allow_html=True)
+    with st.container(key="brand", width="content"):  # the brand opens the home page
+        st.page_link(HOME, label="Castrum DPO")
     for page in PAGES:
         if page.url_path == navigation.url_path:  # current page: plain text, marked
             st.markdown(f'<span class="current">{page.title}</span>', unsafe_allow_html=True)
         else:
             st.page_link(page, label=page.title)
+    with st.container(key="signin", width="content"):  # placeholder until sign-in exists
+        with st.popover("", icon=":material/account_circle:", type="tertiary",
+                        help=f"User: {ui.current_user()}"):
+            ui.user_menu()
+ui.org_bar(storage.connect(), storage, registre_check.LEGAL_FORMS)
 navigation.run()

@@ -4,7 +4,7 @@ Source material for design decisions: course notes (Modules 4.2, 11, 12, Soner's
 
 ## 1. Purpose of the tool
 
-Help a controller (responsable du traitement) handle right-of-access requests (nLPD Art. 25, GDPR Art. 15) in a documented, deadline-safe way, with a human (DPO) taking every legal decision. AI only suggests; it never decides, and the tool sends nothing by itself.
+Help a controller (responsable du traitement) handle right-of-access requests (LPD Art. 25, GDPR Art. 15) in a documented, deadline-safe way, with a human (DPO) taking every legal decision. AI only suggests; it never decides, and the tool sends nothing by itself.
 
 ## 2. Reference procedure (diagram, 5 stages)
 
@@ -20,13 +20,13 @@ Ambiguity to resolve: in the diagram "Identifier" is about identifying the **dat
 
 ## 3. Legal content to build in
 
-### 3.1 Nature of the right (nLPD Art. 25)
+### 3.1 Nature of the right (LPD Art. 25)
 - No conditions, no reason needed, no harm to personality required.
 - Not transferable on death, no limitation period, cannot be waived in advance, may be repeated.
 - In principle free (except disproportionate effort).
 - Any form of request is valid, via any channel (hence staff training and intake from several channels).
 - The controller stays responsible when a processor (sous-traitant) holds the data.
-- Typical motives (course figures): about 10% curious, about 89% in conflict with the controller (dismissal, dispute), about 1% preparing other rights. Design consequence: expect adversarial requests; keep the audit trail tight; a wrong or incomplete answer given intentionally is a criminal offence (Art. 60 nLPD, lecture says let. b, **(verify)**).
+- Typical motives (course figures): about 10% curious, about 89% in conflict with the controller (dismissal, dispute), about 1% preparing other rights. Design consequence: expect adversarial requests; keep the audit trail tight; a wrong or incomplete answer given intentionally is a criminal offence (Art. 60 LPD, lecture says let. b, **(verify)**).
 
 ### 3.2 Content of the answer
 Whether data are processed; a copy of the data; and: controller identity and contact, purpose, retention period or criteria, origin if not collected from the person, existence of an automated individual decision and its logic, recipients or categories of recipients. (GDPR Art. 15 adds: right to rectify, erase, restrict, object; right to complain; transfer safeguards.)
@@ -61,7 +61,7 @@ Design consequence: the synthetic sources should be described like register entr
 
 | Stage | Done | Gap |
 |---|---|---|
-| 1 Enregistrer | Case register, inbox intake, in-page message view, local-model type suggestion, deadlines (nLPD/GDPR), weekend flag, audit log, identity gate with customer database | Letter templates are only identity check; no phone/other channels; no staff-forwarding path; method order (see 3.3) |
+| 1 Enregistrer | Case register, inbox intake, in-page message view, local-model type suggestion, deadlines (LPD/GDPR), weekend flag, audit log, identity gate with customer database | Letter templates are only identity check; no phone/other channels; no staff-forwarding path; method order (see 3.3) |
 | 2 Identifier | Case linked to a customer record | `processing.csv` has purpose, retention, origin, recipients; missing **Where** (location), **How** (security measures), processors, employee/customer separation |
 | 3 Traiter | Collection from CRM, billing, support; only own records; internal notes held back | Human review of held-back notes is a warning only; no recorded decision |
 | 4 Répondre | PDF report (French), draft mark until approved | No restriction/refusal decision with stated reason (Art. 26); no lexicon of codes; no delivery-method guidance (password separate, registered post); no cover letter |

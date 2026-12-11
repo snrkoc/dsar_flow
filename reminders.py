@@ -7,7 +7,7 @@ import storage
 ORDER = {"overdue": 0, "today": 1, "soon": 2, "action": 3, "info": 4}
 
 
-def collect(conn, today: date = None) -> list:
+def collect(conn, today: date = None, org_id: str = None) -> list:
     today = today or date.today()
     items = []
 
@@ -15,7 +15,7 @@ def collect(conn, today: date = None) -> list:
         items.append({"case_id": case["id"], "requester": case["requester"],
                       "level": level, "text": text})
 
-    for case in storage.list_cases(conn):
+    for case in storage.list_cases(conn, org_id):
         received = date.fromisoformat(case["received"])
         due = date.fromisoformat(case["due"])
         age, left = (today - received).days, (due - today).days

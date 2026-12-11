@@ -242,3 +242,78 @@ class StorageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OrganisationCaseTests(unittest.TestCase):
+    def test_old_cases_move_to_the_demo_organisation(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "old.db")
+            db = storage.connect(path)
+            storage.add_case(db, "Old Case", date(2026, 12, 3), "nLPD")
+            with db:
+                db.execute("UPDATE cases SET org_id = NULL")  # as in a database made before
+            db.close()
+            db = storage.connect(path)  # the upgrade runs here
+            demo = storage.demo_org_id(db)
+            self.assertEqual([c["requester"] for c in storage.list_cases(db, demo)], ["Old Case"])
+            self.assertEqual(len(storage.list_organisations(db)), 1)  # demo created once
+            db.close()
+
+    def test_cases_and_numbers_are_per_organisation(self):
+        db = storage.connect(":memory:")
+        other = storage.add_organisation(db, "Adviser", "Other Client", "association")
+        storage.add_case(db, "Demo Case", date(2026, 12, 3), "nLPD")
+        storage.add_case(db, "Client Case", date(2026, 12, 3), "nLPD", org_id=other)
+        self.assertEqual([c["requester"] for c in storage.list_cases(db, other)], ["Client Case"])
+        self.assertEqual(storage.stats(db, org_id=other)["open"], 1)
+        self.assertEqual(len(storage.list_cases(db)), 2)
+        db.close()
+
+    def test_controller_line_from_organisation(self):
+        db = storage.connect(":memory:")
+        org = storage.get_organisation(db, storage.demo_org_id(db))
+        self.assertEqual(storage.controller_line(org), "Entreprise Fictive SA (demo), Rue de "
+                         "l'Exemple 10, 1003 Lausanne, privacy@example.com")
+        db.close()
+
+
+class UserTests(unittest.TestCase):
+    def test_each_user_sees_only_own_organisations(self):
+        db = storage.connect(":memory:")
+        storage.demo_org_id(db)
+        mine = storage.add_organisation(db, "Ana", "Ana Client", "association", owner="ana")
+        self.assertEqual([o["id"] for o in storage.list_organisations(db, owner="ana")], [mine])
+        self.assertEqual([o["name"] for o in storage.list_organisations(db, owner="demo")],
+                         [storage.DEMO_ORG])
+        self.assertEqual(storage.list_organisations(db, owner="ben"), [])
+        db.close()
+
+    def test_existing_organisations_belong_to_demo(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "old.db")
+            db = storage.connect(path)
+            storage.add_organisation(db, "Ana", "Old Client", "association")
+            with db:
+                db.execute("UPDATE organisations SET owner = NULL")  # before users existed
+            db.close()
+            db = storage.connect(path)
+            self.assertEqual([o["name"] for o in storage.list_organisations(db, owner="demo")],
+                             ["Old Client"])
+            db.close()
+
+
+class MemberTests(unittest.TestCase):
+    def test_several_users_share_one_organisation(self):
+        db = storage.connect(":memory:")
+        org = storage.add_organisation(db, "ana", "Shared Client", "association", owner="ana")
+        self.assertEqual([o["name"] for o in storage.list_organisations(db, owner="ben")], [])
+        storage.add_member(db, org, "ben", "editor", "ana")
+        self.assertEqual([o["name"] for o in storage.list_organisations(db, owner="ben")],
+                         ["Shared Client"])
+        self.assertEqual([(m["user"], m["role"]) for m in storage.list_members(db, org)],
+                         [("ana", "admin"), ("ben", "editor")])
+        with self.assertRaises(ValueError):
+            storage.add_member(db, org, "cleo", "boss", "ana")
+        db.close()

@@ -1,6 +1,6 @@
 # Castrum DPO
 
-A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD (FADP) and, where it applies, the EU GDPR. Each duty is a module in the top menu. Two modules are built: Requests (formerly Accès and DSAR Flow) tracks data access requests end to end, and RoPA keeps the record of processing activities; the others are placeholders for now.
+A data protection toolbox for Swiss associations and NGOs, under the Swiss LPD (FADP) and, where it applies, the EU GDPR. Each duty is a module in the top menu. Two modules are built: Requests (formerly Accès and DSAR Flow) tracks data access requests end to end, and RoPA keeps the record of processing activities; the others are placeholders for now.
 
 > Not legal advice and not production software. Use synthetic data only.
 
@@ -9,9 +9,10 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 ## Structure
 
 - `app.py`: entry point, top bar (brand and one link per module) and shared styling
-- `modules/acces.py`: Accès, data subject access requests (nLPD art. 25 ff., GDPR art. 15)
+- `ui.py`: shared helpers, including the organisation bar under the top bar: the organisation chosen there is used by every module, and a change of organisation clears the page fields. Cases made before organisations existed, the prototype inbox and the customer file belong to "Entreprise Fictive SA (demo)"
+- `modules/requests.py`: Accès, data subject access requests (LPD art. 25 ff., GDPR art. 15)
 - `modules/ropa.py`: RoPA, record of processing activities (FADP art. 12, OPDo art. 24): check whether a record is required, then one entry per activity (based on the CNIL basic template, adapted to Swiss law); logic in `registre_check.py`
-- `modules/dashboard.py`, `diagnostic.py`, `vendors.py`, `information.py`, `incidents.py`, `security.py`, `dpia.py`, `documents.py`: planned modules (placeholder pages). Menu order: Dashboard, Diagnostic, RoPA, Vendors and transfers, Information, Requests (`modules/acces.py`), Incidents, Security, DPIA, Documents
+- `modules/dashboard.py`, `diagnostic.py`, `vendors.py`, `information.py`, `incidents.py`, `security.py`, `dpia.py`, `documents.py`: planned modules (placeholder pages). Menu order: Dashboard, Diagnostic, RoPA, Vendors and transfers, Information, Requests (`modules/requests.py`), Incidents, Security, DPIA, Documents
 - `ui.py`: helpers shared by the pages
 - `registre_export.py`: Excel (CNIL layout, no extra dependency) and PDF export of the register
 - `registre_catalogue.py`: fixed catalogue of typical processing activities (associations and companies); each entry becomes a prefilled draft fiche
@@ -19,18 +20,18 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss nLPD 
 - `localities.py`, `data/swiss_localities.csv`: Swiss postcodes, towns and cantons for the address picker. Source: Federal Office of Topography swisstopo, official directory of towns and cities (free geodata, OGD). Refresh monthly with `python tools/update_localities.py`
 - `test_app.py`: AppTest tests of every page and of the Registre flow
 
-## What the Accès module does today
+## What the Requests module does today
 
 - Registers a request with its receipt date, the channel it came through (e-mail, phone, post, in person; any form is valid for the right of access) and the applicable law
 - Reads new mail from an IMAP mailbox such as a Gmail test account (optional, see below) and opens cases automatically from it and from text files in `inbox/` (`python3 intake.py --demo`, or `--watch`); a person must confirm type and law
-- Calculates the response due date (nLPD: 30 days; GDPR: one month; both: the earlier date)
+- Calculates the response due date (LPD: 30 days; GDPR: one month; both: the earlier date)
 - Lists cases by urgency and flags due dates that fall on a weekend
 - Records one deadline extension with its reason (GDPR: at most two further months)
 - Enforces the order `new -> in_review -> approved -> sent -> closed`, so approval cannot be skipped. Each case shows where it stands in the 5-stage procedure (Enregistrer, Identifier, Traiter, Répondre, Clôturer); closing records how many days the answer took and whether the deadline was met, and the case list shows open, overdue and average figures
 - Keeps an audit log of who changed what, and when
 - Shows the request message inside the case, as plain text
 - Verifies identity automatically only if name and email match the synthetic `customers.csv` and DMARC passed; otherwise a person records the check
-- Blocks approval until identity is verified and the DPO has recorded a decision (full answer, partial answer, refusal or deferral; a legal ground from art. 26 nLPD and a reason are mandatory except for a full answer). A full or partial answer also needs a confirmed pre-approval check: complete and correct, requester's own data only. The reply letter says the answer is free of charge
+- Blocks approval until identity is verified and the DPO has recorded a decision (full answer, partial answer, refusal or deferral; a legal ground from art. 26 LPD and a reason are mandatory except for a full answer). A full or partial answer also needs a confirmed pre-approval check: complete and correct, requester's own data only. The reply letter says the answer is free of charge
 - The synthetic register of processing activities says where each system is hosted, who the processor is, how long data is kept and how it is secured; the report shows location, processor and safeguards for transfers abroad, never the security measures
 - Records how the approved answer is delivered (encrypted file with the password sent through another channel, registered post, or encrypted USB key in person); the case cannot be marked as sent without it. The report ends with a lexicon explaining the field names and codes it contains
 - While the page is open, the inbox is checked automatically once a day from 10:30 (a missed check is made up when the page is opened later) and a notice lists any new requests; set `DSAR_AUTO_INBOX=0` to switch this off
@@ -89,13 +90,19 @@ Run: `python3 evaluate.py` and `python3 evaluate.py holdout_requests.csv`
 
 ## Scope
 
-Only the right of access is handled end to end. Erasure, rectification and "other" requests can be registered but have no workflow of their own; data portability (art. 28 nLPD) and the other neighbouring rights are not built. Special cases from the course (video surveillance, blacklist enquiries, police requests that need a prosecutor's order) are out of scope. The tool does not separate a person's employee and customer capacities: the synthetic data has no HR source, so the DPO must keep HR data out of a customer answer.
+Only the right of access is handled end to end. Erasure, rectification and "other" requests can be registered but have no workflow of their own; data portability (art. 28 LPD) and the other neighbouring rights are not built. Special cases from the course (video surveillance, blacklist enquiries, police requests that need a prosecutor's order) are out of scope. The tool does not separate a person's employee and customer capacities: the synthetic data has no HR source, so the DPO must keep HR data out of a customer answer.
 
 ## Planned
 
 - Optional wording help from a local model for free-text parts of letters (the legal parts stay fixed), with human approval
 - Masking of personal data before any model call
-- Check of the report wording and content against nLPD Art. 25 and GDPR Art. 15
+- Check of the report wording and content against LPD Art. 25 and GDPR Art. 15
+
+## Users and organisations
+- A user works on the organisations they are a member of (`org_members`: one row per user and organisation, with a role: administrator, editor or read only). Several users can share one organisation; the RoPA Organisation tab lists them and adds users.
+- The journal records the signed-in user's name; no page asks for a name any more.
+- Data made before users existed belongs to the user "demo".
+- Not built yet: sign-in with a password (until then anyone can switch user by name, so the separation is not a security boundary), enforcing what each role may change, removing a member, and per-organisation mailboxes and customer files.
 
 ## How it was built
 

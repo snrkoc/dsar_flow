@@ -60,7 +60,24 @@ SENSITIVE_CATEGORIES = {
 }
 
 # The laws behind the short references used in the page and in the exports.
-LEGAL_REFERENCES = ("FADP: Federal Act on Data Protection (nLPD, SR 235.1). "
+# What to do when the country is not on the adequacy list (checked on the FADP text,
+# SR 235.1, art. 16 para. 2, art. 17 and art. 19 para. 4).
+NOT_ADEQUATE_HELP = (
+    "**Country not on this list?** Disclose the data only with one of these safeguards "
+    "(FADP art. 16 para. 2):\n"
+    "- standard data protection clauses approved, issued or recognised by the FDPIC (let. d);\n"
+    "- binding corporate rules approved by the FDPIC or by the data protection authority of a "
+    "country with adequate protection (let. e);\n"
+    "- data protection clauses in your contract with the recipient, sent to the FDPIC "
+    "beforehand (let. b);\n"
+    "- an international treaty (let. a).\n\n"
+    "Without a safeguard, only the exceptions of FADP art. 17 apply, for example the person's "
+    "express consent, a contract with the person, or the defence of a right before a court. "
+    "Some of these must be reported to the FDPIC on request (art. 17 para. 2).\n\n"
+    "In every case, tell the people concerned the country and the safeguard or exception used "
+    "(FADP art. 19 para. 4).")
+
+LEGAL_REFERENCES = ("FADP: Federal Act on Data Protection (LPD, SR 235.1). "
                     "OPDo: Ordinance on Data Protection (SR 235.11; in English also \"DPO\"). "
                     "GDPR: EU General Data Protection Regulation.")
 

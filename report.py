@@ -107,8 +107,8 @@ def _header(pdf, case, title):
     pdf.line_of(title, "B", 16)
     pdf.line_of(f"Dossier {case['id']} - {case['requester']} - demande reçue le "
                 f"{case['received']} - établi le {date.today()}")
-    pdf.line_of(f"Cadre : {'nLPD et RGPD' if case['law'] == 'both' else case['law']}")
-    pdf.line_of(f"Responsable du traitement : {CONTROLLER}")
+    pdf.line_of(f"Cadre : { {'both': 'LPD et RGPD', 'nLPD': 'LPD'}.get(case['law'], case['law'])}")
+    pdf.line_of(f"Responsable du traitement : {dict(case).get('controller') or CONTROLLER}")
 
 
 def build_pdf(case, customer_id, approved: bool, folder: Path = DATA) -> bytes:

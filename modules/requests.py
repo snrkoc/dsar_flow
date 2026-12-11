@@ -18,10 +18,24 @@ import mailfetch
 import reminders
 import report
 import storage
+import ui
+
+
+def law_label(law: str) -> str:
+    """Shown name of a stored law key (the key "nLPD" is kept in stored cases)."""
+    return {"nLPD": "LPD", "both": "LPD and GDPR"}.get(law, law)
+
 
 db = storage.connect()
-alerts = reminders.collect(db)
-overview = storage.stats(db)
+org_id = ui.current_org()  # chosen in the top bar, see ui.org_bar
+if org_id is None:
+    st.info("Create an organisation with **New organisation** in the top bar to start.",
+            icon=":material/info:")
+    st.stop()
+org = storage.get_organisation(db, org_id)
+is_demo = org["name"] == storage.DEMO_ORG  # the inbox and customer file belong to the demo
+alerts = reminders.collect(db, org_id=org_id)
+overview = storage.stats(db, org_id=org_id)
 page = st.session_state.setdefault("page", "cases")
 
 
@@ -138,7 +152,7 @@ if page == "new":
             received = st.date_input("Received on", value=date.today(), max_value=date.today())
             channel = st.selectbox("Received through", list(storage.CHANNELS),
                                    format_func=storage.CHANNELS.get, index=None)
-            law = st.selectbox("Applicable law", ["nLPD", "GDPR", "both"])
+            law = st.selectbox("Applicable law", ["nLPD", "GDPR", "both"], format_func=law_label)
             types = ["access", "erasure", "rectification", "other"]
             request_type = st.selectbox(
                 "Request type (you decide)", types,
@@ -149,7 +163,7 @@ if page == "new":
                         raise ValueError("Choose a request type")
                     new_id = storage.add_case(db, requester, received, law, request_type,
                                               suggested, message=message.strip() or None,
-                                              channel=channel)
+                                              channel=channel, org_id=org_id)
                     st.session_state.pop("suggestion", None)
                     st.session_state["form_number"] += 1
                     st.session_state["case_id"] = new_id
@@ -162,8 +176,9 @@ if page == "new":
     st.stop()
 
 # ---------------------------------------------------------------- page: cases
-cases = [dict(row) for row in storage.list_cases(db)]
+cases = [dict(row) for row in storage.list_cases(db, org_id)]
 for case in cases:
+    case["controller"] = storage.controller_line(org)  # name on letters and reports
     days = (date.fromisoformat(case["due"]) - date.today()).days
     case["days_left"] = None if case["status"] in ("sent", "closed") else days
     case["stage_number"] = storage.stage(case)
@@ -220,7 +235,7 @@ with right:
                 "#": c["id"], "Requester": c["requester"],
                 "Stage": "done" if c["stage_number"] == 6 else
                          f"{c['stage_number']} {storage.STAGES[c['stage_number'] - 1]}",
-                "Status": c["status"], "Type": c["request_type"], "Law": c["law"],
+                "Status": c["status"], "Type": c["request_type"], "Law": law_label(c["law"]),
                 "Due": c["due"], "Days left": "" if c["days_left"] is None else str(c["days_left"])} for c in shown])
             paint = {c["id"]: matches_focus(c, focus) for c in shown}
             highlighted = table.style.apply(
@@ -237,7 +252,10 @@ with right:
                         "overdue": "Overdue cases are on top (yellow). "}.get(focus, "")
                        + "Click a row to open the case below.")
         button_check, button_new, button_time, button_note = st.columns([1, 1, 1, 2.2])
-        if button_check.button("Check inbox", width="stretch"):
+        if button_check.button("Check inbox", width="stretch", disabled=not is_demo,
+                               help=None if is_demo else "The prototype mailbox belongs to "
+                               f"{storage.DEMO_ORG}. No mailbox is connected for this "
+                               "organisation yet."):
             with st.spinner("Reading the mailbox and the inbox folder..."):
                 st.session_state["manual_check"] = mailfetch.collect_and_process(db)
             st.rerun()  # refresh the table, reminders and numbers with the new cases
@@ -289,7 +307,7 @@ with right:
         st.markdown(f'<div class="casebar">Case {case_id}: {case["requester"]}</div>',
                     unsafe_allow_html=True)
         st.markdown(f":blue-badge[{current}] :gray-badge[{case['request_type']}] "
-                    f":gray-badge[{case['law']}] "
+                    f":gray-badge[{law_label(case['law'])}] "
                     + (f":gray-badge[{storage.CHANNELS[case['channel']]}] "
                        if case.get("channel") else "") + f"{due_badge(case)} :gray-badge[due {case['due']}]")
         for column, (i, name) in zip(st.columns(5), enumerate(storage.STAGES, 1)):
@@ -320,7 +338,7 @@ with right:
                 return
             with st.container(border=True):
                 st.markdown("**Next step**")
-                actor = st.text_input("Your name")
+                actor = ui.current_user()  # recorded in the journal
                 if st.button(f"Move to {target}"):
                     try:
                         storage.set_status(db, case_id, target, actor)
@@ -348,7 +366,7 @@ with right:
                             st.code(letters.identity_request(case), language=None, wrap_lines=True)
                             method = st.selectbox("How was identity checked?", storage.METHODS,
                                                   index=None, key=f"method_{case_id}")
-                            verifier = st.text_input("Your name", key=f"verifier_{case_id}")
+                            verifier = ui.current_user()  # recorded in the journal
                             if st.button("Record verification"):
                                 try:
                                     storage.verify_identity(db, case_id, method, verifier)
@@ -369,9 +387,9 @@ with right:
                         guess = case["request_type"]
                         kind = st.selectbox("Type", types, key=f"kind_{case_id}",
                                             index=types.index(guess) if guess in types else None)
-                        case_law = st.selectbox("Law", ["nLPD", "GDPR", "both"], index=2,
+                        case_law = st.selectbox("Law", ["nLPD", "GDPR", "both"], index=2, format_func=law_label,
                                                 key=f"law_{case_id}")
-                        confirmer = st.text_input("Your name", key=f"confirmer_{case_id}")
+                        confirmer = ui.current_user()  # recorded in the journal
                         if st.button("Confirm case"):
                             try:
                                 storage.confirm_case(db, case_id, kind, case_law, confirmer)
@@ -379,7 +397,7 @@ with right:
                             except ValueError as error:
                                 st.error(str(error))
                     else:
-                        st.success(f"Confirmed: **{case['request_type']}**, law {case['law']}, "
+                        st.success(f"Confirmed: **{case['request_type']}**, law {law_label(case['law'])}, "
                                    f"due {case['due']}.")
                     if not case["identity"] and not case["needs_review"]:
                         st.info("Verify the identity (card on the left) to continue.")
@@ -400,7 +418,7 @@ with right:
                                  for c in identity.load_customers()}
                     chosen = st.selectbox("Customer record", list(customers), index=None,
                                           format_func=customers.get, key=f"customer_{case_id}")
-                    linker = st.text_input("Your name", key=f"linker_{case_id}")
+                    linker = ui.current_user()  # recorded in the journal
                     if st.button("Link record"):
                         try:
                             storage.link_customer(db, case_id, chosen, linker)
@@ -470,7 +488,7 @@ with right:
                                 "person, so they go into the report.", key=f"include_{case_id}")
                         if choice and choice != "full":
                             grounds = {g[0]: g[1] for g in storage.GROUNDS}
-                            ground = st.selectbox("Legal ground (art. 26 nLPD)", list(grounds),
+                            ground = st.selectbox("Legal ground (art. 26 LPD)", list(grounds),
                                                   format_func=grounds.get, index=None,
                                                   key=f"ground_{case_id}")
                             note = st.text_input("Reason, in a few words (shown to the requester)",
@@ -481,8 +499,8 @@ with right:
                                 "I checked that the answer is complete and correct and holds "
                                 "only the requester's own data (no third-party data). A "
                                 "knowingly false or incomplete answer is an offence "
-                                "(art. 60 nLPD).", key=f"check_{case_id}")
-                        decider = st.text_input("Your name", key=f"decider_{case_id}")
+                                "(art. 60 LPD).", key=f"check_{case_id}")
+                        decider = ui.current_user()  # recorded in the journal
                         if st.button("Record decision"):
                             try:
                                 if choice == "full" and held_back and not include:
@@ -546,7 +564,7 @@ with right:
                                 else:
                                     detail = st.text_input("Reference (tracking number, receipt)",
                                                            key=f"reference_{case_id}")
-                                sender = st.text_input("Your name", key=f"sender_{case_id}")
+                                sender = ui.current_user()  # recorded in the journal
                                 if st.button("Record delivery"):
                                     try:
                                         storage.record_delivery(db, case_id, method, detail,
@@ -588,7 +606,7 @@ with right:
                     st.caption("Draft notice for the requester (copy it; the tool sends nothing):")
                     st.code(letters.extension_notice(case, new_due, reason), language=None,
                             wrap_lines=True)
-                extender = st.text_input("Your name", key=f"extender_{case_id}")
+                extender = ui.current_user()  # recorded in the journal
                 told = st.checkbox("The requester has been informed", key=f"told_{case_id}")
                 if st.button("Save extension"):
                     try:
