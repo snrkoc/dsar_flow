@@ -355,6 +355,9 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual(storage.list_processors(db, org)[0]["hosting_country"], "Japan")
         db.close()
         self.assertTrue(any("Japan: not in OPDo annex 1" in m.value for m in app.markdown))
+        questions = [e.label for e in app.expander]
+        self.assertIn("Is storing data in the cloud a disclosure abroad?", questions)
+        self.assertIn("Who is not a data processor?", questions)
         self.assertEqual(app.metric[2].value, "1")  # data abroad
 
 

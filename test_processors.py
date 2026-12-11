@@ -123,6 +123,15 @@ class RopaReuseTest(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class FaqTest(unittest.TestCase):
+    def test_every_answer_has_a_source_and_no_nlpd(self):
+        self.assertGreaterEqual(len(pr.FAQ), 10)
+        for question, answer, source in pr.FAQ:
+            self.assertTrue(question.endswith("?"))
+            self.assertTrue(answer and source)
+            self.assertNotIn("nLPD", answer + source)
+
+
 class ProcessorStorageTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

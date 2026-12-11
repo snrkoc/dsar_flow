@@ -279,3 +279,87 @@ def linked_to_activity(processors: list, activity: dict) -> tuple:
                 and name.casefold() not in {m.casefold() for m in missing}):
             missing.append(name)
     return linked, missing
+
+
+# Questions and answers for association staff. Examples come from the course material
+# (UNIL Master DCS, Compliance module 5.3 and the CNIL guide for processors; module 9-10 notes)
+# and from the texts checked on 11 December 2026: FADP art. 5 let. j and k, 9, 16, 17, 19,
+# 24 para. 3, 61; OPDo art. 7; Federal Council message FF 2017 6652; FDPIC guide 2022 p. 5.
+FAQ = [
+    ("Who is a data processor?",
+     "Someone outside your organisation who handles personal data **for you and on your "
+     "instructions**, as a service. You decide why the data is used and how: you are the data "
+     "controller. Typical examples: an IT company that hosts or analyses your data, a cloud "
+     "storage service, a newsletter tool, a company that anonymises or destroys your files.",
+     "FADP art. 5 let. j and k"),
+    ("Who is not a data processor?",
+     "- **Providers that decide for themselves** how they use the data are data controllers of "
+     "their own: a bank making a payment for you, a lawyer, an insurer, a social network.\n"
+     "- **Providers whose service is not data processing** are neither: a translator who sees "
+     "names in a document, a cleaning company that could see papers on a desk.\n"
+     "- **Your own staff, volunteers and branches** are not data processors: they belong to the "
+     "same organisation.",
+     "Course notes module 9; FF 2017 6652"),
+    ("Can the same provider be both?",
+     "Yes, it depends on the task. A fiduciary that keeps your accounts and does secretarial "
+     "work is your data processor; an auditor that checks your accounts as the law requires is a "
+     "data controller. A call centre that answers for your brand on your instructions is a data "
+     "processor; one that answers under its own name for several brands is a data controller. "
+     "A provider that also uses your data for its own purposes (its own client management or "
+     "accounting) is a data controller for that part.",
+     "Course notes module 9; module 5.3"),
+    ("We only bought software. Is the seller a data processor?",
+     "Only if it actually handles your data, for example because it hosts the software or has "
+     "access for support. A publisher that only sells a programme you run on your own computers "
+     "is not. Short access for maintenance is enough to make it a data processor. The roles "
+     "follow the facts: you cannot simply agree to call a provider something else.",
+     "Module 5.3 (CNIL guide for processors)"),
+    ("Is storing data in the cloud a disclosure abroad?",
+     "- **Servers in Switzerland, Swiss provider, no access from abroad:** no. It is the use of "
+     "a data processor (FADP art. 9).\n"
+     "- **Servers abroad, or staff abroad who can see the data** (support, maintenance): yes. "
+     "The country must offer adequate protection (OPDo annex 1) or you need a safeguard (FADP "
+     "art. 16 para. 2), and you name the country in your privacy notice (art. 19 para. 4). "
+     "The FDPIC counts storage on foreign systems (cloud) as a disclosure abroad.\n"
+     "- **Servers in Switzerland, but a foreign provider or parent company** (for example a US "
+     "group): to check. The FDPIC took the view in 2022 that the risk of access by foreign "
+     "authorities is enough to apply these rules; some lawyers disagree.",
+     "FF 2017 6652; FDPIC guide 2022, p. 5; FADP art. 16, 19"),
+    ("Is the United States a safe country?",
+     "Only for US companies certified under the Swiss-US Data Privacy Framework: they count as "
+     "adequate (OPDo annex 1). Check the provider on the official DPF list. For other US "
+     "companies you need a safeguard, usually the EU standard contractual clauses recognised by "
+     "the FDPIC with the Swiss amendments.",
+     "OPDo annex 1; FADP art. 16 para. 2 let. d"),
+    ("Do we need a written contract?",
+     "Swiss law asks for a contract (or a law) but does not fix its form or content. In practice "
+     "accept or sign the provider's data processing agreement (DPA) and keep a dated copy. "
+     "If the GDPR applies to you, the contract must contain the points of GDPR art. 28 para. 3 "
+     "(instructions, confidentiality, security, help with requests, deletion at the end, "
+     "audits).",
+     "FADP art. 9 para. 1; course notes module 9; GDPR art. 28"),
+    ("What must we check before choosing a provider?",
+     "That it can keep the data secure: ask for its security information (certification such as "
+     "ISO 27001, location of data and backups, who has access). Give it clear instructions and "
+     "keep an eye on it. You stay responsible for the data.",
+     "FADP art. 9 para. 2; course notes module 9"),
+    ("Can our provider use other providers?",
+     "Only with your prior authorisation, given case by case or in general. With a general "
+     "authorisation, the provider must tell you before it adds or replaces one, and you can "
+     "object. Most cloud providers publish a list of their sub-processors.",
+     "FADP art. 9 para. 3; OPDo art. 7"),
+    ("What if our provider has a data breach?",
+     "It must tell you as soon as possible. You then decide whether to report it to the FDPIC "
+     "and inform the people concerned. Write this duty into the contract.",
+     "FADP art. 24 para. 1 and 3"),
+    ("We handle data under professional secrecy. Can we use the cloud?",
+     "Be careful. The secrecy (for example of a doctor, psychologist or social worker) must not "
+     "forbid it, and helpers abroad are hard to hold to Swiss secrecy rules. A Swiss provider, "
+     "or encryption with keys kept only by you in Switzerland, reduces the risk.",
+     "FADP art. 9 para. 1 let. b; course notes module 9"),
+    ("What happens if we ignore these rules?",
+     "Handing data to a data processor without meeting FADP art. 9 para. 1 and 2, or sending "
+     "data abroad without a safeguard or exception, can be punished with a fine of up to "
+     "CHF 250,000 for the responsible person, on complaint, if done intentionally.",
+     "FADP art. 61 let. a and b"),
+]

@@ -111,7 +111,8 @@ with st.container(border=True, key="reg_box"):
     cards[2].metric("Data abroad", sum(pr.abroad_status(p) == pr.ABROAD for p in processors))
     cards[3].metric("Action needed", sum(pr.summary(f) == pr.ACTION for f in assessed.values()))
 
-    tab_list, tab_abroad = st.tabs(["Data processors", "Disclosures abroad"])
+    tab_list, tab_abroad, tab_faq = st.tabs(["Data processors", "Disclosures abroad",
+                                             "Questions and answers"])
 
     with tab_list:
         show_flash("list")
@@ -343,3 +344,13 @@ with st.container(border=True, key="reg_box"):
                    + ", ".join(rc.ADEQUATE_COUNTRIES_EN) + ". United States: only organisations "
                    "certified under the Swiss-US Data Privacy Framework.")
         st.caption(rc.NOT_ADEQUATE_HELP)
+
+    with tab_faq:
+        st.markdown("Short answers for people who look after data protection in an association "
+                    "or a small company. They explain the law; they are not legal advice for "
+                    "your case.")
+        for question, answer, source in pr.FAQ:
+            with st.expander(question):
+                st.markdown(answer)
+                st.caption(f"Source: {source}")
+        st.caption(rc.LEGAL_REFERENCES)
