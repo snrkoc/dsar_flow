@@ -100,11 +100,7 @@ with st.container(border=True, key="reg_box"):
     role = org["role"] or "controller"
     st.markdown(f"{rc.ROLES[role]}: **{plain(org['name'])}** :gray[(change in RoPA, tab "
                 f"Organisation)]")
-    with st.expander("What is a data processor? Is the cloud a disclosure abroad?",
-                     icon=":material/help:", expanded=not processors):
-        st.markdown(pr.INTRO)
-        st.markdown(pr.CLOUD_HELP)
-        st.caption(rc.LEGAL_REFERENCES)
+    st.markdown(pr.INTRO)
 
     cards = st.columns(4)
     cards[0].metric("Data processors", len(processors))

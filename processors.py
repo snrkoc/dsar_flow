@@ -77,39 +77,10 @@ ABROAD_LABELS = {NOT_ABROAD: "Switzerland only", ABROAD: "Disclosed abroad",
                  UNKNOWN: "Not known yet"}
 
 INTRO = """\
-A **data processor** is an outside company or person that handles personal data **for you and on \
-your instructions**: cloud storage, e-mail, accounting, a newsletter service, IT support. \
-You stay the **data controller**: you decide why and how the data is used, and you remain \
-responsible for it (FADP art. 9).
-
-Not every supplier is a data processor. A bank, an insurer or an auditor decides for itself how \
-it uses the data, so it is a data controller of its own. A cleaning company or a translator \
-only sees data by chance, so it is neither.
-
-For each data processor the law asks for:
-- a **contract** (or a law) that lets it process the data (FADP art. 9 para. 1);
-- that it does **only what you could do yourself**, and no **professional secrecy** forbids it \
-(para. 1 let. a and b);
-- that you **make sure it keeps the data secure** (para. 2);
-- that it uses **other data processors** only with your **prior authorisation** (para. 3, OPDo art. 7).
-"""
-
-CLOUD_HELP = """\
-**Is data stored in the cloud sent abroad?**
-- **Servers in Switzerland, Swiss provider, no access from abroad:** not a disclosure abroad. \
-Only the data processor rules apply (FADP art. 9).
-- **Servers abroad**, or **support staff abroad who can see the data**: this is a disclosure \
-abroad. The country must be adequate (OPDo annex 1) or a safeguard is needed (FADP art. 16 \
-para. 2), and you must name the country to the people concerned (FADP art. 19 para. 4). \
-The FDPIC counts storage on foreign systems (cloud) as a disclosure abroad.
-- **Servers in Switzerland, but the provider or its parent company is foreign** (for example \
-a US group): to check. In 2022 the FDPIC took the view that the risk of access by foreign \
-authorities is enough to apply the rules on disclosure abroad. Some lawyers disagree. Ask the \
-provider where the data is, who can access it, and which safeguard it offers.
-
-The Federal Council message says it plainly: storing data in the cloud is in principle \
-processing by a data processor; if the data goes abroad for this, the rules on disclosure \
-abroad apply as well (FF 2017 6652).
+A **data processor** is an outside company or person that handles personal data **for you and \
+on your instructions**, such as cloud storage, e-mail, accounting or IT support (FADP art. 9). \
+:gray[More in the tab Questions and answers: who is or is not a data processor, the cloud and \
+disclosure abroad.]
 """
 
 
