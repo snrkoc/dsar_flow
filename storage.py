@@ -1008,6 +1008,9 @@ def _create_notice_tables(conn) -> None:
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, kind TEXT NOT NULL,
                version INTEGER NOT NULL, body TEXT NOT NULL, approved_by TEXT NOT NULL,
                approved_at TEXT NOT NULL, note TEXT, UNIQUE (org_id, kind, version))""")
+    version_columns = [row["name"] for row in conn.execute("PRAGMA table_info(notice_versions)")]
+    if "effective_date" not in version_columns:  # date from which the version applies
+        conn.execute("ALTER TABLE notice_versions ADD COLUMN effective_date TEXT")
 
 
 def _check_kind(kind: str) -> str:
@@ -1057,8 +1060,10 @@ def save_notice_settings(conn, org_id: str, kind: str, actor: str, settings: dic
     return True
 
 
-def approve_notice(conn, org_id: str, kind: str, actor: str, body: str, note: str = "") -> int:
-    """A person approves the current text: it is kept as a new numbered version."""
+def approve_notice(conn, org_id: str, kind: str, actor: str, body: str, note: str = "",
+                   effective_date: str = "") -> int:
+    """A person approves the current text: it is kept as a new numbered version. Earlier
+    versions are never changed or deleted, so the history shows what people were told."""
     actor = _require_actor(actor)
     get_organisation(conn, org_id)
     _check_kind(kind)
@@ -1069,8 +1074,9 @@ def approve_notice(conn, org_id: str, kind: str, actor: str, body: str, note: st
                         (org_id, kind)).fetchone()[0] or 0
     with conn:
         conn.execute("INSERT INTO notice_versions (org_id, kind, version, body, approved_by, "
-                     "approved_at, note) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                     (org_id, kind, last + 1, body, actor, _now(), (note or "").strip()))
+                     "approved_at, note, effective_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                     (org_id, kind, last + 1, body, actor, _now(), (note or "").strip(),
+                      effective_date or date.today().isoformat()))
         _registre_log(conn, org_id, actor, f"{kind} notice version {last + 1} approved")
     return last + 1
 

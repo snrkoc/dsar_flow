@@ -20,7 +20,7 @@ def activity(id_, **extra):
             "data_subjects": ["members"], "data_subjects_note": "",
             "data_categories": [{"category": "identity", "description": "Name, e-mail",
                                  "retention": "Membership, then 2 years"}],
-            "sensitive": [], "recipients": [], "transfers": [],
+            "sensitive": [], "recipients": [], "transfers": [], "security": ["backup"],
             "updated_at": "2026-12-10T10:00:00+01:00"}
     base.update(extra)
     return base
@@ -60,7 +60,10 @@ class PrivacyNoticeTest(unittest.TestCase):
         self.assertEqual(notice["findings"], [])
         titles = [s["title"] for s in notice["sections"]]
         self.assertEqual(titles[1], "1. Who is responsible for your data")
-        self.assertEqual(titles[-1], "9. Changes to this notice")  # numbered without gaps
+        self.assertEqual(titles[-1], "10. Entry into force and changes")  # no gaps
+        self.assertIn("7. How we protect the data", titles)
+        self.assertIn("- Backups", md)
+        self.assertIn("This notice applies from 11.12.2026.", md)
 
     def test_missing_address_and_activities_are_actions(self):
         org = dict(ORG, address="", postcode="", town="", contact_email="")
@@ -138,6 +141,35 @@ class PrivacyNoticeTest(unittest.TestCase):
         self.assertNotIn("<b>", page)
         self.assertIn("<mark>[To complete:", page)
         self.assertTrue(nt.to_pdf(notice).startswith(b"%PDF"))
+
+    def test_scope_law_and_forum(self):
+        acts = [activity(1), activity(2, name="Staff")]
+        notice = nt.privacy_notice(ORG, acts, [], {"scope_ids": [2], "audience": "our staff",
+                                                   "law_forum": "Swiss law applies."}, TODAY)
+        md = nt.to_markdown(notice)
+        self.assertIn("It is meant for: our staff.", md)
+        self.assertIn("### Staff", md)
+        self.assertNotIn("### Activity 1", md)
+        self.assertIn("Applicable law and place of jurisdiction", md)
+        self.assertIn("Swiss law applies.", md)
+
+    def test_missing_security_is_to_check(self):
+        notice = nt.privacy_notice(ORG, [activity(1, security=[])], [], {}, TODAY)
+        self.assertIn("FADP art. 8", refs(notice))
+
+    def test_guided_checklist(self):
+        settings = {"other_sources": "no", "automated": "no"}
+        notice = nt.privacy_notice(ORG, [activity(1)], [processor(1)], settings, TODAY)
+        rows = nt.guided_checklist(notice, settings)
+        self.assertEqual(len(rows), len(nt.GUIDED_QUESTIONS))
+        self.assertEqual([r["key"] for r in rows if r["status"] == "open"], ["scope"])
+        notice = nt.privacy_notice(dict(ORG, gdpr_applies="yes"), [activity(1, security=[])],
+                                   [processor(1, hosting_country="India")], {}, TODAY)
+        rows = {r["key"]: r for r in nt.guided_checklist(notice, {"audience": "members"})}
+        for key in ("basis", "security", "abroad", "other"):
+            self.assertEqual(rows[key]["status"], "open", key)
+        self.assertEqual(rows["scope"]["status"], "answered")
+        self.assertEqual(rows["purposes"]["status"], "answered")
 
     def test_changed_since(self):
         self.assertEqual(nt.changed_since("", [activity(1)], []), [])
@@ -232,11 +264,14 @@ class NoticeStorageTest(unittest.TestCase):
     def test_versions_numbered_per_kind(self):
         self.assertEqual(storage.approve_notice(self.db, self.org, "privacy", "anna", "# A"), 1)
         self.assertEqual(storage.approve_notice(self.db, self.org, "privacy", "anna", "# B",
-                                                "published"), 2)
+                                                "published", "2027-01-01"), 2)
         self.assertEqual(storage.approve_notice(self.db, self.org, "cookies", "anna", "# C"), 1)
         versions = storage.list_notice_versions(self.db, self.org, "privacy")
         self.assertEqual([(v["version"], v["body"], v["approved_by"]) for v in versions],
                          [(2, "# B", "anna"), (1, "# A", "anna")])
+        self.assertEqual(versions[0]["effective_date"], "2027-01-01")
+        self.assertTrue(versions[1]["effective_date"])  # today by default
+        self.assertEqual(versions[1]["body"], "# A")  # the old version is kept as it was
         self.assertEqual(storage.list_notice_versions(self.db, self.other, "privacy"), [])
         with self.assertRaises(ValueError):
             storage.approve_notice(self.db, self.org, "privacy", "anna", "  ")

@@ -479,6 +479,43 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual([(v["version"], v["approved_by"]) for v in versions], [(1, "demo")])
         self.assertIn("a contract with you", versions[0]["body"])
         self.assertTrue(any("Same text as version 1" in m.value for m in app.markdown))
+        # a change makes a second version; the first stays in the history
+        next(t for t in app.text_input if t.label == "Who is this notice for?").set_value(
+            "members")
+        next(b for b in app.button if b.label == "Save settings").click().run()
+        widget(app.button, "nt_approve_privacy").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        versions = storage.list_notice_versions(db, org, "privacy")
+        self.assertEqual([v["version"] for v in versions], [2, 1])
+        self.assertIn("It is meant for: members.", versions[0]["body"])
+        history = next(d.value for d in app.dataframe if "Approved by" in d.value.columns)
+        self.assertEqual(list(history["Status"]), ["Current", "Replaced by version 2"])
+        db.close()
+
+    def test_privacy_notice_short_activity_entry_without_ropa(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Small Asso", "association")
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()
+        app.switch_page("modules/privacy_notices.py")
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        next(t for t in app.text_input if t.label == "Activity").set_value("Members")
+        next(t for t in app.text_input if t.label.startswith("Purpose")).set_value(
+            "Manage memberships")
+        next(m for m in app.multiselect if m.label == "People concerned").set_value(["members"])
+        next(m for m in app.multiselect if m.label == "Data").set_value(["identity"])
+        next(t for t in app.text_input if t.label == "How long you keep it").set_value(
+            "2 years")
+        next(b for b in app.button if b.label == "Add activity").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.list_activities(db, org)
+        self.assertEqual([(a["ref"], a["name"], a["status"]) for a in saved],
+                         [("REF-001", "Members", "draft")])
+        self.assertEqual(saved[0]["data_categories"][0]["retention"], "2 years")
+        self.assertTrue(any("saved in the RoPA as REF-001" in m.value for m in app.success))
+        self.assertTrue(any("Manage memberships" in m.value for m in app.markdown))
         db.close()
 
     def test_new_organisation_asks_its_role(self):

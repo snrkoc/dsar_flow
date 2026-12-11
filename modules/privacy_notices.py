@@ -99,7 +99,7 @@ def save(kind: str, settings: dict, area: str) -> None:
         st.error(f"Not saved: {error}", icon=":material/error:")
 
 
-def draft_and_approval(kind: str, notice: dict) -> None:
+def draft_and_approval(kind: str, notice: dict, effective_date: str) -> None:
     """Preview, export and approval of one notice."""
     versions = storage.list_notice_versions(db, org_id, kind)
     body = nt.to_markdown(notice)
@@ -135,20 +135,63 @@ def draft_and_approval(kind: str, notice: dict) -> None:
                               icon=":material/download:", key=wkey(f"nt_pdf_{kind}"))
         with last.popover("Approve this version", icon=":material/verified:"):
             st.markdown("You confirm that you have read this draft and that it matches what "
-                        "your organisation does. The text is kept as a numbered version.")
+                        "your organisation does. The text is kept as a numbered version; "
+                        "earlier versions stay in the history.")
             if "[To complete:" in body:
                 st.warning("The draft still has parts to complete.", icon=":material/warning:")
             note = st.text_input("Note (optional)", key=wkey(f"nt_note_{kind}"),
                                  placeholder="e.g. published on the website on ...")
             if st.button("Approve", type="primary", key=wkey(f"nt_approve_{kind}")):
                 try:
-                    number = storage.approve_notice(db, org_id, kind, actor, body, note)
+                    number = storage.approve_notice(db, org_id, kind, actor, body, note,
+                                                    effective_date)
                     flash(f"draft_{kind}", f"Version {number} approved. Publish it yourself, "
                           "for example on your website.")
                     st.rerun()
                 except ValueError as error:
                     st.error(f"Not saved: {error}", icon=":material/error:")
         show_flash(f"draft_{kind}")
+
+
+def add_activity_card(has_activities: bool) -> None:
+    """Short entry for organisations that keep no full RoPA (it may not be required, OPDo
+    art. 24): only what a notice needs. It is saved as a RoPA activity, so nothing is typed
+    twice and the entry can be completed in the RoPA later."""
+    with card("add_activity", "Add a processing activity", "only what the notice needs",
+              expanded=not has_activities):
+        st.caption("No full record needed? Describe each activity here in a few words. It is "
+                   "saved in the RoPA as a draft entry, where you can complete it later. "
+                   "Data processors and countries abroad go in Processors and transfers.")
+        with st.form(wkey("nt_add_form"), border=False, clear_on_submit=True):
+            left, right = st.columns(2)
+            name = left.text_input("Activity", placeholder="e.g. Member management")
+            purpose = right.text_input("Purpose (why you use the data)",
+                                       placeholder="e.g. manage memberships and fees")
+            subjects = left.multiselect("People concerned", rc.subject_order(org["legal_form"]),
+                                        format_func=rc.DATA_SUBJECTS.get)
+            categories = right.multiselect("Data", list(rc.DATA_CATEGORIES),
+                                           format_func=rc.DATA_CATEGORIES.get)
+            recipients = left.multiselect(
+                "Who receives the data", [k for k in rc.RECIPIENTS if k != "abroad"],
+                format_func=rc.RECIPIENTS.get)
+            retention = right.text_input("How long you keep it",
+                                         placeholder="e.g. membership, then 2 years")
+            added = st.form_submit_button("Add activity", icon=":material/add:")
+        show_flash("add_activity")
+        if added:
+            try:
+                activity_id = storage.add_activity(
+                    db, org_id, actor, name.strip(), purpose.strip(),
+                    data_subjects=subjects,
+                    data_categories=[{"category": c, "description": "",
+                                      "retention": retention.strip()} for c in categories],
+                    recipients=[{"type": r, "detail": ""} for r in recipients])
+                ref = storage.get_activity(db, org_id, activity_id)["ref"]
+                flash("add_activity", f"Activity saved in the RoPA as {ref}. The draft below "
+                      "is updated.")
+                st.rerun()
+            except ValueError as error:
+                st.error(f"Not saved: {error}", icon=":material/error:")
 
 
 with st.container(border=True, key="reg_box"):
@@ -198,9 +241,36 @@ with st.container(border=True, key="reg_box"):
                   f"{len(privacy['findings'])} point(s)"):
             show_findings(privacy["findings"])
 
+        guided = nt.guided_checklist(privacy, privacy_settings)
+        with card("guided_privacy", "Questions to answer before writing the notice",
+                  f"{sum(r['status'] == 'answered' for r in guided)} of {len(guided)} answered",
+                  expanded=False):
+            for row in guided:
+                badge = (":green-badge[Answered]" if row["status"] == "answered"
+                         else ":orange-badge[Open]")
+                detail = f" :gray[{plain(row['detail'])}]" if row["detail"] else ""
+                st.markdown(f"{badge} **{plain(row['question'])}** · *{plain(row['where'])}*"
+                            f"{detail}")
+            st.caption("Questions from the course checklist for a privacy notice (Prof. S. "
+                       "Métille, UNIL). The tool answers most of them from the RoPA and the "
+                       "list of data processors.")
+
         with card("settings_privacy", "Notice settings", "what the RoPA does not hold"):
             s = privacy_settings
             with st.form(wkey("nt_privacy_form"), border=False):
+                st.markdown("**Scope of the notice**")
+                audience = st.text_input(
+                    "Who is this notice for?", s["audience"],
+                    placeholder="e.g. members, donors, volunteers and visitors of our website")
+                activity_names = {a["id"]: f"{a['ref']} · {a['name']}"
+                                  for a in nt.included_activities(activities)}
+                scope = st.multiselect(
+                    "Activities covered", list(activity_names),
+                    default=[i for i in s["scope_ids"] if i in activity_names],
+                    format_func=activity_names.get, placeholder="All activities of the RoPA",
+                    help="Leave empty to cover every activity. Choose some if you publish "
+                         "several notices, e.g. one for staff and one for members.")
+                st.markdown("**Other information**")
                 left, right = st.columns(2)
                 website = left.text_input("Website (optional)", s["website"],
                                           placeholder="e.g. www.association.ch")
@@ -222,9 +292,14 @@ with st.container(border=True, key="reg_box"):
                                      format_func=nt.ANSWERS.get, help="FADP art. 21.")
                 automated_text = st.text_input("If yes, which decisions and how they work",
                                                s["automated_text"])
-                effective = st.date_input("Version date shown in the notice",
-                                          date_value(s["effective_date"]), format="DD.MM.YYYY",
-                                          help="Empty: today's date.")
+                law_forum = st.text_area(
+                    "Applicable law and place of jurisdiction (optional)", s["law_forum"],
+                    height=70, placeholder="e.g. This notice is governed by Swiss law.",
+                    help="Optional section. Have a lawyer check any place of jurisdiction: it "
+                         "may not bind consumers or employees.")
+                effective = st.date_input("Entry into force (date from which this version "
+                                          "applies)", date_value(s["effective_date"]),
+                                          format="DD.MM.YYYY", help="Empty: today's date.")
                 bases = {}
                 if gdpr:
                     st.markdown("**Legal basis of each activity (GDPR art. 6 para. 1)**")
@@ -242,7 +317,8 @@ with st.container(border=True, key="reg_box"):
                             key=wkey(f"nt_basis_{activity['id']}"))
                         interest = right.text_input(
                             "Legitimate interest (only for let. f)", current.get("interest", ""),
-                            key=wkey(f"nt_interest_{activity['id']}"))
+                            key=wkey(f"nt_interest_{activity['id']}"),
+                            placeholder="e.g. improve our services, defend our rights")
                         if basis:
                             bases[str(activity["id"])] = {"basis": basis,
                                                           "interest": interest.strip()}
@@ -255,9 +331,12 @@ with st.container(border=True, key="reg_box"):
                     "other_sources": other, "sources_text": sources.strip(),
                     "automated": automated, "automated_text": automated_text.strip(),
                     "legal_bases": bases if gdpr else s["legal_bases"],
-                    "effective_date": effective.isoformat() if effective else ""}, "privacy")
+                    "effective_date": effective.isoformat() if effective else "",
+                    "scope_ids": scope, "audience": audience.strip(),
+                    "law_forum": law_forum.strip()}, "privacy")
 
-        draft_and_approval(nt.PRIVACY, privacy)
+        add_activity_card(bool(included))
+        draft_and_approval(nt.PRIVACY, privacy, privacy_settings["effective_date"])
 
     with tab_cookie:
         st.markdown("If your website uses cookies or similar tools (statistics, maps, videos, "
@@ -325,18 +404,28 @@ with st.container(border=True, key="reg_box"):
                     "profiling": profiling,
                     "effective_date": effective.isoformat() if effective else ""}, "cookies")
 
-        draft_and_approval(nt.COOKIES, cookie)
+        draft_and_approval(nt.COOKIES, cookie, cookie_settings["effective_date"])
         st.caption("Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the FADP, "
                    "as explained in the FDPIC guide on cookies, version 1.1 of 6 October 2025.")
 
     with tab_versions:
         st.markdown("Each approved version is kept with its date and the person who approved "
-                    "it, so you can show what people were told and when.")
+                    "it, so you can show what people were told and when. Versions are never "
+                    "changed or deleted; a new approval adds a version.")
         for kind, label in nt.KINDS.items():
             versions = storage.list_notice_versions(db, org_id, kind)
             st.markdown(f"**{label}**")
             if not versions:
                 st.caption("No approved version yet.")
+                continue
+            st.dataframe(pd.DataFrame([{
+                "Version": v["version"],
+                "Status": "Current" if i == 0 else f"Replaced by version {versions[i - 1]['version']}",
+                "Applies from": nt._date_text(v["effective_date"] or v["approved_at"][:10],
+                                              date.today()),
+                "Approved on": v["approved_at"][:16].replace("T", " "),
+                "Approved by": v["approved_by"], "Note": v["note"] or "",
+            } for i, v in enumerate(versions)]), hide_index=True, width="stretch")
             for version in versions:
                 title = (f"Version {version['version']} · approved {version['approved_at'][:10]}"
                          f" by {version['approved_by']}")
