@@ -28,7 +28,7 @@ def law_label(law: str) -> str:
 
 
 db = storage.connect()
-org_id = ui.current_org()  # chosen in the top bar, see ui.org_bar
+org_id = ui.current_org()  # chosen in the top bar, see ui.org_switcher
 if not ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     st.stop()
 org = storage.get_organisation(db, org_id)

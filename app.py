@@ -39,15 +39,25 @@ st.markdown("""<style>
 [class*="st-key-reg_sec"] summary p {font-size:.95rem;}
 .casebar-note {font-weight:400; font-size:.85rem; color:#4f5fa8; margin-left:.4rem;}
 .st-key-reg_help p, .st-key-reg_help li {font-size:.88rem;}
-.st-key-signin {margin-left:auto;}
-.st-key-signin button, .st-key-signin button span {color:#fff !important;}
+.st-key-topnav {flex-wrap:nowrap !important;}
+.st-key-navlinks {flex:1 1 auto !important; min-width:0; flex-wrap:wrap !important; row-gap:.2rem;}
+.st-key-account {margin-left:auto; flex:0 0 auto !important;}
+.st-key-brand {flex:0 0 auto !important;}
+.st-key-usermenu {gap:0 !important; min-width:15rem;}
+.st-key-usermenu [data-testid="stButton"] button {min-height:0; padding:.35rem .2rem; justify-content:flex-start;}
+.st-key-usermenu [data-testid="stMarkdownContainer"] {margin:0 0 .3rem !important;}
+.st-key-usermenu [data-testid="stMarkdownContainer"] p {margin:0;}
+.st-key-usermenu [data-testid="stCaptionContainer"] {margin:.6rem 0 .2rem !important; font-size:.72rem; letter-spacing:.05em;}
+.st-key-usermenu hr.menu-rule {margin:.35rem 0; border:0; border-top:1px solid #e5e7eb;}
+.st-key-account [data-testid="stPopoverButton"], .st-key-account [data-testid="stPopoverButton"] * {color:#fff !important;}
+.st-key-activeorg [data-testid="stPopoverButton"] {border:1px solid rgba(255,255,255,.45) !important;
+    border-radius:.5rem; padding:.1rem .6rem; max-width:13rem;}
+.st-key-activeorg [data-testid="stPopoverButton"] p {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.85rem;}
 .st-key-signin [data-testid="stIconMaterial"] {font-size:1.6rem;}
 .st-key-topnav .st-key-brand [data-testid="stPageLink"] a p {color:#fff !important; font-weight:700 !important;
     font-size:1.25rem !important; letter-spacing:.02em; margin-right:1.2rem;}
 [class*="st-key-home_card"] {background:#fff;}
 [class*="st-key-home_card"] [data-testid="stPageLink"] a p {font-weight:600; color:#1e3a8a;}
-.st-key-orgbar {margin:-.4rem 0 .6rem;}
-.st-key-orgbar [data-testid="stPopover"] button {min-height:2.2rem;}
 .st-key-topnav {background:linear-gradient(90deg,#1e3a8a,#1d4ed8); border-radius:10px;
                 padding:.65rem 1.2rem; margin-bottom:1rem; flex-wrap:wrap; row-gap:.3rem;}
 .st-key-topnav .brand {color:#fff; font-weight:700; font-size:1.25rem; letter-spacing:.02em;
@@ -85,17 +95,26 @@ PAGES = [
     st.Page("modules/documents.py", title="Documents", url_path="documents"),
 ]
 navigation = st.navigation([HOME, *PAGES], position="hidden")
-with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="medium"):
+DB = storage.connect()
+ui.settle_org(DB, storage)
+with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
         st.page_link(HOME, label="Castrum DPO")
-    for page in PAGES:
-        if page.url_path == navigation.url_path:  # current page: plain text, marked
-            st.markdown(f'<span class="current">{page.title}</span>', unsafe_allow_html=True)
-        else:
-            st.page_link(page, label=page.title)
-    with st.container(key="signin", width="content"):  # placeholder until sign-in exists
-        with st.popover("", icon=":material/account_circle:", type="tertiary",
-                        help=f"User: {ui.current_user()}"):
-            ui.user_menu()
-ui.org_bar(storage.connect(), storage, registre_check.LEGAL_FORMS)
+    # The module links wrap inside their own box when space runs out, so the brand and the
+    # organisation and user on the right always stay on the first line.
+    with st.container(key="navlinks", horizontal=True, vertical_alignment="center", gap="small"):
+        for page in PAGES:
+            if page.url_path == navigation.url_path:  # current page: plain text, marked
+                st.markdown(f'<span class="current">{page.title}</span>',
+                            unsafe_allow_html=True)
+            else:
+                st.page_link(page, label=page.title)
+    with st.container(key="account", horizontal=True, width="content", gap="small",
+                      vertical_alignment="center"):
+        with st.container(key="activeorg", width="content"):  # which organisation; switch
+            ui.org_switcher(DB, storage)
+        with st.container(key="signin", width="content"):  # placeholder until sign-in exists
+            with st.popover("", icon=":material/account_circle:", type="tertiary",
+                            help=f"User: {ui.current_user()}"):
+                ui.user_menu(DB, storage, registre_check.LEGAL_FORMS)
 navigation.run()

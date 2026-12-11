@@ -332,7 +332,7 @@ with st.container(border=True, key="reg_box"):
     if not ui.get_started(db, storage, rc.LEGAL_FORMS):
         st.stop()
 
-    org_id = ui.current_org()  # chosen in the top bar, see ui.org_bar
+    org_id = ui.current_org()  # chosen in the top bar, see ui.org_switcher
     org = storage.get_organisation(db, org_id)
     top_left, top_right = st.columns([3, 2])
     top_left.markdown(f"#### {plain(org['name'])}")
@@ -353,10 +353,13 @@ with st.container(border=True, key="reg_box"):
                  ":material/apartment: Organisation", ":material/history: Journal"]
     # First tab shown: the obligation check while the record is empty, the activities once
     # there are some, or when another page links to one activity (e.g. Processors).
+    # The user menu's "Edit details" opens the Organisation tab.
     open_activities = bool(activities) or st.session_state.get("reg_from_link")
+    open_org = st.session_state.pop("reg_open_org", False)
+    first = tab_names[2] if open_org else tab_names[1] if open_activities else tab_names[0]
     tab_check, tab_activities, tab_org, tab_log = st.tabs(
-        tab_names, default=tab_names[1] if open_activities else tab_names[0],
-        key=wkey("reg_tabs") + ("_link" if st.session_state.get("reg_from_link") else ""))
+        tab_names, default=first, key=wkey("reg_tabs") + (
+            "_org" if open_org else "_link" if st.session_state.get("reg_from_link") else ""))
     st.session_state.pop("reg_from_link", None)
 
     # --- Step 1: is a record required? ---------------------------------------------------------
@@ -722,7 +725,7 @@ with st.container(border=True, key="reg_box"):
     with tab_org:
         show_flash("organisation")
         with st.form("edit_org"):
-            values = organisation_form("edit", org)
+            values = organisation_form(wkey("edit"), org)  # fresh fields per organisation
             if st.form_submit_button("Save organisation", type="primary", icon=":material/save:"):
                 try:
                     storage.update_organisation(db, org_id, actor, **values)
@@ -731,25 +734,8 @@ with st.container(border=True, key="reg_box"):
                 except ValueError as error:
                     st.error(f"Not saved: {error}", icon=":material/error:")
 
-        st.markdown("**People with access to this organisation**")
-        members = storage.list_members(db, org_id)
-        st.dataframe(pd.DataFrame([{"User": m["user"], "Role": storage.MEMBER_ROLES[m["role"]],
-                                    "Since": m["added_at"][:10]} for m in members]),
-                     hide_index=True, width="content")
-        with st.form("add_member", border=False, clear_on_submit=True):
-            left, middle, right = st.columns([2, 2, 1], vertical_alignment="bottom")
-            new_user = left.text_input("Add a user")
-            role = middle.selectbox("Role", list(storage.MEMBER_ROLES),
-                                    format_func=storage.MEMBER_ROLES.get)
-            if right.form_submit_button("Add user"):
-                try:
-                    storage.add_member(db, org_id, new_user, role, actor)
-                    flash("organisation", f"{new_user.strip()} can now open this organisation.")
-                    st.rerun()
-                except ValueError as error:
-                    st.error(f"Not saved: {error}", icon=":material/error:")
-        st.caption("Roles are recorded now; what each role may change applies once sign-in "
-                   "with a password exists.")
+        st.caption("Members, a new organisation and deleting this one: user menu, top right "
+                   "of the bar.")
 
     with tab_log:
         events = storage.list_registre_events(db, org_id)

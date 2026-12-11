@@ -643,6 +643,42 @@ def list_members(conn, org_id: str) -> list:
                         "ORDER BY user", (org_id,)).fetchall()
 
 
+def member_role(conn, org_id: str, user: str):
+    """Role of a user in an organisation, or None if the user is not a member."""
+    row = conn.execute("SELECT role FROM org_members WHERE org_id = ? AND user = ?",
+                       (org_id, user)).fetchone()
+    return row["role"] if row else None
+
+
+def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
+    """Delete an organisation and everything recorded for it. Only an administrator may do
+    it, after typing the organisation's name. The journal keeps one line about the deletion
+    (who, when, how much was removed); the organisation's journal lines stay too."""
+    actor = _require_actor(actor)
+    org = get_organisation(conn, org_id)
+    if member_role(conn, org_id, actor) != "admin":
+        raise ValueError("Only an administrator of this organisation can delete it")
+    if (typed_name or "").strip() != org["name"]:
+        raise ValueError("Type the exact name of the organisation to confirm")
+    tables = [name for (name,) in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table'")
+        if name not in ("organisations", "registre_events")
+        and "org_id" in [col[1] for col in conn.execute(f"PRAGMA table_info({name})")]]
+    removed = {}
+    with conn:
+        conn.execute("DELETE FROM events WHERE case_id IN (SELECT id FROM cases "
+                     "WHERE org_id = ?)", (org_id,))
+        for table in tables:
+            count = conn.execute(f"DELETE FROM {table} WHERE org_id = ?", (org_id,)).rowcount
+            if count:
+                removed[table] = count
+        conn.execute("DELETE FROM organisations WHERE id = ?", (org_id,))
+        summary = ", ".join(f"{count} {table.replace('_', ' ')}"
+                            for table, count in sorted(removed.items())) or "no records"
+        _registre_log(conn, org_id, actor, f"organisation deleted: {org['name']} ({summary})")
+    return removed
+
+
 def get_organisation(conn, org_id: str):
     row = conn.execute("SELECT * FROM organisations WHERE id = ?", (org_id,)).fetchone()
     if row is None:

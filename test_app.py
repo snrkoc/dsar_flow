@@ -63,7 +63,7 @@ class AppSmokeTest(unittest.TestCase):
     def test_requests_without_organisation_asks_to_create_one(self):
         app = self.run_app("modules/requests.py")
         self.assertIn("Get started", self.casebars(app))
-        self.assertFalse([s for s in app.selectbox if s.key == "org"])  # no empty picker
+        self.assertFalse([b for b in app.button if b.key and b.key.startswith("switch_org_")])
 
     def test_home_says_ai_assisted_and_starts_with_the_organisation(self):
         app = self.run_app()
@@ -71,7 +71,7 @@ class AppSmokeTest(unittest.TestCase):
         self.assertIn("Get started", self.casebars(app))
         self.create_org(app, "First Client")
         self.assertNotIn("Get started", self.casebars(app))
-        self.assertEqual(app.selectbox(key="org").format_func(app.selectbox(key="org").value),
+        self.assertEqual(self.active_org(app),
                          "First Client")
 
     def test_requests_show_only_cases_of_the_chosen_organisation(self):
@@ -82,7 +82,7 @@ class AppSmokeTest(unittest.TestCase):
         storage.add_case(db, "Client Person", date.today(), "GDPR", org_id=other)
         db.close()
         app = self.run_app("modules/requests.py")  # first organisation by name: Entreprise Fictive SA (demo)
-        self.assertEqual(app.selectbox(key="org").value, demo)
+        self.assertEqual(app.session_state["org"], demo)
         shown = app.dataframe[0].value.to_string()
         self.assertIn("Demo Person", shown)
         self.assertNotIn("Client Person", shown)
@@ -93,15 +93,16 @@ class AppSmokeTest(unittest.TestCase):
         db.close()
         app = self.run_app("modules/requests.py")
         self.assertTrue(any("Demo Person" in str(d.value) for d in app.dataframe))
+        self.click(app, "Switch user")  # user menu, top bar
         next(t for t in app.text_input if t.label == "Switch to user").input("ana")
         next(b for b in app.button if b.label == "Switch").click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
         self.assertIn("Get started", self.casebars(app))  # no organisation yet
         self.assertFalse(any("Demo Person" in str(d.value) for d in app.dataframe))
         self.create_org(app, "Ana Client")
-        self.assertEqual([app.selectbox(key="org").format_func(o) for o in
-                          [app.selectbox(key="org").value]], ["Ana Client"])
-        self.assertEqual(len(app.selectbox(key="org").options), 1)
+        self.assertEqual(self.active_org(app), "Ana Client")
+        self.assertEqual([b.label for b in app.button if (b.key or "").startswith("switch_org_")],
+                         ["Ana Client"])
 
     def test_home_is_default_page_with_a_card_per_module(self):
         app = self.run_app()
@@ -133,8 +134,16 @@ class AppSmokeTest(unittest.TestCase):
         app.switch_page("modules/ropa.py")
         return app.run()
 
+    def active_org(self, app):
+        db = storage.connect()
+        name = storage.get_organisation(db, app.session_state["org"])["name"]
+        db.close()
+        return name
+
     def create_org(self, app, name, legal_form="association"):
-        """New organisation from the pop-up in the top bar."""
+        """New organisation: the Get started form, or the user menu once one exists."""
+        if not any(t.label == "Name of the organisation" for t in app.text_input):
+            self.click(app, "New organisation")
         next(t for t in app.text_input if t.label == "Name of the organisation").input(name)
         next(b for b in app.selectbox if b.label == "Legal form" and b.key is None).set_value(
             legal_form)
@@ -144,6 +153,27 @@ class AppSmokeTest(unittest.TestCase):
         next(b for b in app.button if b.label == label).click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
 
+    def test_user_menu_members_and_delete(self):
+        app = self.run_app()
+        self.create_org(app, "Menu Client")
+        self.click(app, "Members")
+        next(t for t in app.text_input if t.label == "Add a user").input("ben")
+        next(b for b in app.button if b.label == "Add user").click().run()
+        db = storage.connect()
+        org = storage.list_organisations(db, owner="demo")
+        menu = next(o["id"] for o in org if o["name"] == "Menu Client")
+        self.assertEqual(storage.member_role(db, menu, "ben"), "admin")  # first role offered
+        db.close()
+        self.click(app, "Delete organisation")
+        next(t for t in app.text_input if t.label.startswith("Type")).input("Menu Client")
+        next(b for b in app.button if b.label == "Delete organisation"
+             and b.key != "menu_org_delete").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        self.assertEqual([o["name"] for o in storage.list_organisations(db, owner="demo")], [])
+        db.close()
+        self.assertIn("Get started", self.casebars(app))
+
     def test_new_organisation_from_top_bar_starts_empty(self):
         app = self.registre()
         self.create_org(app, "First Client")
@@ -151,8 +181,7 @@ class AppSmokeTest(unittest.TestCase):
         widget(app.radio, "reg_sensitive").set_value("yes").run()
 
         self.create_org(app, "Second Client")
-        org = app.selectbox(key="org")
-        self.assertEqual(org.format_func(org.value), "Second Client")
+        self.assertEqual(self.active_org(app), "Second Client")
         self.assertEqual(widget(app.number_input, "reg_count_volunteers").value, 0)
         self.assertNotEqual(widget(app.radio, "reg_sensitive").value, "yes")
 
@@ -162,7 +191,7 @@ class AppSmokeTest(unittest.TestCase):
         self.assertFalse(app.exception, [e.value for e in app.exception])
         self.assertIn("Record of Processing Activities (RoPA)", self.casebars(app))
         self.create_org(app, "Association Exemple")
-        self.assertEqual(app.selectbox(key="org").format_func(app.selectbox(key="org").value),
+        self.assertEqual(self.active_org(app),
                          "Association Exemple")
 
         # Step 1: 2 part-time staff and 180 volunteers, large-scale health data -> required
@@ -283,11 +312,11 @@ class AppSmokeTest(unittest.TestCase):
             app = self.registre()
             self.create_org(app, "Association Exemple")
             app.run()
-            picker = app.selectbox(key="edit_place")  # Organisation tab
+            picker = next(s for s in app.selectbox if str(s.key).startswith("edit__") and s.key.endswith("_place"))  # Organisation tab
             self.assertEqual(picker.options, ["1003 Lausanne (VD)", "1700 Fribourg (FR)"])
             picker.set_value(rows[1])
             self.click(app, "Save organisation")
-            self.assertEqual(app.selectbox(key="edit_place").value, rows[1])
+            self.assertEqual(next(s for s in app.selectbox if str(s.key).startswith("edit__") and s.key.endswith("_place")).value, rows[1])
         finally:
             localities.load = original
 
