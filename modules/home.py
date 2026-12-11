@@ -19,9 +19,9 @@ MODULES = [
     ("modules/processors.py", "Processors and transfers",
      "Data processors (outside services that handle data for you, such as the cloud), their "
      "contracts, and data sent to other countries with the safeguards used.", True),
-    ("modules/information.py", "Information",
-     "Privacy notices drafted from the record, so what you tell people matches what you do.",
-     False),
+    ("modules/privacy_notices.py", "Privacy notices",
+     "Privacy notice and website cookie notice drafted from the RoPA and the data processors, "
+     "so what you tell people matches what you do.", True),
     ("modules/requests.py", "Requests",
      "Requests from people about their data, above all the right of access: deadline, "
      "identity check, decision, answer and journal.", True),

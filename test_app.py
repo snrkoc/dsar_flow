@@ -19,13 +19,12 @@ APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
     "modules/dashboard.py": "Dashboard",
     "modules/diagnostic.py": "Diagnostic",
-    "modules/information.py": "Information",
     "modules/incidents.py": "Incidents",
     "modules/security.py": "Security",
     "modules/dpia.py": "DPIA",
     "modules/documents.py": "Documents",
 }
-MENU = ["Dashboard", "Diagnostic", "RoPA", "Processors and transfers", "Information", "Requests",
+MENU = ["Dashboard", "Diagnostic", "RoPA", "Processors and transfers", "Privacy notices", "Requests",
         "Incidents", "Security", "DPIA", "Documents"]
 
 
@@ -410,6 +409,48 @@ class AppSmokeTest(unittest.TestCase):
         self.assertNotIn("Manage our staff", shown)
         self.assertTrue(any("Both data controller and data processor: **IT Service" in m.value
                             for m in app.markdown))
+
+    def test_privacy_notice_from_record_then_approve(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Asso Notice", "association",
+                                       address="Rue du Lac 1", postcode="1003",
+                                       town="Lausanne", contact_email="info@asso.ch",
+                                       gdpr_applies="yes")
+        activity = storage.add_activity(
+            db, org, "demo", "Members", "Manage members",
+            data_categories=[{"category": "identity", "description": "Name, e-mail",
+                              "retention": "2 years"}])
+        storage.add_processor(db, org, "demo", "Mailer", hosting_country="India",
+                              activity_ids=[activity])
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()  # register the pages first:
+        app.switch_page("modules/privacy_notices.py")  # the URL differs from the file name
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("Privacy notices", self.casebars(app))
+        markdown = [m.value for m in app.markdown]
+        self.assertTrue(any("Privacy notice of Asso Notice" in m for m in markdown))
+        self.assertTrue(any("choose the legal basis" in m for m in markdown))  # GDPR applies
+        self.assertTrue(any("India" in m and "To complete" in m for m in markdown))
+        basis = widget(app.selectbox, f"nt_basis_{activity}")
+        basis.set_value("contract")
+        next(r for r in app.radio if r.label.startswith("Do you also receive")).set_value("no")
+        next(r for r in app.radio if r.label.startswith("Is any decision")).set_value("no")
+        next(b for b in app.button if b.label == "Save settings").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.get_notice_settings(db, org, "privacy")
+        self.assertEqual(saved["legal_bases"][str(activity)]["basis"], "contract")
+        self.assertEqual((saved["other_sources"], saved["automated"]), ("no", "no"))
+        self.assertTrue(any("Settings saved" in m.value for m in app.success))
+        self.assertFalse(any("choose the legal basis" in m.value for m in app.markdown))
+        widget(app.button, "nt_approve_privacy").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        versions = storage.list_notice_versions(db, org, "privacy")
+        self.assertEqual([(v["version"], v["approved_by"]) for v in versions], [(1, "demo")])
+        self.assertIn("a contract with you", versions[0]["body"])
+        self.assertTrue(any("Same text as version 1" in m.value for m in app.markdown))
+        db.close()
 
     def test_new_organisation_asks_its_role(self):
         app = self.registre()

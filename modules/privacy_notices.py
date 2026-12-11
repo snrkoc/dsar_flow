@@ -1,0 +1,351 @@
+"""Castrum DPO, module Privacy notices: the privacy notice (FADP art. 19 to 21, GDPR art. 13
+and 14) and the website cookie notice (LTC art. 45c, FADP).
+
+The drafts are filled from the organisation's details, its RoPA activities and its data
+processors, with fixed templates (notices.py). Missing information shows in the draft and in
+"What is missing". A person edits the settings, reads the draft and approves a version; the
+tool publishes nothing. The internal data protection policy is not here (module Documents).
+Learning prototype, synthetic data only. All text in English for now.
+"""
+import re
+from datetime import date
+
+import pandas as pd
+import streamlit as st
+
+import notices as nt
+import registre_check as rc
+import storage
+import ui
+
+db = storage.connect()
+
+LEVEL_BADGES = {nt.ACTION: ":red-badge[Action needed]", nt.CHECK: ":orange-badge[To check]",
+                nt.INFO: ":blue-badge[Note]"}
+TODO = re.compile(r"\\\[To complete\\: (.*?)\\\]")  # as escaped by plain()
+
+
+def plain(text) -> str:
+    """User text shown inside markdown: escape markdown characters so it stays plain text."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|<>:~$])", r"\\\1", str(text))
+
+
+def marked(text) -> str:
+    """Plain text, with the "[To complete: ...]" placeholders highlighted."""
+    return TODO.sub(lambda m: f":orange-background[**To complete:** {m.group(1)}]", plain(text))
+
+
+def wkey(name: str) -> str:
+    """Widget key per organisation, so no value typed for one client shows for another."""
+    return f"{name}__{ui.current_org()}"
+
+
+def card(key: str, title: str, note: str = "", expanded: bool = True):
+    label = f"**{plain(title)}**" + (f" :gray[{plain(note)}]" if note else "")
+    return st.expander(label, expanded=expanded, key=f"reg_card_nt_{key}")
+
+
+def flash(area: str, text: str) -> None:
+    st.session_state["nt_flash"] = {"area": area, "text": text}
+
+
+FLASH = st.session_state.pop("nt_flash", None)
+if FLASH:
+    st.toast(FLASH["text"], icon=":material/check_circle:")
+
+
+def show_flash(area: str) -> None:
+    if FLASH and FLASH["area"] == area:
+        st.success(FLASH["text"], icon=":material/check_circle:")
+
+
+def date_value(text: str):
+    try:
+        return date.fromisoformat(text) if text else None
+    except ValueError:
+        return None
+
+
+def show_findings(findings: list) -> None:
+    if not findings:
+        st.markdown(":green-badge[In order] Nothing missing according to the rules of this tool.")
+    for item in findings:
+        where = f" · *{plain(item['where'])}*" if item["where"] else ""
+        st.markdown(f"{LEVEL_BADGES[item['level']]} {plain(item['text'])} "
+                    f":gray[({plain(item['reference'])})]{where}")
+    st.caption("Suggestions from fixed rules, not legal advice. You decide what the notice says.")
+
+
+def show_draft(notice: dict) -> None:
+    st.markdown(f"#### {plain(notice['title'])}")
+    for section in notice["sections"]:
+        st.markdown(f"##### {plain(section['title'])}")
+        for kind, content in section["blocks"]:
+            if kind == "ul":
+                st.markdown("\n".join(f"- {marked(item)}" for item in content))
+            elif kind == "h3":
+                st.markdown(f"**{plain(content)}**")
+            else:
+                st.markdown(marked(content))
+
+
+def save(kind: str, settings: dict, area: str) -> None:
+    try:
+        changed = storage.save_notice_settings(db, org_id, kind, actor, settings)
+        flash(area, "Settings saved. The draft below is updated." if changed
+              else "Nothing changed, so nothing was saved.")
+        st.rerun()
+    except ValueError as error:
+        st.error(f"Not saved: {error}", icon=":material/error:")
+
+
+def draft_and_approval(kind: str, notice: dict) -> None:
+    """Preview, export and approval of one notice."""
+    versions = storage.list_notice_versions(db, org_id, kind)
+    body = nt.to_markdown(notice)
+    with card(f"draft_{kind}", "Draft", "check and adapt before you publish it"):
+        if versions:
+            latest = versions[0]
+            changed = nt.changed_since(latest["approved_at"], activities, processors) \
+                if kind == nt.PRIVACY else []
+            if latest["body"] == body:
+                st.markdown(f":green-badge[Approved] Same text as version {latest['version']}, "
+                            f"approved by {plain(latest['approved_by'])} on "
+                            f"{latest['approved_at'][:10]}.")
+            else:
+                st.markdown(f":orange-badge[Changed] The draft differs from version "
+                            f"{latest['version']} (approved {latest['approved_at'][:10]}). "
+                            "Review it and approve a new version.")
+            if changed:
+                st.warning("Changed in the RoPA or in Processors and transfers since the last "
+                           "approved version: " + plain(", ".join(changed)),
+                           icon=":material/sync_problem:")
+        else:
+            st.markdown(":gray-badge[Not approved yet]")
+        with st.container(border=True):
+            show_draft(notice)
+        slug = re.sub(r"[^a-z0-9]+", "-", f"{kind}-notice-{org['name']}".lower()).strip("-")
+        left, middle, right, last = st.columns(4)
+        left.download_button("Markdown", body, f"{slug}.md", "text/markdown",
+                             icon=":material/download:", key=wkey(f"nt_md_{kind}"))
+        middle.download_button("HTML (for the website)", nt.to_html(notice), f"{slug}.html",
+                               "text/html", icon=":material/download:",
+                               key=wkey(f"nt_html_{kind}"))
+        right.download_button("PDF", nt.to_pdf(notice), f"{slug}.pdf", "application/pdf",
+                              icon=":material/download:", key=wkey(f"nt_pdf_{kind}"))
+        with last.popover("Approve this version", icon=":material/verified:"):
+            st.markdown("You confirm that you have read this draft and that it matches what "
+                        "your organisation does. The text is kept as a numbered version.")
+            if "[To complete:" in body:
+                st.warning("The draft still has parts to complete.", icon=":material/warning:")
+            note = st.text_input("Note (optional)", key=wkey(f"nt_note_{kind}"),
+                                 placeholder="e.g. published on the website on ...")
+            if st.button("Approve", type="primary", key=wkey(f"nt_approve_{kind}")):
+                try:
+                    number = storage.approve_notice(db, org_id, kind, actor, body, note)
+                    flash(f"draft_{kind}", f"Version {number} approved. Publish it yourself, "
+                          "for example on your website.")
+                    st.rerun()
+                except ValueError as error:
+                    st.error(f"Not saved: {error}", icon=":material/error:")
+        show_flash(f"draft_{kind}")
+
+
+with st.container(border=True, key="reg_box"):
+    st.markdown('<div class="casebar">Privacy notices</div>', unsafe_allow_html=True)
+
+    if not ui.get_started(db, storage, rc.LEGAL_FORMS):
+        st.stop()
+
+    org_id = ui.current_org()
+    org = dict(storage.get_organisation(db, org_id))
+    actor = ui.current_user()
+    activities = storage.list_activities(db, org_id)
+    processors = storage.list_processors(db, org_id)
+    included = nt.included_activities(activities)
+    gdpr = nt.gdpr_applies(org)
+
+    st.markdown(f"Data controller: **{plain(org['name'])}** · GDPR: "
+                f"**{nt.ANSWERS.get(org['gdpr_applies'], 'Not sure')}** :gray[(change in RoPA, "
+                "tab Organisation)]")
+    st.markdown("When you collect personal data, you must tell people who you are, why you "
+                "use the data, who receives it and to which countries it goes (FADP art. 19). "
+                "These drafts are filled from your **RoPA** and your list of **data "
+                "processors**, so the notice matches what you record. Fill in what is missing, "
+                "read the draft, approve it, then publish it yourself.")
+
+    privacy_settings = nt.settings_with_defaults(
+        nt.PRIVACY, storage.get_notice_settings(db, org_id, nt.PRIVACY))
+    cookie_settings = nt.settings_with_defaults(
+        nt.COOKIES, storage.get_notice_settings(db, org_id, nt.COOKIES))
+    privacy = nt.privacy_notice(org, activities, processors, privacy_settings)
+    cookie = nt.cookie_notice(org, cookie_settings)
+
+    metrics = st.columns(4)
+    metrics[0].metric("Activities in the notice", len(included))
+    metrics[1].metric("Data processors", len(processors))
+    metrics[2].metric("Privacy notice: action needed",
+                      sum(f["level"] == nt.ACTION for f in privacy["findings"]))
+    metrics[3].metric("Cookie notice: action needed",
+                      sum(f["level"] == nt.ACTION for f in cookie["findings"]))
+
+    tab_privacy, tab_cookie, tab_versions = st.tabs(
+        [":material/policy: Privacy notice", ":material/cookie: Cookie notice",
+         ":material/history: Approved versions"])
+
+    with tab_privacy:
+        with card("missing_privacy", "What is missing",
+                  f"{len(privacy['findings'])} point(s)"):
+            show_findings(privacy["findings"])
+
+        with card("settings_privacy", "Notice settings", "what the RoPA does not hold"):
+            s = privacy_settings
+            with st.form(wkey("nt_privacy_form"), border=False):
+                left, right = st.columns(2)
+                website = left.text_input("Website (optional)", s["website"],
+                                          placeholder="e.g. www.association.ch")
+                contact = right.text_input(
+                    "Contact for data protection requests", s["contact"],
+                    placeholder=org["contact_email"] or "e-mail or postal address",
+                    help="Empty: the e-mail of the organisation is used.")
+                keys = list(nt.ANSWERS)
+                other = st.radio("Do you also receive data about people from others (a "
+                                 "partner, an authority, a public source)?", keys,
+                                 index=keys.index(s["other_sources"]), horizontal=True,
+                                 format_func=nt.ANSWERS.get,
+                                 help="FADP art. 19 para. 3 and 5.")
+                sources = st.text_input("If yes, which sources", s["sources_text"],
+                                        placeholder="e.g. the social services of the commune")
+                automated = st.radio("Is any decision about a person taken solely by a computer, "
+                                     "without a person checking it?", keys,
+                                     index=keys.index(s["automated"]), horizontal=True,
+                                     format_func=nt.ANSWERS.get, help="FADP art. 21.")
+                automated_text = st.text_input("If yes, which decisions and how they work",
+                                               s["automated_text"])
+                effective = st.date_input("Version date shown in the notice",
+                                          date_value(s["effective_date"]), format="DD.MM.YYYY",
+                                          help="Empty: today's date.")
+                bases = {}
+                if gdpr:
+                    st.markdown("**Legal basis of each activity (GDPR art. 6 para. 1)**")
+                    st.caption("The GDPR asks the notice to give the legal basis of each "
+                               "activity (art. 13 para. 1 let. c). The Swiss law does not.")
+                    basis_keys = [""] + list(nt.LEGAL_BASES)
+                    for activity in included:
+                        current = s["legal_bases"].get(str(activity["id"])) or {}
+                        left, right = st.columns(2)
+                        basis = left.selectbox(
+                            f"{activity['ref']} · {activity['name']}", basis_keys,
+                            index=basis_keys.index(current.get("basis", "")) if current.get(
+                                "basis", "") in basis_keys else 0,
+                            format_func=lambda k: nt.LEGAL_BASES.get(k, "Choose"),
+                            key=wkey(f"nt_basis_{activity['id']}"))
+                        interest = right.text_input(
+                            "Legitimate interest (only for let. f)", current.get("interest", ""),
+                            key=wkey(f"nt_interest_{activity['id']}"))
+                        if basis:
+                            bases[str(activity["id"])] = {"basis": basis,
+                                                          "interest": interest.strip()}
+                submitted = st.form_submit_button("Save settings", type="primary",
+                                                  icon=":material/save:")
+            show_flash("privacy")
+            if submitted:
+                save(nt.PRIVACY, {
+                    "website": website.strip(), "contact": contact.strip(),
+                    "other_sources": other, "sources_text": sources.strip(),
+                    "automated": automated, "automated_text": automated_text.strip(),
+                    "legal_bases": bases if gdpr else s["legal_bases"],
+                    "effective_date": effective.isoformat() if effective else ""}, "privacy")
+
+        draft_and_approval(nt.PRIVACY, privacy)
+
+    with tab_cookie:
+        st.markdown("If your website uses cookies or similar tools (statistics, maps, videos, "
+                    "social media buttons), visitors must be told what they do and that they "
+                    "can refuse them (LTC art. 45c let. b). Essential cookies need no choice.")
+        with card("missing_cookies", "What is missing", f"{len(cookie['findings'])} point(s)"):
+            show_findings(cookie["findings"])
+
+        with card("settings_cookies", "Notice settings", "your website and its cookies"):
+            s = cookie_settings
+            with st.form(wkey("nt_cookie_form"), border=False):
+                website = st.text_input("Website", s["website"] or privacy_settings["website"],
+                                        placeholder="e.g. www.association.ch")
+                st.markdown("**Cookies and tools of the website**")
+                st.caption("One row per cookie or tool. Find them with your web agency, a "
+                           "cookie scanner or the developer tools of your browser.")
+                rows = pd.DataFrame([{
+                    "Name": c["name"], "Provider": c["provider"],
+                    "Category": nt.COOKIE_CATEGORIES.get(c["category"], ""),
+                    "Purpose": c["purpose"], "Kept for": c["duration"],
+                    "Provider country": c["country"]}
+                    for c in nt.clean_cookie_rows(s["cookies"])],
+                    columns=["Name", "Provider", "Category", "Purpose", "Kept for",
+                             "Provider country"])
+                edited = st.data_editor(
+                    rows, num_rows="dynamic", hide_index=True, width="stretch",
+                    key=wkey("nt_cookie_rows"),
+                    column_config={"Category": st.column_config.SelectboxColumn(
+                        options=list(nt.COOKIE_CATEGORIES.values()), required=True)})
+                refuse = st.multiselect("How visitors can refuse non-essential cookies",
+                                        list(nt.REFUSE_METHODS),
+                                        default=[k for k in s["refuse"]
+                                                 if k in nt.REFUSE_METHODS],
+                                        format_func=nt.REFUSE_METHODS.get)
+                models = list(nt.CONSENT_MODELS)
+                model = st.radio("Non-essential cookies", models,
+                                 index=models.index(s["consent_model"]),
+                                 format_func=nt.CONSENT_MODELS.get)
+                keys = list(nt.ANSWERS)
+                left, right = st.columns(2)
+                sensitive_site = left.radio(
+                    "Does the website deal with health, religion, politics, trade unions or "
+                    "social aid?", keys, index=keys.index(s["sensitive_site"]), horizontal=True,
+                    format_func=nt.ANSWERS.get, help="Sensitive data, FADP art. 5 let. c.")
+                profiling = right.radio(
+                    "Do cookies of other providers follow visitors across websites (advertising "
+                    "profiles)?", keys, index=keys.index(s["profiling"]), horizontal=True,
+                    format_func=nt.ANSWERS.get, help="High-risk profiling, FADP art. 5 let. g.")
+                effective = st.date_input("Version date shown in the notice",
+                                          date_value(s["effective_date"]), format="DD.MM.YYYY",
+                                          help="Empty: today's date.")
+                submitted = st.form_submit_button("Save settings", type="primary",
+                                                  icon=":material/save:")
+            show_flash("cookies")
+            if submitted:
+                by_label = {label: key for key, label in nt.COOKIE_CATEGORIES.items()}
+                cookies = nt.clean_cookie_rows([{
+                    "name": row["Name"], "provider": row["Provider"],
+                    "category": by_label.get(row["Category"], ""), "purpose": row["Purpose"],
+                    "duration": row["Kept for"], "country": row["Provider country"]}
+                    for row in edited.to_dict("records")])
+                save(nt.COOKIES, {
+                    "website": website.strip(), "cookies": cookies, "refuse": refuse,
+                    "consent_model": model, "sensitive_site": sensitive_site,
+                    "profiling": profiling,
+                    "effective_date": effective.isoformat() if effective else ""}, "cookies")
+
+        draft_and_approval(nt.COOKIES, cookie)
+        st.caption("Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the FADP, "
+                   "as explained in the FDPIC guide on cookies, version 1.1 of 6 October 2025.")
+
+    with tab_versions:
+        st.markdown("Each approved version is kept with its date and the person who approved "
+                    "it, so you can show what people were told and when.")
+        for kind, label in nt.KINDS.items():
+            versions = storage.list_notice_versions(db, org_id, kind)
+            st.markdown(f"**{label}**")
+            if not versions:
+                st.caption("No approved version yet.")
+            for version in versions:
+                title = (f"Version {version['version']} · approved {version['approved_at'][:10]}"
+                         f" by {version['approved_by']}")
+                with st.expander(plain(title)):
+                    if version["note"]:
+                        st.caption(f"Note: {plain(version['note'])}")
+                    st.download_button("Markdown", version["body"],
+                                       f"{kind}-notice-v{version['version']}.md",
+                                       "text/markdown", icon=":material/download:",
+                                       key=wkey(f"nt_v_{kind}_{version['version']}"))
+                    st.code(version["body"], language="markdown", wrap_lines=True)
+        st.caption(rc.LEGAL_REFERENCES)

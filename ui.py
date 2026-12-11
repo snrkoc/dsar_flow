@@ -20,7 +20,7 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
 # Every module works on st.session_state["org"]. Page widgets keep their values in session
 # state, so a change of organisation clears them: nothing from one client shows in another.
 KEEP_ON_ORG_CHANGE = {"org", "org_kept", "user", "check_time", "check_time_saved"}
-PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_")
+PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_")
 
 
 PAGE_KEYS = {"page", "focus", "focus_pending", "manual_check", "inbox_notice", "registered",

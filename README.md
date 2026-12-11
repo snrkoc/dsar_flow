@@ -12,7 +12,9 @@ A data protection toolbox for Swiss associations and NGOs, under the Swiss LPD (
 - `ui.py`: shared helpers, including the organisation bar under the top bar: the organisation chosen there is used by every module, and a change of organisation clears the page fields. Cases made before organisations existed, the prototype inbox and the customer file belong to "Entreprise Fictive SA (demo)"
 - `modules/requests.py`: Accès, data subject access requests (LPD art. 25 ff., GDPR art. 15)
 - `modules/ropa.py`: RoPA, record of processing activities (FADP art. 12, OPDo art. 24): check whether a record is required, then one entry per activity (based on the CNIL basic template, adapted to Swiss law); logic in `registre_check.py`
-- `modules/dashboard.py`, `diagnostic.py`, `vendors.py`, `information.py`, `incidents.py`, `security.py`, `dpia.py`, `documents.py`: planned modules (placeholder pages). Menu order: Dashboard, Diagnostic, RoPA, Vendors and transfers, Information, Requests (`modules/requests.py`), Incidents, Security, DPIA, Documents
+- `modules/processors.py`: Processors and transfers, data processors (FADP art. 9) and disclosures abroad (art. 16 and 17); logic in `processors.py`
+- `modules/privacy_notices.py`: Privacy notices, the privacy notice (FADP art. 19 to 21, GDPR art. 13 and 14) and the website cookie notice (LTC art. 45c), drafted with fixed templates from the organisation, the RoPA and the data processors; gaps are listed and marked in the draft; export as Markdown, HTML and PDF; a person approves numbered versions; logic in `notices.py`
+- `modules/dashboard.py`, `diagnostic.py`, `incidents.py`, `security.py`, `dpia.py`, `documents.py`: planned modules (placeholder pages). Menu order: Dashboard, Diagnostic, RoPA, Processors and transfers, Privacy notices, Requests (`modules/requests.py`), Incidents, Security, DPIA, Documents
 - `ui.py`: helpers shared by the pages
 - `registre_export.py`: Excel (CNIL layout, no extra dependency) and PDF export of the register
 - `registre_catalogue.py`: fixed catalogue of typical processing activities (associations and companies); each entry becomes a prefilled draft fiche

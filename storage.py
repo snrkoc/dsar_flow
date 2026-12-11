@@ -61,6 +61,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     )
     _create_registre_tables(conn)
     _create_processor_tables(conn)
+    _create_notice_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -954,6 +955,96 @@ def get_processor(conn, org_id: str, processor_id: int) -> dict:
     if row is None:
         raise ValueError("No such data processor in this organisation")
     return _processor_dict(row)
+
+
+# --- Privacy notices: settings per notice and approved versions -------------------------------
+NOTICE_KINDS = ("privacy", "cookies")
+NOTICE_MAX_TEXT = 2000  # free texts of a notice (sources, interests, cookie purposes)
+
+
+def _create_notice_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS notices (
+               org_id TEXT NOT NULL, kind TEXT NOT NULL, settings TEXT NOT NULL DEFAULT '{}',
+               updated_at TEXT NOT NULL, updated_by TEXT NOT NULL, PRIMARY KEY (org_id, kind))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS notice_versions (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, kind TEXT NOT NULL,
+               version INTEGER NOT NULL, body TEXT NOT NULL, approved_by TEXT NOT NULL,
+               approved_at TEXT NOT NULL, note TEXT, UNIQUE (org_id, kind, version))""")
+
+
+def _check_kind(kind: str) -> str:
+    if kind not in NOTICE_KINDS:
+        raise ValueError("Unknown kind of notice")
+    return kind
+
+
+def _check_settings_text(value, path: str = "settings") -> None:
+    """Every text in the settings: not too long, no control characters (line breaks allowed)."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _check_settings_text(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for item in value:
+            _check_settings_text(item, path)
+    elif isinstance(value, str):
+        if len(value) > NOTICE_MAX_TEXT:
+            raise ValueError(f"{path} is too long (at most {NOTICE_MAX_TEXT} characters)")
+        if CONTROL_CHARS.search(value.replace("\r", "")):
+            raise ValueError(f"{path} contains control characters")
+
+
+def get_notice_settings(conn, org_id: str, kind: str) -> dict:
+    get_organisation(conn, org_id)
+    row = conn.execute("SELECT settings FROM notices WHERE org_id = ? AND kind = ?",
+                       (org_id, _check_kind(kind))).fetchone()
+    return json.loads(row["settings"]) if row else {}
+
+
+def save_notice_settings(conn, org_id: str, kind: str, actor: str, settings: dict) -> bool:
+    """Save the settings of one notice; returns False when nothing changed."""
+    actor = _require_actor(actor)
+    if not isinstance(settings, dict):
+        raise ValueError("Settings must be a dictionary")
+    _check_settings_text(settings)
+    if get_notice_settings(conn, org_id, kind) == settings:
+        return False
+    with conn:
+        conn.execute(
+            "INSERT INTO notices (org_id, kind, settings, updated_at, updated_by) "
+            "VALUES (?, ?, ?, ?, ?) ON CONFLICT (org_id, kind) DO UPDATE SET "
+            "settings = excluded.settings, updated_at = excluded.updated_at, "
+            "updated_by = excluded.updated_by",
+            (org_id, kind, json.dumps(settings, ensure_ascii=False), _now(), actor))
+        _registre_log(conn, org_id, actor, f"{kind} notice settings saved")
+    return True
+
+
+def approve_notice(conn, org_id: str, kind: str, actor: str, body: str, note: str = "") -> int:
+    """A person approves the current text: it is kept as a new numbered version."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    _check_kind(kind)
+    if not (body or "").strip():
+        raise ValueError("The notice is empty")
+    _check_settings_text(note or "", "note")
+    last = conn.execute("SELECT MAX(version) FROM notice_versions WHERE org_id = ? AND kind = ?",
+                        (org_id, kind)).fetchone()[0] or 0
+    with conn:
+        conn.execute("INSERT INTO notice_versions (org_id, kind, version, body, approved_by, "
+                     "approved_at, note) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (org_id, kind, last + 1, body, actor, _now(), (note or "").strip()))
+        _registre_log(conn, org_id, actor, f"{kind} notice version {last + 1} approved")
+    return last + 1
+
+
+def list_notice_versions(conn, org_id: str, kind: str) -> list:
+    """Approved versions, newest first."""
+    get_organisation(conn, org_id)
+    rows = conn.execute("SELECT * FROM notice_versions WHERE org_id = ? AND kind = ? "
+                        "ORDER BY version DESC", (org_id, _check_kind(kind))).fetchall()
+    return [dict(row) for row in rows]
 
 
 if __name__ == "__main__":
