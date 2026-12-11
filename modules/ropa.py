@@ -292,12 +292,8 @@ def summary(org_id: str, activities: list) -> None:
 with st.container(border=True, key="reg_box"):
     st.markdown('<div class="casebar">Record of Processing Activities (RoPA)</div>',
                 unsafe_allow_html=True)
-    organisations = storage.list_organisations(db, owner=ui.current_user())
 
-    if not organisations:
-        st.info("Create the organisation with **New organisation** in the top bar. Its details "
-                "appear here as the controller (FADP art. 12 para. 2 let. a).",
-                icon=":material/info:")
+    if not ui.get_started(db, storage, rc.LEGAL_FORMS):
         st.stop()
 
     org_id = ui.current_org()  # chosen in the top bar, see ui.org_bar

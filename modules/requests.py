@@ -15,6 +15,7 @@ import identity
 import intake
 import letters
 import mailfetch
+import registre_check
 import reminders
 import report
 import storage
@@ -28,9 +29,7 @@ def law_label(law: str) -> str:
 
 db = storage.connect()
 org_id = ui.current_org()  # chosen in the top bar, see ui.org_bar
-if org_id is None:
-    st.info("Create an organisation with **New organisation** in the top bar to start.",
-            icon=":material/info:")
+if not ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     st.stop()
 org = storage.get_organisation(db, org_id)
 is_demo = org["name"] == storage.DEMO_ORG  # the inbox and customer file belong to the demo

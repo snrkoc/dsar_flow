@@ -45,28 +45,43 @@ def org_bar(db, storage, legal_forms: dict) -> None:
         st.toast(st.session_state.pop("org_toast"), icon=":material/check_circle:")
     if st.session_state.get("org") not in by_id:
         st.session_state.pop("org", None)
+    if not by_id:  # first visit: the page itself asks for the organisation, see get_started
+        return
     with st.container(key="orgbar", horizontal=True, vertical_alignment="center",
                       horizontal_alignment="right", gap="small"):
-        if by_id:
-            st.selectbox("Organisation", list(by_id), format_func=by_id.get, key="org",
-                         on_change=_forget_page_state, label_visibility="collapsed",
-                         width=280)
-        else:
-            st.caption("No organisation yet.")
+        st.selectbox("Organisation", list(by_id), format_func=by_id.get, key="org",
+                     on_change=_forget_page_state, label_visibility="collapsed", width=280)
         with st.popover("New organisation", icon=":material/add_business:"):
-            with st.form("org_create", border=False, clear_on_submit=True):
-                name = st.text_input("Name of the organisation")
-                form = st.selectbox("Legal form", list(legal_forms), format_func=legal_forms.get)
-                if st.form_submit_button("Create", type="primary"):
-                    try:
-                        st.session_state["org_next"] = storage.add_organisation(
-                            db, current_user(), name, form, owner=current_user())
-                        st.session_state["org_toast"] = (
-                            f"Organisation “{name.strip()}” created. Add its details in RoPA, "
-                            "tab Organisation.")
-                        st.rerun()
-                    except ValueError as error:
-                        st.error(f"Not saved: {error}", icon=":material/error:")
+            new_org_form(db, storage, legal_forms, "org_create")
+
+
+def new_org_form(db, storage, legal_forms: dict, key: str) -> None:
+    """Name and legal form of a new organisation; the rest goes in RoPA, tab Organisation."""
+    with st.form(key, border=False, clear_on_submit=True):
+        name = st.text_input("Name of the organisation")
+        form = st.selectbox("Legal form", list(legal_forms), format_func=legal_forms.get)
+        if st.form_submit_button("Create", type="primary"):
+            try:
+                st.session_state["org_next"] = storage.add_organisation(
+                    db, current_user(), name, form, owner=current_user())
+                st.session_state["org_toast"] = (
+                    f"Organisation “{name.strip()}” created. Add its details in RoPA, "
+                    "tab Organisation.")
+                st.rerun()
+            except ValueError as error:
+                st.error(f"Not saved: {error}", icon=":material/error:")
+
+
+def get_started(db, storage, legal_forms: dict) -> bool:
+    """For a user with no organisation yet: ask for it first. Returns True if one exists."""
+    if storage.list_organisations(db, owner=current_user()):
+        return True
+    with st.container(border=True, key="start_box"):
+        st.markdown('<div class="casebar">Get started</div>', unsafe_allow_html=True)
+        st.markdown("To get started, enter your organisation's details. You can add the "
+                    "address, contacts and adviser later in RoPA, tab Organisation.")
+        new_org_form(db, storage, legal_forms, "org_first")
+    return False
 
 
 def current_org() -> str | None:

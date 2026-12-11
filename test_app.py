@@ -64,7 +64,17 @@ class AppSmokeTest(unittest.TestCase):
 
     def test_requests_without_organisation_asks_to_create_one(self):
         app = self.run_app("modules/requests.py")
-        self.assertTrue(any("New organisation" in i.value for i in app.info))
+        self.assertIn("Get started", self.casebars(app))
+        self.assertFalse([s for s in app.selectbox if s.key == "org"])  # no empty picker
+
+    def test_home_says_ai_assisted_and_starts_with_the_organisation(self):
+        app = self.run_app()
+        self.assertTrue(any("AI-assisted" in m.value for m in app.markdown))
+        self.assertIn("Get started", self.casebars(app))
+        self.create_org(app, "First Client")
+        self.assertNotIn("Get started", self.casebars(app))
+        self.assertEqual(app.selectbox(key="org").format_func(app.selectbox(key="org").value),
+                         "First Client")
 
     def test_requests_show_only_cases_of_the_chosen_organisation(self):
         db = storage.connect()
@@ -88,7 +98,7 @@ class AppSmokeTest(unittest.TestCase):
         next(t for t in app.text_input if t.label == "Switch to user").input("ana")
         next(b for b in app.button if b.label == "Switch").click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        self.assertTrue(any("New organisation" in i.value for i in app.info))  # no organisation
+        self.assertIn("Get started", self.casebars(app))  # no organisation yet
         self.assertFalse(any("Demo Person" in str(d.value) for d in app.dataframe))
         self.create_org(app, "Ana Client")
         self.assertEqual([app.selectbox(key="org").format_func(o) for o in

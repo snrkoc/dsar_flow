@@ -1,6 +1,10 @@
 """Castrum DPO, home page: what the tool does and one card per module."""
 import streamlit as st
 
+import registre_check
+import storage
+import ui
+
 # (page file, title, what it does, built yet?) in the order of the top menu
 MODULES = [
     ("modules/dashboard.py", "Dashboard",
@@ -36,12 +40,16 @@ MODULES = [
 
 with st.container(border=True, key="home_box"):
     st.markdown('<div class="casebar">Welcome to Castrum DPO</div>', unsafe_allow_html=True)
-    st.markdown("Castrum DPO helps associations, NGOs and companies in Switzerland meet their "
-                "duties under the Swiss data protection law (LPD) and, where it applies, the "
-                "GDPR. Each duty has its own module. Choose an organisation in the top bar, "
-                "then open a module below or from the menu.")
-    st.caption("A person decides at every step: the tool suggests and drafts, it never sends "
-               "anything by itself.")
+    st.markdown("Castrum DPO is an **AI-assisted** tool that helps associations, NGOs and "
+                "companies in Switzerland meet their duties under the Swiss data protection "
+                "law (LPD) and, where it applies, the GDPR. Each duty has its own module.")
+    st.caption("The AI suggests and drafts; a person checks and decides at every step. The "
+               "tool never sends anything by itself.")
+
+db = storage.connect()
+if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
+    st.caption("Choose an organisation in the top bar, then open a module below or from the "
+               "menu.")
 
 for number, (page, title, text, built) in enumerate(MODULES):
     if number % 5 == 0:  # one row of five cards, so the rows line up
