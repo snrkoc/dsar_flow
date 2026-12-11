@@ -109,9 +109,10 @@ with st.container(border=True, key="reg_box"):
     cards[2].metric("Data abroad", sum(pr.abroad_status(p) == pr.ABROAD for p in processors))
     cards[3].metric("Action needed", sum(pr.summary(f) == pr.ACTION for f in assessed.values()))
 
-    tab_names = ["Data processors", "Disclosures abroad", "Questions and answers"]
+    tab_names = [":material/dns: Data processors", ":material/public: Disclosures abroad",
+                 ":material/quiz: Questions and answers"]
     if role in pr.ACTS_AS_PROCESSOR:
-        tab_names.insert(1, "Data controllers we work for")
+        tab_names.insert(1, ":material/handshake: Data controllers we work for")
     tabs = st.tabs(tab_names)
     tab_list, tab_abroad, tab_faq = tabs[0], tabs[-2], tabs[-1]
 

@@ -404,7 +404,7 @@ class AppSmokeTest(unittest.TestCase):
         app.switch_page("modules/processors.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        self.assertIn("Data controllers we work for", [t.label for t in app.tabs])
+        self.assertTrue(any(t.label.endswith("Data controllers we work for") for t in app.tabs))
         shown = " ".join(str(d.value) for d in app.dataframe)
         self.assertIn("Asso Client", shown)
         self.assertNotIn("Manage our staff", shown)
