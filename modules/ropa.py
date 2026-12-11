@@ -351,10 +351,12 @@ with st.container(border=True, key="reg_box"):
 
     tab_names = [":material/fact_check: Obligation check", ":material/list_alt: Activities",
                  ":material/apartment: Organisation", ":material/history: Journal"]
-    # Coming from another page to open one activity (e.g. Processors and transfers): show the
-    # Activities tab first.
+    # First tab shown: the obligation check while the record is empty, the activities once
+    # there are some, or when another page links to one activity (e.g. Processors).
+    open_activities = bool(activities) or st.session_state.get("reg_from_link")
     tab_check, tab_activities, tab_org, tab_log = st.tabs(
-        tab_names, default=tab_names[1] if st.session_state.get("reg_from_link") else None)
+        tab_names, default=tab_names[1] if open_activities else tab_names[0],
+        key=wkey("reg_tabs") + ("_link" if st.session_state.get("reg_from_link") else ""))
     st.session_state.pop("reg_from_link", None)
 
     # --- Step 1: is a record required? ---------------------------------------------------------
