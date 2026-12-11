@@ -159,8 +159,14 @@ def organisation_form(key: str, org=None) -> dict:
         "legal_form": right.selectbox("Legal form", forms, key=f"{key}_form",
                                       index=forms.index(org.get("legal_form", "association")),
                                       format_func=rc.LEGAL_FORMS.get),
-        "address": left.text_input("Address", org.get("address") or "", key=f"{key}_address"),
     }
+    roles = list(rc.ROLES)
+    values["role"] = st.radio(rc.ROLE_QUESTION, roles, format_func=rc.ROLES.get,
+                              key=f"{key}_role", horizontal=True, help=rc.ROLE_HELP,
+                              index=roles.index(org.get("role") or "controller"))
+    left, right = st.columns(2)
+    values["address"] = left.text_input("Address", org.get("address") or "",
+                                        key=f"{key}_address")
     places = localities.load()
     if places:  # official directory available: pick from it, typing filters the list
         current = localities.find(org.get("postcode") or "", org.get("town") or "")
@@ -197,9 +203,7 @@ def organisation_form(key: str, org=None) -> dict:
             "EU representative (only if the GDPR applies and there is no EU office)",
             org.get("eu_representative") or "", key=f"{key}_eu_rep"),
     })
-    roles, answers = list(rc.ROLES), list(ANSWERS)
-    values["role"] = left.selectbox("Role", roles, format_func=rc.ROLES.get, key=f"{key}_role",
-                                    index=roles.index(org.get("role", "controller")))
+    answers = list(ANSWERS)
     values["gdpr_applies"] = right.selectbox(
         "Does the GDPR apply?", answers, format_func=ANSWERS.get, key=f"{key}_gdpr",
         index=answers.index(org.get("gdpr_applies", rc.UNSURE)),
@@ -335,7 +339,9 @@ with st.container(border=True, key="reg_box"):
     top_left.caption(rc.LEGAL_FORMS.get(org["legal_form"], org["legal_form"]) + " · "
                      + (plain(storage.controller_line(org).split(", ", 1)[1])
                         if ", " in storage.controller_line(org) else "address not entered yet")
-                     + " · data controller (FADP art. 12 para. 2 let. a), details in the "
+                     + f" · {rc.ROLES[org['role'] or 'controller'].lower()} (FADP art. 12 "
+                     + {"controller": "para. 2 let. a", "processor": "para. 3"}.get(
+                         org["role"], "para. 2 let. a and para. 3") + "), details in the "
                        "Organisation tab")
     actor = ui.current_user()  # recorded in the journal with every change
     top_right.caption(f"Changes are recorded in the journal as **{plain(actor)}**.")

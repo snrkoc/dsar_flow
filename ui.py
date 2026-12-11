@@ -65,10 +65,13 @@ def new_org_form(db, storage, legal_forms: dict, key: str) -> None:
     with st.form(key, border=False, clear_on_submit=True):
         name = st.text_input("Name of the organisation")
         form = st.selectbox("Legal form", list(legal_forms), format_func=legal_forms.get)
+        roles = list(storage.rc.ROLES)
+        role = st.radio(storage.rc.ROLE_QUESTION, roles, format_func=storage.rc.ROLES.get,
+                        help=storage.rc.ROLE_HELP)
         if st.form_submit_button("Create", type="primary"):
             try:
                 st.session_state["org_next"] = storage.add_organisation(
-                    db, current_user(), name, form, owner=current_user())
+                    db, current_user(), name, form, owner=current_user(), role=role)
                 st.session_state["org_toast"] = (
                     f"Organisation “{name.strip()}” created. Add its details in RoPA, "
                     "tab Organisation.")

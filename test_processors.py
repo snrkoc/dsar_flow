@@ -123,6 +123,21 @@ class RopaReuseTest(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class ControllersServedTest(unittest.TestCase):
+    def test_only_processor_activities_with_their_sub_processors(self):
+        activities = [
+            {"id": 1, "ref": "REF-001", "name": "Payroll for clients", "role": "processor",
+             "controller_name": "Client SA", "transfers": [{"country": "Germany"}]},
+            {"id": 2, "ref": "REF-002", "name": "Our members", "role": "controller",
+             "controller_name": "", "transfers": []},
+        ]
+        rows = pr.controllers_served(activities, [{"name": "Cloud AG", "activity_ids": [1]},
+                                                  {"name": "Mail", "activity_ids": [2]}])
+        self.assertEqual(rows, [{"controller": "Client SA", "ref": "REF-001",
+                                 "activity": "Payroll for clients",
+                                 "sub_processors": ["Cloud AG"], "countries": ["Germany"]}])
+
+
 class FaqTest(unittest.TestCase):
     def test_every_answer_has_a_source_and_no_nlpd(self):
         self.assertGreaterEqual(len(pr.FAQ), 10)

@@ -97,7 +97,9 @@ with st.container(border=True, key="reg_box"):
     activity_names = {a["id"]: f"{a['ref']} · {a['name']}" for a in activities}
     assessed = {p["id"]: pr.assess(p, org["gdpr_applies"]) for p in processors}
 
-    st.markdown(f"Data controller: **{plain(org['name'])}**")
+    role = org["role"] or "controller"
+    st.markdown(f"{rc.ROLES[role]}: **{plain(org['name'])}** :gray[(change in RoPA, tab "
+                f"Organisation)]")
     with st.expander("What is a data processor? Is the cloud a disclosure abroad?",
                      icon=":material/help:", expanded=not processors):
         st.markdown(pr.INTRO)
@@ -111,11 +113,37 @@ with st.container(border=True, key="reg_box"):
     cards[2].metric("Data abroad", sum(pr.abroad_status(p) == pr.ABROAD for p in processors))
     cards[3].metric("Action needed", sum(pr.summary(f) == pr.ACTION for f in assessed.values()))
 
-    tab_list, tab_abroad, tab_faq = st.tabs(["Data processors", "Disclosures abroad",
-                                             "Questions and answers"])
+    tab_names = ["Data processors", "Disclosures abroad", "Questions and answers"]
+    if role in pr.ACTS_AS_PROCESSOR:
+        tab_names.insert(1, "Data controllers we work for")
+    tabs = st.tabs(tab_names)
+    tab_list, tab_abroad, tab_faq = tabs[0], tabs[-2], tabs[-1]
+
+    if role in pr.ACTS_AS_PROCESSOR:
+        with tabs[1]:
+            served = pr.controllers_served(activities, processors)
+            if served:
+                st.dataframe(pd.DataFrame([{
+                    "Data controller": row["controller"], "Ref": row["ref"],
+                    "What we do for it": row["activity"],
+                    "Our sub-processors": ", ".join(row["sub_processors"]) or "-",
+                    "Countries abroad": ", ".join(row["countries"]) or "-",
+                } for row in served]), hide_index=True, width="stretch")
+                st.caption("From the RoPA: activities with the role “Data processor”. "
+                           "Sub-processors are the data processors of this list linked to "
+                           "the activity.")
+            else:
+                st.info("No service for a data controller recorded yet. In the RoPA, add an "
+                        "activity with the role “Data processor” and the data controller's "
+                        "name (FADP art. 12 para. 3).", icon=":material/info:")
+            st.markdown(pr.PROCESSOR_DUTIES)
 
     with tab_list:
         show_flash("list")
+        if role in pr.ACTS_AS_PROCESSOR:
+            st.caption("This list holds the data processors your organisation uses. For the "
+                       "data you handle for clients, they are sub-processors: each data "
+                       "controller must authorise them (FADP art. 9 para. 3).")
         if processors:
             table = pd.DataFrame([{
                 "Ref": p["ref"], "Data processor": p["name"],

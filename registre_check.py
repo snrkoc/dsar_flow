@@ -282,6 +282,13 @@ def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_on
 # Swiss associations. Free text is always allowed next to them.
 ROLES = {"controller": "Data controller", "processor": "Data processor",
          "both": "Both data controller and data processor"}
+ROLE_QUESTION = "For personal data, our organisation is a…"
+ROLE_HELP = ("Data controller: you decide why and how the data is used, for example your members, "
+             "staff or donors (FADP art. 5 let. j). Data processor: you handle data for another "
+             "organisation, on its instructions, as a service, for example IT support, "
+             "bookkeeping or hosting for clients (art. 5 let. k). Most service providers are both: "
+             "controller for their own staff and clients' contact details, processor for the data "
+             "they handle for clients.")
 ACTIVITY_STATUSES = {"draft": "Draft", "active": "Active", "retired": "Retired"}
 DATA_SUBJECTS = {
     "members": "Members", "committee": "Committee or board members", "volunteers": "Volunteers",

@@ -363,3 +363,36 @@ FAQ = [
      "CHF 250,000 for the responsible person, on complaint, if done intentionally.",
      "FADP art. 61 let. a and b"),
 ]
+
+
+ACTS_AS_PROCESSOR = ("processor", "both")
+
+PROCESSOR_DUTIES = """\
+**When your organisation is the data processor**
+- Handle the data only as the data controller instructs, as agreed in the contract \
+(FADP art. 9 para. 1).
+- Use other data processors (your cloud, your IT support) for its data only with the data \
+controller's prior authorisation; with a general authorisation, tell it before adding or \
+replacing one (art. 9 para. 3, OPDo art. 7).
+- Keep the data secure (art. 8) and tell the data controller of any data breach as soon as \
+possible (art. 24 para. 3).
+- Keep your own record: who you are, each data controller, what you do for it, your security \
+measures and any disclosure abroad (art. 12 para. 3). Record each service in the RoPA as an \
+activity with the role "Data processor" and the data controller's name.
+"""
+
+
+def controllers_served(activities: list, processors: list) -> list:
+    """For an organisation acting as data processor: one row per RoPA activity it carries out
+    for a data controller (role "processor"), with the countries and the sub-processors used."""
+    rows = []
+    for activity in activities:
+        if activity.get("role") != "processor":
+            continue
+        subs = [p["name"] for p in processors if activity["id"] in (p.get("activity_ids") or [])]
+        countries = sorted({(t.get("country") or "").strip() for t in activity.get("transfers", [])
+                            if (t.get("country") or "").strip()})
+        rows.append({"controller": activity.get("controller_name") or "", "ref": activity["ref"],
+                     "activity": activity["name"], "sub_processors": subs,
+                     "countries": countries})
+    return sorted(rows, key=lambda row: (row["controller"].casefold(), row["ref"]))

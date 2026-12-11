@@ -393,5 +393,33 @@ class AppSmokeTest(unittest.TestCase):
         db.close()
 
 
+    def test_processor_organisation_sees_its_data_controllers(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "IT Service Sàrl", "sarl", role="both")
+        storage.add_activity(db, org, "demo", "Hosting for clients", "Host client files",
+                             role="processor", controller_name="Asso Client")
+        storage.add_activity(db, org, "demo", "Staff", "Manage our staff")
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.switch_page("modules/processors.py")
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("Data controllers we work for", [t.label for t in app.tabs])
+        shown = " ".join(str(d.value) for d in app.dataframe)
+        self.assertIn("Asso Client", shown)
+        self.assertNotIn("Manage our staff", shown)
+        self.assertTrue(any("Both data controller and data processor: **IT Service" in m.value
+                            for m in app.markdown))
+
+    def test_new_organisation_asks_its_role(self):
+        app = self.registre()
+        next(r for r in app.radio if r.label.startswith("For personal data")).set_value(
+            "processor")
+        self.create_org(app, "Processor Org")
+        db = storage.connect()
+        self.assertEqual(storage.list_organisations(db, owner="demo")[0]["role"], "processor")
+        db.close()
+
+
 if __name__ == "__main__":
     unittest.main()
