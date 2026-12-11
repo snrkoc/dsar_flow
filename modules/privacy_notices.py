@@ -89,9 +89,9 @@ def show_draft(notice: dict) -> None:
                 st.markdown(marked(content))
 
 
-def save(kind: str, settings: dict, area: str) -> None:
+def save(kind: str, settings: dict, area: str, log_note: str = "") -> None:
     try:
-        changed = storage.save_notice_settings(db, org_id, kind, actor, settings)
+        changed = storage.save_notice_settings(db, org_id, kind, actor, settings, log_note)
         flash(area, "Settings saved. The draft below is updated." if changed
               else "Nothing changed, so nothing was saved.")
         st.rerun()
@@ -219,8 +219,8 @@ with st.container(border=True, key="reg_box"):
 
     privacy_settings = nt.settings_with_defaults(
         nt.PRIVACY, storage.get_notice_settings(db, org_id, nt.PRIVACY))
-    cookie_settings = nt.settings_with_defaults(
-        nt.COOKIES, storage.get_notice_settings(db, org_id, nt.COOKIES))
+    cookie_settings = nt.cookie_settings_for(
+        org, storage.get_notice_settings(db, org_id, nt.COOKIES))
     privacy = nt.privacy_notice(org, activities, processors, privacy_settings)
     cookie = nt.cookie_notice(org, cookie_settings)
 
@@ -375,6 +375,14 @@ with st.container(border=True, key="reg_box"):
                 model = st.radio("Non-essential cookies", models,
                                  index=models.index(s["consent_model"]),
                                  format_func=nt.CONSENT_MODELS.get)
+                if gdpr:
+                    st.markdown(":blue-badge[GDPR applies] Opt-in is preselected. You can still "
+                                "choose opt-out, with a reason that is kept in the journal.")
+                opt_out_reason = st.text_input(
+                    "Reason for opt-out" + (" (required, the GDPR applies)" if gdpr
+                                            else " (optional)"), s["opt_out_reason"],
+                    placeholder="e.g. the website does not address visitors in the EU")
+                st.info(nt.CONSENT_HELP, icon=":material/info:")
                 keys = list(nt.ANSWERS)
                 left, right = st.columns(2)
                 sensitive_site = left.radio(
@@ -398,13 +406,25 @@ with st.container(border=True, key="reg_box"):
                     "category": by_label.get(row["Category"], ""), "purpose": row["Purpose"],
                     "duration": row["Kept for"], "country": row["Provider country"]}
                     for row in edited.to_dict("records")])
-                save(nt.COOKIES, {
-                    "website": website.strip(), "cookies": cookies, "refuse": refuse,
-                    "consent_model": model, "sensitive_site": sensitive_site,
-                    "profiling": profiling,
-                    "effective_date": effective.isoformat() if effective else ""}, "cookies")
+                error = nt.opt_out_error(org, model, opt_out_reason)
+                reason = opt_out_reason.strip() if model == "opt_out" else ""
+                if error:
+                    st.error(f"Not saved: {error}", icon=":material/error:")
+                else:
+                    save(nt.COOKIES, {
+                        "website": website.strip(), "cookies": cookies, "refuse": refuse,
+                        "consent_model": model, "opt_out_reason": reason,
+                        "sensitive_site": sensitive_site, "profiling": profiling,
+                        "effective_date": effective.isoformat() if effective else ""},
+                        "cookies", f"opt-out chosen although the GDPR applies, reason: {reason}"
+                        if gdpr and reason else "")
 
         draft_and_approval(nt.COOKIES, cookie, cookie_settings["effective_date"])
+        with card("faq_cookies", "Questions and answers on cookies", expanded=False):
+            for question, answer, source in nt.COOKIE_FAQ:
+                st.markdown(f"**{question}**")
+                st.markdown(answer)
+                st.caption(f"Source: {source}")
         st.caption("Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the FADP, "
                    "as explained in the FDPIC guide on cookies, version 1.1 of 6 October 2025.")
 

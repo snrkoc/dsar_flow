@@ -478,6 +478,24 @@ class AppSmokeTest(unittest.TestCase):
         versions = storage.list_notice_versions(db, org, "privacy")
         self.assertEqual([(v["version"], v["approved_by"]) for v in versions], [(1, "demo")])
         self.assertIn("a contract with you", versions[0]["body"])
+        # the cookie tab explains opt-out and opt-in
+        self.assertTrue(any("Opt-out or opt-in?" in i.value for i in app.info))
+        self.assertTrue(any("What is a cookie banner" in m.value for m in app.markdown))
+        # GDPR applies: opt-in preselected; opt-out only with a reason, kept in the journal
+        model = next(r for r in app.radio if r.label == "Non-essential cookies")
+        self.assertEqual(model.value, "opt_in")
+        model.set_value("opt_out")
+        save = [b for b in app.button if b.label == "Save settings"][1]
+        save.click().run()
+        self.assertTrue(any("give the reason" in e.value for e in app.error))
+        self.assertEqual(storage.get_notice_settings(db, org, "cookies"), {})
+        next(t for t in app.text_input if t.label.startswith("Reason for opt-out")).set_value(
+            "No EU visitors")
+        [b for b in app.button if b.label == "Save settings"][1].click().run()
+        self.assertEqual(storage.get_notice_settings(db, org, "cookies")["opt_out_reason"],
+                         "No EU visitors")
+        self.assertTrue(any("reason: No EU visitors" in e["action"]
+                            for e in storage.list_registre_events(db, org)))
         self.assertTrue(any("Same text as version 1" in m.value for m in app.markdown))
         # a change makes a second version; the first stays in the history
         next(t for t in app.text_input if t.label == "Who is this notice for?").set_value(

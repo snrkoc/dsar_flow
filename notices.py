@@ -88,12 +88,66 @@ CONSENT_MODELS = {
     "opt_out": "Opt-out: non-essential cookies run until the visitor refuses them",
     "opt_in": "Opt-in: non-essential cookies run only after the visitor agrees",
 }
+EU_COOKIE_REFS = ("Directive 2002/58/EC (ePrivacy) art. 5 para. 3; GDPR art. 4 point 11; "
+                  "CJEU C-673/17 Planet49")
+CONSENT_HELP = """\
+**Opt-out or opt-in?** In Switzerland, opt-out is the general rule: tell visitors which cookies \
+you use and why, and let them refuse the non-essential ones (LTC art. 45c let. b). Opt-in, \
+asking for **express consent before** setting them, is needed when the cookies are linked to \
+sensitive data (health, religion, politics, trade unions, social aid) or build profiles across \
+websites (FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10). **Where the GDPR applies** \
+(visitors in the EU), opt-in is the rule for every cookie that is not strictly necessary for \
+the service the visitor asked for (Directive 2002/58/EC art. 5 para. 3); consent is a clear \
+positive act (GDPR art. 4 point 11), so a box ticked in advance is not consent (CJEU C-673/17 \
+Planet49, 2019). The box that asks visitors is the **cookie banner** (French: \
+bandeau cookies); the tool that runs it and records the choices is a **CMP** (consent \
+management platform). Essential cookies need no choice."""
+
+COOKIE_FAQ = [
+    ("What is a cookie banner, and what is a CMP?",
+     "The cookie banner is the box a website shows on the first visit to tell visitors about "
+     "cookies and let them choose. A CMP (consent management platform) is the tool that shows "
+     "the banner, records each visitor's choice and blocks cookies until the choice allows "
+     "them. Many website builders include one.", "FDPIC cookie guide v1.1, ch. 3.5.2 (note 32) "
+     "and 3.11.1"),
+    ("What is the difference between opt-out and opt-in?",
+     "Opt-out: non-essential cookies may run, and visitors can refuse them at any time. Opt-in: "
+     "they run only after the visitor clicks to agree. Swiss law requires at least opt-out for "
+     "non-essential cookies; opt-in is needed for cookies linked to sensitive data or "
+     "high-risk profiling.", "LTC art. 45c let. b; FADP art. 6 para. 7; FDPIC cookie guide "
+     "v1.1, ch. 3.7.2, 3.10"),
+    ("And under EU law (GDPR)?",
+     "For visitors in the EU, a website may store or read cookies only with the visitor's "
+     "consent, given after clear and complete information on the purposes. The only exception "
+     "is what is strictly necessary to send a communication or to provide the service the "
+     "visitor asked for. Consent must be a clear positive act: a box ticked in advance, which "
+     "the visitor must untick, is not consent, whether or not the cookie holds personal data. "
+     "The information must also say how long cookies last and whether third parties can "
+     "access them. So, if the GDPR applies, choose opt-in.",
+     "Directive 2002/58/EC art. 5 para. 3; GDPR art. 4 point 11, art. 7; CJEU C-673/17 "
+     "Planet49, 1 October 2019"),
+    ("Which cookies are essential?",
+     "Cookies without which the website does not work or is not secure, for example: the "
+     "shopping cart, text typed in a form, the login, the language chosen, the cookie that "
+     "stores the visitor's choice, load balancing, protection against login attacks and "
+     "captcha. There is no binding list. They need no choice, but the cookie notice still "
+     "lists them.", "FDPIC cookie guide v1.1, ch. 3.5.2"),
+    ("How must refusing work?",
+     "The way to refuse must be easy to see on the first visit and on later visits, and take "
+     "only a few clicks, for example a button in the banner and a link “Cookie settings” at "
+     "the bottom of every page.", "FDPIC cookie guide v1.1, ch. 3.9"),
+    ("Do we need a banner for visitor statistics?",
+     "Statistics are easier to justify when the data is anonymised at once, for example with a "
+     "tool that keeps no full IP address. Visitors must still be told and be able to refuse.",
+     "FDPIC cookie guide v1.1, ch. 3.8.2; LTC art. 45c let. b"),
+]
 
 PRIVACY_DEFAULTS = {"website": "", "contact": "", "other_sources": rc.UNSURE,
                     "sources_text": "", "automated": rc.UNSURE, "automated_text": "",
                     "legal_bases": {}, "effective_date": "", "scope_ids": [],
                     "audience": "", "law_forum": ""}
 COOKIE_DEFAULTS = {"website": "", "cookies": [], "refuse": [], "consent_model": "opt_out",
+                   "opt_out_reason": "",
                    "sensitive_site": rc.UNSURE, "profiling": rc.UNSURE, "effective_date": ""}
 
 
@@ -572,6 +626,25 @@ def guided_checklist(notice: dict, settings: dict) -> list:
 
 # --- Cookie notice -----------------------------------------------------------------------------
 
+def opt_out_error(org: dict, model: str, reason: str) -> str:
+    """Opt-out stays possible when the GDPR applies (a person decides, e.g. the website does not
+    address visitors in the EU), but only with a reason, which goes into the journal."""
+    if gdpr_applies(org) and model == "opt_out" and not (reason or "").strip():
+        return ("The GDPR applies, so opt-in is the rule for visitors in the EU. To keep "
+                "opt-out, give the reason (for example: the website does not address visitors "
+                "in the EU).")
+    return ""
+
+
+def cookie_settings_for(org: dict, stored: dict | None) -> dict:
+    """Cookie settings with defaults; if the GDPR applies and no choice was saved yet, the
+    model starts as opt-in (EU rule, see EU_COOKIE_REFS)."""
+    settings = settings_with_defaults(COOKIES, stored)
+    if "consent_model" not in (stored or {}) and gdpr_applies(org):
+        settings["consent_model"] = "opt_in"
+    return settings
+
+
 def clean_cookie_rows(rows: list) -> list:
     """Rows from the table editor: empty cells become "", rows with no name are dropped."""
     result = []
@@ -644,7 +717,8 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
                  "them by not using the website.")]
     if non_essential:
         if model == "opt_in":
-            blocks.append(_p("We set the other cookies only after you agree. You can withdraw "
+            blocks.append(_p("We set the other cookies only after you agree; no choice is "
+                             "made for you in advance. You can withdraw "
                              "your consent at any time"
                              + (" through " + ", or ".join(refuse) if refuse else "") + "."))
         else:
@@ -672,11 +746,21 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
                 findings.append(finding(CHECK, f"Answer {question}.",
                                         "FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10",
                                         WHERE_HERE))
-        if gdpr_applies(org) and model != "opt_in":
-            findings.append(finding(CHECK, "The GDPR applies: for visitors in the EU, EU rules "
-                                    "on cookies generally ask for consent before non-essential "
-                                    "cookies. Consider opt-in.", "EU ePrivacy rules (to check "
-                                    "for your case)", WHERE_HERE))
+        reason = (settings.get("opt_out_reason") or "").strip()
+        if gdpr_applies(org) and model != "opt_in" and reason:
+            findings.append(finding(CHECK, f"Opt-out chosen although the GDPR applies. Reason "
+                                    f"given: {reason}", EU_COOKIE_REFS, WHERE_HERE))
+        elif gdpr_applies(org) and model != "opt_in":
+            findings.append(finding(ACTION, "The GDPR applies: for visitors in the EU, "
+                                    "non-essential cookies need prior consent (opt-in), with no "
+                                    "box ticked in advance.", EU_COOKIE_REFS, WHERE_HERE))
+        if gdpr_applies(org):
+            no_duration = [c["name"] for c in non_essential if not c["duration"]]
+            if no_duration:
+                findings.append(finding(CHECK, "Say how long these cookies are kept: "
+                                        + ", ".join(no_duration) + ".",
+                                        "CJEU C-673/17 Planet49, point 3 of the ruling",
+                                        WHERE_HERE))
         stats_abroad = [c["name"] for c in cookies if c["category"] == "statistics"
                         and c["country"] and not pr.is_switzerland(c["country"])]
         if stats_abroad:

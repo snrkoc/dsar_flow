@@ -1041,7 +1041,8 @@ def get_notice_settings(conn, org_id: str, kind: str) -> dict:
     return json.loads(row["settings"]) if row else {}
 
 
-def save_notice_settings(conn, org_id: str, kind: str, actor: str, settings: dict) -> bool:
+def save_notice_settings(conn, org_id: str, kind: str, actor: str, settings: dict,
+                         log_note: str = "") -> bool:
     """Save the settings of one notice; returns False when nothing changed."""
     actor = _require_actor(actor)
     if not isinstance(settings, dict):
@@ -1056,7 +1057,8 @@ def save_notice_settings(conn, org_id: str, kind: str, actor: str, settings: dic
             "settings = excluded.settings, updated_at = excluded.updated_at, "
             "updated_by = excluded.updated_by",
             (org_id, kind, json.dumps(settings, ensure_ascii=False), _now(), actor))
-        _registre_log(conn, org_id, actor, f"{kind} notice settings saved")
+        _registre_log(conn, org_id, actor, f"{kind} notice settings saved"
+                      + (f": {log_note}" if log_note else ""))
     return True
 
 

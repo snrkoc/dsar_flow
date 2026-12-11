@@ -211,10 +211,25 @@ class CookieNoticeTest(unittest.TestCase):
         notice = nt.cookie_notice(ORG, {"website": "asso.ch", "cookies": [row]}, TODAY)
         self.assertEqual(notice["findings"], [])
 
-    def test_gdpr_suggests_opt_in(self):
-        notice = nt.cookie_notice(dict(ORG, gdpr_applies="yes"), {
-            "website": "asso.ch", "cookies": [self.ROW], "refuse": ["banner"]}, TODAY)
-        self.assertTrue(any("Consider opt-in" in t for t in texts(notice)))
+    def test_gdpr_needs_opt_in(self):
+        org = dict(ORG, gdpr_applies="yes")
+        settings = {"website": "asso.ch", "cookies": [dict(self.ROW, duration="")],
+                    "refuse": ["banner"], "consent_model": "opt_out"}
+        notice = nt.cookie_notice(org, settings, TODAY)
+        self.assertIn(nt.EU_COOKIE_REFS, [f["reference"] for f in notice["findings"]
+                                          if f["level"] == nt.ACTION])
+        self.assertIn("CJEU C-673/17 Planet49, point 3 of the ruling", refs(notice))
+        self.assertEqual(nt.cookie_settings_for(org, {})["consent_model"], "opt_in")
+        self.assertEqual(nt.cookie_settings_for(ORG, {})["consent_model"], "opt_out")
+        self.assertEqual(nt.cookie_settings_for(org, {"consent_model": "opt_out"})
+                         ["consent_model"], "opt_out")  # a saved choice is kept
+        self.assertTrue(nt.opt_out_error(org, "opt_out", ""))
+        self.assertEqual(nt.opt_out_error(org, "opt_out", "No EU visitors"), "")
+        self.assertEqual(nt.opt_out_error(ORG, "opt_out", ""), "")
+        notice = nt.cookie_notice(org, dict(settings, opt_out_reason="No EU visitors"), TODAY)
+        finding = next(f for f in notice["findings"] if f["reference"] == nt.EU_COOKIE_REFS)
+        self.assertEqual(finding["level"], nt.CHECK)
+        self.assertIn("No EU visitors", finding["text"])
 
     def test_clean_rows(self):
         rows = nt.clean_cookie_rows([{"name": None, "category": "x"},
