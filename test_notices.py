@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import date
 
+import notice_texts as nx
 import notices as nt
 import storage
 
@@ -236,6 +237,85 @@ class CookieNoticeTest(unittest.TestCase):
                                      {"name": " a ", "category": "bad", "purpose": float("nan")}])
         self.assertEqual(rows, [{"name": "a", "provider": "", "category": "", "purpose": "",
                                  "duration": "", "country": ""}])
+
+
+class NoticeLanguageTest(unittest.TestCase):
+    def test_every_language_has_every_text_and_label(self):
+        for lang in nx.LANGUAGES:
+            self.assertEqual(set(nx.TEXTS[lang]), set(nx.TEXTS["en"]), lang)
+            self.assertEqual(set(nx.LABELS[lang]), set(nx.LABELS["en"]), lang)
+            for group, labels in nx.LABELS["en"].items():
+                self.assertEqual(set(nx.LABELS[lang][group]), set(labels), (lang, group))
+
+    def french(self, **settings):
+        org = dict(ORG, gdpr_applies="yes")
+        base = {"language": "fr", "other_sources": "no", "automated": "no",
+                "legal_bases": {"1": {"basis": "consent"}}}
+        base.update(settings)
+        return nt.privacy_notice(org, [activity(1, purpose="Gérer les membres", data_categories=[
+            {"category": "identity", "description": "", "retention": "Membership, then 2 years"}
+        ])], [processor(1, hosting_country="Germany")], base, TODAY)
+
+    def test_french_privacy_notice_uses_swiss_terms(self):
+        notice = self.french()
+        md = nt.to_markdown(notice)
+        self.assertEqual(notice["lang"], "fr")
+        self.assertIn("# Déclaration de protection des données d'Asso Lac", md)
+        for term in ("Le responsable du traitement est :", "(sous-traitants)", "(art. 25 LPD)",
+                     "PFPDT", "RGPD", "Allemagne (Provider 1) : un État dont la législation",
+                     "Identité, coordonnées, images", "Membres", "votre consentement",
+                     "de retirer votre consentement", "Cette déclaration s'applique dès le "
+                     "11.12.2026."):
+            self.assertIn(term, md)
+        for english in ("FADP", "data controller", "To complete", "Purpose:"):
+            self.assertNotIn(english, md)
+
+    def test_text_typed_in_english_is_flagged_then_replaced(self):
+        notice = self.french()
+        self.assertEqual(notice["foreign_texts"], ["Membership, then 2 years"])
+        flagged = [f for f in notice["findings"] if f["where"] == nt.WHERE_TEXTS]
+        self.assertEqual(len(flagged), 1)
+        self.assertIn("French", flagged[0]["text"])
+        self.assertIn("Membership, then 2 years", nt.to_markdown(notice))  # used as typed
+        notice = self.french(text_overrides={"fr": [
+            {"original": "Membership, then 2 years", "text": "Durée de l'affiliation, puis 2 ans"}
+        ]})
+        self.assertEqual(notice["foreign_texts"], [])
+        self.assertIn("Durée de l'affiliation, puis 2 ans", nt.to_markdown(notice))
+        self.assertNotIn(nt.WHERE_TEXTS, [f["where"] for f in notice["findings"]])
+        # the English notice ignores the French wording and flags nothing
+        notice = self.french(language="en", text_overrides={"fr": [
+            {"original": "Membership, then 2 years", "text": "Durée de l'affiliation"}]})
+        self.assertIn("Membership, then 2 years", nt.to_markdown(notice))
+        self.assertEqual(notice["foreign_texts"], ["Gérer les membres"])
+
+    def test_text_language_hint(self):
+        self.assertEqual(nt.text_language("Membership, then 2 years"), "en")
+        self.assertEqual(nt.text_language("Cotisations des membres"), "fr")
+        self.assertEqual(nt.text_language("Newsletter"), "")  # cannot tell: not flagged
+        self.assertEqual(nt.text_language(""), "")
+
+    def test_unknown_language_falls_back_to_english(self):
+        self.assertEqual(nt.notice_language({"language": "xx"}), "en")
+        self.assertEqual(nt.todo("purpose", "fr"), "[À compléter : purpose]")
+
+    def test_french_cookie_notice_and_exports(self):
+        notice = nt.cookie_notice(ORG, {
+            "language": "fr", "consent_model": "opt_in", "refuse": ["banner", "settings_link"],
+            "cookies": [{"name": "_ga", "provider": "Google", "category": "statistics",
+                         "purpose": "", "duration": "2 ans", "country": "United States"}]},
+            TODAY)
+        md = nt.to_markdown(notice)
+        self.assertIn("# Politique en matière de cookies d'Asso Lac", md)
+        self.assertIn("via la bannière cookies affichée lors de votre première visite, ou via "
+                      "le lien « Paramètres des cookies »", md)
+        self.assertIn("_ga (Google, États-Unis) : [À compléter : finalité]", md)
+        self.assertIn("[À compléter : adresse du site web]", md)
+        page = nt.to_html(notice)
+        self.assertIn('<html lang="fr">', page)
+        self.assertIn("<mark>[À compléter : finalité]</mark>", page)
+        self.assertTrue(nt.to_pdf(notice).startswith(b"%PDF"))
+        self.assertEqual(nx.of_name("Club Vaud", "fr"), "de Club Vaud")
 
 
 class NoticeStorageTest(unittest.TestCase):

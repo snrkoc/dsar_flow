@@ -536,6 +536,38 @@ class AppSmokeTest(unittest.TestCase):
         self.assertTrue(any("Manage memberships" in m.value for m in app.markdown))
         db.close()
 
+    def test_privacy_notice_in_french_with_wording_for_typed_text(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Asso Lac", "association")
+        storage.add_activity(db, org, "demo", "Members", "Manage the members of the association",
+                             data_subjects=["members"])
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()
+        app.switch_page("modules/privacy_notices.py")
+        app.run()
+        next(s for s in app.selectbox if s.label == "Language of the notice"
+             and s.key.startswith("nt_lang_privacy")).set_value("fr")
+        next(b for b in app.button if b.label == "Save settings").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertTrue(any("Déclaration de protection des données d" in m.value
+                            for m in app.markdown))
+        self.assertTrue(any("Le responsable du traitement est" in m.value for m in app.markdown))
+        db = storage.connect()
+        settings = storage.get_notice_settings(db, org, "privacy")
+        self.assertEqual(settings["language"], "fr")
+        # the person gives the French wording; it is kept with the notice, not in the RoPA
+        settings["text_overrides"] = {"fr": [{"original": "Manage the members of the association",
+                                              "text": "Gérer les membres de l'association"}]}
+        storage.save_notice_settings(db, org, "privacy", "demo", settings)
+        self.assertEqual(storage.list_activities(db, org)[0]["purpose"],
+                         "Manage the members of the association")
+        db.close()
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertTrue(any("Gérer les membres de l" in m.value for m in app.markdown))
+        self.assertFalse(any("Manage the members" in m.value for m in app.markdown
+                             if "Finalité" in m.value))
+
     def test_new_organisation_asks_its_role(self):
         app = self.registre()
         next(r for r in app.radio if r.label.startswith("For personal data")).set_value(

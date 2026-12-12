@@ -5,7 +5,8 @@ The drafts are filled from the organisation's details, its RoPA activities and i
 processors, with fixed templates (notices.py). Missing information shows in the draft and in
 "What is missing". A person edits the settings, reads the draft and approves a version; the
 tool publishes nothing. The internal data protection policy is not here (module Documents).
-Learning prototype, synthetic data only. All text in English for now.
+Learning prototype, synthetic data only. The tool is in English; each notice can be written in
+English or French (notice_texts.py), chosen per notice.
 """
 import re
 from datetime import date
@@ -13,6 +14,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
+import notice_texts as nx
 import notices as nt
 import registre_check as rc
 import storage
@@ -22,7 +24,8 @@ db = storage.connect()
 
 LEVEL_BADGES = {nt.ACTION: ":red-badge[Action needed]", nt.CHECK: ":orange-badge[To check]",
                 nt.INFO: ":blue-badge[Note]"}
-TODO = re.compile(r"\\\[To complete\\: (.*?)\\\]")  # as escaped by plain()
+# "[To complete: ...]" or "[À compléter : ...]", as escaped by plain()
+TODO = re.compile(r"\\\[(To complete|À compléter) ?\\: (.*?)\\\]")
 
 
 def plain(text) -> str:
@@ -32,7 +35,10 @@ def plain(text) -> str:
 
 def marked(text) -> str:
     """Plain text, with the "[To complete: ...]" placeholders highlighted."""
-    return TODO.sub(lambda m: f":orange-background[**To complete:** {m.group(1)}]", plain(text))
+    def highlight(m):
+        colon = " :" if m.group(1) == "À compléter" else ":"  # French spacing
+        return f":orange-background[**{m.group(1)}{colon}** {m.group(2)}]"
+    return TODO.sub(highlight, plain(text))
 
 
 def wkey(name: str) -> str:
@@ -137,7 +143,7 @@ def draft_and_approval(kind: str, notice: dict, effective_date: str) -> None:
             st.markdown("You confirm that you have read this draft and that it matches what "
                         "your organisation does. The text is kept as a numbered version; "
                         "earlier versions stay in the history.")
-            if "[To complete:" in body:
+            if nt.TODO_PATTERN.search(body):
                 st.warning("The draft still has parts to complete.", icon=":material/warning:")
             note = st.text_input("Note (optional)", key=wkey(f"nt_note_{kind}"),
                                  placeholder="e.g. published on the website on ...")
@@ -151,6 +157,60 @@ def draft_and_approval(kind: str, notice: dict, effective_date: str) -> None:
                 except ValueError as error:
                     st.error(f"Not saved: {error}", icon=":material/error:")
         show_flash(f"draft_{kind}")
+
+
+def language_choice(settings: dict, kind: str) -> str:
+    """Notice language, inside the settings form of one notice."""
+    languages = list(nx.LANGUAGES)
+    return st.selectbox(
+        "Language of the notice", languages, index=languages.index(nt.notice_language(settings)),
+        format_func=nx.LANGUAGES.get, key=wkey(f"nt_lang_{kind}"),
+        help="The tool stays in English. The fixed wording and the choice lists (categories, "
+             "legal bases, countries) are written in this language. Texts you typed, in the "
+             "RoPA or on this page, are used as typed: give their wording below, under Texts "
+             "in the notice language.")
+
+
+def texts_card(kind: str, notice: dict, settings: dict) -> None:
+    """Texts typed in another language than the notice: the person gives the wording for the
+    notice. Kept with the notice settings, per language; the RoPA is not changed."""
+    lang = notice["lang"]
+    stored = nt.overrides_for(settings, lang)
+    flagged = notice["foreign_texts"]
+    with card(f"texts_{kind}", "Texts in the notice language",
+              f"{len(flagged)} to check" if flagged else nx.LANGUAGES[lang],
+              expanded=bool(flagged)):
+        st.caption(f"The notice is in {nx.LANGUAGES[lang]}. Texts typed in the RoPA, in "
+                   "Processors and transfers or on this page are used as typed. Write here how "
+                   "each one should read in the notice; the RoPA keeps its own text. The tool "
+                   "flags texts that seem to be in another language; it does not translate.")
+        show_all = st.toggle("Show all typed texts, not only the flagged ones",
+                             key=wkey(f"nt_all_texts_{kind}"))
+        originals = list(dict.fromkeys(
+            (notice["free_texts"] if show_all else flagged) + list(stored)))
+        if not originals:
+            st.markdown(":green-badge[In order] No typed text seems to be in another language.")
+            return
+        rows = pd.DataFrame([{"Text as typed": o, "Text in the notice": stored.get(o, "")}
+                             for o in originals],
+                            columns=["Text as typed", "Text in the notice"])
+        with st.form(wkey(f"nt_texts_form_{kind}"), border=False):
+            edited = st.data_editor(
+                rows, hide_index=True, width="stretch", key=wkey(f"nt_texts_{kind}"),
+                disabled=["Text as typed"], num_rows="fixed")
+            submitted = st.form_submit_button("Save texts", type="primary",
+                                              icon=":material/save:")
+        show_flash(f"texts_{kind}")
+        if submitted:
+            pairs = [{"original": str(row["Text as typed"]).strip(),
+                      "text": "" if row["Text in the notice"] is None
+                      else str(row["Text in the notice"]).strip()}
+                     for row in edited.to_dict("records")]
+            # Keep the wording of texts not shown now (e.g. when only flagged texts are shown).
+            kept = [{"original": o, "text": t} for o, t in stored.items() if o not in originals]
+            overrides = dict(settings.get("text_overrides") or {})
+            overrides[lang] = kept + [p for p in pairs if p["original"] and p["text"]]
+            save(kind, {**settings, "text_overrides": overrides}, f"texts_{kind}")
 
 
 def add_activity_card(has_activities: bool) -> None:
@@ -258,6 +318,7 @@ with st.container(border=True, key="reg_box"):
         with card("settings_privacy", "Notice settings", "what the RoPA does not hold"):
             s = privacy_settings
             with st.form(wkey("nt_privacy_form"), border=False):
+                language = language_choice(s, nt.PRIVACY)
                 st.markdown("**Scope of the notice**")
                 audience = st.text_input(
                     "Who is this notice for?", s["audience"],
@@ -327,7 +388,7 @@ with st.container(border=True, key="reg_box"):
             show_flash("privacy")
             if submitted:
                 save(nt.PRIVACY, {
-                    "website": website.strip(), "contact": contact.strip(),
+                    **s, "language": language, "website": website.strip(), "contact": contact.strip(),
                     "other_sources": other, "sources_text": sources.strip(),
                     "automated": automated, "automated_text": automated_text.strip(),
                     "legal_bases": bases if gdpr else s["legal_bases"],
@@ -335,6 +396,7 @@ with st.container(border=True, key="reg_box"):
                     "scope_ids": scope, "audience": audience.strip(),
                     "law_forum": law_forum.strip()}, "privacy")
 
+        texts_card(nt.PRIVACY, privacy, privacy_settings)
         add_activity_card(bool(included))
         draft_and_approval(nt.PRIVACY, privacy, privacy_settings["effective_date"])
 
@@ -348,6 +410,7 @@ with st.container(border=True, key="reg_box"):
         with card("settings_cookies", "Notice settings", "your website and its cookies"):
             s = cookie_settings
             with st.form(wkey("nt_cookie_form"), border=False):
+                language = language_choice(s, nt.COOKIES)
                 website = st.text_input("Website", s["website"] or privacy_settings["website"],
                                         placeholder="e.g. www.association.ch")
                 st.markdown("**Cookies and tools of the website**")
@@ -412,13 +475,14 @@ with st.container(border=True, key="reg_box"):
                     st.error(f"Not saved: {error}", icon=":material/error:")
                 else:
                     save(nt.COOKIES, {
-                        "website": website.strip(), "cookies": cookies, "refuse": refuse,
+                        **s, "language": language, "website": website.strip(), "cookies": cookies, "refuse": refuse,
                         "consent_model": model, "opt_out_reason": reason,
                         "sensitive_site": sensitive_site, "profiling": profiling,
                         "effective_date": effective.isoformat() if effective else ""},
                         "cookies", f"opt-out chosen although the GDPR applies, reason: {reason}"
                         if gdpr and reason else "")
 
+        texts_card(nt.COOKIES, cookie, cookie_settings)
         draft_and_approval(nt.COOKIES, cookie, cookie_settings["effective_date"])
         with card("faq_cookies", "Questions and answers on cookies", expanded=False):
             for question, answer, source in nt.COOKIE_FAQ:
