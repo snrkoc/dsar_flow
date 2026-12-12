@@ -9,10 +9,10 @@ import ui
 MODULES = [
     ("modules/dashboard.py", "Dashboard",
      "One view of where the organisation stands: open requests, deadlines, the record and "
-     "the next actions.", False),
-    ("modules/diagnostic.py", "Diagnostic",
-     "A short questionnaire that finds the main data protection gaps and says which module "
-     "closes each one.", False),
+     "the next step.", True),
+    ("modules/wizard.py", "Setup wizard",
+     "Plain yes/no questions, about one hour: drafts your record, your data processors and "
+     "your privacy notice, for you to check and confirm.", True),
     ("modules/ropa.py", "RoPA",
      "Record of processing activities: check whether a record is required, then describe "
      "each activity, its data, recipients and transfers abroad.", True),
@@ -48,6 +48,13 @@ with st.container(border=True, key="home_box"):
 
 db = storage.connect()
 if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
+    wizard = storage.get_wizard(db, ui.current_org())
+    if not wizard or wizard["status"] != "confirmed":
+        with st.container(border=True, key="home_wizard"):
+            st.markdown("**New here?** The setup wizard asks simple questions and drafts your "
+                        "basic documents in one to two hours.")
+            st.page_link("modules/wizard.py", label="Start the setup wizard" if not wizard
+                         else "Continue the setup wizard", icon=":material/play_arrow:")
     st.caption("Choose an organisation in the top bar, then open a module below or from the "
                "menu.")
 

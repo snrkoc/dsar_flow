@@ -138,8 +138,8 @@ CATALOGUE = {
         "security": ["access_control"],
     },
     "recruitment": {
-        "audience": COMPANY,
-        "hint": "job applications",
+        "audience": BOTH,  # associations recruit staff and volunteers too
+        "hint": "job and volunteer applications",
         "name": "Recruitment",
         "purpose": "Select candidates for open positions",
         "sub_purposes": ["Receive applications", "Organise interviews"],
@@ -191,6 +191,50 @@ CATALOGUE = {
         "recipients": [{"type": "internal", "detail": "Treasurer or accounting"},
                        {"type": "partners", "detail": "Fiduciary, auditors"}],
         "security": ["access_control", "backup"],
+    },
+    "youth_activities": {
+        "audience": NONPROFIT,
+        "hint": "camps, courses or activities with children and young people",
+        "name": "Activities with children and young people",
+        "purpose": "Organise activities for children and young people and keep them safe",
+        "sub_purposes": ["Register participants with their parents' consent",
+                         "Contact parents in an emergency", "Check the people who supervise"],
+        "data_subjects": ["minors", "other"],
+        "data_categories": [
+            {"category": "identity", "description": "Child's name, age; parents' contact details",
+             "retention": "Up to 1 year after the activity"},
+            {"category": "personal_life", "description": "Diet, emergency contacts and safety information",
+             "retention": "Until the end of the activity"}],
+        "recipients": [{"type": "internal", "detail": "Activity leaders"}],
+        "security": ["access_control"],
+        "check_sensitive": True,  # health information about children
+    },
+    "photos_media": {
+        "audience": BOTH,
+        "hint": "photos and videos on the website and social media",
+        "name": "Photos, videos and social media",
+        "purpose": "Show the organisation's activities with photos and videos",
+        "sub_purposes": ["Take photos at events", "Publish them on the website and social media",
+                         "Record consents and removal requests"],
+        "data_subjects": ["members", "volunteers", "other"],
+        "data_categories": [
+            {"category": "identity", "description": "Photos, videos, names in captions",
+             "retention": "As long as published, removed on request"}],
+        "recipients": [{"type": "other", "detail": "Public (website, social media)"}],
+        "security": ["access_control"],
+    },
+    "grants_reporting": {
+        "audience": NONPROFIT,
+        "hint": "grant applications and reports to the canton, communes or foundations",
+        "name": "Grants and reporting to funders",
+        "purpose": "Apply for grants and report on their use to the funders",
+        "sub_purposes": ["Prepare grant applications", "Report on the use of funds and results"],
+        "data_subjects": ["beneficiaries", "staff", "other"],
+        "data_categories": [
+            {"category": "identity", "description": "Names or figures in reports (prefer "
+             "anonymised figures)", "retention": "Retention period for accounting records"}],
+        "recipients": [{"type": "partners", "detail": "Canton, communes, foundations that fund"}],
+        "security": ["access_control"],
     },
 }
 

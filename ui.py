@@ -23,7 +23,7 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
 # state, so a change of organisation clears them: nothing from one client shows in another.
 KEEP_ON_ORG_CHANGE = {"org", "user", "check_time", "check_time_saved"}
 PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_", "inc_",
-                 "dpo_")
+                 "dpo_", "wiz_", "dash_")
 
 
 PAGE_KEYS = {"page", "focus", "focus_pending", "manual_check", "inbox_notice", "registered",

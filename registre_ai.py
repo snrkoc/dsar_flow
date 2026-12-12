@@ -82,6 +82,12 @@ ACTIVITY_TERMS = {
     "newsletter": r"\bnewsletter|\bbulletin|\blettre d.information|\bmailing",
     "website": r"\bsite\b|\bsite web|\bsite internet|\bwebsite|\bwebseite|\bformulaire de contact",
     "accounting": r"\bcomptab|\btresorier|\baccounting|\bbuchhalt|\bfiduciaire|\bcomptes annuels",
+    "youth_activities": r"\benfants?\b|\bjeunes?\b|\bjeunesse|\bchildren|\byouth|\bkinder|"
+                        r"\bjugend|\bcolonie|\bmineur",
+    "photos_media": r"\bphotos?\b|\bvideos?\b|\breseaux sociaux|\bsocial media|\binstagram|"
+                    r"\bfacebook",
+    "grants_reporting": r"\bsubvention|\bsubsid|\bgrants?\b|\bbailleur|\bfondation donatrice|"
+                        r"\brapport d.activite",
 }
 
 

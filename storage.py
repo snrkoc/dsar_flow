@@ -11,6 +11,7 @@ import localities
 import processors as pr
 import registre_check as rc
 import support
+import wizard_flow
 from deadlines import due_date, latest_extension
 
 STATUSES = ("new", "in_review", "approved", "sent", "closed")
@@ -66,6 +67,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_notice_tables(conn)
     _create_incident_tables(conn)
     _create_support_tables(conn)
+    _create_wizard_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -1679,6 +1681,65 @@ def support_inbox(conn) -> list:
     inbox.sort(key=lambda line: line["last_at"], reverse=True)
     inbox.sort(key=lambda line: not line["waiting"])  # waiting for an answer first
     return inbox
+
+
+# --- Setup wizard: saved answers, so a person can stop and come back ---------------------------
+
+WIZARD_STATUSES = ("in_progress", "confirmed")
+
+
+def _create_wizard_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS wizard_sessions (
+               org_id TEXT PRIMARY KEY, answers TEXT NOT NULL DEFAULT '{}',
+               step INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'in_progress',
+               rule_version TEXT, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               confirmed_at TEXT, confirmed_by TEXT, results TEXT)""")
+
+
+def get_wizard(conn, org_id: str):
+    """Saved wizard of an organisation (answers and results as Python objects), or None."""
+    row = conn.execute("SELECT * FROM wizard_sessions WHERE org_id = ?", (org_id,)).fetchone()
+    if row is None:
+        return None
+    session = dict(row)
+    session["answers"] = json.loads(session["answers"])
+    session["results"] = json.loads(session["results"]) if session["results"] else None
+    return session
+
+
+def save_wizard(conn, org_id: str, actor: str, answers: dict, step: int) -> None:
+    """Save the answers so far. Changing answers after a confirmation reopens the wizard."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    clean = wizard_flow.clean_answers(answers)
+    step = max(1, min(int(step), wizard_flow.LAST_QUESTION_STEP + 1))
+    current = get_wizard(conn, org_id)
+    changed = current is None or current["answers"] != clean
+    status = "in_progress" if changed or current is None else current["status"]
+    with conn:
+        conn.execute(
+            "INSERT INTO wizard_sessions (org_id, answers, step, status, updated_at, updated_by)"
+            " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (org_id) DO UPDATE SET"
+            " answers = excluded.answers, step = excluded.step, status = excluded.status,"
+            " updated_at = excluded.updated_at, updated_by = excluded.updated_by",
+            (org_id, json.dumps(clean, ensure_ascii=False), step, status, _now(), actor))
+        if changed:
+            _registre_log(conn, org_id, actor, f"setup wizard answers saved (step {step})")
+
+
+def confirm_wizard(conn, org_id: str, actor: str, results: list, rule_version: str) -> None:
+    """A named person confirms the results shown; they are kept with the rule version."""
+    actor = _require_actor(actor)
+    if get_wizard(conn, org_id) is None:
+        raise ValueError("Answer the wizard first")
+    with conn:
+        conn.execute("UPDATE wizard_sessions SET status = 'confirmed', confirmed_at = ?,"
+                     " confirmed_by = ?, results = ?, rule_version = ? WHERE org_id = ?",
+                     (_now(), actor, json.dumps(results, ensure_ascii=False), rule_version,
+                      org_id))
+        _registre_log(conn, org_id, actor, f"setup wizard results confirmed (rules "
+                                           f"{rule_version})")
 
 
 if __name__ == "__main__":

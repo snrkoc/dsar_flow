@@ -1,0 +1,118 @@
+"""AppTest tests of the setup wizard and the dashboard pages (fresh database per test)."""
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+sys.path.insert(0, str(Path(__file__).parent))
+import storage  # noqa: E402
+from test_wizard import complete  # noqa: E402
+
+APP = str(Path(__file__).parent / "app.py")
+
+
+class WizardAppTest(unittest.TestCase):
+    def setUp(self):
+        self._cwd = os.getcwd()
+        self._tmp = tempfile.TemporaryDirectory()
+        os.chdir(self._tmp.name)
+        self._auto = os.environ.get("DSAR_AUTO_INBOX")
+        os.environ["DSAR_AUTO_INBOX"] = "0"
+        self.db = storage.connect()
+        self.org = storage.add_organisation(self.db, "demo", "Asso Wizard", "association")
+
+    def tearDown(self):
+        self.db.close()
+        os.chdir(self._cwd)
+        self._tmp.cleanup()
+        if self._auto is None:
+            os.environ.pop("DSAR_AUTO_INBOX", None)
+        else:
+            os.environ["DSAR_AUTO_INBOX"] = self._auto
+
+    def run_page(self, page):
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.switch_page(page)
+        app.run()
+        self.ok(app)
+        return app
+
+    def ok(self, app):
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+
+    def click(self, app, key):
+        next(b for b in app.button if b.key == key).click().run()
+        self.ok(app)
+
+    def text(self, app):
+        return " ".join(m.value for m in app.markdown)
+
+    def test_start_then_answer_step_one_and_resume(self):
+        app = self.run_page("modules/wizard.py")
+        self.assertIn("about one hour", self.text(app))
+        self.click(app, "wiz_start")
+        self.assertIn("Step 1 of 9", app.get("progress")[0].proto.text)
+        self.click(app, "wiz_next")  # nothing answered yet
+        self.assertTrue(any("Please answer" in w.value for w in app.warning))
+        next(r for r in app.radio if r.key == "wiz_q_public_task").set_value("no")
+        next(s for s in app.selectbox if s.key == "wiz_q_sector").set_value("youth")
+        app.run()
+        self.click(app, "wiz_next")
+        self.assertIn("Step 2 of 9", app.get("progress")[0].proto.text)
+        saved = storage.get_wizard(self.db, self.org)
+        self.assertEqual(saved["step"], 2)
+        self.assertEqual(saved["answers"]["sector"], "youth")
+        self.assertEqual(saved["answers"]["legal_form"], "association")  # from the organisation
+        # a new visit resumes at the saved step
+        again = self.run_page("modules/wizard.py")
+        self.assertIn("Step 2 of 9", again.get("progress")[0].proto.text)
+
+    def test_suggested_answer_is_preselected(self):
+        storage.save_wizard(self.db, self.org, "demo",
+                            {"legal_form": "association", "sector": "religious",
+                             "public_task": "no", "headcount": {"volunteers": 3},
+                             "group_members": "yes"}, 4)
+        app = self.run_page("modules/wizard.py")
+        self.assertEqual(next(r for r in app.radio if r.key == "wiz_q_sens_beliefs").value,
+                         "yes")
+
+    def test_check_confirm_and_create_drafts(self):
+        storage.save_wizard(self.db, self.org, "demo", complete(eu_target="unsure"), 9)
+        app = self.run_page("modules/wizard.py")
+        page = self.text(app)
+        self.assertIn("Record of processing activities (FADP)", page)
+        self.assertIn("OPDo art. 24", page)
+        self.assertIn("Questions for your DPO", page)
+        self.assertTrue(next(b for b in app.button if b.key == "wiz_create").disabled)
+        self.click(app, "wiz_send_0")  # one question sent to the DPO chat, by a click
+        self.assertEqual(len(storage.list_support_messages(self.db, self.org)), 1)
+        next(c for c in app.checkbox if c.key == "wiz_agree").check().run()
+        self.click(app, "wiz_create")
+        self.assertTrue(any("Done: 6 draft activities" in s.value for s in app.success))
+        self.assertEqual(len(storage.list_activities(self.db, self.org)), 6)
+        self.assertEqual(storage.get_wizard(self.db, self.org)["status"], "confirmed")
+
+    def test_dashboard_shows_the_next_step(self):
+        app = self.run_page("modules/dashboard.py")
+        self.assertIn("Answer the setup wizard", self.text(app))
+        storage.save_wizard(self.db, self.org, "demo", complete(), 9)
+        import wizard_apply
+        wizard_apply.apply(self.db, self.org, "demo", complete())
+        app = self.run_page("modules/dashboard.py")
+        page = self.text(app)
+        self.assertIn("Beneficiary support", page)
+        self.assertIn("Where you stand", page)
+        self.assertIn("areas in order", page)
+
+    def test_home_offers_the_wizard_until_confirmed(self):
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.run()
+        self.ok(app)
+        self.assertIn("Start the setup wizard", [link.label for link in app.get("page_link")])
+
+
+if __name__ == "__main__":
+    unittest.main()

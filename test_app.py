@@ -18,13 +18,11 @@ import support  # noqa: E402
 ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
-    "modules/dashboard.py": "Dashboard",
-    "modules/diagnostic.py": "Diagnostic",
     "modules/security.py": "Security",
     "modules/dpia.py": "DPIA",
     "modules/documents.py": "Documents",
 }
-MENU = ["Dashboard", "Diagnostic", "RoPA", "Processors and transfers", "Privacy notices", "Requests",
+MENU = ["Dashboard", "Setup wizard", "RoPA", "Processors and transfers", "Privacy notices", "Requests",
         "Incidents", "Security", "DPIA", "Documents"]
 
 

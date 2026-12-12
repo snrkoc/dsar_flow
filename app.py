@@ -16,7 +16,7 @@ st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layo
 st.markdown("""<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
 .block-container {padding-top: 2.5rem; max-width: 1400px;}
-.st-key-start_box, .st-key-soon_box, .st-key-reg_box, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+.st-key-start_box, .st-key-soon_box, .st-key-reg_box, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box, .st-key-wiz_box, .st-key-dash_next, .st-key-dash_areas {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
 .casebar {background:#e0e7ff; color:#1e3a8a; font-weight:600; font-size:1.05rem;
           padding:.6rem 1rem; margin:0 -1rem .9rem; border-bottom:1px solid #c7d2fe;}
 .st-key-tile_all button, .st-key-tile_overdue button, .st-key-tile_soon button {
@@ -95,7 +95,7 @@ body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a po
 HOME = st.Page("modules/home.py", title="Home", url_path="home", default=True)
 PAGES = [
     st.Page("modules/dashboard.py", title="Dashboard", url_path="dashboard"),
-    st.Page("modules/diagnostic.py", title="Diagnostic", url_path="diagnostic"),
+    st.Page("modules/wizard.py", title="Setup wizard", url_path="wizard"),
     st.Page("modules/ropa.py", title="RoPA", url_path="ropa"),
     st.Page("modules/processors.py", title="Processors and transfers", url_path="processors"),
     st.Page("modules/privacy_notices.py", title="Privacy notices", url_path="privacy-notices"),
