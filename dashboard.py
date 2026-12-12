@@ -6,6 +6,7 @@ database; areas() and next_step() are pure functions. No Streamlit here.
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+import dpia as dp
 import incidents as inc
 import notices
 import processors as pr
@@ -57,6 +58,7 @@ def collect(conn, org_id: str) -> dict:
         "incident_notices": {i["id"]: storage.list_notices(conn, org_id, i["id"])
                              for i in incidents},
         "security": storage.security_rows(conn, org_id),
+        "dpia": storage.dpia_overview(conn, org_id),
     }
 
 
@@ -184,15 +186,31 @@ def areas(data: dict, now: datetime = None) -> list:
                        (CHECK if data["incidents"] else DONE), detail, PAGES["incidents"]))
 
     # Later modules: show what the wizard found
-    dpia = _result(data, "dpia")
-    if dpia and dpia.get("status") in ("required", "to_review"):
-        result.append(Area("dpia", "Impact assessment", SOON,
-                           "The wizard found a possible high risk: an impact assessment is "
-                           "needed (module coming soon; ask your DPO).", PAGES["dpia"]))
+    area = dpia_area(data)
+    if area:
+        result.append(area)
     if data.get("security") is not None:  # Security module (FADP art. 8, OPDo art. 1 to 5)
         status, detail = sec.dashboard_status(data["security"])
         result.append(Area("security", "Security measures", status, detail, PAGES["security"]))
     return sorted(result, key=lambda area: STATUS_ORDER[area.status])
+
+
+def dpia_area(data: dict):
+    """Impact assessments (FADP art. 22): from the DPIA tab; the wizard result says whether
+    the area matters before any check is made."""
+    rows = data.get("dpia")
+    if rows is None:
+        return None
+    wizard = _result(data, "dpia")
+    flagged = bool(wizard and wizard.get("status") in ("required", "to_review"))
+    started = any(r["check"] or r["dpia"] for r in rows)
+    if not started and not flagged:
+        return None
+    status, detail = dp.dashboard_status(rows)
+    if not started:
+        status, detail = TODO, ("The setup wizard found a possible high risk: check which "
+                                "activities need an impact assessment.")
+    return Area("dpia", "Impact assessment", status, detail, PAGES["dpia"])
 
 
 def next_step(data: dict, now: datetime = None) -> Step:
@@ -242,6 +260,9 @@ def next_step(data: dict, now: datetime = None) -> Step:
         if status == TODO:
             return Step("Complete the security checklist.", PAGES["security"],
                         detail + " (FADP art. 8)")
+    area = dpia_area(data)
+    if area and area.status == TODO:
+        return Step(area.detail, PAGES["dpia"], "FADP art. 22 para. 1")
     return Step("Everything in order for now. Check again when something changes.",
                 PAGES["ropa"])
 

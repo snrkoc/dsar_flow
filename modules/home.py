@@ -32,7 +32,8 @@ MODULES = [
      "Technical and organisational measures that protect personal data, with owners and "
      "review dates.", True),
     ("modules/dpia.py", "DPIA",
-     "Data protection impact assessment for processing that may carry a high risk.", False),
+     "Data protection impact assessment: check whether one is needed, then rate the risks, "
+     "link the measures and approve.", True),
     ("modules/documents.py", "Documents",
      "Exports, templates and other data protection documents of the organisation in one "
      "place.", False),

@@ -7,6 +7,8 @@ import uuid
 from datetime import date, datetime, timedelta
 
 import incidents as inc
+import dpia
+import dpia_catalogue
 import localities
 import processors as pr
 import registre_check as rc
@@ -72,6 +74,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_support_tables(conn)
     _create_wizard_tables(conn)
     _create_security_tables(conn)
+    _create_dpia_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -683,6 +686,11 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
                          f"two years). Download the incident register first; the organisation "
                          f"can be deleted once every incident is closed and its retention date "
                          f"({until}) has passed")
+    kept_dpias = dpias_to_keep(conn, org_id)
+    if kept_dpias:
+        raise ValueError(f"{len(kept_dpias)} approved DPIA(s) must be kept (OPDo art. 14: at "
+                         "least two years after the processing ends). Record the end of the "
+                         "processing in the DPIA tab first")
     tables = [name for (name,) in conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table'")
         if name not in ("organisations", "registre_events")
@@ -1968,6 +1976,405 @@ def security_rows(conn, org_id: str, today: date = None) -> list:
     """All measures of an organisation with their status (see security.rows)."""
     return security.rows(security_context(conn, org_id), security_answers(conn, org_id),
                          list_security_custom(conn, org_id), today)
+
+
+# --- Data protection impact assessment (FADP art. 22 and 23, OPDo art. 14) ---------------------
+# Checks (is a DPIA needed?) are kept as evidence, one row per confirmation. A DPIA covers one
+# or more RoPA activities; approval locks a version (dpia_versions keeps a snapshot). Journal
+# entries go to registre_events.
+
+def _create_dpia_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS dpia_checks (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               activity_ids TEXT NOT NULL, answers TEXT NOT NULL, result TEXT NOT NULL,
+               reasons TEXT NOT NULL, decision TEXT NOT NULL, decision_reason TEXT NOT NULL,
+               confirmed_by TEXT NOT NULL, confirmed_at TEXT NOT NULL,
+               rule_version TEXT NOT NULL)""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS dpias (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               title TEXT NOT NULL, activity_ids TEXT NOT NULL, check_id INTEGER,
+               status TEXT NOT NULL DEFAULT 'draft', version INTEGER NOT NULL DEFAULT 1,
+               sections TEXT NOT NULL DEFAULT '{}', consultation TEXT NOT NULL DEFAULT '{}',
+               result TEXT NOT NULL DEFAULT '', acceptable TEXT NOT NULL DEFAULT '',
+               decision_reason TEXT NOT NULL DEFAULT '', approved_by TEXT NOT NULL DEFAULT '',
+               approved_at TEXT NOT NULL DEFAULT '', review_date TEXT NOT NULL DEFAULT '',
+               ended_at TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+               updated_at TEXT NOT NULL, updated_by TEXT NOT NULL, UNIQUE (org_id, ref))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS dpia_risks (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               dpia_id INTEGER NOT NULL, risk_key TEXT NOT NULL, title TEXT NOT NULL,
+               likelihood INTEGER, severity INTEGER, measures TEXT NOT NULL DEFAULT '[]',
+               other_measures TEXT NOT NULL DEFAULT '', res_likelihood INTEGER,
+               res_severity INTEGER, cannot_influence INTEGER NOT NULL DEFAULT 0,
+               note TEXT NOT NULL DEFAULT '')""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS dpia_versions (
+               org_id TEXT NOT NULL, dpia_id INTEGER NOT NULL, version INTEGER NOT NULL,
+               snapshot TEXT NOT NULL, approved_by TEXT NOT NULL, approved_at TEXT NOT NULL,
+               PRIMARY KEY (org_id, dpia_id, version))""")
+
+
+def _own_activity_ids(conn, org_id: str, ids) -> list:
+    ids = sorted({int(i) for i in ids or []})
+    own = {row["id"] for row in conn.execute(
+        "SELECT id FROM processing_activities WHERE org_id = ?", (org_id,))}
+    if not ids:
+        raise ValueError("Choose at least one RoPA activity")
+    if set(ids) - own:
+        raise ValueError("An activity does not belong to this organisation")
+    return ids
+
+
+def dpia_context(conn, org_id: str) -> dict:
+    """What the DPIA rules need, read once."""
+    context = security_context(conn, org_id)
+    context["needs"] = security.needs(context, protection_overrides(conn, org_id))
+    context["gdpr"] = (context["org"].get("gdpr_applies") or "") == rc.YES
+    return context
+
+
+def save_dpia_check(conn, org_id: str, actor: str, activity_ids, answers: dict,
+                    decision: str, reason: str = "") -> int:
+    """A named person confirms the result of the check (rules D1 to D6) and decides."""
+    actor = _require_actor(actor)
+    ids = _own_activity_ids(conn, org_id, activity_ids)
+    context = dpia_context(conn, org_id)
+    known = set(dpia_catalogue.ALL_QUESTIONS)
+    if set(answers) - known:
+        raise ValueError("Unknown question")
+    if any(v not in dpia_catalogue.ANSWERS for v in answers.values() if v):
+        raise ValueError("Answer yes, no or don't know")
+    check = dpia.evaluate(answers, context["gdpr"])
+    decision, reason = dpia.clean_decision(check, decision, reason)
+    names = ", ".join(a["ref"] for a in context["activities"] if a["id"] in ids)
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO dpia_checks (org_id, activity_ids, answers, result, reasons, decision,"
+            " decision_reason, confirmed_by, confirmed_at, rule_version) VALUES "
+            "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, json.dumps(ids), json.dumps(answers), check.result,
+             json.dumps(check.reasons + ([(check.gdpr_note, "GDPR art. 35 para. 4")]
+                                         if check.gdpr_note else []), ensure_ascii=False),
+             decision, reason, actor, _now(), dpia.VERSION))
+        _registre_log(conn, org_id, actor, f"DPIA check for {names}: {check.result}, decision "
+                                           f"{decision} (rules {dpia.VERSION})")
+    return cursor.lastrowid
+
+
+def _check_dict(row) -> dict:
+    item = dict(row)
+    for key in ("activity_ids", "answers", "reasons"):
+        item[key] = json.loads(item[key])
+    return item
+
+
+def list_dpia_checks(conn, org_id: str) -> list:
+    """Newest first."""
+    rows = conn.execute("SELECT * FROM dpia_checks WHERE org_id = ? ORDER BY id DESC",
+                        (org_id,)).fetchall()
+    return [_check_dict(r) for r in rows]
+
+
+def add_planned_activity(conn, org_id: str, actor: str, name: str, purpose: str) -> int:
+    """A planned processing not yet in the RoPA becomes a draft activity, so the RoPA stays
+    complete (decision D1)."""
+    return add_activity(conn, org_id, actor, name, purpose, status="draft")
+
+
+def start_dpia(conn, org_id: str, actor: str, title: str, activity_ids,
+               check_id: int = None) -> int:
+    """New DPIA, prefilled from the organisation, RoPA and Processors; risks preselected by
+    rules from the check answers."""
+    actor = _require_actor(actor)
+    ids = _own_activity_ids(conn, org_id, activity_ids)
+    title = (title or "").strip()
+    if not title:
+        raise ValueError("Give the DPIA a title")
+    if len(title) > dpia.MAX_TEXT:
+        raise ValueError("Title is too long")
+    context = dpia_context(conn, org_id)
+    chosen = [a for a in context["activities"] if a["id"] in ids]
+    answers = {}
+    if check_id:
+        check = next((c for c in list_dpia_checks(conn, org_id) if c["id"] == check_id), None)
+        if check is None:
+            raise ValueError("Unknown check")
+        answers = check["answers"]
+    sections = dpia.merge_prefill({}, dpia.describe(context["org"], chosen,
+                                                    context["processors"]))
+    count = conn.execute("SELECT COUNT(*) FROM dpias WHERE org_id = ?", (org_id,)).fetchone()[0]
+    ref, now = f"DPIA-{count + 1:03d}", _now()
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO dpias (org_id, ref, title, activity_ids, check_id, sections, "
+            "created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, ref, title, json.dumps(ids), check_id,
+             json.dumps(sections, ensure_ascii=False), now, now, actor))
+        dpia_id = cursor.lastrowid
+        for key in dpia.suggest_risks(chosen, context["processors"], answers):
+            risk = dpia_catalogue.RISK_BY_KEY[key]
+            conn.execute("INSERT INTO dpia_risks (org_id, dpia_id, risk_key, title) VALUES "
+                         "(?, ?, ?, ?)", (org_id, dpia_id, key, risk.title))
+        _registre_log(conn, org_id, actor, f"{ref} started: {title}")
+    return dpia_id
+
+
+def _dpia_dict(row) -> dict:
+    item = dict(row)
+    for key in ("activity_ids", "sections", "consultation"):
+        item[key] = json.loads(item[key])
+    return item
+
+
+def list_dpias(conn, org_id: str) -> list:
+    rows = conn.execute("SELECT * FROM dpias WHERE org_id = ? ORDER BY ref", (org_id,)).fetchall()
+    return [_dpia_dict(r) for r in rows]
+
+
+def get_dpia(conn, org_id: str, dpia_id: int) -> dict:
+    row = conn.execute("SELECT * FROM dpias WHERE id = ? AND org_id = ?",
+                       (dpia_id, org_id)).fetchone()
+    if row is None:
+        raise ValueError("No such DPIA in this organisation")
+    return _dpia_dict(row)
+
+
+def _editable(conn, org_id: str, dpia_id: int) -> dict:
+    item = get_dpia(conn, org_id, dpia_id)
+    if item["status"] == dpia.APPROVED:
+        raise ValueError("This version is approved and locked. Start a new version to change it")
+    return item
+
+
+def save_dpia_sections(conn, org_id: str, dpia_id: int, actor: str, section: str,
+                       values: dict) -> None:
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    clean = dpia.clean_sections({section: values})[section]
+    sections = dict(item["sections"])
+    sections[section] = {**sections.get(section, {}), **clean}
+    with conn:
+        conn.execute("UPDATE dpias SET sections = ?, updated_at = ?, updated_by = ? "
+                     "WHERE id = ? AND org_id = ?",
+                     (json.dumps(sections, ensure_ascii=False), _now(), actor, dpia_id, org_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: section {section} saved")
+
+
+def refresh_dpia_prefill(conn, org_id: str, dpia_id: int, actor: str) -> None:
+    """Fill empty fields again from the RoPA and Processors (never overwrites)."""
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    context = dpia_context(conn, org_id)
+    chosen = [a for a in context["activities"] if a["id"] in item["activity_ids"]]
+    sections = dpia.merge_prefill(item["sections"], dpia.describe(
+        context["org"], chosen, context["processors"]))
+    with conn:
+        conn.execute("UPDATE dpias SET sections = ?, updated_at = ?, updated_by = ? "
+                     "WHERE id = ? AND org_id = ?",
+                     (json.dumps(sections, ensure_ascii=False), _now(), actor, dpia_id, org_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: empty fields filled from RoPA")
+
+
+def list_dpia_risks(conn, org_id: str, dpia_id: int) -> list:
+    rows = conn.execute("SELECT * FROM dpia_risks WHERE org_id = ? AND dpia_id = ? ORDER BY id",
+                        (org_id, dpia_id)).fetchall()
+    return [dict(r, measures=json.loads(r["measures"])) for r in rows]
+
+
+def dpia_risk_rows(conn, org_id: str, dpia_id: int) -> list:
+    return dpia.risk_rows(list_dpia_risks(conn, org_id, dpia_id), security_rows(conn, org_id))
+
+
+def add_dpia_risk(conn, org_id: str, dpia_id: int, actor: str, risk_key: str = "",
+                  title: str = "") -> int:
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    if risk_key:
+        if risk_key not in dpia_catalogue.RISK_BY_KEY:
+            raise ValueError("Unknown risk")
+        title = title or dpia_catalogue.RISK_BY_KEY[risk_key].title
+    clean = dpia.clean_risk({"title": title})
+    with conn:
+        cursor = conn.execute("INSERT INTO dpia_risks (org_id, dpia_id, risk_key, title) "
+                              "VALUES (?, ?, ?, ?)",
+                              (org_id, dpia_id, risk_key or "custom", clean["title"]))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: risk added: {clean['title']}")
+    return cursor.lastrowid
+
+
+def update_dpia_risk(conn, org_id: str, dpia_id: int, risk_id: int, actor: str,
+                     **fields) -> None:
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    current = next((r for r in list_dpia_risks(conn, org_id, dpia_id) if r["id"] == risk_id),
+                   None)
+    if current is None:
+        raise ValueError("Unknown risk")
+    merged = {**current, **fields}
+    clean = dpia.clean_risk(merged)
+    known = {r["key"] for r in security_rows(conn, org_id)}
+    if set(clean["measures"]) - known:
+        raise ValueError("Unknown security measure")
+    with conn:
+        conn.execute(
+            "UPDATE dpia_risks SET title = ?, likelihood = ?, severity = ?, measures = ?, "
+            "other_measures = ?, res_likelihood = ?, res_severity = ?, cannot_influence = ?, "
+            "note = ? WHERE id = ? AND org_id = ? AND dpia_id = ?",
+            (clean["title"], clean["likelihood"], clean["severity"],
+             json.dumps(clean["measures"]), clean["other_measures"], clean["res_likelihood"],
+             clean["res_severity"], clean["cannot_influence"], clean["note"], risk_id, org_id,
+             dpia_id))
+        conn.execute("UPDATE dpias SET updated_at = ?, updated_by = ? WHERE id = ?",
+                     (_now(), actor, dpia_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: risk \"{clean['title']}\" saved")
+
+
+def delete_dpia_risk(conn, org_id: str, dpia_id: int, risk_id: int, actor: str) -> None:
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    with conn:
+        if not conn.execute("DELETE FROM dpia_risks WHERE id = ? AND org_id = ? AND dpia_id = ?",
+                            (risk_id, org_id, dpia_id)).rowcount:
+            raise ValueError("Unknown risk")
+        _registre_log(conn, org_id, actor, f"{item['ref']}: risk {risk_id} removed")
+
+
+def plan_security_measure(conn, org_id: str, dpia_id: int, risk_id: int, actor: str,
+                          title: str, area: str, owner: str, due: str) -> str:
+    """A new measure from the DPIA goes to Security as a custom measure answered "No"
+    (planned), with owner and due date, and is linked to the risk. Security stays the single
+    source of measures."""
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    if not (owner or "").strip():
+        raise ValueError("Name who is responsible")
+    key = add_security_custom(conn, org_id, actor, title, area)
+    save_security_answer(conn, org_id, actor, key, answer=security_catalogue.NO, owner=owner,
+                         review_date=due or "", activity_ids=item["activity_ids"],
+                         note=f"Planned in {item['ref']}.")
+    risk = next(r for r in list_dpia_risks(conn, org_id, dpia_id) if r["id"] == risk_id)
+    update_dpia_risk(conn, org_id, dpia_id, risk_id, actor,
+                     measures=sorted(set(risk["measures"]) | {key}))
+    return key
+
+
+def save_dpia_consultation(conn, org_id: str, dpia_id: int, actor: str, **fields) -> None:
+    """Dates the DPIA was sent, answers received, adviser consulted (FADP art. 23)."""
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    allowed = {"fdpic_sent", "fdpic_extended", "fdpic_answer", "eu_sent", "eu_extended",
+               "eu_answer", "adviser_consulted", "adviser_date", "note"}
+    if set(fields) - allowed:
+        raise ValueError("Unknown field")
+    data = dict(item["consultation"])
+    for key, value in fields.items():
+        if key.endswith(("_sent", "_date")) and value:
+            value = value.isoformat() if isinstance(value, date) else str(value)
+            date.fromisoformat(value)
+        if isinstance(value, str):
+            value = value.strip()
+            if len(value) > dpia.MAX_NOTE:
+                raise ValueError(f"{key} is too long")
+        data[key] = value
+    if data.get("adviser_consulted") and not (
+            get_organisation(conn, org_id)["adviser_name"] or "").strip():
+        raise ValueError("Enter your data protection adviser in the organisation details first "
+                         "(FADP art. 10)")
+    with conn:
+        conn.execute("UPDATE dpias SET consultation = ?, updated_at = ?, updated_by = ? "
+                     "WHERE id = ? AND org_id = ?",
+                     (json.dumps(data, ensure_ascii=False), _now(), actor, dpia_id, org_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: consultation saved")
+
+
+def approve_dpia(conn, org_id: str, dpia_id: int, actor: str, acceptable: str, reason: str,
+                 review_date: str = "", today: date = None) -> None:
+    """A named person approves: the version is locked and a snapshot kept."""
+    actor = _require_actor(actor)
+    item = _editable(conn, org_id, dpia_id)
+    org = dict(get_organisation(conn, org_id))
+    risks = dpia_risk_rows(conn, org_id, dpia_id)
+    acceptable, reason = dpia.clean_approval(item, risks, org, acceptable, reason)
+    result = dpia.residual(risks)
+    review = review_date or dpia.default_review(today or date.today())
+    date.fromisoformat(review)
+    now = _now()
+    snapshot = dict(item, risks=list_dpia_risks(conn, org_id, dpia_id), result=result,
+                    acceptable=acceptable, decision_reason=reason, approved_by=actor,
+                    approved_at=now, review_date=review)
+    with conn:
+        conn.execute("UPDATE dpias SET status = ?, result = ?, acceptable = ?, "
+                     "decision_reason = ?, approved_by = ?, approved_at = ?, review_date = ?, "
+                     "updated_at = ?, updated_by = ? WHERE id = ? AND org_id = ?",
+                     (dpia.APPROVED, result, acceptable, reason, actor, now, review, now, actor,
+                      dpia_id, org_id))
+        conn.execute("INSERT INTO dpia_versions (org_id, dpia_id, version, snapshot, approved_by,"
+                     " approved_at) VALUES (?, ?, ?, ?, ?, ?)",
+                     (org_id, dpia_id, item["version"],
+                      json.dumps(snapshot, ensure_ascii=False, default=str), actor, now))
+        _registre_log(conn, org_id, actor, f"{item['ref']} version {item['version']} approved: "
+                                           f"residual risk {result}, {acceptable}")
+
+
+def new_dpia_version(conn, org_id: str, dpia_id: int, actor: str) -> int:
+    """Reopen an approved DPIA as a new draft version (the approved one stays in
+    dpia_versions, read-only)."""
+    actor = _require_actor(actor)
+    item = get_dpia(conn, org_id, dpia_id)
+    if item["status"] != dpia.APPROVED:
+        raise ValueError("Only an approved DPIA gets a new version")
+    version = item["version"] + 1
+    with conn:
+        conn.execute("UPDATE dpias SET status = ?, version = ?, result = '', acceptable = '', "
+                     "decision_reason = '', updated_at = ?, updated_by = ? WHERE id = ?",
+                     (dpia.DRAFT, version, _now(), actor, dpia_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: version {version} started")
+    return version
+
+
+def list_dpia_versions(conn, org_id: str, dpia_id: int) -> list:
+    rows = conn.execute("SELECT * FROM dpia_versions WHERE org_id = ? AND dpia_id = ? "
+                        "ORDER BY version DESC", (org_id, dpia_id)).fetchall()
+    return [dict(r, snapshot=json.loads(r["snapshot"])) for r in rows]
+
+
+def end_dpia_processing(conn, org_id: str, dpia_id: int, actor: str, ended: date) -> None:
+    """Record that the processing has ended: the DPIA is kept two more years (OPDo art. 14)."""
+    actor = _require_actor(actor)
+    item = get_dpia(conn, org_id, dpia_id)
+    ended = ended.isoformat() if isinstance(ended, date) else str(ended)
+    date.fromisoformat(ended)
+    with conn:
+        conn.execute("UPDATE dpias SET ended_at = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                     (ended, _now(), actor, dpia_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']}: processing ended on {ended}")
+
+
+def delete_dpia(conn, org_id: str, dpia_id: int, actor: str, today: date = None) -> None:
+    actor = _require_actor(actor)
+    item = get_dpia(conn, org_id, dpia_id)
+    allowed, why = dpia.can_delete(item, today or date.today())
+    if not allowed:
+        raise ValueError(why)
+    with conn:
+        conn.execute("DELETE FROM dpia_risks WHERE org_id = ? AND dpia_id = ?", (org_id, dpia_id))
+        conn.execute("DELETE FROM dpia_versions WHERE org_id = ? AND dpia_id = ?",
+                     (org_id, dpia_id))
+        conn.execute("DELETE FROM dpias WHERE org_id = ? AND id = ?", (org_id, dpia_id))
+        _registre_log(conn, org_id, actor, f"{item['ref']} deleted")
+
+
+def dpias_to_keep(conn, org_id: str, today: date = None) -> list:
+    today = today or date.today()
+    return [d for d in list_dpias(conn, org_id) if not dpia.can_delete(d, today)[0]]
+
+
+def dpia_overview(conn, org_id: str, today: date = None) -> list:
+    return dpia.overview(list_activities(conn, org_id), list_dpia_checks(conn, org_id),
+                         list_dpias(conn, org_id), today or date.today())
 
 
 if __name__ == "__main__":
