@@ -171,6 +171,20 @@ class PrivacyNoticeTest(unittest.TestCase):
             self.assertEqual(rows[key]["status"], "open", key)
         self.assertEqual(rows["scope"]["status"], "answered")
         self.assertEqual(rows["purposes"]["status"], "answered")
+        # "data from others" belongs to Other, not to "Which data and which people?"
+        notice = nt.privacy_notice(ORG, [activity(1)], [processor(1)], {}, TODAY)
+        rows = {r["key"]: r for r in nt.guided_checklist(notice, {})}
+        self.assertEqual(rows["data"]["status"], "answered")
+        self.assertEqual(rows["other"]["status"], "open")
+        # a GDPR reference ending in "let. a" or "let. c" does not open the wrong question
+        notice = nt.privacy_notice(dict(ORG, gdpr_applies="yes"), [activity(
+            1, data_categories=[{"category": "identity", "description": "", "retention": ""}])],
+            [processor(1)], {}, TODAY)
+        rows = {r["key"]: r for r in nt.guided_checklist(notice, {})}
+        for key in ("controller", "processors", "abroad"):
+            self.assertEqual(rows[key]["status"], "answered", key)
+        for key in ("retention", "basis"):
+            self.assertEqual(rows[key]["status"], "open", key)
 
     def test_changed_since(self):
         self.assertEqual(nt.changed_since("", [activity(1)], []), [])

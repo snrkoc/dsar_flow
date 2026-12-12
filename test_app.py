@@ -568,6 +568,23 @@ class AppSmokeTest(unittest.TestCase):
         self.assertFalse(any("Manage the members" in m.value for m in app.markdown
                              if "Finalité" in m.value))
 
+    def test_privacy_notice_where_links_open_the_place_to_answer(self):
+        db = storage.connect()
+        storage.add_organisation(db, "demo", "Link Asso", "association")
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()
+        app.switch_page("modules/privacy_notices.py")
+        app.run()
+        links = [b for b in app.button if b.label == "This page, Notice settings"]
+        self.assertTrue(links)
+        links[0].click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertTrue(any(e.proto.expanded for e in app.expander
+                            if "Notice settings" in e.label))
+        next(b for b in app.button if b.label == "RoPA, tab Organisation").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertTrue(any("Record of Processing Activities" in m.value for m in app.markdown))
+
     def test_new_organisation_asks_its_role(self):
         app = self.registre()
         next(r for r in app.radio if r.label.startswith("For personal data")).set_value(

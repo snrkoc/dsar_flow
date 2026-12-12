@@ -629,12 +629,15 @@ GUIDED_QUESTIONS = [
     ("other", "Other: sources, automated decisions, cookies, law and forum, entry into force",
      WHERE_HERE),
 ]
-QUESTION_TOPICS = {  # words in a finding's reference or text that belong to a question
-    "law": ("GDPR art. 3",), "controller": ("let. a",), "data": ("para. 3", "data categ"),
-    "purposes": ("let. b",), "basis": ("GDPR art. 13 para. 1 let. c", "let. d,"),
-    "processors": ("let. c",), "retention": ("Retention",), "security": ("FADP art. 8",),
-    "abroad": ("para. 4",), "rights": ("contact where people",),
-    "other": ("para. 5", "art. 21", "45c", "sources"),
+QUESTION_TOPICS = {  # full references or words of a finding that belong to a question
+    "law": ("GDPR art. 3",), "controller": ("FADP art. 19 para. 2 let. a",),
+    "data": ("data categ", "No processing activity"),
+    "purposes": ("FADP art. 19 para. 2 let. b",),
+    "basis": ("GDPR art. 13 para. 1 let. c", "GDPR art. 13 para. 1 let. d"),
+    "processors": ("FADP art. 19 para. 2 let. c",), "retention": ("Retention period",),
+    "security": ("FADP art. 8",), "abroad": ("FADP art. 19 para. 4",),
+    "rights": ("contact where people",),
+    "other": ("para. 5", "para. 3 and 5", "art. 21", "45c", "sources"),
 }
 
 

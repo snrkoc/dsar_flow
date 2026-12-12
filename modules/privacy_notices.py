@@ -13,6 +13,7 @@ from datetime import date
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 import notice_texts as nx
 import notices as nt
@@ -22,8 +23,6 @@ import ui
 
 db = storage.connect()
 
-LEVEL_BADGES = {nt.ACTION: ":red-badge[Action needed]", nt.CHECK: ":orange-badge[To check]",
-                nt.INFO: ":blue-badge[Note]"}
 # "[To complete: ...]" or "[À compléter : ...]", as escaped by plain()
 TODO = re.compile(r"\\\[(To complete|À compléter) ?\\: (.*?)\\\]")
 
@@ -47,8 +46,32 @@ def wkey(name: str) -> str:
 
 
 def card(key: str, title: str, note: str = "", expanded: bool = True):
+    """Expander styled as a card. A link in a table can open it: the key then gets a new
+    number, so the card shows open and keeps its state afterwards."""
+    opened = st.session_state.setdefault("nt_opened", {})
+    if st.session_state.get("nt_focus") == key:
+        opened[key] = opened.get(key, 0) + 1
+        expanded = True
     label = f"**{plain(title)}**" + (f" :gray[{plain(note)}]" if note else "")
-    return st.expander(label, expanded=expanded, key=f"reg_card_nt_{key}")
+    suffix = f"_{opened[key]}" if key in opened else ""
+    return st.expander(label, expanded=expanded, key=f"reg_card_nt_{key}{suffix}")
+
+
+def scroll_to_focus() -> None:
+    """Scroll the page to the card a link opened (once)."""
+    key = st.session_state.pop("nt_focus", None)
+    if not key:
+        return
+    number = st.session_state.get("nt_opened", {}).get(key)
+    css = f"st-key-reg_card_nt_{key}" + (f"_{number}" if number else "")
+    components.html(f"""<script>
+      const find = () => window.parent.document.querySelector(".{css}");
+      let tries = 0;
+      const go = () => {{ const el = find();
+        if (el) {{ el.scrollIntoView({{behavior: "smooth", block: "start"}}); }}
+        else if (tries++ < 20) {{ setTimeout(go, 100); }} }};
+      go();
+    </script>""", height=0)
 
 
 def flash(area: str, text: str) -> None:
@@ -72,14 +95,11 @@ def date_value(text: str):
         return None
 
 
-def show_findings(findings: list) -> None:
-    if not findings:
+def show_findings(kind: str, findings: list) -> None:
+    if findings:
+        findings_table(kind, findings)
+    else:
         st.markdown(":green-badge[In order] Nothing missing according to the rules of this tool.")
-    for item in findings:
-        where = f" · *{plain(item['where'])}*" if item["where"] else ""
-        st.markdown(f"{LEVEL_BADGES[item['level']]} {plain(item['text'])} "
-                    f":gray[({plain(item['reference'])})]{where}")
-    st.caption("Suggestions from fixed rules, not legal advice. You decide what the notice says.")
 
 
 def show_draft(notice: dict) -> None:
@@ -213,6 +233,83 @@ def texts_card(kind: str, notice: dict, settings: dict) -> None:
             save(kind, {**settings, "text_overrides": overrides}, f"texts_{kind}")
 
 
+ROW_STYLE = """<style>
+[class*="st-key-nt_row"] {border-bottom:1px solid #eef2f7; padding:.3rem 0 .45rem;}
+[class*="st-key-nt_row"] [data-testid="stColumn"] [data-testid="stVerticalBlock"] {gap:.1rem;}
+[class*="st-key-nt_head_"] {border-bottom:2px solid #e2e8f0; padding-bottom:.2rem;}
+[class*="st-key-nt_head_"] p {font-weight:600; color:#475569; font-size:.88rem;}
+[class*="st-key-nt_row"] [data-testid="stButton"] button {min-height:0; padding:0;
+    justify-content:flex-start; text-align:left; color:#1d4ed8;}
+[class*="st-key-nt_row"] [data-testid="stButton"] button p {font-size:.9rem;}
+[class*="st-key-nt_rowm_"] [data-testid="stButton"] button {color:#9ca3af;}
+</style>"""
+WIDTHS = [5, 2.6, 1.4]
+
+
+def open_where(where: str, kind: str) -> None:
+    """Go to the place where a point is answered: another page, a tab or a card of this page.
+    Another page keeps the session (st.switch_page), so the organisation stays selected."""
+    if where == nt.WHERE_ROPA_ORG:
+        st.session_state["reg_open_org"] = True
+        st.switch_page("modules/ropa.py")
+    elif where == nt.WHERE_ROPA:
+        st.session_state["reg_from_link"] = True
+        st.switch_page("modules/ropa.py")
+    elif where == nt.WHERE_PROCESSORS:
+        st.switch_page("modules/processors.py")
+    elif where == "Tab Cookie notice":
+        st.session_state["nt_tab"] = nt.COOKIES
+    else:
+        st.session_state["nt_focus"] = {nt.WHERE_HERE: f"settings_{kind}",
+                                        nt.WHERE_TEXTS: f"texts_{kind}",
+                                        nt.WHERE_ADD: "add_activity"}.get(where, "")
+        st.session_state["nt_tab"] = kind
+    st.rerun()
+
+
+def status_rows(name: str, kind: str, headers: tuple, rows: list) -> None:
+    """A table whose "where" cell is a link. rows: (title, detail, where, status, muted);
+    muted rows (done, notes) go last in grey."""
+    st.markdown(ROW_STYLE, unsafe_allow_html=True)
+    with st.container(key=f"nt_head_{name}"):
+        for column, header in zip(st.columns(WIDTHS), headers):
+            column.markdown(header)
+    for number, (title, detail, where, status, muted) in enumerate(
+            sorted(rows, key=lambda row: row[4])):  # stable sort: keeps the order otherwise
+        with st.container(key=f"nt_row{'m' if muted else ''}_{name}_{number}"):
+            left, middle, right = st.columns(WIDTHS)
+            left.markdown(f":gray[{plain(title)}]" if muted else f"**{plain(title)}**")
+            if detail:
+                left.caption(plain(detail))
+            if where:
+                if middle.button(where, key=wkey(f"nt_go_{name}_{number}"), type="tertiary",
+                                 icon=":material/arrow_outward:",
+                                 help="Open the place where you can enter this"):
+                    open_where(where, kind)
+            else:
+                middle.markdown(":gray[-]")
+            right.markdown(status)
+
+
+def guided_table(rows: list) -> None:
+    """The course questions: open ones first with what is missing, answered ones below."""
+    status_rows("guided", nt.PRIVACY, ("Question", "Where to answer it", "Status"), [
+        (r["question"], r["detail"] if r["status"] == "open" else "", r["where"],
+         ":orange-badge[Open]" if r["status"] == "open" else ":green[:material/check: Answered]",
+         r["status"] != "open") for r in rows])
+
+
+FINDING_BADGES = {nt.ACTION: ":red-badge[Action needed]", nt.CHECK: ":orange-badge[To check]",
+                  nt.INFO: ":gray-badge[Note]"}
+
+
+def findings_table(kind: str, findings: list) -> None:
+    """What is missing: actions, then points to check, then notes in grey."""
+    status_rows(f"missing_{kind}", kind, ("What is missing", "Where to fix it", "Status"), [
+        (f["text"], f["reference"], f["where"], FINDING_BADGES[f["level"]],
+         f["level"] == nt.INFO) for f in findings])
+
+
 def add_activity_card(has_activities: bool) -> None:
     """Short entry for organisations that keep no full RoPA (it may not be required, OPDo
     art. 24): only what a notice needs. It is saved as a RoPA activity, so nothing is typed
@@ -292,28 +389,26 @@ with st.container(border=True, key="reg_box"):
     metrics[3].metric("Cookie notice: action needed",
                       sum(f["level"] == nt.ACTION for f in cookie["findings"]))
 
+    tab_names = [":material/policy: Privacy notice", ":material/cookie: Cookie notice",
+                 ":material/history: Approved versions"]
+    # A link in a table can open the cookie tab: a new key number makes the default apply.
+    wanted = st.session_state.pop("nt_tab", None)
+    if wanted:
+        st.session_state["nt_tab_n"] = st.session_state.get("nt_tab_n", 0) + 1
     tab_privacy, tab_cookie, tab_versions = st.tabs(
-        [":material/policy: Privacy notice", ":material/cookie: Cookie notice",
-         ":material/history: Approved versions"])
+        tab_names, default=tab_names[1] if wanted == nt.COOKIES else tab_names[0],
+        key=wkey(f"nt_tabs_{st.session_state.get('nt_tab_n', 0)}"))
 
     with tab_privacy:
         with card("missing_privacy", "What is missing",
                   f"{len(privacy['findings'])} point(s)"):
-            show_findings(privacy["findings"])
+            show_findings(nt.PRIVACY, privacy["findings"])
 
         guided = nt.guided_checklist(privacy, privacy_settings)
+        answered = sum(r["status"] == "answered" for r in guided)
         with card("guided_privacy", "Questions to answer before writing the notice",
-                  f"{sum(r['status'] == 'answered' for r in guided)} of {len(guided)} answered",
-                  expanded=False):
-            for row in guided:
-                badge = (":green-badge[Answered]" if row["status"] == "answered"
-                         else ":orange-badge[Open]")
-                detail = f" :gray[{plain(row['detail'])}]" if row["detail"] else ""
-                st.markdown(f"{badge} **{plain(row['question'])}** · *{plain(row['where'])}*"
-                            f"{detail}")
-            st.caption("Questions from the course checklist for a privacy notice (Prof. S. "
-                       "Métille, UNIL). The tool answers most of them from the RoPA and the "
-                       "list of data processors.")
+                  f"{answered} of {len(guided)} answered", expanded=answered < len(guided)):
+            guided_table(guided)
 
         with card("settings_privacy", "Notice settings", "what the RoPA does not hold"):
             s = privacy_settings
@@ -405,7 +500,7 @@ with st.container(border=True, key="reg_box"):
                     "social media buttons), visitors must be told what they do and that they "
                     "can refuse them (LTC art. 45c let. b). Essential cookies need no choice.")
         with card("missing_cookies", "What is missing", f"{len(cookie['findings'])} point(s)"):
-            show_findings(cookie["findings"])
+            show_findings(nt.COOKIES, cookie["findings"])
 
         with card("settings_cookies", "Notice settings", "your website and its cookies"):
             s = cookie_settings
@@ -522,3 +617,5 @@ with st.container(border=True, key="reg_box"):
                                        key=wkey(f"nt_v_{kind}_{version['version']}"))
                     st.code(version["body"], language="markdown", wrap_lines=True)
         st.caption(rc.LEGAL_REFERENCES)
+
+scroll_to_focus()
