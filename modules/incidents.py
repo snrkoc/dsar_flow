@@ -17,6 +17,7 @@ import streamlit as st
 import alerts
 import incidents as inc
 import registre_check as rc
+import security as sec
 import storage
 import ui
 
@@ -520,6 +521,9 @@ def show_incident(chosen: int) -> None:
                                  encrypt_keys, horizontal=True,
                                  index=encrypt_keys.index(current["encrypted"]),
                                  format_func=inc.ANSWERS.get)
+            hint = sec.encryption_hint(security_rows)  # from Security; never answers for you
+            if hint:
+                st.caption(hint)
             establishments = [""] + inc.EU_EEA
             establishment = st.selectbox(
                 "Main establishment of your organisation in the EU/EEA", establishments,
@@ -636,6 +640,20 @@ def show_incident(chosen: int) -> None:
             if st.form_submit_button("Save step 5", icon=":material/save:", disabled=closed):
                 save({"measures": measures, "root_cause": root, "lessons": lessons}, chosen,
                      "Step 5 saved.")
+        answered = [r for r in security_rows if r["answer"] and not r["computed"]]
+        if not closed and answered:
+            with st.popover("Review a security measure", icon=":material/shield:",
+                            help="After an incident, mark a measure in Security for review "
+                                 "(OPDo art. 1 para. 5)."):
+                labels = {r["key"]: f"{r['key']} · {r['question']}" for r in answered}
+                pick = st.selectbox("Measure", list(labels), format_func=labels.get,
+                                    key=wkey(f"inc_sec_pick_{chosen}"))
+                if st.button("Set for review", key=wkey(f"inc_sec_review_{chosen}"),
+                             type="primary"):
+                    storage.mark_security_review(db, org_id, actor, pick,
+                                                 f"after incident {current['ref']}")
+                    flash(f"{pick} set for review in Security.")
+                    st.rerun()
         if not closed:
             st.caption("Closing makes the incident read-only. It is kept for at least two "
                        "years from the last notice (DPO art. 15 para. 4).")
@@ -681,6 +699,7 @@ with st.container(border=True, key="reg_box"):
     processors = {p["id"]: f"{p['ref']} · {p['name']}" for p in storage.list_processors(db, org_id)}
     activities = storage.list_activities(db, org_id)
     activity_names = {a["id"]: f"{a['ref']} · {a['name']}" for a in activities}
+    security_rows = storage.security_rows(db, org_id)
 
     st.markdown(inc.INTRO)
     open_ones = [i for i in incidents if i["status"] == "open"]
@@ -699,6 +718,11 @@ with st.container(border=True, key="reg_box"):
     if new_reports:
         st.warning(f"{len(new_reports)} new incident report(s) from staff to look at: tab "
                    "Reports.", icon=":material/inbox:")
+    not_ready = sec.readiness(security_rows)
+    if not_ready:
+        st.info("Breach readiness is not complete in Security: " + "; ".join(
+            plain(r["question"]) for r in not_ready) + " (OPDo art. 3 para. 3 let. c).",
+            icon=":material/shield:")
     tab_list, tab_reports, tab_register, tab_faq = st.tabs([
         ":material/report: Incidents",
         f":material/inbox: Reports ({len(new_reports)} new)" if new_reports

@@ -18,6 +18,7 @@ import registre_ai
 import registre_catalogue as catalogue
 import registre_check as rc
 import registre_export
+import security as sec
 import storage
 import ui
 
@@ -147,6 +148,44 @@ def processor_links(activity: dict) -> None:
             st.session_state["dp_flash"] = {"area": "saved", "text": f"{name} added from "
                                             f"RoPA {activity['ref']}. Complete its entry."}
             st.switch_page("modules/processors.py")
+
+
+def security_summary(activity: dict) -> None:
+    """Section 4, read-only: the measures recorded in Security (the single source) that
+    protect this activity, and its protection need (OPDo art. 1 para. 2)."""
+    if not activity.get("id"):
+        st.caption("Measures are recorded once for the whole organisation in Security. Save "
+                   "this activity first; then it shows the measures that protect it.")
+        return
+    org_id = activity["org_id"]
+    context = storage.security_context(db, org_id)
+    rows = sec.rows(context, storage.security_answers(db, org_id),
+                    storage.list_security_custom(db, org_id))
+    line = next((n for n in sec.needs(context, storage.protection_overrides(db, org_id))
+                 if n["activity"]["id"] == activity["id"]), None)
+    if line:
+        why = line["override"]["reason"] if line["override"] else "; ".join(line["reasons"])
+        st.markdown(f"Protection need: **{sec.NEED_LABELS[line['level']]}** "
+                    f":gray[({plain(why)})]")
+    measures = sec.activity_measures(rows, activity["id"])
+    if measures:
+        for row in measures:
+            badge = ":orange-badge[to confirm]" if row["imported"] else (
+                ":orange-badge[partly]" if row["answer"] == "partly" else "")
+            st.markdown(f"- {plain(row['question'].rstrip('?'))} {badge}")
+    else:
+        st.caption("No measure recorded in Security yet.")
+    st.caption("Recorded once for the whole organisation in Security, not here. Use the "
+               "button Open Security below the form to change them.")
+
+
+def security_link(activity: dict) -> None:
+    left, right = st.columns([4, 1], vertical_alignment="center")
+    left.markdown("**Security measures of this activity** :gray[(FADP art. 8, kept in "
+                  "Security)]")
+    if right.button("Open Security", key=wkey(f"reg_sec_open_{activity['id']}"),
+                    icon=":material/open_in_new:"):
+        st.switch_page("modules/security.py")
 
 
 def organisation_form(key: str, org=None) -> dict:
@@ -517,12 +556,15 @@ with st.container(border=True, key="reg_box"):
         tools = st.columns(4)
         check = storage.latest_register_check(db, org_id)
         stamp = date.today().isoformat()
+        security_rows = storage.security_rows(db, org_id)  # let. f comes from Security
+        exported = [dict(a, security_text=sec.ropa_text(security_rows, a["id"]))
+                    for a in activities]
         tools[0].download_button(
-            "Export Excel", registre_export.to_xlsx(org, activities, check),
+            "Export Excel", registre_export.to_xlsx(org, exported, check),
             file_name=f"ropa_{stamp}.xlsx", key="reg_export_xlsx", width="stretch",
             icon=":material/table_view:",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        tools[1].download_button("Export PDF", registre_export.to_pdf(org, activities, check),
+        tools[1].download_button("Export PDF", registre_export.to_pdf(org, exported, check),
                                  file_name=f"ropa_{stamp}.pdf", mime="application/pdf",
                                  key="reg_export_pdf", width="stretch",
                                  icon=":material/picture_as_pdf:")
@@ -644,10 +686,7 @@ with st.container(border=True, key="reg_box"):
                                                     current["recipients_note"] or "")
 
                 with subsection(4, "Security measures", "FADP art. 12 para. 2 let. f"):
-                    security = st.multiselect("Measures", list(rc.SECURITY_MEASURES.values()),
-                                              labels(rc.SECURITY_MEASURES, current["security"]))
-                    security_note = st.text_input("General description of security measures",
-                                                  current["security_note"] or "")
+                    security_summary(current)
 
                 with subsection(5, "Disclosure abroad", "FADP art. 12 para. 2 let. g"):
                     st.caption("Countries with adequate protection (OPDo annex 1, state 1 December "
@@ -720,8 +759,6 @@ with st.container(border=True, key="reg_box"):
                         {"type": recipient_keys.get(row["Type"]), "detail": cell(row["Description"])}
                         for row in edited_recipients.to_dict("records") if cell(row["Type"])],
                     "recipients_note": recipients_note,
-                    "security": keys_of(rc.SECURITY_MEASURES, security),
-                    "security_note": security_note,
                     "transfers": [
                         {"recipient": cell(row["Recipient"]), "country": cell(row["Country"]),
                          "safeguard": safeguard_keys.get(cell(row["Safeguard"])),
@@ -752,6 +789,7 @@ with st.container(border=True, key="reg_box"):
 
             if chosen != "new":
                 processor_links(current)
+                security_link(current)
 
     # --- Organisation details ------------------------------------------------------------------
     with tab_org:

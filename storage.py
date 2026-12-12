@@ -10,8 +10,11 @@ import incidents as inc
 import localities
 import processors as pr
 import registre_check as rc
+import security
+import security_catalogue
 import support
 import wizard_flow
+import wizard_rules
 from deadlines import due_date, latest_extension
 
 STATUSES = ("new", "in_review", "approved", "sent", "closed")
@@ -68,6 +71,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_incident_tables(conn)
     _create_support_tables(conn)
     _create_wizard_tables(conn)
+    _create_security_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -1740,6 +1744,230 @@ def confirm_wizard(conn, org_id: str, actor: str, results: list, rule_version: s
                       org_id))
         _registre_log(conn, org_id, actor, f"setup wizard results confirmed (rules "
                                            f"{rule_version})")
+
+
+# --- Security measures (FADP art. 8, OPDo art. 1 to 5) -----------------------------------------
+# The single source of truth for an organisation's technical and organisational measures. The
+# old RoPA tick boxes (processing_activities.security) are imported once and kept, read-only,
+# for one version. Journal entries go to registre_events.
+
+def _create_security_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS security_answers (
+               org_id TEXT NOT NULL, measure_key TEXT NOT NULL, answer TEXT NOT NULL,
+               owner TEXT NOT NULL DEFAULT '', evidence TEXT NOT NULL DEFAULT '',
+               evidence_link TEXT NOT NULL DEFAULT '', review_date TEXT NOT NULL DEFAULT '',
+               note TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '',
+               activity_ids TEXT NOT NULL DEFAULT '[]', imported INTEGER NOT NULL DEFAULT 0,
+               updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               PRIMARY KEY (org_id, measure_key))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS security_custom (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               title TEXT NOT NULL, area TEXT NOT NULL, created_at TEXT NOT NULL,
+               created_by TEXT NOT NULL)""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS protection_needs (
+               org_id TEXT NOT NULL, activity_id INTEGER NOT NULL, level TEXT NOT NULL,
+               reason TEXT NOT NULL, set_at TEXT NOT NULL, set_by TEXT NOT NULL,
+               PRIMARY KEY (org_id, activity_id))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS security_imports (
+               org_id TEXT PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL,
+               summary TEXT NOT NULL)""")
+
+
+def security_context(conn, org_id: str) -> dict:
+    """What the security rules need: organisation, activities, processors and whether
+    sensitive data is processed on a large scale or high-risk profiling is done (register
+    check first, else the setup wizard)."""
+    org = dict(get_organisation(conn, org_id))
+    large, profiling = UNSURE_ANSWER, NO_ANSWER
+    check = latest_register_check(conn, org_id)
+    wizard = get_wizard(conn, org_id)
+    if check:
+        large, profiling = check["sensitive_large_scale"], check["high_risk_profiling"]
+    elif wizard:
+        large = wizard_rules.sensitive_large_scale(wizard["answers"])
+        profiling = wizard["answers"].get("profiling") or UNSURE_ANSWER
+    else:
+        activities = list_activities(conn, org_id)
+        large = UNSURE_ANSWER if any(a.get("sensitive") for a in activities) else NO_ANSWER
+    return {"org": org, "activities": list_activities(conn, org_id),
+            "processors": list_processors(conn, org_id), "large_scale": large,
+            "profiling": profiling}
+
+
+UNSURE_ANSWER, NO_ANSWER = "unsure", "no"
+
+
+def security_answers(conn, org_id: str) -> dict:
+    rows = conn.execute("SELECT * FROM security_answers WHERE org_id = ?", (org_id,)).fetchall()
+    answers = {}
+    for row in rows:
+        item = dict(row)
+        item["activity_ids"] = json.loads(item["activity_ids"])
+        answers[item.pop("measure_key")] = item
+    return answers
+
+
+def list_security_custom(conn, org_id: str) -> list:
+    rows = conn.execute("SELECT * FROM security_custom WHERE org_id = ? ORDER BY id",
+                        (org_id,)).fetchall()
+    return [dict(r, key=f"{security.CUSTOM_PREFIX}{r['id']}") for r in rows]
+
+
+def save_security_answer(conn, org_id: str, actor: str, key: str, today: date = None,
+                         **fields) -> None:
+    """Save one answer (a person confirms it: an imported answer stops being "to confirm").
+    A Yes or Partly without review date gets one in 12 months (OPDo art. 1 para. 5)."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    if key.startswith(security.CUSTOM_PREFIX) and key[1:] not in {
+            str(c["id"]) for c in list_security_custom(conn, org_id)}:
+        raise ValueError("Unknown measure")
+    sit = security.situation(security_context(conn, org_id))
+    known = [a["id"] for a in list_activities(conn, org_id)]
+    clean = security.clean_answer(key, fields, sit, known)
+    if clean["answer"] in (security_catalogue.YES, security_catalogue.PARTLY) \
+            and not clean["review_date"]:
+        clean["review_date"] = security.default_review(today or date.today())
+    before = security_answers(conn, org_id).get(key)
+    with conn:
+        conn.execute(
+            "INSERT INTO security_answers (org_id, measure_key, answer, owner, evidence, "
+            "evidence_link, review_date, note, reason, activity_ids, imported, updated_at, "
+            "updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?) "
+            "ON CONFLICT (org_id, measure_key) DO UPDATE SET answer = excluded.answer, "
+            "owner = excluded.owner, evidence = excluded.evidence, "
+            "evidence_link = excluded.evidence_link, review_date = excluded.review_date, "
+            "note = excluded.note, reason = excluded.reason, "
+            "activity_ids = excluded.activity_ids, imported = 0, "
+            "updated_at = excluded.updated_at, updated_by = excluded.updated_by",
+            (org_id, key, clean["answer"], clean["owner"], clean["evidence"],
+             clean["evidence_link"], clean["review_date"], clean["note"], clean["reason"],
+             json.dumps(clean["activity_ids"]), _now(), actor))
+        old = before["answer"] if before else "none"
+        _registre_log(conn, org_id, actor, f"security measure {key}: {old} -> "
+                                           f"{clean['answer']}"
+                      + (" (imported answer confirmed)" if before and before["imported"]
+                         else ""))
+
+
+def mark_security_review(conn, org_id: str, actor: str, key: str, reason: str) -> None:
+    """After an incident: set a measure's review date to today, so it shows as due."""
+    actor = _require_actor(actor)
+    today = date.today().isoformat()
+    with conn:
+        if conn.execute("UPDATE security_answers SET review_date = ?, updated_at = ?, "
+                        "updated_by = ? WHERE org_id = ? AND measure_key = ?",
+                        (today, _now(), actor, org_id, key)).rowcount == 0:
+            raise ValueError("This measure has no answer yet")
+        _registre_log(conn, org_id, actor, f"security measure {key} set for review: "
+                                           f"{(reason or '').strip()[:200]}")
+
+
+def add_security_custom(conn, org_id: str, actor: str, title: str, area: str) -> str:
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    title = (title or "").strip()
+    if not title:
+        raise ValueError("Describe the measure")
+    if len(title) > security.MAX_TEXT:
+        raise ValueError("Measure text is too long")
+    if area not in security_catalogue.AREAS:
+        raise ValueError("Unknown area")
+    with conn:
+        cursor = conn.execute("INSERT INTO security_custom (org_id, title, area, created_at, "
+                              "created_by) VALUES (?, ?, ?, ?, ?)",
+                              (org_id, title, area, _now(), actor))
+        _registre_log(conn, org_id, actor, f"custom security measure added: {title}")
+    return f"{security.CUSTOM_PREFIX}{cursor.lastrowid}"
+
+
+def delete_security_custom(conn, org_id: str, actor: str, key: str) -> None:
+    actor = _require_actor(actor)
+    with conn:
+        count = conn.execute("DELETE FROM security_custom WHERE org_id = ? AND id = ?",
+                             (org_id, key[1:])).rowcount
+        if not count:
+            raise ValueError("Unknown measure")
+        conn.execute("DELETE FROM security_answers WHERE org_id = ? AND measure_key = ?",
+                     (org_id, key))
+        _registre_log(conn, org_id, actor, f"custom security measure {key} deleted")
+
+
+def protection_overrides(conn, org_id: str) -> dict:
+    rows = conn.execute("SELECT * FROM protection_needs WHERE org_id = ?", (org_id,)).fetchall()
+    return {row["activity_id"]: dict(row) for row in rows}
+
+
+def set_protection_need(conn, org_id: str, actor: str, activity_id: int, level: str,
+                        reason: str) -> None:
+    """A named person changes the computed protection level, with a reason (logged).
+    level None removes the change, so the computed level applies again."""
+    actor = _require_actor(actor)
+    activity = get_activity(conn, org_id, activity_id)
+    with conn:
+        if level is None:
+            conn.execute("DELETE FROM protection_needs WHERE org_id = ? AND activity_id = ?",
+                         (org_id, activity_id))
+            _registre_log(conn, org_id, actor, f"protection need of {activity['ref']}: "
+                                               "back to the computed level")
+            return
+        level, reason = security.clean_override(level, reason)
+        conn.execute("INSERT INTO protection_needs (org_id, activity_id, level, reason, set_at,"
+                     " set_by) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (org_id, activity_id) DO "
+                     "UPDATE SET level = excluded.level, reason = excluded.reason, "
+                     "set_at = excluded.set_at, set_by = excluded.set_by",
+                     (org_id, activity_id, level, reason, _now(), actor))
+        _registre_log(conn, org_id, actor, f"protection need of {activity['ref']} set to "
+                                           f"{level}: {reason[:200]}")
+
+
+def import_ropa_security(conn, org_id: str, actor: str) -> dict | None:
+    """Once per organisation: the RoPA tick boxes become Security answers "Partly, to
+    confirm" (never Yes). Existing answers are never overwritten. Returns what was imported,
+    or None if the import already ran."""
+    actor = _require_actor(actor)
+    if conn.execute("SELECT 1 FROM security_imports WHERE org_id = ?", (org_id,)).fetchone():
+        return None
+    planned, custom = security.import_plan(list_activities(conn, org_id))
+    existing = security_answers(conn, org_id)
+    created = {"answers": [], "custom": []}
+    with conn:
+        for key, entry in sorted(planned.items()):
+            if key in existing:
+                continue
+            conn.execute(
+                "INSERT INTO security_answers (org_id, measure_key, answer, note, "
+                "activity_ids, imported, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, 1, ?, ?)",
+                (org_id, key, entry["answer"], entry["note"], json.dumps(entry["activity_ids"]),
+                 _now(), actor))
+            created["answers"].append(key)
+        for item in custom:
+            cursor = conn.execute(
+                "INSERT INTO security_custom (org_id, title, area, created_at, created_by) "
+                "VALUES (?, ?, ?, ?, ?)", (org_id, item["title"], item["area"], _now(), actor))
+            key = f"{security.CUSTOM_PREFIX}{cursor.lastrowid}"
+            conn.execute(
+                "INSERT INTO security_answers (org_id, measure_key, answer, note, activity_ids, "
+                "imported, updated_at, updated_by) VALUES (?, ?, 'partly', ?, ?, 1, ?, ?)",
+                (org_id, key, "Taken over from the RoPA security note.",
+                 json.dumps([item["activity_id"]]), _now(), actor))
+            created["custom"].append(key)
+        summary = (f"{len(created['answers'])} measure(s) and {len(created['custom'])} custom "
+                   "measure(s) taken over from the RoPA, to confirm")
+        conn.execute("INSERT INTO security_imports (org_id, at, actor, summary) VALUES "
+                     "(?, ?, ?, ?)", (org_id, _now(), actor, summary))
+        _registre_log(conn, org_id, actor, f"security: {summary}")
+    return created
+
+
+def security_rows(conn, org_id: str, today: date = None) -> list:
+    """All measures of an organisation with their status (see security.rows)."""
+    return security.rows(security_context(conn, org_id), security_answers(conn, org_id),
+                         list_security_custom(conn, org_id), today)
 
 
 if __name__ == "__main__":

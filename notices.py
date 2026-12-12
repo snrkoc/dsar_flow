@@ -41,6 +41,7 @@ from datetime import date, datetime
 import notice_texts as nx
 import processors as pr
 import registre_check as rc
+import security_catalogue as sc
 
 ACTION, CHECK, INFO = pr.ACTION, pr.CHECK, pr.INFO
 PRIVACY, COOKIES = "privacy", "cookies"
@@ -54,6 +55,7 @@ WHERE_PROCESSORS = "Processors and transfers"
 WHERE_HERE = "This page, Notice settings"
 WHERE_ADD = "RoPA, or this page, Add a processing activity"
 WHERE_TEXTS = "This page, Texts in the notice language"
+WHERE_SECURITY = "Security"
 
 LEGAL_BASES = {
     "consent": "Consent (GDPR art. 6 para. 1 let. a)",
@@ -300,13 +302,15 @@ class _FreeText:
 # --- Privacy notice ----------------------------------------------------------------------------
 
 def privacy_notice(org: dict, activities: list, processors: list, settings: dict,
-                   today: date | None = None) -> dict:
+                   today: date | None = None, security_areas: list | None = None) -> dict:
     """Draft privacy notice: {"title", "lang", "sections": [{"title", "blocks"}], "findings",
     "foreign_texts"}.
 
     Blocks are ("p", text), ("ul", [items]) or ("h3", text). Findings are dicts with level,
     text, reference and where (most urgent first). Rules only suggest; a person decides.
     The notice is written in the language of settings["language"]; findings stay in English.
+    security_areas: area keys of the Security module answered Yes (security.notice_areas);
+    None keeps the old RoPA tick boxes (before the Security module existed).
     """
     today = today or date.today()
     org = dict(org)
@@ -578,16 +582,25 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
                                 [fix("activity", ("retention",), a["id"]) for a in missing]))
     sections.append({"title": T["s_retention"], "blocks": blocks})
 
-    # Security (FADP art. 8; in the course checklist, not a minimum of art. 19)
+    # Security (FADP art. 8; in the course checklist, not a minimum of art. 19). Only the kinds
+    # of measures from the Security module, never details or gaps.
     measures = []
-    for activity in included:
-        for key in activity.get("security", []):
-            label = L["security"].get(key, "")
-            if key != "other" and label and label not in measures:
-                measures.append(label)
+    if security_areas is not None:
+        names = sc.AREA_NOTICE.get(lang, sc.AREA_NOTICE["en"])
+        measures = [names[key] for key in security_areas if key in names]
+    else:
+        for activity in included:
+            for key in activity.get("security", []):
+                label = L["security"].get(key, "")
+                if key != "other" and label and label not in measures:
+                    measures.append(label)
     blocks = [_p(T["security_intro"] + (T["security_list"] if measures else "."))]
     if measures:
         blocks.append(_ul(measures))
+    elif included and security_areas is not None:
+        findings.append(finding(CHECK, "No security measure confirmed in Security (answer Yes "
+                                "to at least the essential measures).", "FADP art. 8",
+                                WHERE_SECURITY))
     elif included:
         findings.append(finding(CHECK, "No security measure recorded in the RoPA activities "
                                 "(section Security measures).", "FADP art. 8", WHERE_ROPA,
@@ -666,7 +679,7 @@ GUIDED_QUESTIONS = [
     ("basis", "On which legal basis (GDPR)?", WHERE_HERE),
     ("processors", "Which data processors and other recipients?", WHERE_PROCESSORS),
     ("retention", "How long is the data kept?", WHERE_ROPA),
-    ("security", "How is the data protected?", WHERE_ROPA),
+    ("security", "How is the data protected?", WHERE_SECURITY),
     ("abroad", "Is data sent abroad, and on which basis?", WHERE_PROCESSORS),
     ("rights", "Which rights do people have and where do they write?", WHERE_HERE),
     ("other", "Other: sources, automated decisions, cookies, law and forum, entry into force",

@@ -81,8 +81,12 @@ def fiche_rows(activity) -> list:
                      item.get("detail") or ""))
     if a.get("recipients_note"):
         rows.append(("Recipients, general note", a["recipients_note"]))
-    rows.append(("Security measures (let. f)", _names(rc.SECURITY_MEASURES, a["security"])
-                 + (f" ({a['security_note']})" if a.get("security_note") else "")))
+    if "security_text" in a:  # from the Security module, the single source (FADP art. 8)
+        rows.append(("Security measures (let. f)", a["security_text"]
+                     or "none recorded in Security yet"))
+    else:
+        rows.append(("Security measures (let. f)", _names(rc.SECURITY_MEASURES, a["security"])
+                     + (f" ({a['security_note']})" if a.get("security_note") else "")))
     if not a["transfers"]:
         rows.append(("Disclosure abroad (let. g)", "none"))
     for t in a["transfers"]:

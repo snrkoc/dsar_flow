@@ -18,7 +18,6 @@ import support  # noqa: E402
 ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
-    "modules/security.py": "Security",
     "modules/dpia.py": "DPIA",
     "modules/documents.py": "Documents",
 }

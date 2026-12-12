@@ -19,6 +19,7 @@ import notice_texts as nx
 import notices as nt
 import processors as pr
 import registre_check as rc
+import security as sec
 import storage
 import ui
 
@@ -386,6 +387,8 @@ def open_where(where: str, kind: str) -> None:
         st.switch_page("modules/ropa.py")
     elif where == nt.WHERE_PROCESSORS:
         st.switch_page("modules/processors.py")
+    elif where == nt.WHERE_SECURITY:
+        st.switch_page("modules/security.py")
     elif where == "Tab Cookie notice":
         st.session_state["nt_tab"] = nt.COOKIES
     else:
@@ -396,7 +399,7 @@ def open_where(where: str, kind: str) -> None:
     st.rerun()
 
 
-FULL_PAGES = (nt.WHERE_ROPA_ORG, nt.WHERE_ROPA, nt.WHERE_PROCESSORS)
+FULL_PAGES = (nt.WHERE_ROPA_ORG, nt.WHERE_ROPA, nt.WHERE_PROCESSORS, nt.WHERE_SECURITY)
 
 
 @st.dialog("Fill in what is missing", width="large")
@@ -809,7 +812,9 @@ with st.container(border=True, key="reg_box"):
         nt.PRIVACY, storage.get_notice_settings(db, org_id, nt.PRIVACY))
     cookie_settings = nt.cookie_settings_for(
         org, storage.get_notice_settings(db, org_id, nt.COOKIES))
-    privacy = nt.privacy_notice(org, activities, processors, privacy_settings)
+    security_areas = sec.notice_areas(storage.security_rows(db, org_id))  # FADP art. 8
+    privacy = nt.privacy_notice(org, activities, processors, privacy_settings,
+                                security_areas=security_areas)
     cookie = nt.cookie_notice(org, cookie_settings)
 
     tab_names = [":material/policy: Privacy notice", ":material/cookie: Cookie notice",

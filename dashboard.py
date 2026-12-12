@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 import incidents as inc
 import notices
 import processors as pr
+import security as sec
 import storage
 
 TODO, CHECK, DONE, SOON = "todo", "check", "done", "soon"
@@ -55,6 +56,7 @@ def collect(conn, org_id: str) -> dict:
         "incidents": incidents,
         "incident_notices": {i["id"]: storage.list_notices(conn, org_id, i["id"])
                              for i in incidents},
+        "security": storage.security_rows(conn, org_id),
     }
 
 
@@ -187,10 +189,9 @@ def areas(data: dict, now: datetime = None) -> list:
         result.append(Area("dpia", "Impact assessment", SOON,
                            "The wizard found a possible high risk: an impact assessment is "
                            "needed (module coming soon; ask your DPO).", PAGES["dpia"]))
-    if any(a.get("sensitive") for a in activities):
-        result.append(Area("security", "Security measures", SOON,
-                           "Sensitive data recorded: check access rights and encryption "
-                           "(module coming soon).", PAGES["security"]))
+    if data.get("security") is not None:  # Security module (FADP art. 8, OPDo art. 1 to 5)
+        status, detail = sec.dashboard_status(data["security"])
+        result.append(Area("security", "Security measures", status, detail, PAGES["security"]))
     return sorted(result, key=lambda area: STATUS_ORDER[area.status])
 
 
@@ -235,6 +236,12 @@ def next_step(data: dict, now: datetime = None) -> Step:
                  and a.status == TODO), None)
     if area:
         return Step("Read and approve your cookie notice.", PAGES["notices"], "LTC art. 45c")
+    security_rows = data.get("security")
+    if security_rows is not None:
+        status, detail = sec.dashboard_status(security_rows)
+        if status == TODO:
+            return Step("Complete the security checklist.", PAGES["security"],
+                        detail + " (FADP art. 8)")
     return Step("Everything in order for now. Check again when something changes.",
                 PAGES["ropa"])
 

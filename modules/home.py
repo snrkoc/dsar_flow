@@ -30,7 +30,7 @@ MODULES = [
      "FDPIC, EU authorities, the people affected or your data controller.", True),
     ("modules/security.py", "Security",
      "Technical and organisational measures that protect personal data, with owners and "
-     "review dates.", False),
+     "review dates.", True),
     ("modules/dpia.py", "DPIA",
      "Data protection impact assessment for processing that may carry a high risk.", False),
     ("modules/documents.py", "Documents",
