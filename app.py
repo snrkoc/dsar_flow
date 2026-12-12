@@ -7,6 +7,7 @@ import streamlit as st
 
 import registre_check
 import storage
+import support
 import ui
 
 st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layout="wide",
@@ -77,6 +78,16 @@ st.markdown("""<style>
 [data-testid="stMetricLabel"] p {font-size:.74rem; color:#6b7280;}
 [data-testid="stMetricValue"] {font-size:1.5rem;}
 [data-testid="stVerticalBlockBorderWrapper"] {border-radius:10px; background:#fff;}
+/* Ask your DPO: fixed at the bottom right of every page */
+.st-key-dpo_help {position:fixed; right:1.5rem; bottom:1.2rem; left:auto; z-index:100;
+    width:max-content !important;}
+body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a pop-up is open */
+.st-key-dpo_help button, .st-key-dpo_help [data-testid="stPageLink"] a {
+    border-radius:999px; box-shadow:0 4px 14px rgba(30,58,138,.35); padding:.55rem 1.1rem;}
+.st-key-dpo_help [data-testid="stPageLink"] a {background:#1d4ed8;}
+.st-key-dpo_help [data-testid="stPageLink"] a p, .st-key-dpo_help [data-testid="stPageLink"] a span {
+    color:#fff !important; font-weight:600;}
+.block-container {padding-bottom:5rem;}
 </style>""", unsafe_allow_html=True)
 
 
@@ -102,6 +113,8 @@ if ui.is_reporter(DB, storage):  # a reporter only sees the incident report form
     HOME = PAGES[0]
     navigation = st.navigation(PAGES, position="hidden")
 else:
+    if support.is_dpo_staff(ui.current_user()):  # the DPO team answers the clients here
+        PAGES.append(st.Page("modules/dpo_inbox.py", title="DPO inbox", url_path="dpo-inbox"))
     navigation = st.navigation([HOME, *PAGES], position="hidden")
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
@@ -123,4 +136,5 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
             with st.popover("", icon=":material/account_circle:", type="tertiary",
                             help=f"User: {ui.current_user()}"):
                 ui.user_menu(DB, storage, registre_check.LEGAL_FORMS)
+ui.dpo_help(DB, storage)  # before the page: a page may stop early
 navigation.run()

@@ -3,6 +3,8 @@ import re
 
 import streamlit as st
 
+import support
+
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
 
@@ -20,7 +22,8 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
 # Every module works on st.session_state["org"]. Page widgets keep their values in session
 # state, so a change of organisation clears them: nothing from one client shows in another.
 KEEP_ON_ORG_CHANGE = {"org", "user", "check_time", "check_time_saved"}
-PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_", "inc_")
+PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_", "inc_",
+                 "dpo_")
 
 
 PAGE_KEYS = {"page", "focus", "focus_pending", "manual_check", "inbox_notice", "registered",
@@ -241,3 +244,106 @@ def _switch_user_dialog() -> None:
                 st.session_state.pop("org", None)
                 _forget_page_state()
                 st.rerun()
+
+
+# --- Ask your DPO: the button at the bottom of every page -------------------------------------
+# The logic (contact details, checks) is in support.py and the messages in storage.py; this is
+# only the screen.
+
+def dpo_help(db, storage) -> None:
+    """Floating button at the bottom right of every page. A client opens the pop-up with the
+    three ways to reach the DPO; the DPO team gets a link to its inbox instead."""
+    user = current_user()
+    with st.container(key="dpo_help", width="content"):
+        if support.is_dpo_staff(user):
+            waiting = sum(line["unseen"] for line in storage.support_inbox(db))
+            st.page_link("modules/dpo_inbox.py", icon=":material/inbox:",
+                         label=f"DPO inbox ({waiting} new)" if waiting else "DPO inbox")
+            return
+        org_id = current_org()
+        unseen = storage.unseen_support_count(db, org_id, by_dpo=False) if org_id else 0
+        label = f"Ask your DPO · {unseen} new" if unseen else "Ask your DPO"
+        if st.button(label, icon=":material/support_agent:", type="primary",
+                     key="dpo_help_open", help="Questions? A real data protection officer "
+                                               "answers."):
+            _dpo_dialog(storage)
+
+
+@st.dialog("Ask your DPO", width="medium")
+def _dpo_dialog(storage) -> None:
+    db = storage.connect()  # a dialog reruns on its own thread: open its own connection
+    st.markdown("A real data protection officer (DPO) answers your questions. Choose how you "
+                "want to reach them.")
+    st.warning(support.PRIVACY_NOTE, icon=":material/privacy_tip:")
+    chat, mail, phone = st.tabs([":material/chat: Message", ":material/mail: E-mail",
+                                 ":material/call: Phone"])
+    with chat:
+        _dpo_chat(db, storage)
+    with mail:
+        st.markdown(f"Write to **{support.SUPPORT_EMAIL}**. Your own e-mail program opens "
+                    "with the address and a subject filled in.")
+        st.link_button("Write an e-mail", support.mailto_link(), icon=":material/mail:")
+        st.caption("E-mails leave the tool: they go through your own mail provider.")
+    with phone:
+        st.markdown(f"Call **{support.phone_display()}**")
+        st.link_button("Call now", support.tel_link(), icon=":material/call:")
+
+
+def _dpo_chat(db, storage) -> None:
+    org_id, user = current_org(), current_user()
+    if org_id is None:
+        st.info("Create your organisation first; then you can write to your DPO here. Until "
+                "then, use e-mail or phone.", icon=":material/info:")
+        return
+    org = storage.get_organisation(db, org_id)
+    st.caption(f"Conversation of **{org['name']}**. {support.STORAGE_NOTE}")
+    conversation(storage.list_support_messages(db, org_id), viewer_is_dpo=False)
+    storage.mark_support_seen(db, org_id, by_dpo=False)
+    message_form(db, storage, org_id, user, "dpo_chat", "Your question",
+                 "Describe your question in a few sentences.")
+
+
+def conversation(messages: list, viewer_is_dpo: bool, height: int = 300) -> None:
+    """The messages of one organisation, oldest at the top; a long one scrolls."""
+    if not messages:
+        st.caption("No messages yet.")
+        return
+    with st.container(height=height if len(messages) > 3 else "content", border=True):
+        for message in messages:
+            mine = bool(message["from_dpo"]) == viewer_is_dpo
+            avatar = ":material/support_agent:" if message["from_dpo"] else ":material/person:"
+            with st.chat_message("user" if mine else "assistant", avatar=avatar):
+                st.caption(f"{support.sender_label(message, viewer_is_dpo)} · "
+                           f"{message['created_at'][:16].replace('T', ' ')}")
+                st.text(message["body"])
+
+
+def message_form(db, storage, org_id: str, user: str, key: str, label: str,
+                 placeholder: str, in_dialog: bool = True) -> bool:
+    """Text box and Send button. Personal data that a question rarely needs (AVS number,
+    IBAN...) stops the first Send with a warning; pressing Send again sends it as it is.
+    Returns True once a message is stored."""
+    round_key = f"{key}_round"  # a new text box after each message, so it starts empty
+    number = st.session_state.setdefault(round_key, 0)
+    text = st.text_area(label, key=f"{key}_text_{number}", placeholder=placeholder,
+                        max_chars=support.MAX_LENGTH, height=120)
+    if not st.button("Send", type="primary", icon=":material/send:", key=f"{key}_send"):
+        return False
+    hints = support.personal_data_hints(text)
+    confirmed = st.session_state.get(f"{key}_confirmed") == text
+    if hints and not confirmed:
+        st.session_state[f"{key}_confirmed"] = text
+        st.warning("Your message seems to contain " + " and ".join(hints) + ". Remove it if the "
+                   "DPO does not need it. To send the message as it is, press Send again.",
+                   icon=":material/privacy_tip:")
+        return False
+    try:
+        storage.add_support_message(db, org_id, user, text)
+    except ValueError as error:
+        st.error(f"Not sent: {error}", icon=":material/error:")
+        return False
+    st.session_state[round_key] = number + 1
+    st.session_state.pop(f"{key}_confirmed", None)
+    st.toast("Message sent.", icon=":material/check_circle:")
+    st.rerun(scope="fragment" if in_dialog else "app")  # a pop-up stays open
+    return True

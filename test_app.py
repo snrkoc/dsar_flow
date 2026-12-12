@@ -13,6 +13,7 @@ from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).parent))
 import storage  # noqa: E402
+import support  # noqa: E402
 
 ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
@@ -132,6 +133,52 @@ class AppSmokeTest(unittest.TestCase):
         app = AppTest.from_file(APP, default_timeout=30)
         app.switch_page("modules/ropa.py")
         return app.run()
+
+    def test_ask_your_dpo_on_every_page_and_message_reaches_the_dpo_inbox(self):
+        for page in (None, "modules/ropa.py", "modules/incidents.py", "modules/dpia.py"):
+            app = self.run_app(page)
+            self.assertTrue([b for b in app.button if b.key == "dpo_help_open"], page)
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Club Vaud", "association", owner="demo")
+        db.close()
+        app = self.run_app()
+        self.click(app, "Ask your DPO")
+        self.assertTrue(any(support.PRIVACY_NOTE == w.value for w in app.warning))
+        self.assertEqual([t.label for t in app.tabs][:3], [":material/chat: Message",
+                         ":material/mail: E-mail", ":material/call: Phone"])
+        box = next(t for t in app.text_area if t.label == "Your question")
+        box.input("Her AVS number is 756.1234.5678.97, may we keep it?")
+        self.click(app, "Send")
+        self.assertTrue(any("an AVS number" in w.value for w in app.warning))
+        db = storage.connect()
+        self.assertEqual(storage.list_support_messages(db, org), [])  # not sent yet
+        self.click(app, "Send")  # second press sends it as it is
+        self.assertEqual([m["author"] for m in storage.list_support_messages(db, org)], ["demo"])
+        next(t for t in app.text_area if t.label == "Your question").input("Do we need a RoPA?")
+        self.click(app, "Send")
+        self.assertEqual(len(storage.list_support_messages(db, org)), 2)
+        db.close()
+
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.session_state["user"] = "dpo"
+        app.run()
+        self.assertFalse([b for b in app.button if b.key == "dpo_help_open"])
+        app.switch_page("modules/dpo_inbox.py").run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("DPO inbox", self.casebars(app))
+        next(t for t in app.text_area if t.label == "Your answer").input(
+            "Yes: FADP art. 12 para. 1.")
+        self.click(app, "Send")
+        db = storage.connect()
+        messages = storage.list_support_messages(db, org)
+        self.assertEqual([(m["author"], m["from_dpo"]) for m in messages][-1], ("dpo", 1))
+        self.assertTrue(all(m["seen_at"] for m in messages if not m["from_dpo"]))
+        self.assertEqual(storage.unseen_support_count(db, org, by_dpo=False), 1)
+        db.close()
+
+    def test_dpo_inbox_is_closed_to_clients(self):
+        app = self.run_app("modules/dpo_inbox.py")
+        self.assertFalse(any(t.label == "Your answer" for t in app.text_area))
 
     def active_org(self, app):
         db = storage.connect()

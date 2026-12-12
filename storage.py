@@ -10,6 +10,7 @@ import incidents as inc
 import localities
 import processors as pr
 import registre_check as rc
+import support
 from deadlines import due_date, latest_extension
 
 STATUSES = ("new", "in_review", "approved", "sent", "closed")
@@ -64,6 +65,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_processor_tables(conn)
     _create_notice_tables(conn)
     _create_incident_tables(conn)
+    _create_support_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -1603,6 +1605,80 @@ def triage_report(conn, org_id: str, report_id: int, actor: str, action: str,
         _registre_log(conn, org_id, actor, f"incident report {report['ref']} handled: "
                       f"{inc.REPORT_STATUSES[status]}" + (f": {reason}" if reason else ""))
     return incident_id
+
+
+# --- Messages between an organisation and its human DPO ---------------------------------------
+# Stored here, in our own database, never in an outside messenger. Each message belongs to one
+# organisation (org_id) and names the user who wrote it. seen_at is set when the other side
+# opens the conversation.
+
+def _create_support_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS support_messages (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               author TEXT NOT NULL, from_dpo INTEGER NOT NULL DEFAULT 0, body TEXT NOT NULL,
+               created_at TEXT NOT NULL, seen_at TEXT)""")
+    conn.execute("CREATE INDEX IF NOT EXISTS support_messages_org "
+                 "ON support_messages (org_id, id)")
+
+
+def add_support_message(conn, org_id: str, author: str, body: str) -> int:
+    """Store one message. A member of the organisation writes as the organisation; a user of
+    the DPO team (support.DPO_STAFF) writes as the DPO."""
+    author = _require_actor(author)
+    body = support.clean_message(body)
+    get_organisation(conn, org_id)  # raises if unknown
+    from_dpo = support.is_dpo_staff(author)
+    if not from_dpo and member_role(conn, org_id, author) is None:
+        raise ValueError("Only members of this organisation can write here")
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO support_messages (org_id, author, from_dpo, body, created_at) "
+            "VALUES (?, ?, ?, ?, ?)", (org_id, author, int(from_dpo), body, _now()))
+    return cursor.lastrowid
+
+
+def list_support_messages(conn, org_id: str) -> list:
+    """The whole conversation of one organisation, oldest first."""
+    return conn.execute("SELECT * FROM support_messages WHERE org_id = ? ORDER BY id",
+                        (org_id,)).fetchall()
+
+
+def mark_support_seen(conn, org_id: str, by_dpo: bool) -> int:
+    """The reader has opened the conversation: the other side's messages count as seen."""
+    with conn:
+        return conn.execute("UPDATE support_messages SET seen_at = ? WHERE org_id = ? "
+                            "AND from_dpo = ? AND seen_at IS NULL",
+                            (_now(), org_id, 0 if by_dpo else 1)).rowcount
+
+
+def unseen_support_count(conn, org_id: str, by_dpo: bool) -> int:
+    """Messages from the other side that the reader has not opened yet."""
+    return conn.execute("SELECT COUNT(*) FROM support_messages WHERE org_id = ? "
+                        "AND from_dpo = ? AND seen_at IS NULL",
+                        (org_id, 0 if by_dpo else 1)).fetchone()[0]
+
+
+def support_inbox(conn) -> list:
+    """For the DPO team: one line per organisation that has written, unanswered first, then
+    the most recent."""
+    rows = conn.execute(
+        """SELECT o.id AS org_id, o.name AS org_name, COUNT(m.id) AS messages,
+                  SUM(m.from_dpo = 0 AND m.seen_at IS NULL) AS unseen,
+                  MAX(m.id) AS last_id
+           FROM support_messages m JOIN organisations o ON o.id = m.org_id
+           GROUP BY o.id""").fetchall()
+    inbox = []
+    for row in rows:
+        last = conn.execute("SELECT * FROM support_messages WHERE id = ?",
+                            (row["last_id"],)).fetchone()
+        inbox.append({"org_id": row["org_id"], "org_name": row["org_name"],
+                      "messages": row["messages"], "unseen": row["unseen"] or 0,
+                      "waiting": not last["from_dpo"], "last_at": last["created_at"],
+                      "last_author": last["author"], "last_body": last["body"]})
+    inbox.sort(key=lambda line: line["last_at"], reverse=True)
+    inbox.sort(key=lambda line: not line["waiting"])  # waiting for an answer first
+    return inbox
 
 
 if __name__ == "__main__":
