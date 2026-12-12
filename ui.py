@@ -20,7 +20,7 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
 # Every module works on st.session_state["org"]. Page widgets keep their values in session
 # state, so a change of organisation clears them: nothing from one client shows in another.
 KEEP_ON_ORG_CHANGE = {"org", "user", "check_time", "check_time_saved"}
-PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_")
+PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_", "inc_")
 
 
 PAGE_KEYS = {"page", "focus", "focus_pending", "manual_check", "inbox_notice", "registered",
@@ -196,7 +196,7 @@ def _delete_org_dialog(storage, org_id: str) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     org = storage.get_organisation(db, org_id)
     st.warning(f"This deletes **{org['name']}** and everything recorded for it: record of "
-               "processing activities, data processors, requests, privacy notices and the "
+               "processing activities, data processors, requests, privacy notices, incidents and the "
                "list of people with access. It cannot be undone. The journal keeps one line "
                "about the deletion.", icon=":material/warning:")
     with st.form("delete_org", border=False, clear_on_submit=True):

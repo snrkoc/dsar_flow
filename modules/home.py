@@ -26,8 +26,8 @@ MODULES = [
      "Requests from people about their data, above all the right of access: deadline, "
      "identity check, decision, answer and journal.", True),
     ("modules/incidents.py", "Incidents",
-     "Data security breaches: log, risk assessment and the notification to the FDPIC when "
-     "it is needed.", False),
+     "Data security breaches: register, risk assessment, and who must be told by when: the "
+     "FDPIC, EU authorities, the people affected or your data controller.", True),
     ("modules/security.py", "Security",
      "Technical and organisational measures that protect personal data, with owners and "
      "review dates.", False),

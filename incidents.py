@@ -1,0 +1,540 @@
+"""Data security breaches: choice lists, the risk suggestion and the list of notices that are due.
+
+Pure logic, no Streamlit and no database: the page (modules/incidents.py) and the storage layer
+(storage.py) use it. The rules only suggest; a named person confirms the risk level and every
+decision. The tool drafts texts from fixed templates and sends nothing itself.
+
+Legal basis (checked on the course copies of the FADP SR 235.1 and the DPO SR 235.11, on the
+GDPR text of the Official Journal L 119 of 4 May 2016, on the FDPIC guide on art. 24 FADP and on
+EDPB Guidelines 9/2022, on 12 December 2026; recheck the Swiss texts on Fedlex before release):
+- FADP art. 5 let. h: definition of a breach of data security.
+- FADP art. 24 para. 1: notify the FDPIC as soon as possible when the breach likely leads to a
+  high risk; para. 2: minimum content; para. 3: a data processor tells the data controller of
+  every breach; para. 4: inform the people when necessary for their protection or when the FDPIC
+  asks; para. 5 let. a to c: restrict, defer or not inform; para. 6: a notice is used in criminal
+  proceedings against the person who reported only with their consent.
+- DPO art. 15 para. 1 let. a to g: content of the notice; para. 2: missing facts later;
+  para. 3: plain language for the people; para. 4: document every breach, keep it at least two
+  years from the notice.
+- GDPR art. 3 para. 2: GDPR for organisations outside the EU that offer services to or monitor
+  people in the EU; art. 33 para. 1: notify the competent authority within 72 hours unless the
+  breach is unlikely to result in a risk, with reasons if late; para. 2: processor to
+  controller; para. 3 to 5: content, in phases, documentation; art. 34: inform people when the
+  risk is high, exceptions para. 3 let. a to c; art. 56 para. 1: lead authority only with a main
+  establishment in the EU.
+- EDPB Guidelines 9/2022 para. 73: without an EU establishment, a representative does not
+  trigger the one-stop-shop; notify every authority of a member state where affected people
+  live.
+- FDPIC guide on art. 24 FADP: high-risk criteria (sensitive data, harm, vulnerable people,
+  data on the darknet), effectively encrypted data, voluntary reports.
+Not legal advice.
+"""
+from datetime import datetime, timedelta
+
+import registre_check as rc
+
+RULE_VERSION = "2026-12-12"
+
+YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
+ANSWERS = {YES: "Yes", NO: "No", UNSURE: "Not sure"}
+
+# What happened, in plain words (confidentiality, integrity, availability).
+EFFECTS = {
+    "confidentiality": "Seen, copied or sent to people who should not have it",
+    "integrity": "Changed or corrupted without permission",
+    "availability": "Lost, deleted or unavailable",
+}
+CAUSES = {
+    "lost_device": "Lost or stolen device, file or paper",
+    "wrong_recipient": "Sent to the wrong person (e-mail, letter)",
+    "hacking": "Hacking, phishing or a stolen password",
+    "ransomware": "Ransomware or other malware",
+    "staff_error": "Mistake by staff or a volunteer (deleted, published by error)",
+    "processor": "Incident at one of our data processors",
+    "misuse": "Misuse by someone inside the organisation",
+    "other": "Other (describe)",
+}
+ROLES = {"controller": "Our own data (we are the data controller)",
+         "processor": "Data we handle for another organisation (we are its data processor)"}
+PERSONAL_DATA = {YES: "Yes", NO: "No", UNSURE: "Not known yet"}
+
+NONE, RISK, HIGH = "none", "risk", "high"
+RISK_LEVELS = {NONE: "No risk", RISK: "Risk", HIGH: "High risk"}
+
+STATUSES = {"open": "Open", "closed": "Closed"}
+FDPIC_TARGET_HOURS = 24  # internal target for "as soon as possible" (decided 12 December 2026)
+GDPR_HOURS = 72
+RETENTION_YEARS = 2  # DPO art. 15 para. 4
+
+# Questions for the risk assessment (FDPIC guide, section 1.6). Each is answered yes, no or
+# not sure; "not sure" counts as yes for the suggestion.
+RISK_QUESTIONS = {
+    "identifiable": "Can the people be identified easily from the data (names, e-mail, "
+                    "photos, numbers that point to a person)?",
+    "harm": "Could people suffer harm: fraud, identity theft, financial loss, discrimination, "
+            "damage to reputation, pressure or distress?",
+    "vulnerable": "Are vulnerable people affected, for example children, patients or people "
+                  "who receive social help?",
+    "malicious": "Was it done on purpose by someone (theft, hacking, ransomware)?",
+    "exposed": "Is the data now in unknown hands, published on the internet or offered on the "
+               "darknet?",
+    "contained": "Has the data been recovered, or has a trusted recipient confirmed that it was "
+                 "deleted without being used?",
+    "already_public": "Was all of this data already public anyway?",
+    "self_protect": "Can the people do something to protect themselves if they know (change a "
+                    "password, block a card, watch out for fake e-mails)?",
+}
+
+# Categories that the FDPIC guide names as usually leading to a high risk, besides sensitive
+# data: financial data, identity numbers.
+HIGH_RISK_CATEGORIES = {"financial", "avs"}
+
+# Exceptions to informing the people.
+EXCEPTIONS = {
+    "encrypted": ("The data cannot be read by anyone else (for example strong encryption, key "
+                  "not stolen)", "GDPR art. 34 para. 3 let. a"),
+    "risk_removed": ("Measures taken since then mean the high risk will not happen (for "
+                     "example all stolen passwords reset before anyone used them)",
+                     "GDPR art. 34 para. 3 let. b"),
+    "disproportionate": ("Telling each person is impossible or would take disproportionate "
+                         "effort: a public announcement is made instead",
+                         "FADP art. 24 para. 5 let. b and c; GDPR art. 34 para. 3 let. c"),
+    "third_party": ("Overriding interests of a third party or a legal duty of secrecy forbid "
+                    "it", "FADP art. 24 para. 5 let. a"),
+}
+
+# EU and EEA countries (the GDPR applies in the EEA too), with the authority to notify.
+# Neighbours of Switzerland come with the authority's name; the others say "national authority"
+# until the list is completed and checked.
+EU_EEA = [
+    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia",
+    "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia",
+    "Liechtenstein", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Norway", "Poland",
+    "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden",
+]
+AUTHORITIES = {
+    "France": "CNIL (Commission nationale de l'informatique et des libertés)",
+    "Germany": "Data protection authority of the federal state (Land) concerned: check which one",
+    "Italy": "Garante per la protezione dei dati personali",
+    "Austria": "Österreichische Datenschutzbehörde",
+    "Liechtenstein": "Datenschutzstelle Liechtenstein",
+}
+SWITZERLAND = "Switzerland"
+COUNTRIES = [SWITZERLAND] + EU_EEA + ["United Kingdom", "United States", "Other country"]
+
+# Duty kinds, in the order they are shown.
+DOCUMENT, FDPIC, FDPIC_VOLUNTARY, EU, PEOPLE, CONTROLLER, FOREIGN, OTHER = (
+    "document", "fdpic", "fdpic_voluntary", "eu", "people", "controller", "foreign", "other")
+REQUIRED, OPTIONAL, CHECK, NOT_NEEDED = "required", "optional", "check", "not_needed"
+REQUIREMENT_LABELS = {REQUIRED: "Required", OPTIONAL: "Optional", CHECK: "To check",
+                      NOT_NEEDED: "Not needed"}
+CHANNELS = {"portal": "Authority's online portal", "email": "E-mail", "letter": "Letter",
+            "phone": "Phone", "public": "Public announcement (website, media)",
+            "in_app": "Message in an app or member area", "other": "Other"}
+
+INTRO = """\
+A **data security breach** is any incident where personal data is lost, deleted, changed, \
+seen by the wrong people or made unavailable, by accident or on purpose (FADP art. 5 let. h). \
+Record every incident here, even small ones: the law asks you to document all of them \
+(DPO art. 15 para. 4). The tool shows who must be told and by when; a person decides and \
+sends.
+"""
+
+
+def eu_countries(countries: list) -> list:
+    return [row["country"] for row in countries if row.get("country") in EU_EEA]
+
+
+def foreign_countries(countries: list) -> list:
+    """Affected countries outside Switzerland and the EU/EEA."""
+    return [row["country"] for row in countries
+            if row.get("country") and row["country"] != SWITZERLAND
+            and row["country"] not in EU_EEA]
+
+
+def parse_time(text: str):
+    try:
+        return datetime.fromisoformat(text) if text else None
+    except ValueError:
+        return None
+
+
+def suggest_risk(incident: dict) -> tuple:
+    """(level, reasons): the risk level the rules suggest, with the reasons in plain words.
+
+    "Not sure" counts as yes, so the suggestion errs on the safe side. A person confirms.
+    """
+    if incident.get("personal_data") == NO:
+        return NONE, ["No personal data is affected: this is a security incident, not a data "
+                      "breach."]
+    answers = incident.get("risk_answers") or {}
+
+    def yes(key):
+        return answers.get(key, UNSURE) != NO
+
+    def surely(key):
+        return answers.get(key) == YES
+
+    sensitive = list(incident.get("sensitive") or [])
+    special = sorted(set(incident.get("data_categories") or []) & HIGH_RISK_CATEGORIES)
+    minors = "minors" in (incident.get("data_subjects") or [])
+    confidentiality_only = set(incident.get("effects") or []) <= {"confidentiality"}
+    reasons = []
+
+    if incident.get("encrypted") == YES and confidentiality_only and not surely("exposed"):
+        return NONE, ["The data was encrypted and the key is safe: nobody else can read it "
+                      "(FDPIC guide; GDPR art. 34 para. 3 let. a)."]
+    if surely("already_public") and not sensitive and not yes("harm"):
+        return NONE, ["The data was already public and no harm is expected."]
+    if not yes("identifiable") and not sensitive:
+        return NONE, ["People cannot be identified from the data."]
+
+    high = False
+    if sensitive:
+        high = True
+        reasons.append("Sensitive data is affected: " + ", ".join(
+            rc.SENSITIVE_CATEGORIES.get(s, s).lower() for s in sensitive) + ".")
+    if special and yes("harm"):
+        high = True
+        reasons.append("Financial data or identity numbers are affected and could be misused.")
+    if surely("exposed"):
+        high = True
+        reasons.append("The data is in unknown hands or published.")
+    if (minors or yes("vulnerable")) and yes("harm"):
+        high = True
+        reasons.append("Vulnerable people could be harmed.")
+    if yes("malicious") and yes("harm") and not surely("contained"):
+        high = True
+        reasons.append("Someone acted on purpose and harm is possible.")
+    if surely("contained") and not surely("exposed") and high:
+        reasons.append("The data was recovered or deleted: check whether the high risk remains.")
+    if high:
+        return HIGH, reasons
+    if surely("contained") and not yes("harm"):
+        return NONE, ["The data was recovered or deleted and no harm is expected."]
+    if yes("harm"):
+        reasons.append("Harm to the people is possible.")
+    if yes("malicious"):
+        reasons.append("Someone acted on purpose.")
+    if not reasons:
+        reasons.append("Personal data is affected; no high-risk factor was found.")
+    unsure = [k for k in RISK_QUESTIONS if k != "self_protect" and answers.get(k, UNSURE) == UNSURE]
+    if unsure:
+        reasons.append(f"{len(unsure)} question(s) answered “not sure”: counted as yes.")
+    return RISK, reasons
+
+
+def risk_level(incident: dict) -> str:
+    """The confirmed level, or the suggested one until a person confirms."""
+    return incident.get("risk_confirmed") or suggest_risk(incident)[0]
+
+
+def _due(start, hours):
+    return start + timedelta(hours=hours) if start and hours else None
+
+
+def duties(incident: dict, org: dict, now: datetime = None) -> list:
+    """Who must be told, by when, and why. One dict per duty:
+    kind, title, requirement, due (datetime or None), deadline_text, basis, note, country."""
+    found = parse_time(incident.get("discovered_at"))
+    role = incident.get("role") or "controller"
+    level = risk_level(incident)
+    unknown = incident.get("personal_data") == UNSURE
+    countries = incident.get("countries") or []
+    rows = [{"kind": DOCUMENT, "title": "Document the incident in this register",
+             "requirement": REQUIRED, "due": None, "deadline_text": "Now, and keep it updated",
+             "basis": "DPO art. 15 para. 4; GDPR art. 33 para. 5",
+             "note": f"Keep for at least {RETENTION_YEARS} years from the notice.", "country": ""}]
+    if incident.get("personal_data") == NO:
+        return rows
+
+    if role == "processor":
+        hours = incident.get("controller_hours")
+        rows.append({
+            "kind": CONTROLLER,
+            "title": f"Tell the data controller: {incident.get('controller_name') or 'name it'}",
+            "requirement": REQUIRED, "due": _due(found, hours),
+            "deadline_text": f"As soon as possible, at the latest {hours} h (contract)" if hours
+            else "As soon as possible",
+            "basis": "FADP art. 24 para. 3; GDPR art. 33 para. 2",
+            "note": "Every breach, whatever the risk. Notifying the authority and the people is "
+                    "the data controller's decision; help it (GDPR art. 28 para. 3 let. f).",
+            "country": ""})
+        return rows
+
+    # FADP: the FDPIC, only for a likely high risk.
+    if level == HIGH or (unknown and level != NONE):
+        rows.append({
+            "kind": FDPIC, "title": "Notify the FDPIC",
+            "requirement": REQUIRED if level == HIGH and not unknown else CHECK,
+            "due": _due(found, FDPIC_TARGET_HOURS),
+            "deadline_text": f"As soon as possible (internal target {FDPIC_TARGET_HOURS} h)",
+            "basis": "FADP art. 24 para. 1 and 2; DPO art. 15 para. 1",
+            "note": "Use the FDPIC reporting portal. Send missing facts later "
+                    "(DPO art. 15 para. 2).", "country": SWITZERLAND})
+    elif level == RISK:
+        rows.append({
+            "kind": FDPIC_VOLUNTARY, "title": "Voluntary report to the FDPIC",
+            "requirement": OPTIONAL, "due": None, "deadline_text": "Optional",
+            "basis": "FDPIC guide on art. 24 FADP",
+            "note": "Not required below a high risk. Useful when many people are affected or "
+                    "the media may ask.", "country": SWITZERLAND})
+
+    # GDPR: an EU/EEA authority for any risk.
+    gdpr = org.get("gdpr_applies") or UNSURE
+    eu = eu_countries(countries)
+    establishment = incident.get("eu_establishment") or ""
+    if gdpr != NO and level != NONE and (eu or establishment or gdpr == YES):
+        requirement = REQUIRED if gdpr == YES and not unknown else CHECK
+        common = {"due": _due(found, GDPR_HOURS),
+                  "deadline_text": f"As soon as possible, at the latest {GDPR_HOURS} h; give "
+                                   "the reasons if later",
+                  "basis": "GDPR art. 33 para. 1 and 3"}
+        why = "" if gdpr == YES else ("Check first whether the GDPR applies to your "
+                                      "organisation (RoPA, tab Organisation). ")
+        if establishment:
+            rows.append({"kind": EU, "requirement": requirement, "country": establishment,
+                         "title": f"Notify the lead authority in {establishment}",
+                         "note": why + "With a main establishment in the EU, one notice to its "
+                                 "authority (GDPR art. 56 para. 1). "
+                                 + AUTHORITIES.get(establishment, "National data protection "
+                                                   "authority."), **common})
+        elif eu:
+            for country in eu:
+                rows.append({"kind": EU, "requirement": requirement, "country": country,
+                             "title": f"Notify the authority in {country}",
+                             "note": why + AUTHORITIES.get(country, f"National data protection "
+                                                           f"authority of {country}: check its "
+                                                           f"portal.")
+                             + " One notice per country where affected people live, because "
+                               "the organisation has no EU establishment (EDPB Guidelines "
+                               "9/2022 para. 73).", **common})
+        else:
+            rows.append({"kind": EU, "requirement": CHECK, "country": "",
+                         "title": "Find the competent EU authority",
+                         "note": why + "The GDPR applies but no EU/EEA country is recorded. "
+                                       "Add the countries of the people affected.", **common})
+
+    # The people affected.
+    answers = incident.get("risk_answers") or {}
+    exceptions = incident.get("exceptions") or []
+    fadp_needed = answers.get("self_protect") == YES or incident.get("fdpic_ordered") == YES
+    gdpr_needed = gdpr != NO and bool(eu or establishment) and level == HIGH
+    if fadp_needed or gdpr_needed or level == HIGH:
+        bases = []
+        if fadp_needed or level == HIGH:
+            bases.append("FADP art. 24 para. 4 and 5; DPO art. 15 para. 3")
+        if gdpr_needed:
+            bases.append("GDPR art. 34")
+        requirement = REQUIRED if (fadp_needed or gdpr_needed) else CHECK
+        note = ("Tell them in plain language what happened, the possible consequences, what "
+                "you did and what they can do, and give a contact.")
+        if requirement == CHECK:
+            note = ("High risk: check whether telling the people is necessary to protect them "
+                    "(FADP art. 24 para. 4). " + note)
+        if "disproportionate" in exceptions:
+            note = "Make a public announcement instead of individual messages. " + note
+        elif exceptions:
+            requirement = NOT_NEEDED
+            note = "Exception used: " + "; ".join(EXCEPTIONS[e][0] for e in exceptions
+                                                  if e in EXCEPTIONS) + "."
+        rows.append({"kind": PEOPLE, "title": "Inform the people affected",
+                     "requirement": requirement, "due": None,
+                     "deadline_text": "As soon as possible", "basis": "; ".join(bases),
+                     "note": note, "country": ""})
+
+    for country in foreign_countries(countries):
+        rows.append({"kind": FOREIGN, "title": f"People in {country}: check local rules",
+                     "requirement": CHECK, "due": None, "deadline_text": "-",
+                     "basis": "Law of that country",
+                     "note": "Outside Switzerland and the EU/EEA. This tool has no rules for "
+                             "this country yet.", "country": country})
+
+    rows.append({"kind": OTHER, "title": "Other steps to consider", "requirement": OPTIONAL,
+                 "due": None, "deadline_text": "-", "basis": "-",
+                 "note": "Police complaint (theft, hacking), your insurer, the bank (payment "
+                         "data), your IT provider. Operators of critical infrastructure must "
+                         "also report cyberattacks to the NCSC within 24 h (Information "
+                         "Security Act).", "country": ""})
+    return rows
+
+
+def duty_key(duty: dict) -> str:
+    return f"{duty['kind']}:{duty['country']}" if duty["country"] else duty["kind"]
+
+
+def duty_state(duty: dict, notices: list, now: datetime) -> str:
+    """done, overdue, open or none (nothing to send)."""
+    if duty["kind"] in (DOCUMENT, OTHER) or duty["requirement"] == NOT_NEEDED:
+        return "none"
+    if any(n["duty"] == duty_key(duty) for n in notices):
+        return "done"
+    if duty["requirement"] == REQUIRED and duty["due"] and now > duty["due"]:
+        return "overdue"
+    return "open"
+
+
+STATE_LABELS = {"done": "Sent", "overdue": "Overdue", "open": "To do", "none": "-"}
+
+
+def needs_late_reason(duty: dict, sent_at: datetime) -> bool:
+    """GDPR art. 33 para. 1: a notice after 72 hours must give the reasons for the delay."""
+    return duty["kind"] == EU and duty["due"] is not None and sent_at > duty["due"]
+
+
+def open_duties(incident: dict, org: dict, notices: list, now: datetime) -> list:
+    return [d for d in duties(incident, org, now)
+            if d["requirement"] == REQUIRED and duty_state(d, notices, now) in ("open", "overdue")]
+
+
+def next_deadline(incident: dict, org: dict, notices: list, now: datetime):
+    dues = [d["due"] for d in open_duties(incident, org, notices, now) if d["due"]]
+    return min(dues) if dues else None
+
+
+def countdown(due, now: datetime) -> str:
+    if due is None:
+        return "-"
+    seconds = (due - now).total_seconds()
+    hours = abs(seconds) / 3600
+    text = f"{hours:.0f} h" if hours < 48 else f"{hours / 24:.0f} days"
+    return f"{text} left" if seconds >= 0 else f"{text} late"
+
+
+# --- Texts drafted from fixed templates -------------------------------------------------------
+
+def _lines(*items) -> str:
+    return "\n".join(item for item in items if item is not None)
+
+
+def _people_text(incident: dict) -> str:
+    subjects = ", ".join(rc.DATA_SUBJECTS.get(s, s).lower() for s in incident.get("data_subjects")
+                         or []) or "not known yet"
+    count = incident.get("people_count")
+    return f"{subjects} (about {count})" if count else subjects
+
+
+def _data_text(incident: dict) -> str:
+    categories = [rc.DATA_CATEGORIES.get(c, c).lower() for c in incident.get("data_categories")
+                  or []]
+    categories += [rc.SENSITIVE_CATEGORIES.get(s, s).lower() + " (sensitive)"
+                   for s in incident.get("sensitive") or []]
+    text = "; ".join(categories) or "not known yet"
+    count = incident.get("records_count")
+    return f"{text} (about {count} records)" if count else text
+
+
+def _when(incident: dict) -> str:
+    started, ended = incident.get("started_at"), incident.get("ended_at")
+    found = (incident.get("discovered_at") or "")[:16].replace("T", " ")
+    parts = [f"discovered on {found}"]
+    if started:
+        parts.append(f"started on {started[:16].replace('T', ' ')}")
+    if ended:
+        parts.append(f"ended on {ended[:16].replace('T', ' ')}")
+    return ", ".join(parts)
+
+
+def draft(duty: dict, incident: dict, org: dict) -> str:
+    """A draft text for one duty, filled from the incident. The person edits it and sends it."""
+    contact = org.get("adviser_name") or org.get("responsible_name") or "[contact person]"
+    contact_mail = org.get("adviser_email") or org.get("contact_email") or "[e-mail]"
+    nature = ", ".join(EFFECTS[e].lower() for e in incident.get("effects") or [] if e in EFFECTS)
+    cause = CAUSES.get(incident.get("cause"), "")
+    consequences = incident.get("consequences") or "[possible consequences for the people]"
+    measures = incident.get("measures") or "[measures taken or planned]"
+    if duty["kind"] in (FDPIC, FDPIC_VOLUNTARY, EU):
+        law = ("DPO art. 15 para. 1" if duty["kind"] != EU else "GDPR art. 33 para. 3")
+        return _lines(
+            f"Notification of a personal data breach ({law})",
+            f"Organisation: {org['name']}",
+            "",
+            f"a. Nature of the breach: {nature or '[what happened]'}. Cause: {cause}. "
+            f"{incident.get('description') or ''}".strip(),
+            f"b. Time and duration: {_when(incident)}.",
+            f"c. Personal data concerned: {_data_text(incident)}.",
+            f"d. People concerned: {_people_text(incident)}.",
+            f"e. Consequences and risks for the people: {consequences}",
+            f"f. Measures taken or planned: {measures}",
+            f"g. Contact person: {contact}, {contact_mail}",
+            "",
+            "Further information will follow as soon as it is available."
+            + (" Reasons for any delay beyond 72 hours: [reasons]." if duty["kind"] == EU
+               else ""))
+    if duty["kind"] == PEOPLE:
+        return _lines(
+            "Subject: Important information about your personal data",
+            "",
+            "Dear Sir or Madam,",
+            "",
+            f"We are writing to tell you about an incident at {org['name']} that concerns your "
+            "personal data.",
+            "",
+            f"What happened: {incident.get('description') or '[short description]'}",
+            f"What this may mean for you: {consequences}",
+            f"What we have done: {measures}",
+            "What you can do: [for example change your password, watch out for unexpected "
+            "e-mails or calls asking for personal or bank details]",
+            "",
+            f"If you have questions, contact {contact} at {contact_mail}.",
+            "",
+            "We are sorry for this incident.",
+            "",
+            org["name"])
+    if duty["kind"] == CONTROLLER:
+        return _lines(
+            f"To: {incident.get('controller_name') or '[data controller]'}",
+            f"Subject: Personal data breach at {org['name']} (your data processor)",
+            "",
+            "As your data processor we inform you of a data security breach "
+            "(FADP art. 24 para. 3; GDPR art. 33 para. 2).",
+            "",
+            f"What happened: {nature or '[what happened]'}. Cause: {cause}. "
+            f"{incident.get('description') or ''}".strip(),
+            f"When: {_when(incident)}.",
+            f"Your data concerned: {_data_text(incident)}.",
+            f"People concerned: {_people_text(incident)}.",
+            f"Possible consequences: {consequences}",
+            f"Measures taken or planned: {measures}",
+            f"Our contact: {contact}, {contact_mail}",
+            "",
+            "We will send further information as soon as we have it and will help you with "
+            "your own notices.")
+    return ""
+
+
+FAQ = [
+    ("Is every security incident a data breach?",
+     "No. It is a data breach only when **personal data** is affected: lost, deleted, changed, "
+     "seen by the wrong people or unavailable. A stolen laptop without personal data is a "
+     "security incident, not a data breach. If you do not know yet, record it anyway and "
+     "answer “Not known yet”.",
+     "FADP art. 5 let. h; GDPR art. 4 para. 12"),
+    ("When must we notify the FDPIC?",
+     "When the breach **likely leads to a high risk** for the people, as soon as possible. "
+     "Below that, there is no duty, but you must still document the incident. This tool sets "
+     "an internal target of 24 hours.",
+     "FADP art. 24 para. 1; DPO art. 15 para. 4"),
+    ("We have members in France. Is a notice to the FDPIC enough?",
+     "Not if the GDPR applies to you. The GDPR asks for a notice for **any risk**, not only a "
+     "high risk, within 72 hours. Without an establishment in the EU, you notify the authority "
+     "of **each** EU/EEA country where affected people live; an EU representative does not "
+     "change this.",
+     "GDPR art. 3 para. 2, art. 33 para. 1, art. 56 para. 1; EDPB Guidelines 9/2022 para. 73"),
+    ("Must we tell the people affected?",
+     "Under Swiss law, when it is **necessary to protect them** (for example so they can change "
+     "a password) or when the FDPIC asks. Under the GDPR, when the risk is **high**. There are "
+     "exceptions, for example strong encryption, or a public announcement when individual "
+     "messages are impossible.",
+     "FADP art. 24 para. 4 and 5; GDPR art. 34"),
+    ("We are the data processor. What must we do?",
+     "Tell the data controller about **every** breach, as soon as possible, whatever the risk. "
+     "The data controller decides on the notices to the authority and the people; you help "
+     "it with the facts.",
+     "FADP art. 24 para. 3; GDPR art. 33 para. 2, art. 28 para. 3 let. f"),
+    ("Can a notice be used against us?",
+     "A notice to the FDPIC may be used in criminal proceedings against the person who "
+     "reported only with that person's consent. Not reporting is not a criminal offence, but "
+     "the FDPIC can order it, and ignoring the order can be fined.",
+     "FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63"),
+]

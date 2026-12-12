@@ -19,7 +19,6 @@ APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
     "modules/dashboard.py": "Dashboard",
     "modules/diagnostic.py": "Diagnostic",
-    "modules/incidents.py": "Incidents",
     "modules/security.py": "Security",
     "modules/dpia.py": "DPIA",
     "modules/documents.py": "Documents",
@@ -700,6 +699,88 @@ class AppSmokeTest(unittest.TestCase):
         self.create_org(app, "Processor Org")
         db = storage.connect()
         self.assertEqual(storage.list_organisations(db, owner="demo")[0]["role"], "processor")
+        db.close()
+
+    def incident_page(self, org_name="Incident Club"):
+        app = self.run_app()
+        self.create_org(app, org_name)
+        app.switch_page("modules/incidents.py").run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        return app
+
+    def test_incidents_record_assess_notify_and_close(self):
+        app = self.incident_page()
+        self.assertIn("Incidents", self.casebars(app))
+        next(t for t in app.text_input if t.label == "Short title").input("Lost laptop")
+        self.click(app, "Record incident")
+        db = storage.connect()
+        org = app.session_state["org"]
+        [incident] = storage.list_incidents(db, org)
+        self.assertEqual(incident["ref"], "INC-001")
+        # Step 2: personal data, health data, people in France; GDPR applies.
+        storage.update_organisation(db, org, "demo", gdpr_applies="yes")
+        storage.update_incident(db, org, incident["id"], "demo", personal_data="yes",
+                                sensitive=["health"], countries=[{"country": "France",
+                                                                  "people": 4}])
+        app.run()
+        texts = " ".join(m.value for m in app.markdown)
+        self.assertIn("High risk", texts)
+        # Step 3: confirm the risk level.
+        reason = next(t for t in app.text_area if t.label == "Why this level?")
+        reason.input("Health data of members")
+        self.click(app, "Confirm risk level")
+        incident = storage.get_incident(db, org, incident["id"])
+        self.assertEqual(incident["risk_confirmed"], "high")
+        # Step 4: the FDPIC, the French authority and the people are listed.
+        expanders = [e.label for e in app.expander]
+        for title in ("Notify the FDPIC", "Notify the authority in France",
+                      "Inform the people affected"):
+            self.assertIn(title, expanders)
+        drafts = [t.value for t in app.text_area if t.label.startswith("Draft")]
+        self.assertTrue(any("g. Contact person" in d for d in drafts))
+        # Closing is refused while notices are missing.
+        self.click(app, "Close incident")
+        self.assertTrue(any("Not closed" in e.value for e in app.error))
+        buttons = [b for b in app.button if b.label == "Record as sent"]
+        self.assertEqual(len(buttons), 3)
+        for number in range(3):
+            [b for b in app.button if b.label == "Record as sent"][number].click().run()
+            self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertEqual(len(storage.list_notices(db, org, incident["id"])), 3)
+        next(t for t in app.text_area if t.label.startswith("Measures taken")).input(
+            "Laptop wiped remotely")
+        self.click(app, "Save step 5")
+        self.click(app, "Close incident")
+        self.assertFalse(app.error, [e.value for e in app.error])
+        self.assertEqual(storage.get_incident(db, org, incident["id"])["status"], "closed")
+        register = " ".join(str(df.value) for df in app.dataframe)
+        self.assertIn("INC-001", register)
+        db.close()
+
+    def test_incidents_processor_sees_only_controller_notice(self):
+        app = self.incident_page("Hosting Coop")
+        db = storage.connect()
+        org = app.session_state["org"]
+        storage.add_incident(db, org, "demo", "Server breach", "2026-12-01T09:00",
+                             role="processor", controller_name="Federation X",
+                             personal_data="yes")
+        app.run()
+        next(b for b in app.selectbox if str(b.key).startswith("inc_open__")).set_value(
+            storage.list_incidents(db, org)[0]["id"]).run()
+        expanders = [e.label for e in app.expander]
+        self.assertIn("Tell the data controller: Federation X", expanders)
+        self.assertNotIn("Notify the FDPIC", expanders)
+        db.close()
+
+    def test_incidents_are_not_shared_between_organisations(self):
+        app = self.incident_page("Club One")
+        db = storage.connect()
+        storage.add_incident(db, app.session_state["org"], "demo", "Secret one",
+                             "2026-12-01T09:00")
+        self.create_org(app, "Club Two")
+        app.switch_page("modules/incidents.py").run()
+        shown = " ".join(str(df.value) for df in app.dataframe)
+        self.assertNotIn("Secret one", shown)
         db.close()
 
 

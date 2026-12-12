@@ -4,8 +4,9 @@ import math
 import re
 import sqlite3
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
+import incidents as inc
 import localities
 import processors as pr
 import registre_check as rc
@@ -62,6 +63,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_registre_tables(conn)
     _create_processor_tables(conn)
     _create_notice_tables(conn)
+    _create_incident_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -1097,6 +1099,332 @@ def list_notice_versions(conn, org_id: str, kind: str) -> list:
     get_organisation(conn, org_id)
     rows = conn.execute("SELECT * FROM notice_versions WHERE org_id = ? AND kind = ? "
                         "ORDER BY version DESC", (org_id, _check_kind(kind))).fetchall()
+    return [dict(row) for row in rows]
+
+
+
+# --- Incidents: data security breaches (FADP art. 24, DPO art. 15, GDPR art. 33 and 34) ------
+# One row per incident; the notices sent and a journal per incident. Nothing is deleted before
+# the end of the retention period (DPO art. 15 para. 4).
+
+INCIDENT_TEXT_FIELDS = ("title", "description", "discovered_at", "started_at", "ended_at",
+                        "reported_by", "cause", "cause_note", "role", "controller_name",
+                        "personal_data", "encrypted", "eu_establishment", "fdpic_ordered",
+                        "exceptions_reason", "consequences", "measures", "root_cause",
+                        "lessons")
+INCIDENT_INT_FIELDS = ("processor_id", "people_count", "records_count", "controller_hours")
+INCIDENT_LIST_FIELDS = ("effects", "activity_ids", "data_categories", "sensitive",
+                        "data_subjects", "countries", "exceptions")
+INCIDENT_DICT_FIELDS = ("risk_answers",)
+INCIDENT_LONG = ("description", "consequences", "measures", "root_cause", "lessons",
+                 "exceptions_reason", "cause_note")
+INCIDENT_TIMES = ("discovered_at", "started_at", "ended_at")
+
+
+def _create_incident_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS incidents (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               title TEXT NOT NULL, description TEXT, discovered_at TEXT NOT NULL,
+               started_at TEXT, ended_at TEXT, reported_by TEXT, cause TEXT NOT NULL DEFAULT
+               'other', cause_note TEXT, role TEXT NOT NULL DEFAULT 'controller',
+               controller_name TEXT, controller_hours INTEGER, processor_id INTEGER,
+               effects TEXT NOT NULL DEFAULT '[]', personal_data TEXT NOT NULL DEFAULT 'unsure',
+               activity_ids TEXT NOT NULL DEFAULT '[]', data_categories TEXT NOT NULL DEFAULT
+               '[]', sensitive TEXT NOT NULL DEFAULT '[]', data_subjects TEXT NOT NULL DEFAULT
+               '[]', people_count INTEGER, records_count INTEGER,
+               countries TEXT NOT NULL DEFAULT '[]', encrypted TEXT NOT NULL DEFAULT 'unsure',
+               eu_establishment TEXT, risk_answers TEXT NOT NULL DEFAULT '{}',
+               risk_suggested TEXT, risk_confirmed TEXT, risk_reason TEXT, confirmed_by TEXT,
+               confirmed_at TEXT, rule_version TEXT, fdpic_ordered TEXT NOT NULL DEFAULT 'no',
+               exceptions TEXT NOT NULL DEFAULT '[]', exceptions_reason TEXT,
+               consequences TEXT, measures TEXT, root_cause TEXT, lessons TEXT,
+               status TEXT NOT NULL DEFAULT 'open', closed_at TEXT, closed_by TEXT,
+               retain_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+               updated_by TEXT NOT NULL, UNIQUE (org_id, ref))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS incident_notices (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               incident_id INTEGER NOT NULL, duty TEXT NOT NULL, title TEXT NOT NULL,
+               sent_at TEXT NOT NULL, channel TEXT NOT NULL, reference TEXT, text TEXT,
+               late_reason TEXT, follow_up INTEGER NOT NULL DEFAULT 0, actor TEXT NOT NULL,
+               created_at TEXT NOT NULL)""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS incident_events (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               incident_id INTEGER NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL,
+               action TEXT NOT NULL)""")
+
+
+def _incident_log(conn, org_id: str, incident_id: int, actor: str, action: str) -> None:
+    conn.execute("INSERT INTO incident_events (org_id, incident_id, at, actor, action) "
+                 "VALUES (?, ?, ?, ?, ?)", (org_id, incident_id, _now(), actor, action))
+
+
+def _clean_time(key: str, value) -> str:
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=None).isoformat(timespec="minutes")
+    if isinstance(value, date):
+        return value.isoformat()
+    value = (value or "").strip()
+    if value and inc.parse_time(value) is None:
+        raise ValueError(f"{key} is not a valid date and time")
+    return value
+
+
+def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
+    allowed = (set(INCIDENT_TEXT_FIELDS) | set(INCIDENT_INT_FIELDS) | set(INCIDENT_LIST_FIELDS)
+               | set(INCIDENT_DICT_FIELDS))
+    unknown = set(fields) - allowed
+    if unknown:
+        raise ValueError(f"Unknown incident fields: {sorted(unknown)}")
+    clean = {}
+    for key, value in fields.items():
+        if key in INCIDENT_TIMES:
+            clean[key] = _clean_time(key, value)
+        elif key in INCIDENT_TEXT_FIELDS:
+            value = (value or "").strip()
+            limit = MAX_NOTE if key in INCIDENT_LONG else MAX_TEXT
+            if len(value) > limit:
+                raise ValueError(f"{key} is too long (at most {limit} characters)")
+            if CONTROL_CHARS.search(value):
+                raise ValueError(f"{key} contains control characters")
+            clean[key] = value
+        elif key in INCIDENT_INT_FIELDS:
+            if value in (None, ""):
+                clean[key] = None
+            else:
+                number = int(value)
+                if number < 0:
+                    raise ValueError(f"{key} cannot be negative")
+                clean[key] = number
+        elif key in INCIDENT_DICT_FIELDS:
+            answers = dict(value or {})
+            if set(answers) - set(inc.RISK_QUESTIONS):
+                raise ValueError("Unknown risk question")
+            if set(answers.values()) - set(inc.ANSWERS):
+                raise ValueError("Unknown answer to a risk question")
+            clean[key] = answers
+        else:
+            clean[key] = [v for v in (value or []) if v not in (None, "")]
+    if "title" in clean and not clean["title"]:
+        raise ValueError("Give the incident a short title")
+    if "discovered_at" in clean and not clean["discovered_at"]:
+        raise ValueError("Enter when the incident was discovered")
+    choices = {"cause": inc.CAUSES, "role": inc.ROLES, "personal_data": inc.PERSONAL_DATA,
+               "encrypted": inc.ANSWERS, "fdpic_ordered": inc.ANSWERS}
+    for key, options in choices.items():
+        if key in clean and clean[key] not in options:
+            raise ValueError(f"Unknown value for {key}")
+    lists = {"effects": inc.EFFECTS, "data_categories": rc.DATA_CATEGORIES,
+             "sensitive": rc.SENSITIVE_CATEGORIES, "data_subjects": rc.DATA_SUBJECTS,
+             "exceptions": inc.EXCEPTIONS}
+    for key, options in lists.items():
+        if key in clean and set(clean[key]) - set(options):
+            raise ValueError(f"Unknown value in {key}")
+    if clean.get("eu_establishment") and clean["eu_establishment"] not in inc.EU_EEA:
+        raise ValueError("The main establishment must be in an EU/EEA country")
+    if "countries" in clean:
+        rows, seen = [], set()
+        for row in clean["countries"]:
+            country = (row.get("country") or "").strip()
+            if not country:
+                continue
+            if country not in inc.COUNTRIES:
+                raise ValueError(f"Unknown country: {country}")
+            if country in seen:
+                raise ValueError(f"{country} is listed twice")
+            seen.add(country)
+            people = row.get("people")
+            people = None if people in (None, "") or people != people else int(people)
+            if people is not None and people < 0:
+                raise ValueError("The number of people cannot be negative")
+            rows.append({"country": country, "people": people})
+        clean["countries"] = rows
+    if "activity_ids" in clean:
+        ids = {int(i) for i in clean["activity_ids"]}
+        own = {row["id"] for row in conn.execute(
+            "SELECT id FROM processing_activities WHERE org_id = ?", (org_id,))}
+        if ids - own:
+            raise ValueError("A linked activity does not belong to this organisation")
+        clean["activity_ids"] = sorted(ids)
+    if clean.get("processor_id") is not None:
+        get_processor(conn, org_id, clean["processor_id"])
+    return clean
+
+
+def _incident_values(clean: dict) -> dict:
+    return {k: json.dumps(v, ensure_ascii=False)
+            if k in INCIDENT_LIST_FIELDS or k in INCIDENT_DICT_FIELDS else v
+            for k, v in clean.items()}
+
+
+def add_incident(conn, org_id: str, actor: str, title: str, discovered_at, **fields) -> int:
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    clean = _check_incident_fields(conn, org_id, {"title": title,
+                                                  "discovered_at": discovered_at, **fields})
+    last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 5) AS INTEGER)) FROM incidents "
+                        "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
+    ref, now = f"INC-{last + 1:03d}", _now()
+    values = _incident_values(clean)
+    columns = ["org_id", "ref", *values, "created_at", "updated_at", "updated_by"]
+    with conn:
+        cursor = conn.execute(
+            f"INSERT INTO incidents ({', '.join(columns)}) "
+            f"VALUES ({', '.join('?' * len(columns))})",
+            (org_id, ref, *values.values(), now, now, actor))
+        _incident_log(conn, org_id, cursor.lastrowid, actor,
+                      f"incident {ref} recorded: {clean['title']}")
+    return cursor.lastrowid
+
+
+def update_incident(conn, org_id: str, incident_id: int, actor: str, **fields) -> bool:
+    """Save changes; returns False when nothing changed. A closed incident is read-only."""
+    actor = _require_actor(actor)
+    current = get_incident(conn, org_id, incident_id)
+    if current["status"] == "closed":
+        raise ValueError("This incident is closed and can no longer be changed")
+    clean = _check_incident_fields(conn, org_id, fields)
+    clean = {k: v for k, v in clean.items() if (v or None) != (current[k] or None)}
+    if not clean:
+        return False
+    values = _incident_values(clean)
+    with conn:
+        conn.execute(
+            f"UPDATE incidents SET {', '.join(f'{k} = ?' for k in values)}, updated_at = ?, "
+            "updated_by = ? WHERE id = ? AND org_id = ?",
+            (*values.values(), _now(), actor, incident_id, org_id))
+        _incident_log(conn, org_id, incident_id, actor,
+                      f"{current['ref']} updated: " + ", ".join(sorted(clean)))
+    return True
+
+
+def confirm_risk(conn, org_id: str, incident_id: int, actor: str, level: str,
+                 reason: str) -> None:
+    """A named person confirms the risk level; the rules' suggestion is stored beside it."""
+    actor = _require_actor(actor)
+    current = get_incident(conn, org_id, incident_id)
+    if current["status"] == "closed":
+        raise ValueError("This incident is closed and can no longer be changed")
+    if level not in inc.RISK_LEVELS:
+        raise ValueError("Unknown risk level")
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValueError("Write why you chose this risk level")
+    if len(reason) > MAX_NOTE or CONTROL_CHARS.search(reason):
+        raise ValueError("The reason is too long or contains control characters")
+    suggested = inc.suggest_risk(current)[0]
+    with conn:
+        conn.execute("UPDATE incidents SET risk_suggested = ?, risk_confirmed = ?, "
+                     "risk_reason = ?, confirmed_by = ?, confirmed_at = ?, rule_version = ?, "
+                     "updated_at = ?, updated_by = ? WHERE id = ? AND org_id = ?",
+                     (suggested, level, reason, actor, _now(), inc.RULE_VERSION, _now(), actor,
+                      incident_id, org_id))
+        _incident_log(conn, org_id, incident_id, actor,
+                      f"{current['ref']} risk confirmed: {inc.RISK_LEVELS[level]} (rules "
+                      f"suggested {inc.RISK_LEVELS[suggested]})")
+
+
+def record_notice(conn, org_id: str, incident_id: int, actor: str, duty: dict, sent_at,
+                  channel: str, reference: str = "", text: str = "", late_reason: str = "",
+                  follow_up: bool = False) -> int:
+    """Record that a person sent a notice (the tool sends nothing itself)."""
+    actor = _require_actor(actor)
+    current = get_incident(conn, org_id, incident_id)
+    if channel not in inc.CHANNELS:
+        raise ValueError("Unknown channel")
+    sent = inc.parse_time(_clean_time("sent_at", sent_at))
+    if sent is None:
+        raise ValueError("Enter when the notice was sent")
+    found = inc.parse_time(current["discovered_at"])
+    if found and sent < found:
+        raise ValueError("The notice cannot be sent before the incident was discovered")
+    if sent > datetime.now() + timedelta(minutes=5):
+        raise ValueError("The sending time is in the future")
+    reference, text, late_reason = ((v or "").strip() for v in (reference, text, late_reason))
+    for value, limit in ((reference, MAX_TEXT), (late_reason, MAX_NOTE), (text, 20000)):
+        if len(value) > limit:
+            raise ValueError("A field is too long")
+    if not follow_up and inc.needs_late_reason(duty, sent) and not late_reason:
+        raise ValueError("Sent after 72 hours: give the reasons for the delay "
+                         "(GDPR art. 33 para. 1)")
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO incident_notices (org_id, incident_id, duty, title, sent_at, channel, "
+            "reference, text, late_reason, follow_up, actor, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, incident_id, inc.duty_key(duty), duty["title"],
+             sent.isoformat(timespec="minutes"), channel, reference, text, late_reason,
+             int(follow_up), actor, _now()))
+        _incident_log(conn, org_id, incident_id, actor,
+                      f"{current['ref']} {'follow-up' if follow_up else 'notice'} recorded: "
+                      f"{duty['title']} ({inc.CHANNELS[channel]})")
+    return cursor.lastrowid
+
+
+def list_notices(conn, org_id: str, incident_id: int) -> list:
+    rows = conn.execute("SELECT * FROM incident_notices WHERE org_id = ? AND incident_id = ? "
+                        "ORDER BY sent_at, id", (org_id, incident_id)).fetchall()
+    return [dict(row) for row in rows]
+
+
+def close_incident(conn, org_id: str, incident_id: int, actor: str) -> None:
+    """Close once the risk is confirmed, the measures are written and every required notice
+    is recorded. The incident is then kept read-only for at least two years."""
+    actor = _require_actor(actor)
+    current = get_incident(conn, org_id, incident_id)
+    if current["status"] == "closed":
+        raise ValueError("This incident is already closed")
+    if current["personal_data"] == inc.UNSURE:
+        raise ValueError("Answer first whether personal data is affected")
+    if current["personal_data"] == inc.YES and not current["risk_confirmed"]:
+        raise ValueError("Confirm the risk level first")
+    if not (current["measures"] or "").strip():
+        raise ValueError("Describe the measures taken before closing")
+    org = dict(get_organisation(conn, org_id))
+    now = datetime.now()
+    missing = inc.open_duties(current, org, list_notices(conn, org_id, incident_id), now)
+    if missing:
+        raise ValueError("Still to send: " + "; ".join(d["title"] for d in missing))
+    notices = list_notices(conn, org_id, incident_id)
+    start = max([now] + [inc.parse_time(n["sent_at"]) for n in notices])
+    retain = start.date().replace(year=start.year + inc.RETENTION_YEARS) \
+        if not (start.month == 2 and start.day == 29) \
+        else date(start.year + inc.RETENTION_YEARS, 3, 1)
+    with conn:
+        conn.execute("UPDATE incidents SET status = 'closed', closed_at = ?, closed_by = ?, "
+                     "retain_until = ?, updated_at = ?, updated_by = ? "
+                     "WHERE id = ? AND org_id = ?",
+                     (_now(), actor, retain.isoformat(), _now(), actor, incident_id, org_id))
+        _incident_log(conn, org_id, incident_id, actor,
+                      f"{current['ref']} closed; kept until {retain.isoformat()}")
+
+
+def _incident_dict(row) -> dict:
+    incident = dict(row)
+    for key in (*INCIDENT_LIST_FIELDS, *INCIDENT_DICT_FIELDS):
+        incident[key] = json.loads(incident[key])
+    return incident
+
+
+def list_incidents(conn, org_id: str) -> list:
+    rows = conn.execute("SELECT * FROM incidents WHERE org_id = ? ORDER BY discovered_at DESC, "
+                        "id DESC", (org_id,)).fetchall()
+    return [_incident_dict(row) for row in rows]
+
+
+def get_incident(conn, org_id: str, incident_id: int) -> dict:
+    row = conn.execute("SELECT * FROM incidents WHERE id = ? AND org_id = ?",
+                       (incident_id, org_id)).fetchone()
+    if row is None:
+        raise ValueError("No such incident in this organisation")
+    return _incident_dict(row)
+
+
+def list_incident_events(conn, org_id: str, incident_id: int) -> list:
+    rows = conn.execute("SELECT * FROM incident_events WHERE org_id = ? AND incident_id = ? "
+                        "ORDER BY id DESC", (org_id, incident_id)).fetchall()
     return [dict(row) for row in rows]
 
 
