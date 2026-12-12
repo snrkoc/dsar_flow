@@ -732,10 +732,11 @@ class AppSmokeTest(unittest.TestCase):
         incident = storage.get_incident(db, org, incident["id"])
         self.assertEqual(incident["risk_confirmed"], "high")
         # Step 4: the FDPIC, the French authority and the people are listed.
-        expanders = [e.label for e in app.expander]
-        for title in ("Notify the FDPIC", "Notify the authority in France",
-                      "Inform the people affected"):
-            self.assertIn(title, expanders)
+        cards = " ".join(m.value for m in app.markdown)
+        for title in ("**Notify the FDPIC**", "**Notify the authority in France**",
+                      "**Inform the people affected**"):
+            self.assertIn(title, cards)
+        self.assertIn("HIGH RISK", cards)  # the coloured banner
         drafts = [t.value for t in app.text_area if t.label.startswith("Draft")]
         self.assertTrue(any("g. Contact person" in d for d in drafts))
         # Closing is refused while notices are missing.
@@ -767,9 +768,9 @@ class AppSmokeTest(unittest.TestCase):
         app.run()
         next(b for b in app.selectbox if str(b.key).startswith("inc_open__")).set_value(
             storage.list_incidents(db, org)[0]["id"]).run()
-        expanders = [e.label for e in app.expander]
-        self.assertIn("Tell the data controller: Federation X", expanders)
-        self.assertNotIn("Notify the FDPIC", expanders)
+        cards = " ".join(m.value for m in app.markdown)
+        self.assertIn("**Tell the data controller\\: Federation X**", cards)
+        self.assertNotIn("**Notify the FDPIC**", cards)
         db.close()
 
     def test_incidents_are_not_shared_between_organisations(self):
@@ -781,6 +782,34 @@ class AppSmokeTest(unittest.TestCase):
         app.switch_page("modules/incidents.py").run()
         shown = " ".join(str(df.value) for df in app.dataframe)
         self.assertNotIn("Secret one", shown)
+        db.close()
+
+    def test_reporter_sees_only_the_form_and_dpo_triages(self):
+        app = self.incident_page("Report Club")
+        org = app.session_state["org"]
+        db = storage.connect()
+        storage.add_member(db, org, "rita", "reporter", "demo")
+        app.session_state["user"] = "rita"
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        links = [m.value for m in app.markdown if 'class="current"' in m.value]
+        self.assertTrue(any("Report an incident" in v for v in links))
+        self.assertFalse(any(t.label == "Short title" for t in app.text_input))  # no DPO steps
+        next(t for t in app.text_area if t.label == "What happened?").input(
+            "Laptop stolen with the member list")
+        self.click(app, "Send report")
+        [report] = storage.list_reports(db, org)
+        self.assertEqual((report["reporter"], report["ref"]), ("rita", "RPT-001"))
+        self.assertEqual(report["alert"], "no e-mail alert: not configured")
+        self.assertIn("RPT-001", " ".join(str(df.value) for df in app.dataframe))
+        # The data protection contact sees the new report and creates an incident from it.
+        app.session_state["user"] = "demo"
+        app.run()
+        self.assertTrue(any("1 new incident report" in w.value for w in app.warning))
+        self.click(app, "Create incident")
+        [incident] = storage.list_incidents(db, org)
+        self.assertEqual(incident["discovered_at"], report["noticed_at"])
+        self.assertEqual(storage.get_report(db, org, report["id"])["status"], "incident")
         db.close()
 
 

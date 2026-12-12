@@ -132,6 +132,27 @@ CHANNELS = {"portal": "Authority's online portal", "email": "E-mail", "letter": 
             "phone": "Phone", "public": "Public announcement (website, media)",
             "in_app": "Message in an app or member area", "other": "Other"}
 
+# Kinds of incident in the staff report form: (label, cause, effects) for the incident made
+# from it.
+REPORT_KINDS = {
+    "lost_device": ("A device, file or paper was lost or stolen", "lost_device",
+                    ["confidentiality", "availability"]),
+    "wrong_recipient": ("Something was sent to the wrong person", "wrong_recipient",
+                        ["confidentiality"]),
+    "hacking": ("An account was hacked, or a suspicious e-mail or link was opened", "hacking",
+                ["confidentiality"]),
+    "ransomware": ("Files are locked or a ransom message appeared", "ransomware",
+                   ["availability"]),
+    "deleted": ("Data was deleted, changed or cannot be reached", "staff_error",
+                ["integrity", "availability"]),
+    "other": ("Something else", "other", []),
+}
+REPORT_STATUSES = {"new": "New", "incident": "Incident created", "merged": "Added to an incident",
+                   "not_breach": "Not a personal data breach"}
+REPORT_WARNING = ("Do not wait until you are sure: report now. Do not delete anything, and do "
+                  "not try to investigate on your own. The data protection contact will "
+                  "follow up.")
+
 INTRO = """\
 A **data security breach** is any incident where personal data is lost, deleted, changed, \
 seen by the wrong people or made unavailable, by accident or on purpose (FADP art. 5 let. h). \
@@ -139,6 +160,34 @@ Record every incident here, even small ones: the law asks you to document all of
 (DPO art. 15 para. 4). The tool shows who must be told and by when; a person decides and \
 sends.
 """
+
+
+def copy_from_ropa(incident: dict, activities: list) -> dict:
+    """Data, sensitive data and people of the linked RoPA activities, added to what the
+    incident already lists, with the descriptions of any "Other" item."""
+    rows = [row for a in activities for row in a.get("data_categories") or []]
+    categories = {row["category"] for row in rows if row.get("category") in rc.DATA_CATEGORIES}
+    others = [row.get("description", "") for row in rows if row.get("category") == "other"]
+    subjects = {s for a in activities for s in a.get("data_subjects") or []
+                if s in rc.DATA_SUBJECTS}
+    subject_notes = [a.get("data_subjects_note") or "" for a in activities
+                     if "other" in (a.get("data_subjects") or [])]
+
+    def join(current, extra):
+        parts = [current or ""] + [e for e in extra if e and e not in (current or "")]
+        return "; ".join(p for p in parts if p) or ("see the RoPA" if extra else "")
+
+    return {
+        "data_categories": sorted(categories | set(incident.get("data_categories") or [])),
+        "data_other": join(incident.get("data_other"), others) if "other" in categories
+        else incident.get("data_other") or "",
+        "sensitive": sorted({s for a in activities for s in a.get("sensitive") or []
+                             if s in rc.SENSITIVE_CATEGORIES} | set(incident.get("sensitive")
+                                                                     or [])),
+        "data_subjects": sorted(subjects | set(incident.get("data_subjects") or [])),
+        "subjects_other": join(incident.get("subjects_other"), subject_notes)
+        if "other" in subjects else incident.get("subjects_other") or "",
+    }
 
 
 def eu_countries(countries: list) -> list:
@@ -408,15 +457,18 @@ def _lines(*items) -> str:
 
 
 def _people_text(incident: dict) -> str:
-    subjects = ", ".join(rc.DATA_SUBJECTS.get(s, s).lower() for s in incident.get("data_subjects")
-                         or []) or "not known yet"
+    subjects = ", ".join(
+        (incident.get("subjects_other") or "other") if s == "other"
+        else rc.DATA_SUBJECTS.get(s, s).lower()
+        for s in incident.get("data_subjects") or []) or "not known yet"
     count = incident.get("people_count")
     return f"{subjects} (about {count})" if count else subjects
 
 
 def _data_text(incident: dict) -> str:
-    categories = [rc.DATA_CATEGORIES.get(c, c).lower() for c in incident.get("data_categories")
-                  or []]
+    categories = [(incident.get("data_other") or "other") if c == "other"
+                  else rc.DATA_CATEGORIES.get(c, c).lower()
+                  for c in incident.get("data_categories") or []]
     categories += [rc.SENSITIVE_CATEGORIES.get(s, s).lower() + " (sensitive)"
                    for s in incident.get("sensitive") or []]
     text = "; ".join(categories) or "not known yet"
@@ -538,3 +590,80 @@ FAQ = [
      "the FDPIC can order it, and ignoring the order can be fined.",
      "FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63"),
 ]
+
+
+# --- Helpers for the page: steps, the risk matrix and the effect of each answer ---------------
+
+STEPS = ("What happened", "Personal data and people", "Risk", "Who must be told",
+         "Measures and closing")
+
+
+def step_states(incident: dict, org: dict, notices: list, now: datetime) -> list:
+    """done, current or todo for the five steps; the first unfinished step is current."""
+    no_data = incident.get("personal_data") == NO
+    finished = [
+        bool(incident.get("title") and incident.get("effects") and incident.get("cause")),
+        incident.get("personal_data") in (YES, NO) and (
+            no_data or bool(incident.get("data_categories") or incident.get("sensitive"))),
+        no_data or bool(incident.get("risk_confirmed")),
+        not open_duties(incident, org, notices, now) and (no_data
+                                                         or bool(incident.get("risk_confirmed"))),
+        incident.get("status") == "closed",
+    ]
+    states, current_given = [], False
+    for done in finished:
+        if done:
+            states.append("done")
+        elif not current_given:
+            states.append("current")
+            current_given = True
+        else:
+            states.append("todo")
+    return states
+
+
+def gdpr_in_play(incident: dict, org: dict) -> bool:
+    return (org.get("gdpr_applies") or UNSURE) != NO and bool(
+        eu_countries(incident.get("countries") or []) or incident.get("eu_establishment")
+        or org.get("gdpr_applies") == YES)
+
+
+def risk_matrix(gdpr: bool) -> list:
+    """What each risk level means (course matrix, FADP and GDPR rows):
+    (row label, legal basis, [no risk, risk, high risk])."""
+    rows = [("Document the incident", "DPO art. 15 para. 4", ["Yes", "Yes", "Yes"]),
+            ("Notify the FDPIC", "FADP art. 24 para. 1", ["No", "Voluntary", "Yes"]),
+            ("Inform the people (Swiss law)", "FADP art. 24 para. 4",
+             ["If needed to protect them"] * 3)]
+    if gdpr:
+        rows[2:2] = [("Notify the EU authority, 72 h", "GDPR art. 33 para. 1", ["No", "Yes", "Yes"])]
+        rows.append(("Inform the people (GDPR)", "GDPR art. 34 para. 1", ["No", "No", "Yes"]))
+    return rows
+
+
+# How an answer moves the suggestion: "up" raises it, "down" lowers it.
+RAISING = {"identifiable", "harm", "vulnerable", "malicious", "exposed"}
+LOWERING = {"contained", "already_public"}
+
+
+def answer_effect(key: str, value: str) -> str:
+    if key in RAISING:
+        if key == "identifiable":
+            return "down" if value == NO else ""
+        return "up" if value in (YES, UNSURE) else ""
+    if key in LOWERING:
+        return "down" if value == YES else ""
+    return ""
+
+
+def prefilled_answers(incident: dict) -> dict:
+    """Answers that step 2 already gives: vulnerable people when minors or patients are
+    listed. Only fills questions not answered yet."""
+    answers = dict(incident.get("risk_answers") or {})
+    subjects = set(incident.get("data_subjects") or [])
+    if "vulnerable" not in answers and subjects & {"minors", "patients", "beneficiaries"}:
+        answers["vulnerable"] = YES
+    if "identifiable" not in answers and set(incident.get("data_categories") or []) & {
+            "identity", "avs"}:
+        answers["identifiable"] = YES
+    return answers

@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 
+import alerts
 import incidents as inc
 import storage
 
@@ -289,13 +290,221 @@ class IncidentStorageTest(unittest.TestCase):
                 storage.record_notice(self.db, self.org, incident_id, "ana", duty, when,
                                       "email")
 
-    def test_deleting_the_organisation_removes_incidents(self):
+    def test_organisation_with_incidents_to_keep_cannot_be_deleted(self):
         incident_id = self.add()
-        storage.add_member(self.db, self.org, "ana", "admin", "ana")
+        with self.assertRaisesRegex(ValueError, "must be kept"):
+            storage.delete_organisation(self.db, self.org, "ana", "Club A")
+        storage.get_incident(self.db, self.org, incident_id)  # still there
+        # Closed and past its retention date: deletion is allowed again.
+        self.db.execute("UPDATE incidents SET status = 'closed', retain_until = '2020-01-01'")
+        self.db.commit()
         storage.delete_organisation(self.db, self.org, "ana", "Club A")
         with self.assertRaises(ValueError):
             storage.get_incident(self.db, self.org, incident_id)
 
 
+class ReportTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.db = storage.connect(os.path.join(self._tmp.name, "test.db"))
+        self.org = storage.add_organisation(self.db, "ana", "Club A", "association", owner="ana")
+        storage.add_member(self.db, self.org, "rita", "reporter", "ana")
+
+    def tearDown(self):
+        self.db.close()
+        self._tmp.cleanup()
+
+    def report(self, **fields):
+        base = dict(kind="lost_device", personal_data="yes", systems="Member list",
+                    people_count=40)
+        base.update(fields)
+        return storage.add_report(self.db, self.org, "rita", datetime.now() - timedelta(hours=1),
+                                  "Laptop stolen from the car", **base)
+
+    def test_reporter_role_is_offered_last(self):
+        self.assertEqual(list(storage.MEMBER_ROLES)[-1], "reporter")
+
+    def test_report_numbering_and_own_list(self):
+        self.report()
+        self.report(kind="other")
+        self.assertEqual([r["ref"] for r in storage.list_reports(self.db, self.org)],
+                         ["RPT-002", "RPT-001"])
+        self.assertEqual(len(storage.list_reports(self.db, self.org, reporter="rita")), 2)
+        self.assertEqual(storage.list_reports(self.db, self.org, reporter="ana"), [])
+
+    def test_only_members_can_report_and_bad_input_is_refused(self):
+        with self.assertRaises(ValueError):
+            storage.add_report(self.db, self.org, "stranger", datetime.now(), "x")
+        for fields in ({"kind": "aliens"}, {"personal_data": "maybe"}, {"people_count": -2}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                self.report(**fields)
+        with self.assertRaises(ValueError):
+            storage.add_report(self.db, self.org, "rita", datetime.now(), "  ")
+        with self.assertRaises(ValueError):
+            storage.add_report(self.db, self.org, "rita", datetime.now() + timedelta(days=1),
+                               "Future")
+
+    def test_create_incident_from_report_uses_the_noticed_time(self):
+        report_id = self.report()
+        report = storage.get_report(self.db, self.org, report_id)
+        incident_id = storage.triage_report(self.db, self.org, report_id, "ana", "create")
+        incident = storage.get_incident(self.db, self.org, incident_id)
+        self.assertEqual(incident["discovered_at"], report["noticed_at"])
+        self.assertEqual(incident["cause"], "lost_device")
+        self.assertEqual(incident["reported_by"], "rita")
+        self.assertIn("RPT-001", incident["description"])
+        handled = storage.get_report(self.db, self.org, report_id)
+        self.assertEqual((handled["status"], handled["incident_id"]), ("incident", incident_id))
+        with self.assertRaises(ValueError):  # only once
+            storage.triage_report(self.db, self.org, report_id, "ana", "not_breach", reason="x")
+
+    def test_merge_and_not_breach(self):
+        first = storage.triage_report(self.db, self.org, self.report(), "ana", "create")
+        second = self.report()
+        storage.triage_report(self.db, self.org, second, "ana", "merge", incident_id=first)
+        self.assertEqual(storage.get_report(self.db, self.org, second)["status"], "merged")
+        actions = [e["action"] for e in storage.list_incident_events(self.db, self.org, first)]
+        self.assertTrue(any("RPT-002" in a for a in actions))
+        third = self.report(personal_data="no")
+        with self.assertRaisesRegex(ValueError, "why"):
+            storage.triage_report(self.db, self.org, third, "ana", "not_breach")
+        storage.triage_report(self.db, self.org, third, "ana", "not_breach",
+                              reason="Only the printer was broken")
+        self.assertEqual(storage.get_report(self.db, self.org, third)["triage_reason"],
+                         "Only the printer was broken")
+
+    def test_reporter_cannot_triage(self):
+        with self.assertRaises(ValueError):
+            storage.triage_report(self.db, self.org, self.report(), "rita", "create")
+
+
+class AlertTest(unittest.TestCase):
+    ORG = {"name": "Club A", "adviser_email": "dpo@club.ch"}
+    REPORT = {"ref": "RPT-001", "noticed_at": "2026-12-12T10:00", "what": "Secret details"}
+    ENV = {"DSAR_ALERT_SMTP_HOST": "smtp.example.ch", "DSAR_ALERT_FROM": "alerts@club.ch"}
+
+    def test_off_by_default(self):
+        self.assertEqual(alerts.send_report_alert(self.ORG, self.REPORT, env={}),
+                         "no e-mail alert: not configured")
+
+    def test_needs_a_contact_address(self):
+        outcome = alerts.send_report_alert({"name": "X"}, self.REPORT, env=self.ENV)
+        self.assertIn("no contact e-mail", outcome)
+
+    def test_sends_without_incident_details(self):
+        sent = []
+
+        class FakeSMTP:
+            def __init__(self, host, port, timeout):
+                self.host = host
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def starttls(self):
+                pass
+
+            def login(self, user, password):
+                pass
+
+            def send_message(self, mail):
+                sent.append(mail)
+
+        outcome = alerts.send_report_alert(self.ORG, self.REPORT, env=self.ENV, smtp=FakeSMTP)
+        self.assertEqual(outcome, "e-mail alert sent to dpo@club.ch")
+        body = sent[0].get_content()
+        self.assertIn("RPT-001", body)
+        self.assertNotIn("Secret details", body)
+
+    def test_failure_is_reported_not_raised(self):
+        def broken(*args, **kwargs):
+            raise OSError("no network")
+        outcome = alerts.send_report_alert(self.ORG, self.REPORT, env=self.ENV, smtp=broken)
+        self.assertEqual(outcome, "e-mail alert failed: OSError")
+
+
+class OtherSpecifyTest(unittest.TestCase):
+    def setUp(self):
+        self.db = storage.connect(":memory:")
+        self.org = storage.add_organisation(self.db, "ana", "Club A", "association", owner="ana")
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_other_data_needs_a_description_and_shows_in_drafts(self):
+        with self.assertRaisesRegex(ValueError, "describe the other kind of data"):
+            storage.add_incident(self.db, self.org, "ana", "X", datetime.now(),
+                                 data_categories=["other"])
+        incident_id = storage.add_incident(self.db, self.org, "ana", "X", datetime.now(),
+                                           data_categories=["other"],
+                                           data_other="Event photos",
+                                           data_subjects=["other"], subjects_other="Guests")
+        current = storage.get_incident(self.db, self.org, incident_id)
+        with self.assertRaises(ValueError):  # removing the description later is refused too
+            storage.update_incident(self.db, self.org, incident_id, "ana", data_other="")
+        duty = {"kind": inc.FDPIC, "country": "Switzerland"}
+        text = inc.draft(duty, current, {"name": "Club A"})
+        self.assertIn("Event photos", text)
+        self.assertIn("Guests", text)
+
+    def test_copy_from_ropa_reads_category_rows_and_other_descriptions(self):
+        activities = [{"data_categories": [{"category": "identity", "description": "Names"},
+                                           {"category": "other", "description": "Photos"}],
+                       "sensitive": ["health"], "data_subjects": ["members", "other"],
+                       "data_subjects_note": "Event guests"}]
+        merged = inc.copy_from_ropa({"data_categories": ["financial"]}, activities)
+        self.assertEqual(merged["data_categories"], ["financial", "identity", "other"])
+        self.assertEqual(merged["data_other"], "Photos")
+        self.assertEqual(merged["sensitive"], ["health"])
+        self.assertEqual(merged["subjects_other"], "Event guests")
+
+    def test_processor_other_data_needs_a_description(self):
+        with self.assertRaisesRegex(ValueError, "describe"):
+            storage.add_processor(self.db, self.org, "ana", "Cloud AG",
+                                  data_categories=["other"])
+        pid = storage.add_processor(self.db, self.org, "ana", "Cloud AG",
+                                    data_categories=["other"], data_other="Scanned letters")
+        self.assertEqual(storage.get_processor(self.db, self.org, pid)["data_other"],
+                         "Scanned letters")
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class PageHelpersTest(unittest.TestCase):
+    """Helpers behind the risk banner, matrix, progress box and risk questions."""
+
+    def test_first_unfinished_step_is_current(self):
+        states = inc.step_states(incident(), {"role": "controller"}, [], FOUND)
+        self.assertEqual(states.count("current"), 1)
+        self.assertEqual(states[-1], "todo")
+
+    def test_no_personal_data_skips_risk_step(self):
+        item = incident(personal_data=inc.NO)
+        states = inc.step_states(item, {"role": "controller"}, [], FOUND)
+        self.assertEqual(states[2], "done")
+
+    def test_matrix_gdpr_rows_only_when_gdpr_in_play(self):
+        self.assertEqual(len(inc.risk_matrix(False)), 3)
+        self.assertEqual(len(inc.risk_matrix(True)), 5)
+        self.assertEqual(inc.risk_matrix(False)[1][2], ["No", "Voluntary", "Yes"])
+
+    def test_gdpr_in_play_with_people_in_france(self):
+        item = incident(countries=[{"country": "France", "people": 2}])
+        self.assertTrue(inc.gdpr_in_play(item, {"gdpr_applies": inc.UNSURE}))
+        self.assertFalse(inc.gdpr_in_play(item, {"gdpr_applies": inc.NO}))
+
+    def test_answer_effects(self):
+        self.assertEqual(inc.answer_effect("harm", inc.YES), "up")
+        self.assertEqual(inc.answer_effect("contained", inc.YES), "down")
+        self.assertEqual(inc.answer_effect("contained", inc.NO), "")
+
+    def test_prefill_from_step_two_never_overrides(self):
+        item = incident(data_subjects=["minors"], data_categories=["identity"], risk_answers={})
+        self.assertEqual(inc.prefilled_answers(item)["vulnerable"], inc.YES)
+        item["risk_answers"] = {"vulnerable": inc.NO}
+        self.assertEqual(inc.prefilled_answers(item)["vulnerable"], inc.NO)

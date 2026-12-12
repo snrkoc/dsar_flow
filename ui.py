@@ -115,6 +115,12 @@ def current_org() -> str | None:
     return st.session_state.get("org")
 
 
+def is_reporter(db, storage) -> bool:
+    """True when the current user may only report incidents in the chosen organisation."""
+    org_id = current_org()
+    return bool(org_id) and storage.member_role(db, org_id, current_user()) == "reporter"
+
+
 def current_user() -> str:
     """User working in this browser session. No password yet: everyone starts as "demo"."""
     return st.session_state.setdefault("user", "demo")
@@ -133,6 +139,7 @@ def user_menu(db, storage, legal_forms: dict) -> None:
         if org_id:
             org = storage.get_organisation(db, org_id)
             st.markdown(f"**{org['name']}**")
+        if org_id and storage.member_role(db, org_id, user) != "reporter":
             if st.button("Edit details", icon=":material/edit:", type="tertiary",
                          key="menu_org_edit"):
                 st.session_state["reg_open_org"] = True
@@ -196,9 +203,10 @@ def _delete_org_dialog(storage, org_id: str) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     org = storage.get_organisation(db, org_id)
     st.warning(f"This deletes **{org['name']}** and everything recorded for it: record of "
-               "processing activities, data processors, requests, privacy notices, incidents and the "
-               "list of people with access. It cannot be undone. The journal keeps one line "
-               "about the deletion.", icon=":material/warning:")
+               "processing activities, data processors, requests, privacy notices, incidents "
+               "and the list of people with access. It cannot be undone. The journal keeps one "
+               "line about the deletion. Not possible while incidents must still be kept "
+               "(DPO art. 15 para. 4: two years).", icon=":material/warning:")
     with st.form("delete_org", border=False, clear_on_submit=True):
         typed = st.text_input(f"Type “{org['name']}” to confirm")
         if st.form_submit_button("Delete organisation", type="primary"):

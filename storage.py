@@ -629,7 +629,8 @@ def list_organisations(conn, owner: str = None) -> list:
                         (owner,)).fetchall()
 
 
-MEMBER_ROLES = {"admin": "Administrator", "editor": "Editor", "viewer": "Read only"}
+MEMBER_ROLES = {"admin": "Administrator", "editor": "Editor", "viewer": "Read only",
+                "reporter": "Reporter (can only report incidents)"}
 
 
 def add_member(conn, org_id: str, user: str, role: str, actor: str) -> None:
@@ -667,6 +668,13 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
         raise ValueError("Only an administrator of this organisation can delete it")
     if (typed_name or "").strip() != org["name"]:
         raise ValueError("Type the exact name of the organisation to confirm")
+    kept = incidents_to_keep(conn, org_id)
+    if kept:
+        until = max(i["retain_until"] or "open" for i in kept)
+        raise ValueError(f"{len(kept)} incident(s) must be kept (DPO art. 15 para. 4: at least "
+                         f"two years). Download the incident register first; the organisation "
+                         f"can be deleted once every incident is closed and its retention date "
+                         f"({until}) has passed")
     tables = [name for (name,) in conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table'")
         if name not in ("organisations", "registre_events")
@@ -867,7 +875,8 @@ def list_registre_events(conn, org_id: str) -> list:
 
 PROCESSOR_TEXT_FIELDS = ("name", "service_type", "service", "contact", "hosting_country",
                          "provider_country", "safeguard", "contract_status", "contract_date",
-                         "review_date", "security_checked", "sub_processors", "secrecy", "note")
+                         "review_date", "security_checked", "sub_processors", "secrecy", "note",
+                         "data_other")
 PROCESSOR_LIST_FIELDS = ("data_categories", "access_countries", "activity_ids")
 MAX_NOTE = 2000
 
@@ -886,6 +895,8 @@ def _create_processor_tables(conn) -> None:
                secrecy TEXT NOT NULL DEFAULT 'no', activity_ids TEXT NOT NULL DEFAULT '[]',
                note TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                updated_by TEXT NOT NULL, UNIQUE (org_id, ref))""")
+    if "data_other" not in [row["name"] for row in conn.execute("PRAGMA table_info(processors)")]:
+        conn.execute("ALTER TABLE processors ADD COLUMN data_other TEXT")  # "Other (specify)"
 
 
 def _check_processor_fields(conn, org_id: str, fields: dict) -> dict:
@@ -936,6 +947,7 @@ def add_processor(conn, org_id: str, actor: str, name: str, **fields) -> int:
     actor = _require_actor(actor)
     get_organisation(conn, org_id)
     clean = _check_processor_fields(conn, org_id, {"name": name, **fields})
+    _check_other(clean)
     last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 4) AS INTEGER)) FROM processors "
                         "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
     ref, now = f"DP-{last + 1:03d}", _now()
@@ -956,6 +968,7 @@ def update_processor(conn, org_id: str, processor_id: int, actor: str, **fields)
     actor = _require_actor(actor)
     current = get_processor(conn, org_id, processor_id)  # also checks the organisation
     clean = _check_processor_fields(conn, org_id, fields)
+    _check_other({**current, **clean})
     clean = {k: v for k, v in clean.items() if (v or None) != (current[k] or None)}
     if not clean:
         return False
@@ -1111,7 +1124,7 @@ INCIDENT_TEXT_FIELDS = ("title", "description", "discovered_at", "started_at", "
                         "reported_by", "cause", "cause_note", "role", "controller_name",
                         "personal_data", "encrypted", "eu_establishment", "fdpic_ordered",
                         "exceptions_reason", "consequences", "measures", "root_cause",
-                        "lessons")
+                        "lessons", "data_other", "subjects_other")
 INCIDENT_INT_FIELDS = ("processor_id", "people_count", "records_count", "controller_hours")
 INCIDENT_LIST_FIELDS = ("effects", "activity_ids", "data_categories", "sensitive",
                         "data_subjects", "countries", "exceptions")
@@ -1142,6 +1155,10 @@ def _create_incident_tables(conn) -> None:
                status TEXT NOT NULL DEFAULT 'open', closed_at TEXT, closed_by TEXT,
                retain_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                updated_by TEXT NOT NULL, UNIQUE (org_id, ref))""")
+    incident_columns = [row["name"] for row in conn.execute("PRAGMA table_info(incidents)")]
+    for column in ("data_other", "subjects_other"):  # "Other (specify)" texts, added later
+        if column not in incident_columns:
+            conn.execute(f"ALTER TABLE incidents ADD COLUMN {column} TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS incident_notices (
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
@@ -1149,6 +1166,15 @@ def _create_incident_tables(conn) -> None:
                sent_at TEXT NOT NULL, channel TEXT NOT NULL, reference TEXT, text TEXT,
                late_reason TEXT, follow_up INTEGER NOT NULL DEFAULT 0, actor TEXT NOT NULL,
                created_at TEXT NOT NULL)""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS incident_reports (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               reporter TEXT NOT NULL, reported_at TEXT NOT NULL, noticed_at TEXT NOT NULL,
+               started_at TEXT, kind TEXT NOT NULL, what TEXT NOT NULL, systems TEXT,
+               personal_data TEXT NOT NULL, people_count INTEGER, actions_taken TEXT,
+               external_ticket TEXT, status TEXT NOT NULL DEFAULT 'new', incident_id INTEGER,
+               triage_reason TEXT, triaged_by TEXT, triaged_at TEXT, alert TEXT,
+               UNIQUE (org_id, ref))""")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS incident_events (
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
@@ -1253,6 +1279,14 @@ def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
     return clean
 
 
+def _check_other(record: dict) -> None:
+    """A list with "Other (specify)" needs the description of that other item."""
+    for key, text, what in (("data_categories", "data_other", "kind of data"),
+                            ("data_subjects", "subjects_other", "people concerned")):
+        if "other" in (record.get(key) or []) and not (record.get(text) or "").strip():
+            raise ValueError(f"You chose “Other”: describe the other {what}")
+
+
 def _incident_values(clean: dict) -> dict:
     return {k: json.dumps(v, ensure_ascii=False)
             if k in INCIDENT_LIST_FIELDS or k in INCIDENT_DICT_FIELDS else v
@@ -1264,6 +1298,7 @@ def add_incident(conn, org_id: str, actor: str, title: str, discovered_at, **fie
     get_organisation(conn, org_id)
     clean = _check_incident_fields(conn, org_id, {"title": title,
                                                   "discovered_at": discovered_at, **fields})
+    _check_other(clean)
     last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 5) AS INTEGER)) FROM incidents "
                         "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
     ref, now = f"INC-{last + 1:03d}", _now()
@@ -1286,6 +1321,7 @@ def update_incident(conn, org_id: str, incident_id: int, actor: str, **fields) -
     if current["status"] == "closed":
         raise ValueError("This incident is closed and can no longer be changed")
     clean = _check_incident_fields(conn, org_id, fields)
+    _check_other({**current, **clean})
     clean = {k: v for k, v in clean.items() if (v or None) != (current[k] or None)}
     if not clean:
         return False
@@ -1426,6 +1462,147 @@ def list_incident_events(conn, org_id: str, incident_id: int) -> list:
     rows = conn.execute("SELECT * FROM incident_events WHERE org_id = ? AND incident_id = ? "
                         "ORDER BY id DESC", (org_id, incident_id)).fetchall()
     return [dict(row) for row in rows]
+
+
+
+def incidents_to_keep(conn, org_id: str, today: date = None) -> list:
+    """Incidents that may not be deleted yet: open ones, and closed ones whose retention date
+    has not passed (DPO art. 15 para. 4)."""
+    today = (today or date.today()).isoformat()
+    return [i for i in list_incidents(conn, org_id)
+            if i["status"] != "closed" or (i["retain_until"] or "") >= today]
+
+
+# --- Incident reports: staff tell the DPO about an incident ----------------------------------
+# A report keeps the reporter's words unchanged; the DPO turns it into an incident, adds it to
+# an existing one, or records why it is not a personal data breach.
+
+REPORT_FIELDS = ("noticed_at", "started_at", "kind", "what", "systems", "personal_data",
+                 "people_count", "actions_taken", "external_ticket")
+
+
+def add_report(conn, org_id: str, reporter: str, noticed_at, what: str, kind: str = "other",
+               **fields) -> int:
+    reporter = _require_actor(reporter)
+    get_organisation(conn, org_id)
+    unknown = set(fields) - set(REPORT_FIELDS)
+    if unknown:
+        raise ValueError(f"Unknown report fields: {sorted(unknown)}")
+    if member_role(conn, org_id, reporter) is None:
+        raise ValueError("Only members of the organisation can report an incident")
+    values = {"noticed_at": _clean_time("noticed_at", noticed_at),
+              "started_at": _clean_time("started_at", fields.get("started_at")),
+              "kind": kind, "what": (what or "").strip(),
+              "personal_data": fields.get("personal_data") or inc.UNSURE}
+    if not values["noticed_at"]:
+        raise ValueError("Enter when you noticed it")
+    if inc.parse_time(values["noticed_at"]) > datetime.now() + timedelta(minutes=5):
+        raise ValueError("The time you noticed it is in the future")
+    if not values["what"]:
+        raise ValueError("Describe what happened")
+    if kind not in inc.REPORT_KINDS:
+        raise ValueError("Unknown kind of incident")
+    if values["personal_data"] not in inc.PERSONAL_DATA:
+        raise ValueError("Unknown answer about personal data")
+    for key in ("systems", "actions_taken", "external_ticket"):
+        values[key] = (fields.get(key) or "").strip()
+    people = fields.get("people_count")
+    values["people_count"] = None if people in (None, "") else int(people)
+    if values["people_count"] is not None and values["people_count"] < 0:
+        raise ValueError("The number of people cannot be negative")
+    for key, value in values.items():
+        if isinstance(value, str):
+            limit = MAX_NOTE if key in ("what", "systems", "actions_taken") else MAX_TEXT
+            if len(value) > limit or CONTROL_CHARS.search(value):
+                raise ValueError(f"{key} is too long or contains control characters")
+    last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 5) AS INTEGER)) FROM incident_reports "
+                        "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
+    ref = f"RPT-{last + 1:03d}"
+    columns = ["org_id", "ref", "reporter", "reported_at", *values]
+    with conn:
+        cursor = conn.execute(
+            f"INSERT INTO incident_reports ({', '.join(columns)}) "
+            f"VALUES ({', '.join('?' * len(columns))})",
+            (org_id, ref, reporter, _now(), *values.values()))
+        _registre_log(conn, org_id, reporter, f"incident report {ref} received")
+    return cursor.lastrowid
+
+
+def list_reports(conn, org_id: str, reporter: str = None) -> list:
+    """All reports of an organisation, newest first; only one person's with reporter."""
+    query, args = "SELECT * FROM incident_reports WHERE org_id = ?", [org_id]
+    if reporter is not None:
+        query, args = query + " AND reporter = ?", args + [reporter]
+    return [dict(r) for r in conn.execute(query + " ORDER BY id DESC", args).fetchall()]
+
+
+def get_report(conn, org_id: str, report_id: int) -> dict:
+    row = conn.execute("SELECT * FROM incident_reports WHERE id = ? AND org_id = ?",
+                       (report_id, org_id)).fetchone()
+    if row is None:
+        raise ValueError("No such report in this organisation")
+    return dict(row)
+
+
+def set_report_alert(conn, org_id: str, report_id: int, outcome: str) -> None:
+    with conn:
+        conn.execute("UPDATE incident_reports SET alert = ? WHERE id = ? AND org_id = ?",
+                     (outcome[:MAX_TEXT], report_id, org_id))
+
+
+def triage_report(conn, org_id: str, report_id: int, actor: str, action: str,
+                  incident_id: int = None, reason: str = "") -> int:
+    """The DPO's decision on a new report. action: "create" (new incident, returns its id),
+    "merge" (add to incident_id) or "not_breach" (reason required)."""
+    actor = _require_actor(actor)
+    report = get_report(conn, org_id, report_id)
+    if report["status"] != "new":
+        raise ValueError("This report has already been handled")
+    if member_role(conn, org_id, actor) == "reporter":
+        raise ValueError("Reporters cannot handle reports")
+    reason = (reason or "").strip()
+    if len(reason) > MAX_NOTE or CONTROL_CHARS.search(reason):
+        raise ValueError("The reason is too long or contains control characters")
+    note = f"from report {report['ref']} by {report['reporter']}"
+    if action == "create":
+        cause, effects = inc.REPORT_KINDS[report["kind"]][1:]
+        description = "\n".join(part for part in (
+            report["what"],
+            f"Data or systems: {report['systems']}" if report["systems"] else "",
+            f"Done so far: {report['actions_taken']}" if report["actions_taken"] else "",
+            f"Ticket: {report['external_ticket']}" if report["external_ticket"] else "",
+            f"Reported by {report['reporter']} on {report['reported_at'][:16]} "
+            f"({report['ref']}).") if part)
+        title = report["what"].splitlines()[0][:80]
+        incident_id = add_incident(conn, org_id, actor, title, report["noticed_at"],
+                                   started_at=report["started_at"] or "",
+                                   description=description[:MAX_NOTE], cause=cause,
+                                   effects=effects, personal_data=report["personal_data"],
+                                   people_count=report["people_count"],
+                                   reported_by=report["reporter"])
+        status = "incident"
+    elif action == "merge":
+        target = get_incident(conn, org_id, int(incident_id or 0))
+        incident_id = target["id"]
+        status = "merged"
+    elif action == "not_breach":
+        if not reason:
+            raise ValueError("Write why this is not a personal data breach")
+        incident_id, status = None, "not_breach"
+    else:
+        raise ValueError("Unknown decision")
+    with conn:
+        conn.execute("UPDATE incident_reports SET status = ?, incident_id = ?, "
+                     "triage_reason = ?, triaged_by = ?, triaged_at = ? "
+                     "WHERE id = ? AND org_id = ?",
+                     (status, incident_id, reason, actor, _now(), report_id, org_id))
+        if incident_id:
+            ref = get_incident(conn, org_id, incident_id)["ref"]
+            _incident_log(conn, org_id, incident_id, actor,
+                          f"{ref} linked {note}" + (f": {reason}" if reason else ""))
+        _registre_log(conn, org_id, actor, f"incident report {report['ref']} handled: "
+                      f"{inc.REPORT_STATUSES[status]}" + (f": {reason}" if reason else ""))
+    return incident_id
 
 
 if __name__ == "__main__":

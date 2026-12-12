@@ -23,7 +23,8 @@ db = storage.connect()
 LEVEL_BADGES = {pr.ACTION: ":red-badge[Action needed]", pr.CHECK: ":orange-badge[To check]",
                 pr.INFO: ":blue-badge[Note]"}
 EMPTY = {"name": "", "service_type": "other", "service": "", "contact": "",
-         "data_categories": [], "hosting_country": pr.SWITZERLAND, "provider_country": "",
+         "data_categories": [], "data_other": "", "hosting_country": pr.SWITZERLAND,
+         "provider_country": "",
          "access_countries": [], "safeguard": "", "contract_status": "missing",
          "contract_date": "", "review_date": "", "security_checked": rc.UNSURE,
          "sub_processors": "unknown", "secrecy": rc.NO, "activity_ids": [], "note": ""}
@@ -220,6 +221,9 @@ with st.container(border=True, key="reg_box"):
                     "Personal data it handles", list(rc.DATA_CATEGORIES),
                     default=[c for c in current["data_categories"] if c in rc.DATA_CATEGORIES],
                     format_func=rc.DATA_CATEGORIES.get)
+                data_other = st.text_input(
+                    "Other kind of data (describe, if you chose Other)",
+                    current.get("data_other") or "")
                 secrecy_keys = list(pr.ANSWERS)
                 secrecy = st.radio(
                     "Is this data under a professional secrecy duty (doctor, psychologist, "
@@ -297,7 +301,8 @@ with st.container(border=True, key="reg_box"):
             if submitted:
                 fields = {
                     "service_type": service_type, "service": service, "contact": contact,
-                    "data_categories": categories, "secrecy": secrecy,
+                    "data_categories": categories, "data_other": data_other,
+                    "secrecy": secrecy,
                     "hosting_country": hosting or "", "provider_country": provider or "",
                     "access_countries": access, "safeguard": safeguard,
                     "contract_status": contract, "contract_date": signed_on or "",

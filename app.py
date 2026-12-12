@@ -94,9 +94,15 @@ PAGES = [
     st.Page("modules/dpia.py", title="DPIA", url_path="dpia"),
     st.Page("modules/documents.py", title="Documents", url_path="documents"),
 ]
-navigation = st.navigation([HOME, *PAGES], position="hidden")
 DB = storage.connect()
 ui.settle_org(DB, storage)
+if ui.is_reporter(DB, storage):  # a reporter only sees the incident report form
+    PAGES = [st.Page("modules/incidents.py", title="Report an incident", url_path="incidents",
+                     default=True)]
+    HOME = PAGES[0]
+    navigation = st.navigation(PAGES, position="hidden")
+else:
+    navigation = st.navigation([HOME, *PAGES], position="hidden")
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
         st.page_link(HOME, label="Castrum DPO")
