@@ -331,6 +331,25 @@ RECIPIENTS = {
     "partners": "Institutional or commercial partners",
     "other": "Other (specify)",
 }
+# Consent: the tool keeps where the consents are recorded, not the list of people.
+# GDPR art. 7 para. 1 (the controller must be able to show consent) and para. 3 (withdrawal at
+# any time, as easy as giving it); FADP art. 6 para. 6 and 7 (valid, and express for sensitive
+# data or high-risk profiling).
+CONSENT_CHOICES = {"": "Not answered", "no": "No", "yes": "Yes, at least in part"}
+CONSENT_FIELDS = {"consent_where": "where the consents are kept",
+                  "consent_withdraw": "how people withdraw their consent",
+                  "consent_proof": "how you show that a person consented"}
+CONSENT_REFERENCE = "GDPR art. 7 para. 1 and 3; FADP art. 6 para. 6 and 7"
+
+
+def consent_gaps(activity: dict, based_on_consent: bool = False) -> list:
+    """Consent fields still empty for an activity based on consent (ticked in the RoPA, or
+    consent chosen as the legal basis in the privacy notice)."""
+    if not (activity.get("consent") == "yes" or based_on_consent):
+        return []
+    return [key for key in CONSENT_FIELDS if not (activity.get(key) or "").strip()]
+
+
 SECURITY_MEASURES = {
     "traceability": "Traceability (logs)", "software": "Software protection (updates, antivirus)",
     "backup": "Backups", "encryption": "Encryption", "access_control": "User access control",

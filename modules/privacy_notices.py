@@ -17,6 +17,7 @@ import streamlit.components.v1 as components
 
 import notice_texts as nx
 import notices as nt
+import processors as pr
 import registre_check as rc
 import storage
 import ui
@@ -95,17 +96,11 @@ def date_value(text: str):
         return None
 
 
-def show_findings(kind: str, findings: list) -> None:
-    if findings:
-        findings_table(kind, findings)
-    else:
-        st.markdown(":green-badge[In order] Nothing missing according to the rules of this tool.")
-
-
 def show_draft(notice: dict) -> None:
     st.markdown(f"#### {plain(notice['title'])}")
     for section in notice["sections"]:
-        st.markdown(f"##### {plain(section['title'])}")
+        if section["title"]:
+            st.markdown(f"##### {plain(section['title'])}")
         for kind, content in section["blocks"]:
             if kind == "ul":
                 st.markdown("\n".join(f"- {marked(item)}" for item in content))
@@ -125,41 +120,98 @@ def save(kind: str, settings: dict, area: str, log_note: str = "") -> None:
         st.error(f"Not saved: {error}", icon=":material/error:")
 
 
-def draft_and_approval(kind: str, notice: dict, effective_date: str) -> None:
-    """Preview, export and approval of one notice."""
+def set_language(kind: str, org_id: str, actor: str, org: dict) -> None:
+    """The notice language changes at once (callback: own connection, it runs before the
+    page)."""
+    conn = storage.connect()
+    stored = storage.get_notice_settings(conn, org_id, kind)
+    settings = (nt.settings_with_defaults(kind, stored) if kind == nt.PRIVACY
+                else nt.cookie_settings_for(org, stored))
+    settings["language"] = st.session_state[wkey(f"nt_lang_{kind}")]
+    storage.save_notice_settings(conn, org_id, kind, actor, settings)
+
+
+def save_edits(kind: str, settings: dict, edited: dict, message: str) -> None:
+    try:
+        storage.save_notice_settings(db, org_id, kind, actor, {**settings, "edited": edited},
+                                     "text edited by hand" if edited.get("body")
+                                     else "back to the generated text")
+        st.session_state[f"nt_edit_n_{kind}"] = st.session_state.get(f"nt_edit_n_{kind}", 0) + 1
+        flash(f"draft_{kind}", message)
+        st.rerun()
+    except ValueError as error:
+        st.error(f"Not saved: {error}", icon=":material/error:")
+
+
+def edit_area(kind: str, generated: dict, notice: dict, settings: dict) -> None:
+    """The draft text, edited by hand. Kept in the settings with the generated text it started
+    from, so the page can tell when the data changed afterwards."""
+    generated_body = nt.to_markdown(generated)
+    st.caption("Change the text as you like. Keep the marks: # title, ## section, "
+               "### subtitle, - list item. Your text is used for the preview, the downloads "
+               "and the approval. If your RoPA or the settings change later, the page tells you.")
+    text = st.text_area("Text of the notice", nt.to_markdown(notice), height=620,
+                        key=wkey(f"nt_text_{kind}_{st.session_state.get(f'nt_edit_n_{kind}', 0)}"),
+                        label_visibility="collapsed")
+    save_col, reset_col = st.columns(2)
+    if save_col.button("Save my text", type="primary", icon=":material/save:",
+                       key=wkey(f"nt_save_text_{kind}"), width="stretch"):
+        if text.strip() == generated_body.strip():
+            save_edits(kind, settings, {}, "Same as the generated text: no edits kept.")
+        else:
+            save_edits(kind, settings, {"body": text, "base": generated_body, "by": actor},
+                       "Your text is saved. It is used for the preview, the downloads and the "
+                       "approval.")
+    if settings.get("edited") and reset_col.button(
+            "Back to the generated text", icon=":material/restart_alt:",
+            key=wkey(f"nt_reset_text_{kind}"), width="stretch",
+            help="Drops your edits. The approved versions stay in the history."):
+        save_edits(kind, settings, {}, "Your edits are dropped. The draft is generated again "
+                   "from your data.")
+
+
+def draft_panel(kind: str, generated: dict, settings: dict) -> None:
+    """Right column: the draft with its toolbar (status, language, edit, downloads,
+    approval)."""
+    notice, state = nt.with_edits(generated, settings)
     versions = storage.list_notice_versions(db, org_id, kind)
     body = nt.to_markdown(notice)
-    with card(f"draft_{kind}", "Draft", "check and adapt before you publish it"):
-        if versions:
-            latest = versions[0]
-            changed = nt.changed_since(latest["approved_at"], activities, processors) \
-                if kind == nt.PRIVACY else []
-            if latest["body"] == body:
-                st.markdown(f":green-badge[Approved] Same text as version {latest['version']}, "
-                            f"approved by {plain(latest['approved_by'])} on "
-                            f"{latest['approved_at'][:10]}.")
-            else:
-                st.markdown(f":orange-badge[Changed] The draft differs from version "
-                            f"{latest['version']} (approved {latest['approved_at'][:10]}). "
-                            "Review it and approve a new version.")
-            if changed:
-                st.warning("Changed in the RoPA or in Processors and transfers since the last "
-                           "approved version: " + plain(", ".join(changed)),
-                           icon=":material/sync_problem:")
+    with st.container(border=True, key=f"nt_draftbox_{kind}"):
+        st.markdown('<div class="nt-bar">Draft<span class="nt-bar-note">check and adapt '
+                    'before you publish it</span></div>', unsafe_allow_html=True)
+        status, language = st.columns([1, 1], vertical_alignment="center")
+        latest = versions[0] if versions else None
+        if latest and latest["body"] == body:
+            status.markdown(f":green-badge[:material/verified: Approved, v{latest['version']}]",
+                            help=f"Same text as version {latest['version']}, approved by "
+                                 f"{latest['approved_by']} on {latest['approved_at'][:10]}.")
+        elif latest:
+            status.markdown(f":orange-badge[Changed since v{latest['version']}]",
+                            help="The draft differs from the last approved version. Review it "
+                                 "and approve a new version.")
         else:
-            st.markdown(":gray-badge[Not approved yet]")
-        with st.container(border=True):
-            show_draft(notice)
+            status.markdown(":gray-badge[Not approved yet]")
+        languages = list(nx.LANGUAGES)
+        language.selectbox(
+            "Language of the notice", languages,
+            index=languages.index(nt.notice_language(settings)),
+            format_func=lambda code: f"Notice in {nx.LANGUAGES[code]}",
+            key=wkey(f"nt_lang_{kind}"), on_change=set_language, label_visibility="collapsed",
+            args=(kind, org_id, actor, org),
+            help="The tool stays in English. The fixed wording and the choice lists are written "
+                 "in this language. Texts you typed are used as typed: give their wording under "
+                 "Texts in the notice language.")
         slug = re.sub(r"[^a-z0-9]+", "-", f"{kind}-notice-{org['name']}".lower()).strip("-")
-        left, middle, right, last = st.columns(4)
-        left.download_button("Markdown", body, f"{slug}.md", "text/markdown",
-                             icon=":material/download:", key=wkey(f"nt_md_{kind}"))
-        middle.download_button("HTML (for the website)", nt.to_html(notice), f"{slug}.html",
-                               "text/html", icon=":material/download:",
-                               key=wkey(f"nt_html_{kind}"))
-        right.download_button("PDF", nt.to_pdf(notice), f"{slug}.pdf", "application/pdf",
-                              icon=":material/download:", key=wkey(f"nt_pdf_{kind}"))
-        with last.popover("Approve this version", icon=":material/verified:"):
+        download, approve = st.columns(2)
+        with download.popover("Download", icon=":material/download:", width="stretch"):
+            st.download_button("Markdown", body, f"{slug}.md", "text/markdown",
+                               icon=":material/description:", key=wkey(f"nt_md_{kind}"))
+            st.download_button("HTML (for the website)", nt.to_html(notice), f"{slug}.html",
+                               "text/html", icon=":material/code:", key=wkey(f"nt_html_{kind}"))
+            st.download_button("PDF", nt.to_pdf(notice), f"{slug}.pdf", "application/pdf",
+                               icon=":material/picture_as_pdf:", key=wkey(f"nt_pdf_{kind}"))
+        with approve.popover("Approve", icon=":material/verified:", type="primary",
+                             width="stretch"):
             st.markdown("You confirm that you have read this draft and that it matches what "
                         "your organisation does. The text is kept as a numbered version; "
                         "earlier versions stay in the history.")
@@ -167,28 +219,87 @@ def draft_and_approval(kind: str, notice: dict, effective_date: str) -> None:
                 st.warning("The draft still has parts to complete.", icon=":material/warning:")
             note = st.text_input("Note (optional)", key=wkey(f"nt_note_{kind}"),
                                  placeholder="e.g. published on the website on ...")
-            if st.button("Approve", type="primary", key=wkey(f"nt_approve_{kind}")):
+            if st.button("Approve this version", type="primary",
+                         key=wkey(f"nt_approve_{kind}")):
                 try:
                     number = storage.approve_notice(db, org_id, kind, actor, body, note,
-                                                    effective_date)
+                                                    settings["effective_date"])
                     flash(f"draft_{kind}", f"Version {number} approved. Publish it yourself, "
                           "for example on your website.")
                     st.rerun()
                 except ValueError as error:
                     st.error(f"Not saved: {error}", icon=":material/error:")
+        changed = nt.changed_since(latest["approved_at"], activities, processors) \
+            if latest and kind == nt.PRIVACY and latest["body"] != body else []
+        if changed:
+            st.warning("Changed in the RoPA or in Processors and transfers since the last "
+                       "approved version: " + plain(", ".join(changed)),
+                       icon=":material/sync_problem:")
+        if state != "generated":
+            st.caption(":material/edit_note: This text was edited by hand.")
+        if state == "outdated":
+            st.warning("Your RoPA, your data processors or the notice settings changed after "
+                       "the text was edited by hand. Your text does not show these changes.",
+                       icon=":material/sync_problem:")
+            keep, regenerate = st.columns(2)
+            if keep.button("Keep my text", key=wkey(f"nt_keep_text_{kind}"), width="stretch",
+                           help="You checked your text: hide this warning."):
+                save_edits(kind, settings, {**settings["edited"],
+                                            "base": nt.to_markdown(generated)},
+                           "Your text is kept.")
+            if regenerate.button("Use the new generated text", key=wkey(f"nt_regen_{kind}"),
+                                 width="stretch", help="Drops your edits."):
+                save_edits(kind, settings, {}, "The draft is generated again from your data. "
+                           "Your edits are dropped.")
         show_flash(f"draft_{kind}")
+        editing = st.toggle("Edit the text", key=wkey(
+            f"nt_edit_{kind}_{st.session_state.get(f'nt_edit_n_{kind}', 0)}"))
+        if editing:
+            edit_area(kind, generated, notice, settings)
+        else:
+            with st.container(height=780, border=False):
+                show_draft(notice)
 
 
-def language_choice(settings: dict, kind: str) -> str:
-    """Notice language, inside the settings form of one notice."""
-    languages = list(nx.LANGUAGES)
-    return st.selectbox(
-        "Language of the notice", languages, index=languages.index(nt.notice_language(settings)),
-        format_func=nx.LANGUAGES.get, key=wkey(f"nt_lang_{kind}"),
-        help="The tool stays in English. The fixed wording and the choice lists (categories, "
-             "legal bases, countries) are written in this language. Texts you typed, in the "
-             "RoPA or on this page, are used as typed: give their wording below, under Texts "
-             "in the notice language.")
+STEP_STYLE = """<style>
+[class*="st-key-nt_progress_"] {background:#f8faff; border:1px solid #dbe4ff; border-radius:10px;
+    padding:.8rem 1rem .9rem; margin-bottom:.6rem;}
+[class*="st-key-nt_progress_"] [data-testid="stProgress"] p {color:#1e3a8a;}
+[class*="st-key-nt_step_"] {border-radius:8px; padding:.5rem .75rem; border:1px solid; gap:.1rem;
+    height:100%;}
+[class*="st-key-nt_step_done"] {background:#ecfdf5; border-color:#a7f3d0;}
+[class*="st-key-nt_step_done"] p, [class*="st-key-nt_step_done"] span {color:#047857 !important;}
+[class*="st-key-nt_step_current"] {background:#eff6ff; border-color:#93c5fd;}
+[class*="st-key-nt_step_current"] p, [class*="st-key-nt_step_current"] span {color:#1d4ed8 !important;}
+[class*="st-key-nt_step_todo"] {background:#fff; border-color:#e5e7eb;}
+[class*="st-key-nt_step_todo"] p, [class*="st-key-nt_step_todo"] span {color:#9ca3af !important;}
+[class*="st-key-nt_step_"] [data-testid="stCaptionContainer"] p {font-size:.8rem; opacity:.85;}
+</style>"""
+
+
+def progress_steps(kind: str, rows: list, generated: dict, settings: dict) -> None:
+    """Progress bar and the three steps: complete, read, approve and publish."""
+    notice = nt.with_edits(generated, settings)[0]
+    answered = sum(r["status"] == "answered" for r in rows)
+    versions = storage.list_notice_versions(db, org_id, kind)
+    approved = bool(versions) and versions[0]["body"] == nt.to_markdown(notice)
+    complete = answered == len(rows)
+    st.markdown(STEP_STYLE, unsafe_allow_html=True)
+    with st.container(key=f"nt_progress_{kind}"):
+        st.progress(answered / len(rows),
+                    text=f"**Ready: {answered} of {len(rows)} questions answered**")
+        steps = [("1. Complete what is missing", "the list on the left, or the pop-ups",
+                  "done" if complete else "current"),
+                 ("2. Read the draft", "on the right, in the language of the notice",
+                  "done" if approved else "current" if complete else "todo"),
+                 ("3. Approve and publish", "button Approve, then publish it yourself",
+                  "done" if approved else "todo")]
+        icons = {"done": ":material/check_circle:", "current": ":material/arrow_circle_right:",
+                 "todo": ":material/radio_button_unchecked:"}
+        for number, (column, (label, hint, state)) in enumerate(zip(st.columns(3), steps)):
+            with column.container(key=f"nt_step_{state}_{kind}_{number}"):
+                st.markdown(f"{icons[state]} **{label}**")
+                st.caption(hint)
 
 
 def texts_card(kind: str, notice: dict, settings: dict) -> None:
@@ -240,10 +351,28 @@ ROW_STYLE = """<style>
 [class*="st-key-nt_head_"] p {font-weight:600; color:#475569; font-size:.88rem;}
 [class*="st-key-nt_row"] [data-testid="stButton"] button {min-height:0; padding:0;
     justify-content:flex-start; text-align:left; color:#1d4ed8;}
-[class*="st-key-nt_row"] [data-testid="stButton"] button p {font-size:.9rem;}
+[class*="st-key-nt_row"] [data-testid="stButton"] button p,
+[class*="st-key-nt_sub"] [data-testid="stButton"] button p {font-size:.88rem; white-space:normal;
+    overflow:visible; text-overflow:clip;}
 [class*="st-key-nt_rowm_"] [data-testid="stButton"] button {color:#9ca3af;}
+.nt-bar {background:#e0e7ff; color:#1e3a8a; font-weight:600; font-size:1.02rem;
+    padding:.55rem 1rem; margin:-1rem -1rem .4rem; border-bottom:1px solid #c7d2fe;
+    border-radius:10px 10px 0 0;}
+.nt-bar-note {font-weight:400; font-size:.85rem; color:#4f5fa8; margin-left:.5rem;}
+[class*="st-key-nt_draftbox_"] {overflow:hidden;}
+[class*="st-key-nt_listbox_"] details {border-color:#c7d2fe;}
+[class*="st-key-nt_listbox_"] summary {background:#e0e7ff; border-radius:8px 8px 0 0;}
+[class*="st-key-nt_listbox_"] summary p, [class*="st-key-nt_listbox_"] summary span
+    {color:#1e3a8a; font-size:1.02rem;}
+[class*="st-key-nt_listbox_"] details:not([open]) summary {border-radius:8px;}
+[class*="st-key-nt_sub"] {padding:.15rem 0 .35rem 1.4rem; border-bottom:1px dashed #eef2f7;}
+[class*="st-key-nt_sub"] [data-testid="stMarkdownContainer"] p {font-size:.9rem;}
+[class*="st-key-nt_sub"] [data-testid="stColumn"] [data-testid="stVerticalBlock"] {gap:.1rem;}
+[class*="st-key-nt_sub"] [data-testid="stButton"] button {min-height:0; padding:0;
+    justify-content:flex-start; text-align:left; color:#1d4ed8;}
+[class*="st-key-nt_subm_"] p {color:#9ca3af;}
 </style>"""
-WIDTHS = [5, 2.6, 1.4]
+WIDTHS = [5.4, 1.5, 0.45]  # question, status, pencil
 
 
 def open_where(where: str, kind: str) -> None:
@@ -267,47 +396,343 @@ def open_where(where: str, kind: str) -> None:
     st.rerun()
 
 
-def status_rows(name: str, kind: str, headers: tuple, rows: list) -> None:
-    """A table whose "where" cell is a link. rows: (title, detail, where, status, muted);
-    muted rows (done, notes) go last in grey."""
-    st.markdown(ROW_STYLE, unsafe_allow_html=True)
-    with st.container(key=f"nt_head_{name}"):
-        for column, header in zip(st.columns(WIDTHS), headers):
-            column.markdown(header)
-    for number, (title, detail, where, status, muted) in enumerate(
-            sorted(rows, key=lambda row: row[4])):  # stable sort: keeps the order otherwise
-        with st.container(key=f"nt_row{'m' if muted else ''}_{name}_{number}"):
-            left, middle, right = st.columns(WIDTHS)
-            left.markdown(f":gray[{plain(title)}]" if muted else f"**{plain(title)}**")
-            if detail:
-                left.caption(plain(detail))
-            if where:
-                if middle.button(where, key=wkey(f"nt_go_{name}_{number}"), type="tertiary",
-                                 icon=":material/arrow_outward:",
-                                 help="Open the place where you can enter this"):
-                    open_where(where, kind)
-            else:
-                middle.markdown(":gray[-]")
-            right.markdown(status)
+FULL_PAGES = (nt.WHERE_ROPA_ORG, nt.WHERE_ROPA, nt.WHERE_PROCESSORS)
 
 
-def guided_table(rows: list) -> None:
-    """The course questions: open ones first with what is missing, answered ones below."""
-    status_rows("guided", nt.PRIVACY, ("Question", "Where to answer it", "Status"), [
-        (r["question"], r["detail"] if r["status"] == "open" else "", r["where"],
-         ":orange-badge[Open]" if r["status"] == "open" else ":green[:material/check: Answered]",
-         r["status"] != "open") for r in rows])
+@st.dialog("Fill in what is missing", width="large")
+def fix_dialog(title: str, fixes: list, where: str, kind: str) -> None:
+    """Only the fields one point needs. Saved where the data lives (organisation, RoPA,
+    data processors, notice settings), so nothing is typed twice and the page stays open."""
+    global db
+    db = storage.connect()  # the pop-up reruns on its own, in another thread than the page
+    st.markdown(f"**{plain(title)}**")
+    by_id = {a["id"]: a for a in activities}
+    processor_by_id = {p["id"]: p for p in processors}
+    changes = []  # (description, function to save)
+    with st.form(wkey("nt_fix_form"), border=False):
+        for number, item in enumerate(fixes):
+            changes.append(fix_fields(item, number, by_id, processor_by_id))
+        saved = st.form_submit_button("Save", type="primary", icon=":material/save:")
+    if where in FULL_PAGES and st.button(f"Open {where} instead", type="tertiary",
+                                          icon=":material/open_in_new:",
+                                          key=wkey("nt_fix_full")):
+        open_where(where, kind)
+    if saved:
+        try:
+            done = [save_change() for save_change in changes if save_change]
+            flash("fix", "Saved. The notice and the tables are updated." if any(done)
+                  else "Nothing changed, so nothing was saved.")
+            st.rerun()
+        except ValueError as error:
+            st.error(f"Not saved: {error}", icon=":material/error:")
+
+
+CONSENT_LABELS = {
+    "consent_where": ("Where are the consents kept?",
+                      "e.g. in the newsletter tool, the cookie banner tool, signed forms"),
+    "consent_withdraw": ("How can people withdraw their consent?",
+                         "e.g. link in every newsletter, e-mail to info@..."),
+    "consent_proof": ("How can you show that a person consented?",
+                      "e.g. the tool keeps date and time of each sign-up")}
+
+
+def fix_fields(item: dict, number: int, by_id: dict, processor_by_id: dict):
+    """Widgets for one fix; returns a function that saves them (True if something changed)."""
+    key = lambda name: wkey(f"nt_fix_{number}_{name}")  # noqa: E731
+    fields, record_id = item["fields"], item["id"]
+    if item["type"] == "org":
+        values = {}
+        labels = {"address": "Street and number", "postcode": "Postcode", "town": "Town",
+                  "contact_email": "E-mail", "contact_phone": "Phone"}
+        if "gdpr_applies" in fields:
+            options = list(nt.ANSWERS)
+            values["gdpr_applies"] = st.radio(
+                "Does the GDPR apply (people in the EU, offers to them, monitoring)?", options,
+                index=options.index(org.get("gdpr_applies") or rc.UNSURE), horizontal=True,
+                format_func=nt.ANSWERS.get, key=key("gdpr"))
+        columns = st.columns(len([f for f in fields if f in labels]) or 1)
+        for column, field in zip(columns, [f for f in fields if f in labels]):
+            values[field] = column.text_input(labels[field], org.get(field) or "",
+                                              key=key(field))
+
+        def save_org():
+            before = dict(storage.get_organisation(db, org_id))
+            storage.update_organisation(db, org_id, actor,
+                                        **{k: v.strip() for k, v in values.items()})
+            return dict(storage.get_organisation(db, org_id)) != before
+        return save_org
+
+    if item["type"] == "activity_add":
+        st.caption("Saved in the RoPA as a draft entry, where you can complete it later.")
+        left, right = st.columns(2)
+        name = left.text_input("Activity", placeholder="e.g. Member management", key=key("name"))
+        purpose = right.text_input("Purpose (why you use the data)", key=key("purpose"),
+                                   placeholder="e.g. manage memberships and fees")
+        subjects = left.multiselect("People concerned", rc.subject_order(org["legal_form"]),
+                                    format_func=rc.DATA_SUBJECTS.get, key=key("subjects"))
+        categories = right.multiselect("Data", list(rc.DATA_CATEGORIES),
+                                       format_func=rc.DATA_CATEGORIES.get, key=key("cats"))
+        retention = st.text_input("How long you keep it", key=key("retention"),
+                                  placeholder="e.g. membership, then 2 years")
+
+        def save_new():
+            storage.add_activity(db, org_id, actor, name.strip(), purpose.strip(),
+                                 data_subjects=subjects, data_categories=[
+                                     {"category": c, "description": "",
+                                      "retention": retention.strip()} for c in categories])
+            return True
+        return save_new
+
+    if item["type"] == "activity":
+        activity = by_id.get(record_id)
+        if not activity:
+            return None
+        st.markdown(f"{plain(activity['ref'])} · **{plain(activity['name'])}**")
+        rows = [dict(r) for r in activity.get("data_categories", [])]
+        update = {}
+        if "data_categories" in fields or ("retention" in fields and not rows):
+            chosen = st.multiselect("Data", list(rc.DATA_CATEGORIES),
+                                    default=[r["category"] for r in rows
+                                             if r.get("category") in rc.DATA_CATEGORIES],
+                                    format_func=rc.DATA_CATEGORIES.get, key=key("cats"))
+            update["categories"] = chosen
+        if "retention" in fields:
+            update["retention"] = st.text_input(
+                "How long you keep the data", key=key("retention"),
+                placeholder="e.g. membership, then 2 years",
+                help="Used for every data category of this activity that has no period yet.")
+        if "security" in fields:
+            update["security"] = st.multiselect(
+                "Security measures", list(rc.SECURITY_MEASURES),
+                default=activity.get("security", []), format_func=rc.SECURITY_MEASURES.get,
+                key=key("security"))
+        consent_fields = [f for f in rc.CONSENT_FIELDS if f in fields]
+        if consent_fields:
+            st.caption("This activity is based on consent. Say where the consents are recorded "
+                       "(e.g. newsletter tool, cookie banner tool, signed forms in a folder), not "
+                       "who consented: the tool keeps no list of people.")
+            for field in consent_fields:
+                update[field] = st.text_input(CONSENT_LABELS[field][0], key=key(field),
+                                              value=activity.get(field) or "",
+                                              placeholder=CONSENT_LABELS[field][1])
+
+        def save_activity():
+            new_rows = rows
+            if "categories" in update:
+                known = {r.get("category"): r for r in rows}
+                new_rows = [known.get(c, {"category": c, "description": "", "retention": ""})
+                            for c in update["categories"]]
+            if (update.get("retention") or "").strip() and not new_rows:
+                raise ValueError("choose the data this period applies to")
+            if (update.get("retention") or "").strip():
+                new_rows = [dict(r, retention=r.get("retention") or update["retention"].strip())
+                            for r in new_rows]
+            fields_to_save = {"data_categories": new_rows}
+            if "security" in update:
+                fields_to_save["security"] = update["security"]
+            for field in consent_fields:
+                fields_to_save[field] = update[field].strip()
+            if consent_fields:
+                fields_to_save["consent"] = "yes"
+            before = storage.get_activity(db, org_id, activity["id"])
+            storage.update_activity(db, org_id, activity["id"], actor, **fields_to_save)
+            return storage.get_activity(db, org_id, activity["id"]) != before
+        return save_activity
+
+    if item["type"] == "setting":
+        settings = dict(privacy_settings)
+        values = {}
+        if "legal_basis" in fields:
+            activity = by_id.get(record_id)
+            if not activity:
+                return None
+            current = settings["legal_bases"].get(str(record_id)) or {}
+            options = [""] + list(nt.LEGAL_BASES)
+            left, right = st.columns(2)
+            values["basis"] = left.selectbox(
+                f"Legal basis (GDPR) of {activity['ref']} · {activity['name']}", options,
+                index=options.index(current.get("basis", "")) if current.get("basis", "")
+                in options else 0, format_func=lambda k: nt.LEGAL_BASES.get(k, "Choose"),
+                key=key("basis"))
+            values["interest"] = right.text_input(
+                "Legitimate interest (only for let. f)", current.get("interest", ""),
+                key=key("interest"), placeholder="e.g. improve our services")
+        answers = list(nt.ANSWERS)
+        if "other_sources" in fields:
+            values["other_sources"] = st.radio(
+                "Do you also receive data about people from others (a partner, an authority, "
+                "a public source)?", answers, index=answers.index(settings["other_sources"]),
+                horizontal=True, format_func=nt.ANSWERS.get, key=key("sources"))
+            values["sources_text"] = st.text_input(
+                "If yes, which sources", settings["sources_text"], key=key("sources_text"),
+                placeholder="e.g. the social services of the commune")
+        if "automated" in fields:
+            values["automated"] = st.radio(
+                "Is any decision about a person taken solely by a computer, without a person "
+                "checking it?", answers, index=answers.index(settings["automated"]),
+                horizontal=True, format_func=nt.ANSWERS.get, key=key("automated"))
+            values["automated_text"] = st.text_input(
+                "If yes, which decisions and how they work", settings["automated_text"],
+                key=key("automated_text"))
+        if "contact" in fields:
+            values["contact"] = st.text_input(
+                "Contact for data protection requests", settings["contact"],
+                placeholder="e-mail or postal address", key=key("contact"))
+        if "audience" in fields:
+            values["audience"] = st.text_input(
+                "Who is this notice for?", settings["audience"], key=key("audience"),
+                placeholder="e.g. members, donors, volunteers and visitors of our website")
+
+        def save_setting():
+            fresh = nt.settings_with_defaults(
+                nt.PRIVACY, storage.get_notice_settings(db, org_id, nt.PRIVACY))
+            for field, value in values.items():
+                if field in ("basis", "interest"):
+                    continue
+                fresh[field] = value.strip() if isinstance(value, str) else value
+            if "basis" in values:
+                bases = dict(fresh["legal_bases"])
+                if values["basis"]:
+                    bases[str(record_id)] = {"basis": values["basis"],
+                                             "interest": values["interest"].strip()}
+                else:
+                    bases.pop(str(record_id), None)
+                fresh["legal_bases"] = bases
+            return storage.save_notice_settings(db, org_id, nt.PRIVACY, actor, fresh)
+        return save_setting
+
+    if item["type"] == "processor":
+        processor = processor_by_id.get(record_id)
+        if not processor:
+            return None
+        st.markdown(f"{plain(processor['ref'])} · **{plain(processor['name'])}**")
+        values = {}
+        if "hosting_country" in fields:
+            values["hosting_country"] = st.selectbox(
+                "Country where the data is stored", pr.COUNTRIES, index=None,
+                accept_new_options=True, placeholder="Choose or type a country",
+                key=key("country"))
+        if "safeguard" in fields:
+            options = [""] + list(rc.SAFEGUARDS)
+            values["safeguard"] = st.selectbox(
+                "Safeguard for countries without adequate protection", options,
+                index=options.index(processor.get("safeguard") or ""),
+                format_func=lambda k: rc.SAFEGUARDS.get(k, "Not known yet"),
+                key=key("safeguard"),
+                help="FADP art. 16 para. 2 and art. 17.")
+
+        def save_processor():
+            clean = {k: v for k, v in values.items() if v is not None}
+            return storage.update_processor(db, org_id, processor["id"], actor, **clean)
+        return save_processor
+
+    if item["type"] == "processor_add":
+        st.caption("A short entry in Processors and transfers. Add the contract and the other "
+                   "details there later.")
+        left, right = st.columns(2)
+        name = left.text_input("Name of the provider", key=key("name"),
+                               placeholder="e.g. Infomaniak, Microsoft 365")
+        service = right.selectbox("Service", list(pr.SERVICE_TYPES),
+                                  format_func=pr.SERVICE_TYPES.get, key=key("service"))
+        country = left.selectbox("Country where the data is stored", pr.COUNTRIES, index=0,
+                                 accept_new_options=True, key=key("country"))
+        names = {a["id"]: f"{a['ref']} · {a['name']}" for a in nt.included_activities(activities)}
+        linked = right.multiselect("Used for", list(names), format_func=names.get,
+                                   key=key("activities"))
+
+        def save_new_processor():
+            storage.add_processor(db, org_id, actor, name.strip(), service_type=service,
+                                  hosting_country=country or "", activity_ids=linked)
+            return True
+        return save_new_processor
+
+    if item["type"] == "processor_link":
+        activity = by_id.get(record_id)
+        if not activity:
+            return None
+        names = {p["id"]: f"{p['ref']} · {p['name']}" for p in processors}
+        if not names:
+            st.caption("No data processor in the list yet: add one in Processors and transfers.")
+            return None
+        chosen = st.multiselect(f"Data processors used for {activity['ref']} · "
+                                f"{activity['name']}", list(names), format_func=names.get,
+                                key=key("link"))
+
+        def save_link():
+            changed = False
+            for processor_id in chosen:
+                ids = list(processor_by_id[processor_id].get("activity_ids") or [])
+                if record_id not in ids:
+                    changed |= storage.update_processor(db, org_id, processor_id, actor,
+                                                        activity_ids=ids + [record_id])
+            return changed
+        return save_link
+    return None
 
 
 FINDING_BADGES = {nt.ACTION: ":red-badge[Action needed]", nt.CHECK: ":orange-badge[To check]",
                   nt.INFO: ":gray-badge[Note]"}
 
 
-def findings_table(kind: str, findings: list) -> None:
-    """What is missing: actions, then points to check, then notes in grey."""
-    status_rows(f"missing_{kind}", kind, ("What is missing", "Where to fix it", "Status"), [
-        (f["text"], f["reference"], f["where"], FINDING_BADGES[f["level"]],
-         f["level"] == nt.INFO) for f in findings])
+def where_link(column, where: str, fixes: list, title: str, kind: str, key: str) -> None:
+    """The "where" cell: a pop-up with the missing fields if there are any, else a link to
+    the page or card where the point is answered."""
+    if not where:
+        return
+    label = ("This page, Website and cookies" if kind == nt.COOKIES and where == nt.WHERE_HERE
+             else where)
+    if column.button("", key=wkey(key), type="tertiary", icon=":material/edit:",
+                     help=f"Fill in here · {label}" if fixes else f"Open {label}"):
+        if fixes:
+            fix_dialog(title, fixes, where, kind)
+        else:
+            open_where(where, kind)
+
+
+def checklist_view(kind: str, rows: list, leftovers: list) -> None:
+    """One list: each question with what is missing under it. Open questions first, answered
+    ones below in grey; points that belong to no question at the end."""
+    st.markdown(ROW_STYLE, unsafe_allow_html=True)
+    open_count = sum(row["status"] == "open" for row in rows)
+    with st.expander(f"**Questions to answer** :gray[· {open_count} open · "
+                     f"{len(rows) - open_count} answered]", expanded=True,
+                     key=f"nt_listbox_{kind}"):
+        checklist_rows(kind, rows, leftovers)
+
+
+def checklist_rows(kind: str, rows: list, leftovers: list) -> None:
+    with st.container(key=f"nt_head_{kind}"):
+        for column, header in zip(st.columns(WIDTHS), ("Question", "Status", "")):
+            column.markdown(header)
+    ordered = sorted(rows, key=lambda row: row["status"] != "open")  # stable
+    groups = [(row["question"], row["status"] == "open", row["detail"], row["where"],
+               row["fixes"], row["findings"]) for row in ordered]
+    if leftovers:
+        groups.append(("Other points", any(f["level"] != nt.INFO for f in leftovers), "", "",
+                       [], leftovers))
+    for number, (question, is_open, detail, where, fixes, findings) in enumerate(groups):
+        muted = "" if is_open else "m"
+        with st.container(key=f"nt_row{muted}_{kind}_{number}"):
+            left, right, middle = st.columns(WIDTHS)
+            left.markdown(f"**{plain(question)}**" if is_open else f":gray[{plain(question)}]")
+            if is_open and not findings:  # e.g. the scope: nothing below, the link is here
+                if detail:
+                    left.caption(plain(detail))
+                where_link(middle, where, fixes, question, kind, f"nt_go_{kind}_{number}")
+            elif not is_open and where and question != "Other points":
+                where_link(middle, where, [], question, kind, f"nt_go_{kind}_{number}")
+            right.markdown(":orange-badge[Open]" if is_open
+                           else ":green[:material/check: Answered]"
+                           if question != "Other points" else ":gray[Notes]")
+        shown = findings if is_open else [f for f in findings if f["level"] == nt.INFO]
+        for sub, item in enumerate(shown):
+            with st.container(key=f"nt_sub{muted}_{kind}_{number}_{sub}"):
+                left, right, middle = st.columns(WIDTHS)
+                left.markdown(plain(item["text"]))
+                left.caption(plain(item["reference"]))
+                where_link(middle, item["where"], item.get("fixes", []), item["text"], kind,
+                           f"nt_go_{kind}_{number}_{sub}")
+                right.markdown(FINDING_BADGES[item["level"]])
 
 
 def add_activity_card(has_activities: bool) -> None:
@@ -365,14 +790,20 @@ with st.container(border=True, key="reg_box"):
     included = nt.included_activities(activities)
     gdpr = nt.gdpr_applies(org)
 
-    st.markdown(f"Data controller: **{plain(org['name'])}** · GDPR: "
-                f"**{nt.ANSWERS.get(org['gdpr_applies'], 'Not sure')}** :gray[(change in RoPA, "
-                "tab Organisation)]")
-    st.markdown("When you collect personal data, you must tell people who you are, why you "
-                "use the data, who receives it and to which countries it goes (FADP art. 19). "
-                "These drafts are filled from your **RoPA** and your list of **data "
-                "processors**, so the notice matches what you record. Fill in what is missing, "
-                "read the draft, approve it, then publish it yourself.")
+    with st.container(horizontal=True, vertical_alignment="center", gap="small",
+                      key="nt_header"):
+        st.markdown(f"Data controller: **{plain(org['name'])}** · GDPR applies: "
+                    f"**{nt.ANSWERS.get(org['gdpr_applies'], 'Not sure')}**", width="content")
+        change = st.button("", type="tertiary", icon=":material/edit:", key=wkey("nt_gdpr"),
+                           help="Change whether the GDPR applies")
+    if change:
+        fix_dialog("Does the GDPR apply to your organisation?",
+                   [nt.fix("org", ("gdpr_applies",))], nt.WHERE_ROPA_ORG, nt.PRIVACY)
+    st.caption("When you collect personal data, you must tell people who you are, why you use "
+               "the data, who receives it and to which countries it goes (FADP art. 19). The "
+               "drafts are filled from your RoPA and your data processors: answer the open "
+               "questions, read the draft, approve it, then publish it yourself.")
+    show_flash("fix")
 
     privacy_settings = nt.settings_with_defaults(
         nt.PRIVACY, storage.get_notice_settings(db, org_id, nt.PRIVACY))
@@ -380,14 +811,6 @@ with st.container(border=True, key="reg_box"):
         org, storage.get_notice_settings(db, org_id, nt.COOKIES))
     privacy = nt.privacy_notice(org, activities, processors, privacy_settings)
     cookie = nt.cookie_notice(org, cookie_settings)
-
-    metrics = st.columns(4)
-    metrics[0].metric("Activities in the notice", len(included))
-    metrics[1].metric("Data processors", len(processors))
-    metrics[2].metric("Privacy notice: action needed",
-                      sum(f["level"] == nt.ACTION for f in privacy["findings"]))
-    metrics[3].metric("Cookie notice: action needed",
-                      sum(f["level"] == nt.ACTION for f in cookie["findings"]))
 
     tab_names = [":material/policy: Privacy notice", ":material/cookie: Cookie notice",
                  ":material/history: Approved versions"]
@@ -400,192 +823,189 @@ with st.container(border=True, key="reg_box"):
         key=wkey(f"nt_tabs_{st.session_state.get('nt_tab_n', 0)}"))
 
     with tab_privacy:
-        with card("missing_privacy", "What is missing",
-                  f"{len(privacy['findings'])} point(s)"):
-            show_findings(nt.PRIVACY, privacy["findings"])
-
         guided = nt.guided_checklist(privacy, privacy_settings)
-        answered = sum(r["status"] == "answered" for r in guided)
-        with card("guided_privacy", "Questions to answer before writing the notice",
-                  f"{answered} of {len(guided)} answered", expanded=answered < len(guided)):
-            guided_table(guided)
-
-        with card("settings_privacy", "Notice settings", "what the RoPA does not hold"):
-            s = privacy_settings
-            with st.form(wkey("nt_privacy_form"), border=False):
-                language = language_choice(s, nt.PRIVACY)
-                st.markdown("**Scope of the notice**")
-                audience = st.text_input(
-                    "Who is this notice for?", s["audience"],
-                    placeholder="e.g. members, donors, volunteers and visitors of our website")
-                activity_names = {a["id"]: f"{a['ref']} · {a['name']}"
-                                  for a in nt.included_activities(activities)}
-                scope = st.multiselect(
-                    "Activities covered", list(activity_names),
-                    default=[i for i in s["scope_ids"] if i in activity_names],
-                    format_func=activity_names.get, placeholder="All activities of the RoPA",
-                    help="Leave empty to cover every activity. Choose some if you publish "
-                         "several notices, e.g. one for staff and one for members.")
-                st.markdown("**Other information**")
-                left, right = st.columns(2)
-                website = left.text_input("Website (optional)", s["website"],
-                                          placeholder="e.g. www.association.ch")
-                contact = right.text_input(
-                    "Contact for data protection requests", s["contact"],
-                    placeholder=org["contact_email"] or "e-mail or postal address",
-                    help="Empty: the e-mail of the organisation is used.")
-                keys = list(nt.ANSWERS)
-                other = st.radio("Do you also receive data about people from others (a "
-                                 "partner, an authority, a public source)?", keys,
-                                 index=keys.index(s["other_sources"]), horizontal=True,
-                                 format_func=nt.ANSWERS.get,
-                                 help="FADP art. 19 para. 3 and 5.")
-                sources = st.text_input("If yes, which sources", s["sources_text"],
-                                        placeholder="e.g. the social services of the commune")
-                automated = st.radio("Is any decision about a person taken solely by a computer, "
-                                     "without a person checking it?", keys,
-                                     index=keys.index(s["automated"]), horizontal=True,
-                                     format_func=nt.ANSWERS.get, help="FADP art. 21.")
-                automated_text = st.text_input("If yes, which decisions and how they work",
-                                               s["automated_text"])
-                law_forum = st.text_area(
-                    "Applicable law and place of jurisdiction (optional)", s["law_forum"],
-                    height=70, placeholder="e.g. This notice is governed by Swiss law.",
-                    help="Optional section. Have a lawyer check any place of jurisdiction: it "
-                         "may not bind consumers or employees.")
-                effective = st.date_input("Entry into force (date from which this version "
-                                          "applies)", date_value(s["effective_date"]),
-                                          format="DD.MM.YYYY", help="Empty: today's date.")
-                bases = {}
-                if gdpr:
-                    st.markdown("**Legal basis of each activity (GDPR art. 6 para. 1)**")
-                    st.caption("The GDPR asks the notice to give the legal basis of each "
-                               "activity (art. 13 para. 1 let. c). The Swiss law does not.")
-                    basis_keys = [""] + list(nt.LEGAL_BASES)
-                    for activity in included:
-                        current = s["legal_bases"].get(str(activity["id"])) or {}
-                        left, right = st.columns(2)
-                        basis = left.selectbox(
-                            f"{activity['ref']} · {activity['name']}", basis_keys,
-                            index=basis_keys.index(current.get("basis", "")) if current.get(
-                                "basis", "") in basis_keys else 0,
-                            format_func=lambda k: nt.LEGAL_BASES.get(k, "Choose"),
-                            key=wkey(f"nt_basis_{activity['id']}"))
-                        interest = right.text_input(
-                            "Legitimate interest (only for let. f)", current.get("interest", ""),
-                            key=wkey(f"nt_interest_{activity['id']}"),
-                            placeholder="e.g. improve our services, defend our rights")
-                        if basis:
-                            bases[str(activity["id"])] = {"basis": basis,
-                                                          "interest": interest.strip()}
-                submitted = st.form_submit_button("Save settings", type="primary",
-                                                  icon=":material/save:")
-            show_flash("privacy")
-            if submitted:
-                save(nt.PRIVACY, {
-                    **s, "language": language, "website": website.strip(), "contact": contact.strip(),
-                    "other_sources": other, "sources_text": sources.strip(),
-                    "automated": automated, "automated_text": automated_text.strip(),
-                    "legal_bases": bases if gdpr else s["legal_bases"],
-                    "effective_date": effective.isoformat() if effective else "",
-                    "scope_ids": scope, "audience": audience.strip(),
-                    "law_forum": law_forum.strip()}, "privacy")
-
-        texts_card(nt.PRIVACY, privacy, privacy_settings)
-        add_activity_card(bool(included))
-        draft_and_approval(nt.PRIVACY, privacy, privacy_settings["effective_date"])
+        progress_steps(nt.PRIVACY, guided, privacy, privacy_settings)
+        left, right = st.columns([1.15, 1], gap="large")
+        with right:
+            draft_panel(nt.PRIVACY, privacy, privacy_settings)
+        with left:
+            checklist_view(nt.PRIVACY, guided, nt.unassigned(privacy, guided))
+            texts_card(nt.PRIVACY, privacy, privacy_settings)
+            add_activity_card(bool(included))
+            with card("settings_privacy", "Notice settings (advanced)",
+                      "everything the RoPA does not hold, in one form", expanded=False):
+                s = privacy_settings
+                with st.form(wkey("nt_privacy_form"), border=False):
+                    st.markdown("**Scope of the notice**")
+                    audience = st.text_input(
+                        "Who is this notice for?", s["audience"],
+                        placeholder="e.g. members, donors, volunteers and visitors of our website")
+                    activity_names = {a["id"]: f"{a['ref']} · {a['name']}"
+                                      for a in nt.included_activities(activities)}
+                    scope = st.multiselect(
+                        "Activities covered", list(activity_names),
+                        default=[i for i in s["scope_ids"] if i in activity_names],
+                        format_func=activity_names.get, placeholder="All activities of the RoPA",
+                        help="Leave empty to cover every activity. Choose some if you publish "
+                             "several notices, e.g. one for staff and one for members.")
+                    st.markdown("**Other information**")
+                    left, right = st.columns(2)
+                    website = left.text_input("Website (optional)", s["website"],
+                                              placeholder="e.g. www.association.ch")
+                    contact = right.text_input(
+                        "Contact for data protection requests", s["contact"],
+                        placeholder=org["contact_email"] or "e-mail or postal address",
+                        help="Empty: the e-mail of the organisation is used.")
+                    keys = list(nt.ANSWERS)
+                    other = st.radio("Do you also receive data about people from others (a "
+                                     "partner, an authority, a public source)?", keys,
+                                     index=keys.index(s["other_sources"]), horizontal=True,
+                                     format_func=nt.ANSWERS.get,
+                                     help="FADP art. 19 para. 3 and 5.")
+                    sources = st.text_input("If yes, which sources", s["sources_text"],
+                                            placeholder="e.g. the social services of the commune")
+                    automated = st.radio("Is any decision about a person taken solely by a computer, "
+                                         "without a person checking it?", keys,
+                                         index=keys.index(s["automated"]), horizontal=True,
+                                         format_func=nt.ANSWERS.get, help="FADP art. 21.")
+                    automated_text = st.text_input("If yes, which decisions and how they work",
+                                                   s["automated_text"])
+                    law_forum = st.text_area(
+                        "Applicable law and place of jurisdiction (optional)", s["law_forum"],
+                        height=70, placeholder="e.g. This notice is governed by Swiss law.",
+                        help="Optional section. Have a lawyer check any place of jurisdiction: it "
+                             "may not bind consumers or employees.")
+                    effective = st.date_input("Entry into force (date from which this version "
+                                              "applies)", date_value(s["effective_date"]),
+                                              format="DD.MM.YYYY", help="Empty: today's date.")
+                    bases = {}
+                    if gdpr:
+                        st.markdown("**Legal basis of each activity (GDPR art. 6 para. 1)**")
+                        st.caption("The GDPR asks the notice to give the legal basis of each "
+                                   "activity (art. 13 para. 1 let. c). The Swiss law does not.")
+                        basis_keys = [""] + list(nt.LEGAL_BASES)
+                        for activity in included:
+                            current = s["legal_bases"].get(str(activity["id"])) or {}
+                            left, right = st.columns(2)
+                            basis = left.selectbox(
+                                f"{activity['ref']} · {activity['name']}", basis_keys,
+                                index=basis_keys.index(current.get("basis", "")) if current.get(
+                                    "basis", "") in basis_keys else 0,
+                                format_func=lambda k: nt.LEGAL_BASES.get(k, "Choose"),
+                                key=wkey(f"nt_basis_{activity['id']}"))
+                            interest = right.text_input(
+                                "Legitimate interest (only for let. f)", current.get("interest", ""),
+                                key=wkey(f"nt_interest_{activity['id']}"),
+                                placeholder="e.g. improve our services, defend our rights")
+                            if basis:
+                                bases[str(activity["id"])] = {"basis": basis,
+                                                              "interest": interest.strip()}
+                    submitted = st.form_submit_button("Save settings", type="primary",
+                                                      icon=":material/save:")
+                show_flash("privacy")
+                if submitted:
+                    save(nt.PRIVACY, {
+                        **s, "website": website.strip(), "contact": contact.strip(),
+                        "other_sources": other, "sources_text": sources.strip(),
+                        "automated": automated, "automated_text": automated_text.strip(),
+                        "legal_bases": bases if gdpr else s["legal_bases"],
+                        "effective_date": effective.isoformat() if effective else "",
+                        "scope_ids": scope, "audience": audience.strip(),
+                        "law_forum": law_forum.strip()}, "privacy")
 
     with tab_cookie:
-        st.markdown("If your website uses cookies or similar tools (statistics, maps, videos, "
-                    "social media buttons), visitors must be told what they do and that they "
-                    "can refuse them (LTC art. 45c let. b). Essential cookies need no choice.")
-        with card("missing_cookies", "What is missing", f"{len(cookie['findings'])} point(s)"):
-            show_findings(nt.COOKIES, cookie["findings"])
-
-        with card("settings_cookies", "Notice settings", "your website and its cookies"):
-            s = cookie_settings
-            with st.form(wkey("nt_cookie_form"), border=False):
-                language = language_choice(s, nt.COOKIES)
-                website = st.text_input("Website", s["website"] or privacy_settings["website"],
-                                        placeholder="e.g. www.association.ch")
-                st.markdown("**Cookies and tools of the website**")
-                st.caption("One row per cookie or tool. Find them with your web agency, a "
-                           "cookie scanner or the developer tools of your browser.")
-                rows = pd.DataFrame([{
-                    "Name": c["name"], "Provider": c["provider"],
-                    "Category": nt.COOKIE_CATEGORIES.get(c["category"], ""),
-                    "Purpose": c["purpose"], "Kept for": c["duration"],
-                    "Provider country": c["country"]}
-                    for c in nt.clean_cookie_rows(s["cookies"])],
-                    columns=["Name", "Provider", "Category", "Purpose", "Kept for",
-                             "Provider country"])
-                edited = st.data_editor(
-                    rows, num_rows="dynamic", hide_index=True, width="stretch",
-                    key=wkey("nt_cookie_rows"),
-                    column_config={"Category": st.column_config.SelectboxColumn(
-                        options=list(nt.COOKIE_CATEGORIES.values()), required=True)})
-                refuse = st.multiselect("How visitors can refuse non-essential cookies",
-                                        list(nt.REFUSE_METHODS),
-                                        default=[k for k in s["refuse"]
-                                                 if k in nt.REFUSE_METHODS],
-                                        format_func=nt.REFUSE_METHODS.get)
-                models = list(nt.CONSENT_MODELS)
-                model = st.radio("Non-essential cookies", models,
-                                 index=models.index(s["consent_model"]),
-                                 format_func=nt.CONSENT_MODELS.get)
-                if gdpr:
-                    st.markdown(":blue-badge[GDPR applies] Opt-in is preselected. You can still "
-                                "choose opt-out, with a reason that is kept in the journal.")
-                opt_out_reason = st.text_input(
-                    "Reason for opt-out" + (" (required, the GDPR applies)" if gdpr
-                                            else " (optional)"), s["opt_out_reason"],
-                    placeholder="e.g. the website does not address visitors in the EU")
-                st.info(nt.CONSENT_HELP, icon=":material/info:")
-                keys = list(nt.ANSWERS)
-                left, right = st.columns(2)
-                sensitive_site = left.radio(
-                    "Does the website deal with health, religion, politics, trade unions or "
-                    "social aid?", keys, index=keys.index(s["sensitive_site"]), horizontal=True,
-                    format_func=nt.ANSWERS.get, help="Sensitive data, FADP art. 5 let. c.")
-                profiling = right.radio(
-                    "Do cookies of other providers follow visitors across websites (advertising "
-                    "profiles)?", keys, index=keys.index(s["profiling"]), horizontal=True,
-                    format_func=nt.ANSWERS.get, help="High-risk profiling, FADP art. 5 let. g.")
-                effective = st.date_input("Version date shown in the notice",
-                                          date_value(s["effective_date"]), format="DD.MM.YYYY",
-                                          help="Empty: today's date.")
-                submitted = st.form_submit_button("Save settings", type="primary",
-                                                  icon=":material/save:")
-            show_flash("cookies")
-            if submitted:
-                by_label = {label: key for key, label in nt.COOKIE_CATEGORIES.items()}
-                cookies = nt.clean_cookie_rows([{
-                    "name": row["Name"], "provider": row["Provider"],
-                    "category": by_label.get(row["Category"], ""), "purpose": row["Purpose"],
-                    "duration": row["Kept for"], "country": row["Provider country"]}
-                    for row in edited.to_dict("records")])
-                error = nt.opt_out_error(org, model, opt_out_reason)
-                reason = opt_out_reason.strip() if model == "opt_out" else ""
-                if error:
-                    st.error(f"Not saved: {error}", icon=":material/error:")
-                else:
-                    save(nt.COOKIES, {
-                        **s, "language": language, "website": website.strip(), "cookies": cookies, "refuse": refuse,
-                        "consent_model": model, "opt_out_reason": reason,
-                        "sensitive_site": sensitive_site, "profiling": profiling,
-                        "effective_date": effective.isoformat() if effective else ""},
-                        "cookies", f"opt-out chosen although the GDPR applies, reason: {reason}"
-                        if gdpr and reason else "")
-
-        texts_card(nt.COOKIES, cookie, cookie_settings)
-        draft_and_approval(nt.COOKIES, cookie, cookie_settings["effective_date"])
-        with card("faq_cookies", "Questions and answers on cookies", expanded=False):
-            for question, answer, source in nt.COOKIE_FAQ:
-                st.markdown(f"**{question}**")
-                st.markdown(answer)
-                st.caption(f"Source: {source}")
-        st.caption("Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the FADP, "
-                   "as explained in the FDPIC guide on cookies, version 1.1 of 6 October 2025.")
+        cookie_rows = nt.cookie_checklist(cookie)
+        progress_steps(nt.COOKIES, cookie_rows, cookie, cookie_settings)
+        left, right = st.columns([1.15, 1], gap="large")
+        with right:
+            draft_panel(nt.COOKIES, cookie, cookie_settings)
+        with left:
+            st.caption("If your website uses cookies or similar tools (statistics, maps, videos, "
+                       "social media buttons), visitors must be told what they do and that they "
+                       "can refuse them (LTC art. 45c let. b). Essential cookies need no choice.")
+            checklist_view(nt.COOKIES, cookie_rows, nt.unassigned(cookie, cookie_rows))
+            texts_card(nt.COOKIES, cookie, cookie_settings)
+            with card("settings_cookies", "Website and cookies",
+                      "the list of cookies and the visitors' choice", expanded=False):
+                s = cookie_settings
+                with st.form(wkey("nt_cookie_form"), border=False):
+                    website = st.text_input("Website", s["website"] or privacy_settings["website"],
+                                            placeholder="e.g. www.association.ch")
+                    st.markdown("**Cookies and tools of the website**")
+                    st.caption("One row per cookie or tool. Find them with your web agency, a "
+                               "cookie scanner or the developer tools of your browser.")
+                    rows = pd.DataFrame([{
+                        "Name": c["name"], "Provider": c["provider"],
+                        "Category": nt.COOKIE_CATEGORIES.get(c["category"], ""),
+                        "Purpose": c["purpose"], "Kept for": c["duration"],
+                        "Provider country": c["country"]}
+                        for c in nt.clean_cookie_rows(s["cookies"])],
+                        columns=["Name", "Provider", "Category", "Purpose", "Kept for",
+                                 "Provider country"])
+                    edited = st.data_editor(
+                        rows, num_rows="dynamic", hide_index=True, width="stretch",
+                        key=wkey("nt_cookie_rows"),
+                        column_config={"Category": st.column_config.SelectboxColumn(
+                            options=list(nt.COOKIE_CATEGORIES.values()), required=True)})
+                    refuse = st.multiselect("How visitors can refuse non-essential cookies",
+                                            list(nt.REFUSE_METHODS),
+                                            default=[k for k in s["refuse"]
+                                                     if k in nt.REFUSE_METHODS],
+                                            format_func=nt.REFUSE_METHODS.get)
+                    models = list(nt.CONSENT_MODELS)
+                    model = st.radio("Non-essential cookies", models,
+                                     index=models.index(s["consent_model"]),
+                                     format_func=nt.CONSENT_MODELS.get)
+                    if gdpr:
+                        st.markdown(":blue-badge[GDPR applies] Opt-in is preselected. You can still "
+                                    "choose opt-out, with a reason that is kept in the journal.")
+                    opt_out_reason = st.text_input(
+                        "Reason for opt-out" + (" (required, the GDPR applies)" if gdpr
+                                                else " (optional)"), s["opt_out_reason"],
+                        placeholder="e.g. the website does not address visitors in the EU")
+                    st.info(nt.CONSENT_HELP, icon=":material/info:")
+                    keys = list(nt.ANSWERS)
+                    left, right = st.columns(2)
+                    sensitive_site = left.radio(
+                        "Does the website deal with health, religion, politics, trade unions or "
+                        "social aid?", keys, index=keys.index(s["sensitive_site"]), horizontal=True,
+                        format_func=nt.ANSWERS.get, help="Sensitive data, FADP art. 5 let. c.")
+                    profiling = right.radio(
+                        "Do cookies of other providers follow visitors across websites (advertising "
+                        "profiles)?", keys, index=keys.index(s["profiling"]), horizontal=True,
+                        format_func=nt.ANSWERS.get, help="High-risk profiling, FADP art. 5 let. g.")
+                    effective = st.date_input("Version date shown in the notice",
+                                              date_value(s["effective_date"]), format="DD.MM.YYYY",
+                                              help="Empty: today's date.")
+                    submitted = st.form_submit_button("Save settings", type="primary",
+                                                      icon=":material/save:")
+                show_flash("cookies")
+                if submitted:
+                    by_label = {label: key for key, label in nt.COOKIE_CATEGORIES.items()}
+                    cookies = nt.clean_cookie_rows([{
+                        "name": row["Name"], "provider": row["Provider"],
+                        "category": by_label.get(row["Category"], ""), "purpose": row["Purpose"],
+                        "duration": row["Kept for"], "country": row["Provider country"]}
+                        for row in edited.to_dict("records")])
+                    error = nt.opt_out_error(org, model, opt_out_reason)
+                    reason = opt_out_reason.strip() if model == "opt_out" else ""
+                    if error:
+                        st.error(f"Not saved: {error}", icon=":material/error:")
+                    else:
+                        save(nt.COOKIES, {
+                            **s, "website": website.strip(), "cookies": cookies, "refuse": refuse,
+                            "consent_model": model, "opt_out_reason": reason,
+                            "sensitive_site": sensitive_site, "profiling": profiling,
+                            "effective_date": effective.isoformat() if effective else ""},
+                            "cookies", f"opt-out chosen although the GDPR applies, reason: {reason}"
+                            if gdpr and reason else "")
+            with card("faq_cookies", "Questions and answers on cookies", expanded=False):
+                for question, answer, source in nt.COOKIE_FAQ:
+                    st.markdown(f"**{question}**")
+                    st.markdown(answer)
+                    st.caption(f"Source: {source}")
+            st.caption("Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the FADP, "
+                       "as explained in the FDPIC guide on cookies, version 1.1 of 6 October 2025.")
 
     with tab_versions:
         st.markdown("Each approved version is kept with its date and the person who approved "

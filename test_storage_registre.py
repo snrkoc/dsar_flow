@@ -117,6 +117,21 @@ class RegistreStorageTests(unittest.TestCase):
         self.assertIn("REF-001 updated", storage.list_registre_events(self.db, self.org)[-1]["action"])
 
 
+    def test_consent_tracking_keeps_where_not_who(self):
+        activity_id = self.activity(consent="yes", consent_where="Newsletter tool")
+        activity = storage.get_activity(self.db, self.org, activity_id)
+        self.assertEqual(rc.consent_gaps(activity), ["consent_withdraw", "consent_proof"])
+        storage.update_activity(self.db, self.org, activity_id, "Adviser Test",
+                                consent_withdraw="Link in each newsletter",
+                                consent_proof="Sign-up date kept by the tool")
+        self.assertEqual(rc.consent_gaps(storage.get_activity(self.db, self.org, activity_id)), [])
+        with self.assertRaises(ValueError):
+            storage.update_activity(self.db, self.org, activity_id, "Adviser Test",
+                                    consent="maybe")
+        self.assertEqual(rc.consent_gaps({"consent": "no"}), [])
+        self.assertEqual(len(rc.consent_gaps({"consent": ""}, based_on_consent=True)), 3)
+
+
 class RecipientRowsTest(unittest.TestCase):
     def setUp(self):
         self.db = storage.connect(":memory:")

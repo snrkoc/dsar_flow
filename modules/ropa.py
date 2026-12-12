@@ -568,6 +568,12 @@ with st.container(border=True, key="reg_box"):
             show_flash("activity")
             if chosen != "new":
                 sensitive_flags(current, actor)
+                gaps = rc.consent_gaps(current)
+                if gaps:
+                    st.warning("This activity is based on consent. Still to record: "
+                               + ", ".join(rc.CONSENT_FIELDS[g] for g in gaps)
+                               + f" (section 6, {rc.CONSENT_REFERENCE}).",
+                               icon=":material/how_to_reg:")
             with st.popover("How to fill in an entry", icon=":material/help:"):
                 st.markdown(rc.FICHE_HELP_EN)
                 st.caption(rc.LEGAL_REFERENCES)
@@ -663,6 +669,31 @@ with st.container(border=True, key="reg_box"):
                         st.caption(f"{plain(row['country'])}: {rc.ADEQUACY_LABELS[status_key]}. "
                                    f"{adequacy_note}")
 
+                with subsection(6, "Consent", rc.CONSENT_REFERENCE):
+                    st.caption("If people give their consent for this activity (e.g. newsletter, "
+                               "photos, non-essential cookies), you must be able to show it and "
+                               "they must be able to withdraw it as easily as they gave it. "
+                               "Record where the consents are kept, not who consented: the tool "
+                               "keeps no list of people.")
+                    choices = list(rc.CONSENT_CHOICES)
+                    consent = st.selectbox(
+                        "Is this activity based on consent?", choices,
+                        index=choices.index(current.get("consent") or ""),
+                        format_func=rc.CONSENT_CHOICES.get)
+                    consent_where = st.text_input(
+                        "Where are the consents kept?", current.get("consent_where") or "",
+                        placeholder="e.g. in the newsletter tool, the cookie banner tool, "
+                                    "signed forms in a folder")
+                    left, right = st.columns(2)
+                    consent_withdraw = left.text_input(
+                        "How can people withdraw their consent?",
+                        current.get("consent_withdraw") or "",
+                        placeholder="e.g. link in every newsletter, e-mail to info@...")
+                    consent_proof = right.text_input(
+                        "How can you show that a person consented?",
+                        current.get("consent_proof") or "",
+                        placeholder="e.g. the tool keeps date and time of each sign-up")
+
                 st.divider()
                 owner = st.text_input("Owner in the organisation", current["owner"] or "")
                 submitted = st.form_submit_button(
@@ -697,7 +728,8 @@ with st.container(border=True, key="reg_box"):
                          "note": cell(row["Note"])}
                         for row in edited_transfers.to_dict("records")
                         if cell(row["Country"]) or cell(row["Recipient"])],
-                    "owner": owner,
+                    "owner": owner, "consent": consent, "consent_where": consent_where,
+                    "consent_withdraw": consent_withdraw, "consent_proof": consent_proof,
                     "joint_controllers": [part.strip() for part in joint.split(",")
                                           if part.strip()],
                 }

@@ -6,6 +6,7 @@ from datetime import date
 
 import notice_texts as nx
 import notices as nt
+import registre_check as rc
 import storage
 
 TODAY = date(2026, 12, 11)
@@ -186,6 +187,22 @@ class PrivacyNoticeTest(unittest.TestCase):
         for key in ("retention", "basis"):
             self.assertEqual(rows[key]["status"], "open", key)
 
+    def test_findings_say_what_to_fill_in(self):
+        org = dict(ORG, gdpr_applies="yes", address="", postcode="", town="")
+        notice = nt.privacy_notice(org, [activity(1, data_categories=[], security=[])],
+                                   [processor(1, hosting_country="")], {}, TODAY)
+        fixes = [f for item in notice["findings"] for f in item["fixes"]]
+        self.assertIn(nt.fix("org", ("address", "postcode", "town")), fixes)
+        self.assertIn(nt.fix("activity", ("data_categories",), 1), fixes)
+        self.assertIn(nt.fix("activity", ("retention",), 1), fixes)
+        self.assertIn(nt.fix("activity", ("security",), 1), fixes)
+        self.assertIn(nt.fix("setting", ("legal_basis",), 1), fixes)
+        self.assertIn(nt.fix("processor", ("hosting_country",), 1), fixes)
+        rows = {r["key"]: r for r in nt.guided_checklist(notice, {})}
+        self.assertEqual(rows["scope"]["fixes"], [nt.fix("setting", ("audience", "scope_ids"))])
+        self.assertIn(nt.fix("activity", ("retention",), 1), rows["retention"]["fixes"])
+        self.assertEqual(rows["law"]["fixes"], [])  # answered: nothing to fill in
+
     def test_changed_since(self):
         self.assertEqual(nt.changed_since("", [activity(1)], []), [])
         self.assertEqual(nt.changed_since("2026-12-09T00:00:00+01:00", [activity(1)],
@@ -251,6 +268,67 @@ class CookieNoticeTest(unittest.TestCase):
                                      {"name": " a ", "category": "bad", "purpose": float("nan")}])
         self.assertEqual(rows, [{"name": "a", "provider": "", "category": "", "purpose": "",
                                  "duration": "", "country": ""}])
+
+
+class ConsentTrackingTest(unittest.TestCase):
+    def findings(self, act, settings=None):
+        notice = nt.privacy_notice(dict(ORG, gdpr_applies="yes"), [act], [processor(1)],
+                                   settings or {}, TODAY)
+        return [f for f in notice["findings"] if f["reference"] == rc.CONSENT_REFERENCE]
+
+    def test_consent_basis_asks_where_consents_are_kept(self):
+        found = self.findings(activity(1), {"legal_bases": {"1": {"basis": "consent"}}})
+        self.assertEqual(len(found), 1)
+        self.assertIn("where the consents are kept", found[0]["text"])
+        self.assertEqual(found[0]["fixes"][0]["fields"],
+                         ["consent", "consent_where", "consent_withdraw", "consent_proof"])
+        rows = nt.guided_checklist(nt.privacy_notice(
+            dict(ORG, gdpr_applies="yes"), [activity(1)], [processor(1)],
+            {"legal_bases": {"1": {"basis": "consent"}}}, TODAY), {})
+        self.assertIn(found[0]["text"], [f["text"] for r in rows if r["key"] == "basis"
+                                         for f in r["findings"]])
+
+    def test_complete_or_other_basis_gives_no_consent_finding(self):
+        self.assertEqual(self.findings(activity(1), {"legal_bases": {"1": {"basis": "contract"}}}),
+                         [])
+        done = activity(1, consent="yes", consent_where="Tool", consent_withdraw="Link",
+                        consent_proof="Log")
+        self.assertEqual(self.findings(done, {"legal_bases": {"1": {"basis": "consent"}}}), [])
+        self.assertEqual(len(self.findings(activity(1, consent="yes"))), 1)  # ticked in the RoPA
+
+
+class EditedTextTest(unittest.TestCase):
+    def notice(self, **settings):
+        return nt.privacy_notice(dict(ORG, gdpr_applies="yes"), [activity(1)],
+                                 [processor(1)], settings, TODAY)
+
+    def test_generated_text_reads_back_the_same(self):
+        for notice in (self.notice(), self.notice(language="fr")):
+            md = nt.to_markdown(notice)
+            self.assertEqual(nt.to_markdown(nt.from_markdown(md, notice)), md)
+
+    def test_edited_text_is_used_and_flagged_when_the_data_changes(self):
+        generated = self.notice()
+        md = nt.to_markdown(generated)
+        edited = md.replace("## ", "## Edited ", 1) + "\nA sentence of our own.\n"
+        settings = {"edited": {"body": edited, "base": md}}
+        shown, state = nt.with_edits(generated, settings)
+        self.assertEqual(state, "edited")
+        self.assertIn("A sentence of our own.", nt.to_markdown(shown))
+        self.assertIn("A sentence of our own.", nt.to_html(shown))
+        self.assertTrue(nt.to_pdf(shown).startswith(b"%PDF"))
+        changed = self.notice(audience="members")
+        self.assertEqual(nt.with_edits(changed, settings)[1], "outdated")
+        self.assertEqual(nt.with_edits(changed, {})[1], "generated")
+
+    def test_text_before_the_first_section_is_kept(self):
+        notice = nt.from_markdown("# Title\n\nIntro line\nsame paragraph\n\n- a\n- b\n",
+                                  self.notice())
+        self.assertEqual(notice["title"], "Title")
+        self.assertEqual(notice["sections"][0]["blocks"],
+                         [("p", "Intro line same paragraph"), ("ul", ["a", "b"])])
+        self.assertEqual(nt.to_markdown(notice),
+                         "# Title\n\nIntro line same paragraph\n\n- a\n- b\n")
 
 
 class NoticeLanguageTest(unittest.TestCase):

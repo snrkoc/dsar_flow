@@ -441,7 +441,8 @@ ACTIVITY_LIST_FIELDS = ("sub_purposes", "data_subjects", "data_categories", "sen
                         "recipients", "security", "transfers", "joint_controllers",
                         "sensitive_dismissed")
 ACTIVITY_TEXT_FIELDS = ("name", "role", "controller_name", "purpose", "data_subjects_note",
-                        "recipients_note", "security_note", "status", "owner")
+                        "recipients_note", "security_note", "status", "owner", "consent",
+                        "consent_where", "consent_withdraw", "consent_proof")
 
 
 def _now() -> str:
@@ -508,6 +509,10 @@ def _create_registre_tables(conn) -> None:
     if "sensitive_dismissed" not in activity_columns:  # sensitive-data flags a person dismissed
         conn.execute("ALTER TABLE processing_activities "
                      "ADD COLUMN sensitive_dismissed TEXT NOT NULL DEFAULT '[]'")
+    for column in ("consent", "consent_where", "consent_withdraw", "consent_proof"):
+        if column not in activity_columns:  # consent tracking: where kept, withdrawal, proof
+            conn.execute(f"ALTER TABLE processing_activities ADD COLUMN {column} "
+                         "TEXT NOT NULL DEFAULT ''")
     _migrate_recipients(conn)
     conn.execute(
         """CREATE TABLE IF NOT EXISTS registre_events (
@@ -761,6 +766,8 @@ def _check_activity_fields(fields: dict) -> dict:
         raise ValueError("Purpose is required (FADP art. 12 para. 2 let. b)")
     if "role" in clean and clean["role"] not in ("controller", "processor"):
         raise ValueError("Role must be controller or processor")
+    if "consent" in clean and (clean["consent"] or "") not in rc.CONSENT_CHOICES:
+        raise ValueError("Consent must be yes, no or not answered")
     if "status" in clean and clean["status"] not in rc.ACTIVITY_STATUSES:
         raise ValueError("Unknown status")
     checks = {"data_subjects": rc.DATA_SUBJECTS, "sensitive": rc.SENSITIVE_CATEGORIES,
@@ -996,6 +1003,7 @@ def get_processor(conn, org_id: str, processor_id: int) -> dict:
 # --- Privacy notices: settings per notice and approved versions -------------------------------
 NOTICE_KINDS = ("privacy", "cookies")
 NOTICE_MAX_TEXT = 2000  # free texts of a notice (sources, interests, cookie purposes)
+NOTICE_MAX_BODY = 60000  # a notice text edited by hand (settings.edited)
 
 
 def _create_notice_tables(conn) -> None:
@@ -1028,8 +1036,9 @@ def _check_settings_text(value, path: str = "settings") -> None:
         for item in value:
             _check_settings_text(item, path)
     elif isinstance(value, str):
-        if len(value) > NOTICE_MAX_TEXT:
-            raise ValueError(f"{path} is too long (at most {NOTICE_MAX_TEXT} characters)")
+        limit = NOTICE_MAX_BODY if path.startswith("settings.edited.") else NOTICE_MAX_TEXT
+        if len(value) > limit:
+            raise ValueError(f"{path} is too long (at most {limit} characters)")
         if CONTROL_CHARS.search(value.replace("\r", "")):
             raise ValueError(f"{path} contains control characters")
 

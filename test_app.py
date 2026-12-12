@@ -269,6 +269,20 @@ class AppSmokeTest(unittest.TestCase):
         finally:
             registre_ai.suggest_activities = original
 
+    def test_registre_consent_section_flags_what_is_missing(self):
+        app = self.start_org()
+        next(t for t in app.text_input if t.label == "Name of the activity").input("Newsletter")
+        next(t for t in app.text_input if t.label.startswith("Main purpose")).input(
+            "Send the newsletter")
+        next(s for s in app.selectbox if s.label == "Is this activity based on consent?"
+             ).set_value("yes")
+        next(t for t in app.text_input if t.label == "Where are the consents kept?").input(
+            "Newsletter tool")
+        self.click(app, "Save activity")
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertTrue(any("based on consent. Still to record: how people withdraw" in w.value
+                            for w in app.warning))
+
     def test_registre_draft_uses_model_suggestions(self):
         import registre_ai
         original = registre_ai.suggest_activities
@@ -496,7 +510,7 @@ class AppSmokeTest(unittest.TestCase):
                          "No EU visitors")
         self.assertTrue(any("reason: No EU visitors" in e["action"]
                             for e in storage.list_registre_events(db, org)))
-        self.assertTrue(any("Same text as version 1" in m.value for m in app.markdown))
+        self.assertTrue(any("Approved, v1" in m.value for m in app.markdown))
         # a change makes a second version; the first stays in the history
         next(t for t in app.text_input if t.label == "Who is this notice for?").set_value(
             "members")
@@ -508,6 +522,66 @@ class AppSmokeTest(unittest.TestCase):
         self.assertIn("It is meant for: members.", versions[0]["body"])
         history = next(d.value for d in app.dataframe if "Approved by" in d.value.columns)
         self.assertEqual(list(history["Status"]), ["Current", "Replaced by version 2"])
+        db.close()
+
+    def test_privacy_notice_consent_popup(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Consent Asso", "association",
+                                       gdpr_applies="yes")
+        activity = storage.add_activity(  # complete, so the only RoPA point is consent
+            db, org, "demo", "Newsletter", "Send the newsletter", security=["backup"],
+            data_categories=[{"category": "identity", "description": "E-mail",
+                              "retention": "Until unsubscribed"}])
+        storage.save_notice_settings(db, org, "privacy", "demo",
+                                     {"legal_bases": {str(activity): {"basis": "consent"}}})
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()
+        app.switch_page("modules/privacy_notices.py")
+        app.run()
+        self.assertTrue(any("based on consent" in m.value for m in app.markdown))
+        next(b for b in app.button if b.key and "nt_go" in b.key
+             and "RoPA, tab Activities" in str(b.help)).click().run()
+        inputs = {t.label: t for t in app.text_input if "nt_fix" in (t.key or "")}
+        self.assertIn("Where are the consents kept?", inputs)
+        inputs["Where are the consents kept?"].set_value("Newsletter tool")
+        inputs["How can people withdraw their consent?"].set_value("Link in each newsletter")
+        inputs["How can you show that a person consented?"].set_value("Sign-up date")
+        next(b for b in app.button if b.label == "Save").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.get_activity(db, org, activity)
+        self.assertEqual((saved["consent"], saved["consent_where"]), ("yes", "Newsletter tool"))
+        db.close()
+
+    def test_privacy_notice_text_edited_by_hand(self):
+        db = storage.connect()
+        org = storage.add_organisation(db, "demo", "Edit Asso", "association")
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()
+        app.switch_page("modules/privacy_notices.py")
+        app.run()
+        next(t for t in app.toggle if t.label == "Edit the text").set_value(True).run()
+        area = next(t for t in app.text_area if t.label == "Text of the notice")
+        area.set_value(area.value + "\nOur own closing sentence.\n")
+        widget(app.button, "nt_save_text_privacy").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.get_notice_settings(db, org, "privacy")["edited"]
+        self.assertIn("Our own closing sentence.", saved["body"])
+        self.assertTrue(any("Our own closing sentence" in m.value for m in app.markdown))
+        self.assertTrue(any("edited by hand" in c.value for c in app.caption))
+        # approval keeps the edited text
+        widget(app.button, "nt_approve_privacy").click().run()
+        self.assertIn("Our own closing sentence.",
+                      storage.list_notice_versions(db, org, "privacy")[0]["body"])
+        # the data changes: warning, then back to the generated text
+        next(t for t in app.text_input if t.label == "Who is this notice for?").set_value(
+            "members")
+        next(b for b in app.button if b.label == "Save settings").click().run()
+        self.assertTrue(any("does not show these changes" in w.value for w in app.warning))
+        next(b for b in app.button if b.label == "Use the new generated text").click().run()
+        self.assertEqual(storage.get_notice_settings(db, org, "privacy")["edited"], {})
+        self.assertFalse(any("Our own closing sentence" in m.value for m in app.markdown))
         db.close()
 
     def test_privacy_notice_short_activity_entry_without_ropa(self):
@@ -568,20 +642,54 @@ class AppSmokeTest(unittest.TestCase):
         self.assertFalse(any("Manage the members" in m.value for m in app.markdown
                              if "Finalité" in m.value))
 
-    def test_privacy_notice_where_links_open_the_place_to_answer(self):
+    def test_privacy_notice_where_links_open_a_popup_or_the_page(self):
         db = storage.connect()
-        storage.add_organisation(db, "demo", "Link Asso", "association")
+        org = storage.add_organisation(db, "demo", "Link Asso", "association")
         db.close()
         app = AppTest.from_file(APP, default_timeout=30).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
-        links = [b for b in app.button if b.label == "This page, Notice settings"]
-        self.assertTrue(links)
-        links[0].click().run()
+        # the GDPR answer is changed from the header, in a pop-up
+        widget(app.button, "nt_gdpr").click().run()
+        next(r for r in app.radio if r.label.startswith("Does the GDPR apply")).set_value("no")
+        next(b for b in app.button if b.label == "Save").click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        self.assertTrue(any(e.proto.expanded for e in app.expander
-                            if "Notice settings" in e.label))
-        next(b for b in app.button if b.label == "RoPA, tab Organisation").click().run()
+        db = storage.connect()
+        self.assertEqual(storage.get_organisation(db, org)["gdpr_applies"], "no")
+        db.close()
+        app = AppTest.from_file(APP, default_timeout=30).run()
+        app.switch_page("modules/privacy_notices.py")
+        app.run()
+        # a point with fields to fill opens a pop-up; the data is saved where it lives
+        next(b for b in app.button if "RoPA, tab Organisation" in str(b.help)).click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        next(t for t in app.text_input if t.label == "Street and number").set_value("Rue 1")
+        next(t for t in app.text_input if t.label == "Postcode").set_value("1003")
+        next(t for t in app.text_input if t.label == "Town").set_value("Lausanne")
+        next(b for b in app.button if b.label == "Save").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        saved = storage.get_organisation(db, org)
+        self.assertEqual((saved["address"], saved["postcode"], saved["town"]),
+                         ("Rue 1", "1003", "Lausanne"))
+        db.close()
+        self.assertTrue(any("Saved. The notice" in m.value for m in app.success))
+        # the question about the activities opens the short activity entry
+        next(b for b in app.button
+             if "RoPA, or this page, Add a processing activity" in str(b.help)).click().run()
+        next(t for t in app.text_input if t.label == "Activity" and "nt_fix" in str(t.key)
+             ).set_value("Members")
+        next(t for t in app.text_input if t.label.startswith("Purpose") and "nt_fix" in
+             str(t.key)).set_value("Manage the members")
+        next(b for b in app.button if b.label == "Save").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        self.assertEqual([a["name"] for a in storage.list_activities(db, org)], ["Members"])
+        db.close()
+        # the button in the pop-up still opens the full page
+        next(b for b in app.button if "RoPA, tab Activities" in str(b.help)).click().run()
+        next(b for b in app.button if b.label == "Open RoPA, tab Activities instead").click()
+        app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
         self.assertTrue(any("Record of Processing Activities" in m.value for m in app.markdown))
 
