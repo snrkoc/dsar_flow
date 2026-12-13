@@ -65,7 +65,7 @@ class DpiaPageTest(unittest.TestCase):
         self.assertIn("Required", " ".join(m.value for m in app.markdown))
         # exemptions are asked once the result is "required"
         app.segmented_control(key=self.key(f"dpia_q_legal_obligation_{tag}"))
-        next(b for b in app.button if "Confirm as demo" in b.label).click().run()
+        next(b for b in app.button if "Confirm as Demo" in b.label).click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
         db = storage.connect()
         self.assertEqual(storage.list_dpia_checks(db, self.org)[0]["result"], dp.REQUIRED)

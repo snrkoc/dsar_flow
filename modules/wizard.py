@@ -5,6 +5,7 @@ are made by wizard_apply.py through the existing modules.
 """
 import streamlit as st
 
+import accounts
 import registre_check
 import storage
 import ui
@@ -192,7 +193,8 @@ with st.container(border=True, key="wiz_box"):
             st.markdown("Privacy notice" + (" and cookie notice" if wf.is_yes(
                 answers, "group_website") else "") + ": settings filled in, draft ready to "
                 "read in Privacy notices.")
-        agree = st.checkbox(f"I ({user}) have read these results and confirm them.",
+        agree = st.checkbox(f"I ({accounts.who(db, user)}) have read these results and confirm "
+                            "them.",
                             key="wiz_agree")
         back, create = st.columns([1, 2])
         if back.button("Change my answers", icon=":material/edit:", key="wiz_change"):

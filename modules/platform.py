@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import access
+import accounts
 import audit
 import auth
 import mailer
@@ -91,7 +92,7 @@ with st.container(border=True, key="reg_box"):
 
     users = auth.list_users(db)
     with staff_tab:
-        staff = [u for u in users if u["castrum_dpo"]]
+        staff = [u for u in users if u["castrum_dpo"] and u["status"] != "closed"]
         st.dataframe(pd.DataFrame([{"Name": u["name"], "E-mail": u["email"],
                                     "2FA": "On" if u["totp_secret"] else "Not yet",
                                     "Active": "yes" if u["active"] else "no"} for u in staff]),
@@ -130,14 +131,23 @@ with st.container(border=True, key="reg_box"):
                         st.error(f"Not saved: {error}", icon=":material/error:")
 
     with accounts_tab:
-        st.dataframe(pd.DataFrame([{"Name": u["name"], "E-mail": u["email"],
+        everyone = accounts.accounts_overview(db)
+        st.dataframe(pd.DataFrame([{"Name": u["name"], "E-mail": u["email"] or "",
                                     "Platform admin": "yes" if u["platform_admin"] else "",
                                     "Castrum DPO": "yes" if u["castrum_dpo"] else "",
                                     "2FA": "On" if u["totp_secret"] else "Off",
                                     "Last sign-in": show_time(u["last_login_at"]),
-                                    "Active": "yes" if u["active"] else "no"} for u in users]),
+                                    "State": accounts.STATUS[u["status"]] + (
+                                        "" if u["status"] != "active" or u["active"]
+                                        else " (disabled)"),
+                                    "Next step": (f"closed on {u['closes_at'][:10]}"
+                                                  if u["status"] == "pending" else
+                                                  f"name deleted on {u['purge_after'][:10]}"
+                                                  if u["status"] == "closed" else "")}
+                                   for u in everyone]),
                      hide_index=True, width="stretch")
-        others = {u["id"]: f"{u['name']} ({u['email']})" for u in users if u["id"] != user}
+        others = {u["id"]: f"{u['name']} ({u['email']})" for u in users
+                  if u["id"] != user and u["status"] == "active"}
         if others:
             with st.form("plat_account", border=True):
                 picked = st.selectbox("Account", list(others), format_func=others.get,
@@ -150,12 +160,48 @@ with st.container(border=True, key="reg_box"):
                         st.toast("Saved.", icon=":material/check_circle:")
                     except ValueError as error:
                         st.error(f"Not saved: {error}", icon=":material/error:")
+            with st.form("plat_delete", border=True, clear_on_submit=True):
+                st.markdown("**Delete an account**")
+                st.caption(f"Sign-in stops at once and the person leaves every organisation. "
+                           f"After {accounts.GRACE_DAYS} days the sign-in data is deleted; the "
+                           f"name is kept {accounts.RETENTION_DAYS // 365} years for the logs, "
+                           "then deleted. Only for a request of the person or a closed "
+                           "contract. You can cancel during the first "
+                           f"{accounts.GRACE_DAYS} days.")
+                victim = st.selectbox("Account", list(others), format_func=others.get,
+                                      key="plat_del_pick")
+                typed = st.text_input("Type DELETE to confirm", key="plat_del_typed")
+                if st.form_submit_button("Delete the account", type="primary"):
+                    if typed.strip() != "DELETE":
+                        st.error("Type DELETE to confirm.", icon=":material/error:")
+                    else:
+                        try:
+                            closes = accounts.request_deletion(db, victim, user)
+                            st.success(f"Deletion started; the account closes on {closes}.",
+                                       icon=":material/check_circle:")
+                        except ValueError as error:
+                            st.error(f"Not deleted: {error}", icon=":material/error:")
+        pending = {u["id"]: f"{u['name']} (closes on {u['closes_at'][:10]})"
+                   for u in everyone if u["status"] == "pending"}
+        if pending:
+            with st.form("plat_cancel", border=True):
+                st.markdown("**Cancel a deletion**")
+                back = st.selectbox("Account", list(pending), format_func=pending.get,
+                                    key="plat_cancel_pick")
+                if st.form_submit_button("Keep this account"):
+                    try:
+                        accounts.cancel_deletion(db, back, user)
+                        st.toast("Deletion cancelled.", icon=":material/check_circle:")
+                        st.rerun()
+                    except ValueError as error:
+                        st.error(f"Not done: {error}", icon=":material/error:")
 
     with log_tab:
         st.caption("Sign-ins, accounts and licences. Actions inside an organisation are in that "
                    "organisation's Members page.")
         st.dataframe(pd.DataFrame([{"When": show_time(e["at"]),
                                     "Who": auth.display_name(db, e["user_id"]),
-                                    "What": e["action"], "Object": e["object"] or ""}
+                                    "What": accounts.humanize(db, e["action"]),
+                                    "Object": accounts.humanize(db, e["object"] or "")}
                                    for e in audit.entries(db, platform_only=True, limit=300)]),
                      hide_index=True, width="stretch")

@@ -13,6 +13,7 @@ from functools import partial
 import pandas as pd
 import streamlit as st
 
+import accounts
 import processors as pr
 import registre_check as rc
 import storage
@@ -203,7 +204,7 @@ with st.container(border=True, key="reg_box"):
         with card(f"entry_{chosen}", title):
             if chosen != "new":
                 st.caption(f"Last updated {current['updated_at'][:16].replace('T', ' ')} "
-                           f"by {plain(current['updated_by'])}")
+                           f"by {plain(accounts.who(db, current['updated_by']))}")
             with st.form(wkey(f"dp_form_{chosen}"), border=False):
                 st.markdown("**1. The service**")
                 left, right = st.columns(2)

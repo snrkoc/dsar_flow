@@ -75,7 +75,10 @@ def _finish(db, user_id: str) -> None:
 
 def _password_screen(db, had_session: bool) -> None:
     with _box("Sign in to Castrum DPO"):
-        if had_session:
+        flash = st.session_state.pop("auth_flash", None)
+        if flash:
+            st.info(flash, icon=":material/info:")
+        elif had_session:
             st.info("Your session has ended. Please sign in again.", icon=":material/schedule:")
         with st.form("signin", border=False):
             email = st.text_input("E-mail", key="signin_email")

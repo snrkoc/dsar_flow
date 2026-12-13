@@ -4,6 +4,8 @@ Screen only: the rules are in auth.py.
 """
 import streamlit as st
 
+import access
+import accounts
 import auth
 import auth_ui
 import storage
@@ -24,9 +26,10 @@ with st.container(border=True, key="reg_box"):
     if flags:
         st.caption(" · ".join(flags))
 
-    name_tab, password_tab, twofa_tab = st.tabs([":material/badge: Name",
-                                                 ":material/password: Password",
-                                                 ":material/verified_user: Two-step verification"])
+    name_tab, password_tab, twofa_tab, orgs_tab, delete_tab = st.tabs([
+        ":material/badge: Name", ":material/password: Password",
+        ":material/verified_user: Two-step verification",
+        ":material/apartment: My organisations", ":material/person_remove: Delete my account"])
     with name_tab:
         with st.form("acc_name", border=False):
             name = st.text_input("Your name", value=user["name"], key="acc_name_value")
@@ -81,3 +84,58 @@ with st.container(border=True, key="reg_box"):
             st.markdown("A code from an app on your phone, on top of the password, protects the "
                         "organisation's data if your password is stolen.")
             auth_ui.totp_panel(db, user_id, key="acc2fa")
+
+    with orgs_tab:
+        mine = [org for org in storage.list_organisations(db, user_id)
+                if storage.member_role(db, org["id"], user_id)]
+        if not mine:
+            st.caption("You are not a member of any organisation.")
+        for org in mine:
+            role = storage.member_role(db, org["id"], user_id)
+            left, right = st.columns([4, 1], vertical_alignment="center")
+            left.markdown(f"**{org['name']}** · {access.ROLES[role]}")
+            with right.popover("Leave", icon=":material/logout:"):
+                st.markdown(f"You will no longer see **{org['name']}**. Your name stays in its "
+                            "journals. An Org Admin can invite you again.")
+                if st.button("Leave this organisation", key=f"acc_leave_{org['id']}",
+                             type="primary"):
+                    try:
+                        storage.leave_organisation(db, org["id"], user_id)
+                        st.rerun()
+                    except ValueError as error:
+                        st.error(f"Not done: {error}", icon=":material/error:")
+
+    with delete_tab:
+        st.markdown(
+            "**What happens**\n\n"
+            f"- At once: you can no longer sign in and you leave every organisation.\n"
+            f"- After {accounts.GRACE_DAYS} days: your password, two-step verification and "
+            "sign-in history are deleted, and your e-mail address is freed. Until then you "
+            "can keep your account by writing to info@alpinelegalcyber.ch.\n"
+            f"- Your name is kept {accounts.RETENTION_DAYS // 365} more years, only to show "
+            "who did what in the logs (proof and security), then deleted. After that the logs "
+            "show \"Former user\".\n"
+            "- Approvals you signed for an organisation (DPIA, notices, consent forms) keep "
+            "your name: they belong to that organisation's records.")
+        problems = accounts.blockers(db, user_id)
+        for problem in problems:
+            st.warning(problem, icon=":material/warning:")
+        with st.form("acc_delete", border=True, clear_on_submit=True):
+            password = st.text_input("Your password", type="password", key="acc_del_pw")
+            code = st.text_input("Code from your authenticator app", key="acc_del_code") \
+                if user["totp_secret"] else None
+            sure = st.checkbox("I understand that my account will be deleted",
+                               key="acc_del_sure")
+            if st.form_submit_button("Delete my account", type="primary",
+                                     disabled=bool(problems)):
+                if not sure:
+                    st.error("Tick the box to confirm.", icon=":material/error:")
+                else:
+                    try:
+                        closes = accounts.request_deletion(db, user_id, user_id, password, code)
+                        auth_ui.sign_out(db)
+                        st.session_state["auth_flash"] = (
+                            f"Your account will be deleted on {closes}. You are signed out.")
+                        st.rerun()
+                    except ValueError as error:
+                        st.error(f"Not deleted: {error}", icon=":material/error:")

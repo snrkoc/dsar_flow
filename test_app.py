@@ -542,7 +542,8 @@ class AppSmokeTest(unittest.TestCase):
         widget(app.button, "nt_approve_privacy").click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
         versions = storage.list_notice_versions(db, org, "privacy")
-        self.assertEqual([(v["version"], v["approved_by"]) for v in versions], [(1, "demo")])
+        self.assertEqual([(v["version"], v["approved_by"]) for v in versions],
+                         [(1, "Demo (Org Admin)")])
         self.assertIn("a contract with you", versions[0]["body"])
         # the cookie tab explains opt-out and opt-in
         self.assertTrue(any("Opt-out or opt-in?" in i.value for i in app.info))

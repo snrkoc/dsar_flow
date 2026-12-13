@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import access
+import accounts
 import audit
 import auth
 import mailer
@@ -43,11 +44,12 @@ with st.container(border=True, key="reg_box"):
     with people:
         members = storage.list_members(db, org_id, include_closed=True)
         st.dataframe(pd.DataFrame([{
-            "Name": m["name"] or m["user"], "E-mail": m["email"] or "",
+            "Name": m["name"] or accounts.who(db, m["user"]), "E-mail": m["email"] or "",
             "Role": access.ROLES[m["role"]] + (" (Castrum DPO)" if m["castrum_dpo"] else ""),
             "2FA": "On" if m["has_2fa"] else "Off",
             "Last sign-in": show_time(m["last_login_at"]) or "never",
-            "Access": "Open" if m["active"] else "Closed"} for m in members]),
+            "Access": "Open" if m["active"] else
+            f"Closed ({m['end_reason'] or 'by Org Admin'})"} for m in members]),
             hide_index=True, width="stretch")
         st.caption(" · ".join(f"**{label}**: {access.ROLE_HELP[key]}"
                               for key, label in access.ROLES.items()))
@@ -182,4 +184,5 @@ with st.container(border=True, key="reg_box"):
         st.dataframe(pd.DataFrame([{
             "When": show_time(e["at"]),
             "Who": auth.display_name(db, e["user_id"]) + (" (support)" if e["support"] else ""),
-            "What": e["action"]} for e in lines]), hide_index=True, width="stretch")
+            "What": accounts.humanize(db, e["action"])} for e in lines]),
+            hide_index=True, width="stretch")

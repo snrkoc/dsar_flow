@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 import streamlit as st
 
+import accounts
 import ai
 import autocheck
 import deadlines
@@ -618,7 +619,9 @@ with right:
                         st.error(str(error))
 
         with st.expander("Audit log", expanded=False):
-            events = [dict(row) for row in storage.list_events(db, case_id)]
+            events = [dict(row, actor=accounts.who(db, row["actor"]),
+                           action=accounts.humanize(db, row["action"]))
+                      for row in storage.list_events(db, case_id)]
             if events:
                 st.dataframe(events, hide_index=True)
             else:

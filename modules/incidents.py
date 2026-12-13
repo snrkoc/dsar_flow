@@ -14,6 +14,7 @@ from functools import partial
 import pandas as pd
 import streamlit as st
 
+import accounts
 import alerts
 import incidents as inc
 import registre_check as rc
@@ -358,7 +359,7 @@ def duty_card(chosen: int, number: int, duty: dict, current: dict, sent: list,
         done = [n for n in sent if n["duty"] == inc.duty_key(duty)]
         for n in done:
             left.markdown(f":material/check: {'Follow-up' if n['follow_up'] else 'Sent'} "
-                          f"{show_time(n['sent_at'])} by {plain(n['actor'])}, "
+                          f"{show_time(n['sent_at'])} by {plain(accounts.who(db, n['actor']))}, "
                           f"{inc.CHANNELS[n['channel']].lower()}"
                           + (f", reference {plain(n['reference'])}" if n["reference"] else ""))
         buttons = st.columns([1.2, 1.4, 6], gap="small")
@@ -401,8 +402,9 @@ def show_incident(chosen: int) -> None:
     closed = current["status"] == "closed"
     level = inc.risk_level(current)
     suggested, reasons = inc.suggest_risk(current)
-    st.caption(f"Recorded by {plain(current['reported_by'] or '-')} · last updated "
-               f"{show_time(current['updated_at'])} by {plain(current['updated_by'])}"
+    st.caption(f"Recorded by {plain(accounts.who(db, current['reported_by']) or '-')} · "
+               f"last updated {show_time(current['updated_at'])} by "
+               f"{plain(accounts.who(db, current['updated_by']))}"
                + (f" · closed, kept until {current['retain_until']}" if closed else ""))
     if closed:
         st.info("This incident is closed and read-only (DPO art. 15 para. 4: kept for at "
@@ -668,8 +670,8 @@ def show_incident(chosen: int) -> None:
                     st.error(f"Not closed: {error}", icon=":material/error:")
 
     with card(f"journal_{chosen}", "Journal", expanded=False):
-        st.dataframe(pd.DataFrame([{"When": show_time(e["at"]), "Who": e["actor"],
-                                    "What": e["action"]}
+        st.dataframe(pd.DataFrame([{"When": show_time(e["at"]), "Who": accounts.who(db, e["actor"]),
+                                    "What": accounts.humanize(db, e["action"])}
                                    for e in storage.list_incident_events(db, org_id,
                                                                          chosen)]),
                      hide_index=True, width="stretch")

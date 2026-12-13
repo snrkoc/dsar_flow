@@ -89,7 +89,7 @@ class ConsentPageTest(unittest.TestCase):
         db = storage.connect()
         form = storage.get_consent_form(db, self.org, form_id)
         self.assertEqual((form["status"], form["version"], form["approved_by"]),
-                         (cf.APPROVED, 1, "demo"))
+                         (cf.APPROVED, 1, "Demo (Org Admin)"))
         self.assertEqual(storage.consent_overview(db, self.org)[0]["state"], cf.READY)
         db.close()
         self.assertIn("Ready to use", self.texts(app))

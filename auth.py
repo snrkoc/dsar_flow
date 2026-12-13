@@ -96,6 +96,13 @@ def create_tables(conn) -> None:
                PRIMARY KEY (user_id, code_hash))""")
 
 
+def new_account_id() -> str:
+    """Opaque id of a new account: "a_" and 16 hex characters. Histories and the audit log
+    store this id, never the e-mail, so a deleted person can be removed from them without
+    rewriting the log (accounts.py)."""
+    return "a_" + secrets.token_hex(8)
+
+
 def accounts_exist(conn) -> bool:
     """False only for a database made before sign-in existed (and in old tests)."""
     return conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
@@ -159,8 +166,14 @@ def find_by_email(conn, email: str):
 
 
 def display_name(conn, user_id: str) -> str:
+    """Name to show for a stored user id: the account's name; "Former user #XXXX" for an
+    account id whose identity was purged (accounts.py); other text as it is."""
     row = get_user(conn, user_id) if user_id else None
-    return row["name"] if row else (user_id or "")
+    if row:
+        return row["name"]
+    if user_id and re.fullmatch(r"a_[0-9a-f]{16}", user_id):
+        return f"Former user #{user_id[2:6].upper()}"
+    return user_id or ""
 
 
 def list_users(conn) -> list:
@@ -170,13 +183,12 @@ def list_users(conn) -> list:
 def create_user(conn, email: str, name: str, password: str = None, user_id: str = None,
                 platform_admin: bool = False, castrum_dpo: bool = False,
                 actor: str = None) -> str:
-    """New account. user_id defaults to the e-mail (readable in the histories); an account
-    made from an old user name keeps that name as id. Without password the person sets it
-    through an invitation or reset link."""
+    """New account with an opaque id (new_account_id); user_id is only given by old tools
+    and tests. Without password the person sets it through an invitation or reset link."""
     email, name = clean_email(email), clean_name(name)
     if find_by_email(conn, email):
         raise AuthError("An account with this e-mail already exists")
-    user_id = (user_id or email).strip()
+    user_id = (user_id or new_account_id()).strip()
     if get_user(conn, user_id):
         raise AuthError("This account already exists")
     if password is not None:
@@ -212,8 +224,11 @@ def set_flags(conn, user_id: str, actor: str, platform_admin: bool = None,
 
 def set_active(conn, user_id: str, active: bool, actor: str) -> None:
     """Disable or enable a whole account (platform admin). Disabling ends its sessions."""
-    if not get_user(conn, user_id):
+    user = get_user(conn, user_id)
+    if not user:
         raise AuthError("Unknown account")
+    if user["status"] != "active":
+        raise AuthError("This account is being deleted: cancel the deletion first")
     if not active and user_id == actor:
         raise AuthError("You cannot disable your own account")
     with conn:
@@ -305,6 +320,9 @@ def check_password_step(conn, email: str, password: str, now: datetime = None) -
         raise AuthError(SIGN_IN_FAILED)
     if not user["active"]:
         audit.record(conn, "sign-in refused (account disabled)", user_id=user["id"])
+        if user["status"] == "pending":
+            raise AuthError("This account is being deleted. To keep it, contact "
+                            "info@alpinelegalcyber.ch before " + user["closes_at"][:10])
         raise AuthError("This account is disabled. Contact your administrator")
     return user["id"]
 
@@ -507,8 +525,8 @@ def create_invitation(conn, email: str, org_id: str, role: str, created_by: str,
                      "created_by, created_at, expires_at) VALUES (?, 'invite', ?, ?, ?, ?, ?, ?)",
                      (_token_hash(token), email, org_id, role, created_by, _iso(now),
                       _iso(now + timedelta(days=INVITE_DAYS))))
-        audit.record(conn, f"invitation sent to {email} as {role}", user_id=created_by,
-                     org_id=org_id)
+        audit.record(conn, f"invitation sent as {role}", user_id=created_by, org_id=org_id,
+                     obj=f"invitation {_token_hash(token)[:12]}")
     return token
 
 
@@ -532,8 +550,8 @@ def revoke_invitation(conn, token_hash: str, actor: str) -> None:
     with conn:
         conn.execute("UPDATE auth_tokens SET revoked_at = ? WHERE token_hash = ?",
                      (_iso(_now()), token_hash))
-        audit.record(conn, f"invitation for {row['email']} withdrawn", user_id=actor,
-                     org_id=row["org_id"])
+        audit.record(conn, "invitation withdrawn", user_id=actor, org_id=row["org_id"],
+                     obj=f"invitation {token_hash[:12]}")
 
 
 def accept_invitation(conn, token: str, name: str = None, password: str = None,

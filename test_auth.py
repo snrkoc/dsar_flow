@@ -41,7 +41,8 @@ class AuthTest(unittest.TestCase):
             auth.create_user(self.db, "c@example.ch", "Carl", "short")
 
     def test_email_is_unique_and_case_insensitive(self):
-        self.assertEqual(self.uid, "anna@example.ch")
+        self.assertRegex(self.uid, r"^a_[0-9a-f]{16}$")  # opaque id, not the e-mail
+        self.assertEqual(auth.get_user(self.db, self.uid)["email"], "anna@example.ch")
         with self.assertRaises(auth.AuthError):
             auth.create_user(self.db, "anna@EXAMPLE.ch", "Other", PW)
 
@@ -158,7 +159,7 @@ class AuthTest(unittest.TestCase):
         token = auth.create_invitation(self.db, "new@example.ch", None, "editor", self.uid)
         self.assertEqual(auth.invitation(self.db, token)["role"], "editor")
         joined = auth.accept_invitation(self.db, token, "New Person", "a long new password")
-        self.assertEqual(joined["user_id"], "new@example.ch")
+        self.assertEqual(joined["user_id"], auth.find_by_email(self.db, "new@example.ch")["id"])
         with self.assertRaises(auth.AuthError):
             auth.accept_invitation(self.db, token, "New Person", "a long new password")
 

@@ -10,6 +10,7 @@ from datetime import date
 
 import streamlit as st
 
+import accounts
 import dpia as dp
 import dpia_catalogue as dc
 import dpia_export
@@ -258,7 +259,7 @@ def check_tab() -> None:
                             format_func={dp.DO: "We do a DPIA",
                                          dp.DONT: "We do not do a DPIA"}.get)
         reason = st.text_input("Reason (required if you do not do a recommended DPIA)")
-        confirmed = st.form_submit_button(f"Confirm as {actor}", type="primary",
+        confirmed = st.form_submit_button(f"Confirm as {accounts.who(db, actor)}", type="primary",
                                           icon=":material/how_to_reg:")
     if confirmed:
         try:
@@ -560,8 +561,8 @@ def assessments_tab() -> None:
                 reason = st.text_area("Reason for your decision", height=70)
                 review = st.date_input("Next review", None, format="DD.MM.YYYY",
                                        help="Empty: in 12 months.")
-                approved = st.form_submit_button(f"Approve as {actor}", type="primary",
-                                                 icon=":material/how_to_reg:")
+                approved = st.form_submit_button(f"Approve as {accounts.who(db, actor)}",
+                                                 type="primary", icon=":material/how_to_reg:")
             if approved:
                 try:
                     storage.approve_dpia(db, org_id, dpia_id, actor, acceptable, reason,

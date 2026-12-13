@@ -12,6 +12,7 @@ import pandas as pd
 from functools import partial
 import streamlit as st
 
+import accounts
 import localities
 import processors as pr
 import registre_ai
@@ -608,7 +609,7 @@ with st.container(border=True, key="reg_box"):
         with card(f"reg_entry_{chosen}", entry_title, entry_note):
             if chosen != "new":
                 st.caption(f"Last updated {current['updated_at'][:16].replace('T', ' ')} "
-                           f"by {plain(current['updated_by'])}")
+                           f"by {plain(accounts.who(db, current['updated_by']))}")
             show_flash("activity")
             if chosen != "new":
                 sensitive_flags(current, actor)
@@ -811,7 +812,9 @@ with st.container(border=True, key="reg_box"):
 
     with tab_log:
         events = storage.list_registre_events(db, org_id)
-        st.dataframe(pd.DataFrame([dict(event) for event in reversed(events)],
+        st.dataframe(pd.DataFrame([dict(event, actor=accounts.who(db, event["actor"]),
+                                       action=accounts.humanize(db, event["action"]))
+                                   for event in reversed(events)],
                                   columns=["at", "actor", "action"]).rename(
                          columns={"at": "When", "actor": "Who", "action": "What"}),
                      hide_index=True, width="stretch")

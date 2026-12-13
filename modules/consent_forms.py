@@ -10,6 +10,7 @@ import re
 
 import streamlit as st
 
+import accounts
 import consent_export as ce
 import consent_forms as cf
 import consent_texts as ct
@@ -349,7 +350,7 @@ def form_detail(form: dict) -> None:
             on_click=ui.log_export, args=(f"consent form {form['ref']} PDF",))
         if state in (cf.IN_DRAFT, cf.UPDATE):
             blocked = not cf.can_approve(found)
-            if middle.button(f"Approve as {actor}", type="primary",
+            if middle.button(f"Approve as {accounts.who(db, actor)}", type="primary",
                              icon=":material/verified:", disabled=blocked,
                              key=wkey("cf_approve"),
                              help="Fix the points marked \"To do\" first." if blocked else

@@ -137,7 +137,8 @@ class AuthAppTest(unittest.TestCase):
                       .click().run())
         self.assertTrue(any("Welcome" in s.value for s in app.success))
         db = storage.connect()
-        self.assertEqual(storage.member_role(db, org, "new@example.ch"), "viewer")
+        new_id = auth.find_by_email(db, "new@example.ch")["id"]
+        self.assertEqual(storage.member_role(db, org, new_id), "viewer")
         db.close()
 
     def test_members_account_and_platform_pages(self):
@@ -157,6 +158,53 @@ class AuthAppTest(unittest.TestCase):
         self.assertIsNotNone(access.active_grant(db, org))
         db.close()
         self.assertTrue(any("Castrum support has access" in w.value for w in app.warning))
+
+    def test_delete_my_account_signs_out_and_blocks_sign_in(self):
+        org = self.org_with_members()
+        app = self.ok(apptest_login.app(APP, "eve").run())
+        app = self.ok(app.switch_page("modules/account.py").run())
+        app.text_input(key="acc_del_pw").input(PW)
+        app.checkbox(key="acc_del_sure").check()
+        app = self.ok(next(b for b in app.button if b.label == "Delete my account")
+                      .click().run())
+        self.assertIn("Sign in to Castrum DPO", self.casebars(app))
+        self.assertTrue(any("will be deleted on" in i.value for i in app.info))
+        db = storage.connect()
+        self.assertEqual(auth.get_user(db, "eve")["status"], "pending")
+        self.assertIsNone(storage.member_role(db, org, "eve"))
+        db.close()
+        app = self.sign_in_form(app, "eve@example.ch", PW)
+        self.assertTrue(any("being deleted" in e.value for e in app.error))
+
+    def test_last_org_admin_cannot_delete_but_member_can_leave(self):
+        org = self.org_with_members()
+        app = self.ok(apptest_login.app(APP, "demo").run())
+        app = self.ok(app.switch_page("modules/account.py").run())
+        self.assertTrue(any("Last Org Admin of Club" in w.value for w in app.warning))
+        app = self.ok(apptest_login.app(APP, "vic").run())
+        app = self.ok(app.switch_page("modules/account.py").run())
+        app = self.ok(next(b for b in app.button if b.key == f"acc_leave_{org}")
+                      .click().run())
+        db = storage.connect()
+        self.assertIsNone(storage.member_role(db, org, "vic"))
+        db.close()
+
+    def test_platform_admin_deletes_and_cancels(self):
+        org = self.org_with_members()
+        app = self.ok(apptest_login.app(APP, "demo").run())
+        app = self.ok(app.switch_page("modules/platform.py").run())
+        app.selectbox(key="plat_del_pick").select("rex")
+        app.text_input(key="plat_del_typed").input("DELETE")
+        app = self.ok(next(b for b in app.button if b.label == "Delete the account")
+                      .click().run())
+        self.assertTrue(any("Deletion started" in s.value for s in app.success))
+        app = self.ok(app.run())
+        app = self.ok(next(b for b in app.button if b.label == "Keep this account")
+                      .click().run())
+        db = storage.connect()
+        self.assertEqual(auth.get_user(db, "rex")["status"], "active")
+        self.assertEqual(storage.member_role(db, org, "rex"), "reporter")
+        db.close()
 
     def test_editor_cannot_open_platform_page(self):
         self.org_with_members()

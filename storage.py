@@ -7,6 +7,7 @@ import uuid
 from datetime import date, datetime, timedelta
 
 import access
+import accounts
 import audit
 import auth
 import consent_forms as cf
@@ -33,6 +34,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     audit.attach(conn, path)  # the audit log is a separate file (dsar_audit.db)
     auth.create_tables(conn)
+    accounts.create_tables(conn)
     access.create_tables(conn)
     conn.execute(
         """CREATE TABLE IF NOT EXISTS cases (
@@ -554,8 +556,12 @@ def _create_registre_tables(conn) -> None:
         """CREATE TABLE IF NOT EXISTS org_members (
                org_id TEXT NOT NULL, user TEXT NOT NULL, role TEXT NOT NULL,
                added_at TEXT NOT NULL, PRIMARY KEY (org_id, user))""")
-    if "active" not in [row["name"] for row in conn.execute("PRAGMA table_info(org_members)")]:
+    member_columns = [row["name"] for row in conn.execute("PRAGMA table_info(org_members)")]
+    if "active" not in member_columns:
         conn.execute("ALTER TABLE org_members ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
+    for column in ("ended_at", "ended_by", "end_reason"):  # when, by whom, why access closed
+        if column not in member_columns:
+            conn.execute(f"ALTER TABLE org_members ADD COLUMN {column} TEXT")
     if conn.execute("SELECT 1 FROM organisations o WHERE NOT EXISTS (SELECT 1 FROM org_members"
                     " m WHERE m.org_id = o.id) LIMIT 1").fetchone():
         with conn:  # the user who created an organisation is its first member, as admin
@@ -790,15 +796,39 @@ def set_member_active(conn, org_id: str, user: str, active: bool, actor: str) ->
     if not active and row["role"] == "admin" and not _admins_left(conn, org_id, user):
         raise ValueError("An organisation needs at least one Org Admin")
     with conn:
-        conn.execute("UPDATE org_members SET active = ? WHERE org_id = ? AND user = ?",
-                     (int(active), org_id, user))
+        if active:
+            conn.execute("UPDATE org_members SET active = 1, ended_at = NULL, ended_by = NULL, "
+                         "end_reason = NULL WHERE org_id = ? AND user = ?", (org_id, user))
+        else:
+            conn.execute("UPDATE org_members SET active = 0, ended_at = ?, ended_by = ?, "
+                         "end_reason = 'removed by Org Admin' WHERE org_id = ? AND user = ?",
+                         (_now(), actor, org_id, user))
         _registre_log(conn, org_id, actor, f"access of {user} " +
                       ("reopened" if active else "closed"), need="admin")
 
 
+def leave_organisation(conn, org_id: str, user: str) -> None:
+    """A member ends their own access to an organisation. The last Org Admin of an
+    organisation that still has other members must name another Org Admin first."""
+    user = _require_actor(user)
+    role = member_role(conn, org_id, user)
+    if role is None:
+        raise ValueError("You are not a member of this organisation")
+    others = conn.execute("SELECT COUNT(*) FROM org_members WHERE org_id = ? AND active = 1 "
+                          "AND user != ?", (org_id, user)).fetchone()[0]
+    if role == "admin" and others and not _admins_left(conn, org_id, user):
+        raise ValueError("You are the last Org Admin: name another Org Admin first")
+    with conn:
+        conn.execute("UPDATE org_members SET active = 0, ended_at = ?, ended_by = ?, "
+                     "end_reason = 'left' WHERE org_id = ? AND user = ?",
+                     (_now(), user, org_id, user))
+        _registre_log(conn, org_id, user, f"{user} left the organisation", need=None)
+
+
 def list_members(conn, org_id: str, include_closed: bool = False) -> list:
     """Members with their account name and e-mail when they have an account."""
-    query = ("SELECT m.user, m.role, m.added_at, m.active, u.name, u.email, u.castrum_dpo, "
+    query = ("SELECT m.user, m.role, m.added_at, m.active, m.ended_at, m.end_reason, u.name, "
+             "u.email, u.castrum_dpo, "
              "u.totp_secret IS NOT NULL AS has_2fa, u.last_login_at FROM org_members m "
              "LEFT JOIN users u ON u.id = m.user WHERE m.org_id = ?")
     if not include_closed:
@@ -929,8 +959,8 @@ def save_register_check(conn, org_id: str, actor: str, reference_year: int, head
             (org_id, int(reference_year), json.dumps(headcount), json.dumps(sorted(excluded)),
              collaborators, sensitive_large_scale, high_risk_profiling, gdpr_art9_art10,
              gdpr_occasional_only, gdpr_likely_risk, nlpd.status, nlpd.scope, gdpr.status,
-             json.dumps(reasons, ensure_ascii=False), decision, note, actor, _now(),
-             rc.RULE_VERSION))
+             json.dumps(reasons, ensure_ascii=False), decision, note,
+             accounts.signature(conn, actor, org_id), _now(), rc.RULE_VERSION))
         _registre_log(conn, org_id, actor, f"register check {reference_year}: suggested "
                       f"{nlpd.status}, confirmed {decision} (GDPR: {gdpr.status})")
     return cursor.lastrowid
@@ -1295,7 +1325,8 @@ def approve_notice(conn, org_id: str, kind: str, actor: str, body: str, note: st
     with conn:
         conn.execute("INSERT INTO notice_versions (org_id, kind, version, body, approved_by, "
                      "approved_at, note, effective_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                     (org_id, kind, last + 1, body, actor, _now(), (note or "").strip(),
+                     (org_id, kind, last + 1, body, accounts.signature(conn, actor, org_id),
+                      _now(), (note or "").strip(),
                       effective_date or date.today().isoformat()))
         _registre_log(conn, org_id, actor, f"{kind} notice version {last + 1} approved")
     return last + 1
@@ -1551,8 +1582,8 @@ def confirm_risk(conn, org_id: str, incident_id: int, actor: str, level: str,
         conn.execute("UPDATE incidents SET risk_suggested = ?, risk_confirmed = ?, "
                      "risk_reason = ?, confirmed_by = ?, confirmed_at = ?, rule_version = ?, "
                      "updated_at = ?, updated_by = ? WHERE id = ? AND org_id = ?",
-                     (suggested, level, reason, actor, _now(), inc.RULE_VERSION, _now(), actor,
-                      incident_id, org_id))
+                     (suggested, level, reason, accounts.signature(conn, actor, org_id), _now(),
+                      inc.RULE_VERSION, _now(), actor, incident_id, org_id))
         _incident_log(conn, org_id, incident_id, actor,
                       f"{current['ref']} risk confirmed: {inc.RISK_LEVELS[level]} (rules "
                       f"suggested {inc.RISK_LEVELS[suggested]})")
@@ -1945,8 +1976,8 @@ def confirm_wizard(conn, org_id: str, actor: str, results: list, rule_version: s
     with conn:
         conn.execute("UPDATE wizard_sessions SET status = 'confirmed', confirmed_at = ?,"
                      " confirmed_by = ?, results = ?, rule_version = ? WHERE org_id = ?",
-                     (_now(), actor, json.dumps(results, ensure_ascii=False), rule_version,
-                      org_id))
+                     (_now(), accounts.signature(conn, actor, org_id),
+                      json.dumps(results, ensure_ascii=False), rule_version, org_id))
         _registre_log(conn, org_id, actor, f"setup wizard results confirmed (rules "
                                            f"{rule_version})")
 
@@ -2255,7 +2286,7 @@ def save_dpia_check(conn, org_id: str, actor: str, activity_ids, answers: dict,
             (org_id, json.dumps(ids), json.dumps(answers), check.result,
              json.dumps(check.reasons + ([(check.gdpr_note, "GDPR art. 35 para. 4")]
                                          if check.gdpr_note else []), ensure_ascii=False),
-             decision, reason, actor, _now(), dpia.VERSION))
+             decision, reason, accounts.signature(conn, actor, org_id), _now(), dpia.VERSION))
         _registre_log(conn, org_id, actor, f"DPIA check for {names}: {check.result}, decision "
                                            f"{decision} (rules {dpia.VERSION})")
     return cursor.lastrowid
@@ -2499,19 +2530,20 @@ def approve_dpia(conn, org_id: str, dpia_id: int, actor: str, acceptable: str, r
     review = review_date or dpia.default_review(today or date.today())
     date.fromisoformat(review)
     now = _now()
+    signed = accounts.signature(conn, actor, org_id)
     snapshot = dict(item, risks=list_dpia_risks(conn, org_id, dpia_id), result=result,
-                    acceptable=acceptable, decision_reason=reason, approved_by=actor,
+                    acceptable=acceptable, decision_reason=reason, approved_by=signed,
                     approved_at=now, review_date=review)
     with conn:
         conn.execute("UPDATE dpias SET status = ?, result = ?, acceptable = ?, "
                      "decision_reason = ?, approved_by = ?, approved_at = ?, review_date = ?, "
                      "updated_at = ?, updated_by = ? WHERE id = ? AND org_id = ?",
-                     (dpia.APPROVED, result, acceptable, reason, actor, now, review, now, actor,
+                     (dpia.APPROVED, result, acceptable, reason, signed, now, review, now, actor,
                       dpia_id, org_id))
         conn.execute("INSERT INTO dpia_versions (org_id, dpia_id, version, snapshot, approved_by,"
                      " approved_at) VALUES (?, ?, ?, ?, ?, ?)",
                      (org_id, dpia_id, item["version"],
-                      json.dumps(snapshot, ensure_ascii=False, default=str), actor, now))
+                      json.dumps(snapshot, ensure_ascii=False, default=str), signed, now))
         _registre_log(conn, org_id, actor, f"{item['ref']} version {item['version']} approved: "
                                            f"residual risk {result}, {acceptable}")
 
@@ -2717,16 +2749,17 @@ def approve_consent_form(conn, org_id: str, form_id: int, actor: str, note: str 
     last = conn.execute("SELECT MAX(version) FROM consent_form_versions WHERE org_id = ? AND "
                         "form_id = ?", (org_id, form_id)).fetchone()[0] or 0
     version, now = last + 1, _now()
+    signed = accounts.signature(conn, actor, org_id)
     body = cf.build(form, context["org"], context["activities"], context["processors"],
                     version=version)
     with conn:
         conn.execute("INSERT INTO consent_form_versions (org_id, form_id, version, body, "
                      "approved_by, approved_at, note) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                     (org_id, form_id, version, json.dumps(body, ensure_ascii=False), actor,
+                     (org_id, form_id, version, json.dumps(body, ensure_ascii=False), signed,
                       now, note))
         conn.execute("UPDATE consent_forms SET status = ?, version = ?, approved_by = ?, "
                      "approved_at = ?, updated_at = ?, updated_by = ? WHERE org_id = ? AND "
-                     "id = ?", (cf.APPROVED, version, actor, now, now, actor, org_id, form_id))
+                     "id = ?", (cf.APPROVED, version, signed, now, now, actor, org_id, form_id))
         _registre_log(conn, org_id, actor, f"consent form {form['ref']} version {version} "
                       "approved")
     return version
