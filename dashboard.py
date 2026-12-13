@@ -62,6 +62,7 @@ def collect(conn, org_id: str) -> dict:
         "security": storage.security_rows(conn, org_id),
         "dpia": storage.dpia_overview(conn, org_id),
         "consent": storage.consent_overview(conn, org_id),
+        "members": storage.list_members(conn, org_id),
     }
 
 

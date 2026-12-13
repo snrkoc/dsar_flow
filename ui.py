@@ -1,4 +1,5 @@
 """Small helpers shared by the Castrum DPO modules."""
+import html
 import re
 
 import streamlit as st
@@ -374,3 +375,82 @@ def log_export(what: str) -> None:
                      role=access.role(db, org_id, user) if org_id else None,
                      support=bool(org_id) and access.via_support(db, org_id, user))
     db.close()
+
+
+# --- Visual building blocks: count tiles, progress ring, onboarding checklist ------------------
+# Colours mean the same on every screen: red = urgent or required, orange = to do or to check,
+# green = in order, blue = information, grey = not needed.
+TONES = {"red": ("#fef2f2", "#b91c1c", "#fecaca"), "orange": ("#fff7ed", "#c2410c", "#fed7aa"),
+         "green": ("#f0fdf4", "#15803d", "#bbf7d0"), "blue": ("#eff6ff", "#1d4ed8", "#bfdbfe"),
+         "gray": ("#f9fafb", "#6b7280", "#e5e7eb")}
+
+
+def stat_tiles(items: list) -> None:
+    """One row of count tiles. items: (number, label, tone) with tone a key of TONES."""
+    cells = []
+    for number, label, tone in items:
+        background, text, border = TONES.get(tone, TONES["gray"])
+        cells.append(f'<div class="stat-tile" style="background:{background};border-color:'
+                     f'{border}"><div class="stat-num" style="color:{text}">{int(number)}</div>'
+                     f'<div class="stat-label">{html.escape(label)}</div></div>')
+    st.markdown(f'<div class="stat-row">{"".join(cells)}</div>', unsafe_allow_html=True)
+
+
+def ring(percent: int, caption: str) -> None:
+    """Progress ring with the percentage in the middle and a caption under it."""
+    percent = max(0, min(100, int(percent)))
+    tone = "green" if percent >= 80 else ("orange" if percent >= 40 else "red")
+    colour = TONES[tone][1]
+    length = 2 * 3.1416 * 42
+    st.markdown(
+        f'<div class="ring"><svg viewBox="0 0 100 100" width="112" height="112" role="img" '
+        f'aria-label="{percent}% in order"><circle cx="50" cy="50" r="42" fill="none" '
+        f'stroke="#e5e7eb" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" '
+        f'stroke="{colour}" stroke-width="10" stroke-linecap="round" stroke-dasharray='
+        f'"{length * percent / 100:.1f} {length:.1f}" transform="rotate(-90 50 50)"/>'
+        f'<text x="50" y="49" text-anchor="middle" font-size="20" font-weight="700" '
+        f'fill="#111827">{percent}%</text><text x="50" y="64" text-anchor="middle" '
+        f'font-size="9" fill="#6b7280">in order</text></svg>'
+        f'<div class="ring-caption">{html.escape(caption)}</div></div>',
+        unsafe_allow_html=True)
+
+
+def onboarding_box(steps: list, progress_module, key: str) -> None:
+    """The "Your first steps" checklist: progress bar, done steps muted, the current step with a
+    primary link. Steps whose page the role cannot open are left out."""
+    steps = [step for step in steps if can_open(step.page)]
+    done, total = progress_module.onboarding_progress(steps)
+    current = progress_module.current_step(steps)
+    with st.container(border=True, key=key):
+        st.markdown(f'<div class="casebar">Your first steps<span class="casebar-note">{done} of '
+                    f'{total} steps done</span></div>', unsafe_allow_html=True)
+        st.progress(done / total if total else 1.0)
+        for number, step in enumerate(steps, start=1):
+            mark, text, link = st.columns([0.5, 8, 2], vertical_alignment="center")
+            if step.done:
+                mark.markdown(":green[:material/check_circle:]")
+                text.markdown(f":gray[{step.title}]")
+                continue
+            mark.markdown(f"**{number}**" if step is current else f":gray[{number}]")
+            title = step.title + (" :gray-badge[Optional]" if step.optional else "")
+            text.markdown(f"**{title}**" if step is current else title)
+            if step is current and step.hint:
+                text.caption(step.hint)
+            link.page_link(step.page, label="Start" if step is current else "Open",
+                           icon=":material/arrow_forward:")
+
+
+def open_dpo_dialog(storage) -> None:
+    """Open the "Ask your DPO" pop-up from a page button (same pop-up as the floating one)."""
+    _dpo_dialog(storage)
+
+
+def may_ask_dpo(db, storage) -> bool:
+    """True when the signed-in person may write to the DPO from a page button: not DPO staff,
+    and not a reporter or viewer (same rule as the floating button)."""
+    user = current_user()
+    if storage.is_dpo_staff(db, user):
+        return False
+    if not access.enforced(db):
+        return True
+    return access.role(db, current_org(), user) not in ("reporter", "viewer")

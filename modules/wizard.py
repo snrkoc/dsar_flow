@@ -6,6 +6,7 @@ are made by wizard_apply.py through the existing modules.
 import streamlit as st
 
 import accounts
+import progress
 import registre_check
 import storage
 import ui
@@ -14,8 +15,16 @@ import wizard_flow as wf
 import wizard_rules as wr
 
 BADGES = {wr.REQUIRED: "red", wr.TO_REVIEW: "orange", wr.APPLIES: "blue",
-          wr.RECOMMENDED: "violet", wr.NOT_REQUIRED: "gray", wr.NOT_APPLICABLE: "gray",
+          wr.RECOMMENDED: "blue", wr.NOT_REQUIRED: "gray", wr.NOT_APPLICABLE: "gray",
           registre_check.EXEMPT: "green", registre_check.OUT_OF_SCOPE: "gray"}
+
+LAW_BADGES = {wr.APPLIES: "blue", wr.TO_REVIEW: "orange", wr.NOT_APPLICABLE: "gray"}
+
+
+def reasons_md(reasons: list) -> str:
+    """Reasons as a bullet list, each with its full legal reference."""
+    return "\n".join(f"- {text}" + (f" *({ref})*" if ref else "") for text, ref in reasons)
+
 
 db = storage.connect()
 if not ui.get_started(db, storage, registre_check.LEGAL_FORMS):
@@ -146,22 +155,68 @@ with st.container(border=True, key="wiz_box"):
                        f"{session['confirmed_at'][:10]}. Your drafts are in the RoPA, "
                        "Processors and transfers and Privacy notices.",
                        icon=":material/check_circle:")
-        st.markdown("**What the rules found.** Each result shows why, with the article of "
-                    "law. \"To check\" means your DPO looks at it with you.")
-        for number, finding in enumerate(findings):
-            with st.container(border=True, key=f"wiz_result_{number}"):
-                colour = BADGES.get(finding.status, "gray")
-                st.markdown(f"**{finding.title}** :{colour}-badge["
-                            f"{wr.STATUS_LABELS.get(finding.status, finding.status)}]")
-                st.markdown("\n".join(f"- {text}" + (f" *({ref})*" if ref else "")
-                                      for text, ref in finding.reasons))
+        rows = progress.result_rows(findings)
+        counts = {group: len(items) for group, items in rows.items()}
+        with st.container(border=True, key="wiz_summary"):
+            st.markdown('<div class="casebar">What the rules found</div>',
+                        unsafe_allow_html=True)
+            ui.stat_tiles([(counts[progress.REQUIRED], "Required", "red"),
+                           (counts[progress.TO_CHECK], "To check with your DPO", "orange"),
+                           (counts[progress.GOOD_TO_KNOW], "Recommended or good to know",
+                            "blue"),
+                           (counts[progress.NOT_NEEDED], "Not needed", "gray")])
+            st.markdown("**Laws** " + " ".join(
+                f":{LAW_BADGES.get(status, 'gray')}-badge[{name}: "
+                f"{wr.STATUS_LABELS.get(status, status)}]"
+                for name, status in progress.law_badges(findings)))
+            with st.expander("Why do these laws apply?"):
+                for finding in findings:
+                    if finding.key in progress.LAW_KEYS:
+                        st.markdown(f"**{finding.title}**\n\n" + reasons_md(finding.reasons))
 
-        questions = wr.dpo_questions(answers, findings)
+        sent = st.session_state.setdefault("wiz_sent", [])
+        for group, heading in progress.GROUPS:
+            if not rows[group]:
+                continue
+            box = st.expander(f"{heading} ({len(rows[group])})") \
+                if group == progress.NOT_NEEDED else st.container(border=True,
+                                                                   key=f"wiz_group_{group}")
+            with box:
+                if group != progress.NOT_NEEDED:
+                    st.markdown(f'<div class="casebar">{heading}</div>', unsafe_allow_html=True)
+                for row in rows[group]:
+                    text, action = st.columns([5, 1.6], vertical_alignment="center")
+                    badge = (f":{BADGES.get(row.status, 'gray')}-badge["
+                             f"{wr.STATUS_LABELS.get(row.status, row.status)}]")
+                    muted = group == progress.NOT_NEEDED
+                    text.markdown((f":gray[{row.title}]" if muted else f"**{row.title}**")
+                                  + f" {badge}")
+                    text.caption(row.sentence)
+                    if row.ask_dpo:
+                        question = progress.dpo_question(row)
+                        if question in sent:
+                            action.markdown(":green-badge[Sent to your DPO]")
+                        elif action.button("Ask your DPO", key=f"wiz_ask_{row.key}",
+                                           icon=":material/support_agent:"):
+                            try:
+                                storage.add_support_message(
+                                    db, org_id, user, f"Setup wizard: {question}")
+                                sent.append(question)
+                                st.rerun()
+                            except ValueError as error:
+                                st.error(f"Not sent: {error}", icon=":material/error:")
+                    elif row.action_page and ui.can_open(row.action_page):
+                        action.page_link(row.action_page, label=row.action_label,
+                                         icon=":material/arrow_forward:")
+                    if any(ref for _, ref in row.reasons):
+                        with text.expander("Why?"):
+                            st.markdown(reasons_md(row.reasons))
+
+        questions = progress.unsure_questions(answers, findings)
         if questions:
             with st.container(border=True, key="wiz_dpo"):
-                st.markdown("**Questions for your DPO**")
+                st.markdown("**Questions you answered \"I don't know\"**")
                 st.caption("Nothing is sent by itself. Send a question when you are ready.")
-                sent = st.session_state.setdefault("wiz_sent", [])
                 for number, text in enumerate(questions):
                     left, right = st.columns([5, 1])
                     left.markdown(text)
@@ -215,5 +270,5 @@ with st.container(border=True, key="wiz_box"):
                        f"{'y' if len(created['activities']) == 1 else 'ies'} and "
                        f"{len(created['processors'])} data processor(s) added.",
                        icon=":material/task_alt:")
-            st.page_link("modules/dashboard.py", label="See your dashboard and the next step",
+            st.page_link("modules/dashboard.py", label="See your dashboard and your next steps",
                          icon=":material/arrow_forward:")

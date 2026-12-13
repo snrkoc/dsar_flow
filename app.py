@@ -90,6 +90,18 @@ body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a po
 .st-key-dpo_help [data-testid="stPageLink"] a p, .st-key-dpo_help [data-testid="stPageLink"] a span {
     color:#fff !important; font-weight:600;}
 .block-container {padding-bottom:5rem;}
+/* Visual blocks (ui.stat_tiles, ui.ring) */
+.stat-row {display:flex; gap:.6rem; flex-wrap:wrap; margin:.2rem 0 .6rem;}
+.stat-tile {flex:1 1 8rem; border:1px solid; border-radius:10px; padding:.55rem .9rem;}
+.stat-num {font-size:1.7rem; font-weight:700; line-height:1.1;}
+.stat-label {font-size:.82rem; color:#374151;}
+.ring {display:flex; flex-direction:column; align-items:center;}
+.ring-caption {font-size:.8rem; color:#6b7280; margin-top:.1rem;}
+.st-key-dash_status, .st-key-dash_urgent, .st-key-dash_start, .st-key-home_start, .st-key-dash_recent, .st-key-wiz_summary {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+.st-key-dash_urgent {border-left:4px solid #b91c1c;}
+[class*="st-key-wiz_group"] {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+[class*="st-key-dash_card"] {background:#fff;}
+[class*="st-key-dash_card"] [data-testid="stPageLink"] a p {font-weight:600; color:#1e3a8a;}
 </style>""", unsafe_allow_html=True)
 
 

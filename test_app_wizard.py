@@ -86,10 +86,16 @@ class WizardAppTest(unittest.TestCase):
         page = self.text(app)
         self.assertIn("Record of processing activities (FADP)", page)
         self.assertIn("OPDo art. 24", page)
-        self.assertIn("Questions for your DPO", page)
+        self.assertIn("To check with your DPO", page)
+        self.assertIn("GDPR: To check", page)  # law badges
+        self.assertIn("I don't know", page)
         self.assertTrue(next(b for b in app.button if b.key == "wiz_create").disabled)
-        self.click(app, "wiz_send_0")  # one question sent to the DPO chat, by a click
+        self.click(app, "wiz_ask_eu_rep")  # a result to check, sent to the DPO by a click
         self.assertEqual(len(storage.list_support_messages(self.db, self.org)), 1)
+        self.assertIn("Sent to your DPO", self.text(app))
+        self.click(app, "wiz_send_0")  # an "I don't know" answer, sent the same way
+        self.assertEqual(len(storage.list_support_messages(self.db, self.org)), 2)
+        self.assertIn("Open Privacy notices", [link.label for link in app.get("page_link")])
         next(c for c in app.checkbox if c.key == "wiz_agree").check().run()
         self.click(app, "wiz_create")
         self.assertTrue(any("Done: 6 draft activities" in s.value for s in app.success))
@@ -106,13 +112,26 @@ class WizardAppTest(unittest.TestCase):
         page = self.text(app)
         self.assertIn("Beneficiary support", page)
         self.assertIn("Where you stand", page)
-        self.assertIn("areas in order", page)
+        self.assertIn("% in order", page)  # progress ring
+        self.assertIn("Your first steps", page)  # onboarding checklist, not complete yet
+        self.assertIn("Review your record (RoPA)", page)
+        self.assertNotIn("casebar\">Urgent<", page)
+        self.assertTrue(next(b for b in app.button if b.key == "dash_pdf").disabled)
+
+    def test_dashboard_shows_urgent_deadlines(self):
+        from datetime import date, timedelta
+        storage.add_case(self.db, "Jean Test", date.today() - timedelta(days=27), "GDPR",
+                         org_id=self.org)
+        page = self.text(self.run_page("modules/dashboard.py"))
+        self.assertIn("casebar\">Urgent<", page)
+        self.assertIn("Request from Jean Test", page)
 
     def test_home_offers_the_wizard_until_confirmed(self):
         app = apptest_login.app(APP)
         app.run()
         self.ok(app)
-        self.assertIn("Start the setup wizard", [link.label for link in app.get("page_link")])
+        self.assertIn("Your first steps", self.text(app))  # the onboarding checklist
+        self.assertIn("Enter your organisation's details", self.text(app))
 
 
 if __name__ == "__main__":

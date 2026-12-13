@@ -107,7 +107,8 @@ class ConsentPageTest(unittest.TestCase):
         app.switch_page("modules/dashboard.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        page = self.texts(app) + " ".join(c.value for c in app.caption)
+        page = self.texts(app) + " ".join(c.value for c in app.caption) + " ".join(
+            link.label for link in app.get("page_link"))  # area cards link by their title
         self.assertIn("Consent forms", page)
 
 

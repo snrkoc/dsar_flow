@@ -1,6 +1,8 @@
 """Castrum DPO, home page: what the tool does and one card per module."""
 import streamlit as st
 
+import dashboard
+import progress
 import registre_check
 import storage
 import ui
@@ -52,13 +54,9 @@ with st.container(border=True, key="home_box"):
 
 db = storage.connect()
 if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
-    wizard = storage.get_wizard(db, ui.current_org())
-    if (not wizard or wizard["status"] != "confirmed") and ui.can_open("modules/wizard.py"):
-        with st.container(border=True, key="home_wizard"):
-            st.markdown("**New here?** The setup wizard asks simple questions and drafts your "
-                        "basic documents in one to two hours.")
-            st.page_link("modules/wizard.py", label="Start the setup wizard" if not wizard
-                         else "Continue the setup wizard", icon=":material/play_arrow:")
+    steps = progress.onboarding_steps(dashboard.collect(db, ui.current_org()))
+    if not progress.onboarding_complete(steps):  # step by step until the basics are done
+        ui.onboarding_box(steps, progress, "home_start")
     st.caption("Choose an organisation in the top bar, then open a module below or from the "
                "menu.")
 
