@@ -192,6 +192,20 @@ class AuthAppTest(unittest.TestCase):
         self.assertIsNone(storage.member_role(db, org, "vic"))
         db.close()
 
+    def test_accounts_tab_shows_organisations_and_roles(self):
+        self.org_with_members()
+        db = storage.connect()
+        apptest_login.ensure_user(db, "root")
+        self.assertEqual(platform_admin.memberships(db, "root")["rex"],
+                         f"Club ({access.ROLES['reporter']})")
+        with self.assertRaises(access.AccessDenied):
+            platform_admin.memberships(db, "eve")
+        db.close()
+        app = self.ok(apptest_login.app(APP, "root").run())
+        app = self.ok(app.switch_page("modules/platform.py").run())
+        table = next(d for d in app.dataframe if "Organisations" in d.value.columns)
+        self.assertIn(f"Club ({access.ROLES['admin']})", list(table.value["Organisations"]))
+
     def test_platform_admin_deletes_and_cancels(self):
         org = self.org_with_members()
         app = self.ok(apptest_login.app(APP, "root").run())

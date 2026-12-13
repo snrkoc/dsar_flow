@@ -131,8 +131,10 @@ with st.container(border=True, key="reg_box"):
                         st.error(f"Not saved: {error}", icon=":material/error:")
 
     with accounts_tab:
+        member_of = platform_admin.memberships(db, user)
         everyone = accounts.accounts_overview(db)
         st.dataframe(pd.DataFrame([{"Name": u["name"], "E-mail": u["email"] or "",
+                                    "Organisations": member_of.get(u["id"], ""),
                                     "Platform admin": "yes" if u["platform_admin"] else "",
                                     "Castrum DPO": "yes" if u["castrum_dpo"] else "",
                                     "2FA": "On" if u["totp_secret"] else "Off",

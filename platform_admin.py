@@ -37,6 +37,19 @@ def overview(conn, actor: str) -> list:
     return lines
 
 
+def memberships(conn, actor: str) -> dict:
+    """Organisations and role of each account (active memberships only), as one text per user
+    id, e.g. "Club Vaud (Org Admin), Other SA (Viewer)". Names and roles only, no content."""
+    _require_platform_admin(conn, actor)
+    found = {}
+    for row in conn.execute(
+            "SELECT m.user, m.role, o.name FROM org_members m JOIN organisations o ON "
+            "o.id = m.org_id WHERE m.active = 1 ORDER BY o.name"):
+        found.setdefault(row["user"], []).append(
+            f"{row['name']} ({access.ROLES.get(row['role'], row['role'])})")
+    return {user: ", ".join(orgs) for user, orgs in found.items()}
+
+
 def create_customer(conn, actor: str, name: str, legal_form: str, admin_email: str,
                     status: str = "trial") -> tuple:
     """New customer organisation with no member, a licence, and an invitation for its first
