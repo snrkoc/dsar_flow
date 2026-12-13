@@ -6,6 +6,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 
+import consent_forms as cf
 import incidents as inc
 import dpia
 import dpia_catalogue
@@ -75,6 +76,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_wizard_tables(conn)
     _create_security_tables(conn)
     _create_dpia_tables(conn)
+    _create_consent_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -2375,6 +2377,201 @@ def dpias_to_keep(conn, org_id: str, today: date = None) -> list:
 def dpia_overview(conn, org_id: str, today: date = None) -> list:
     return dpia.overview(list_activities(conn, org_id), list_dpia_checks(conn, org_id),
                          list_dpias(conn, org_id), today or date.today())
+
+
+# --- Consent forms (FADP art. 6 para. 6 and 7; GDPR art. 7 to 9 where it applies) --------------
+# One row per form; a form covers one or more RoPA activities based on consent. Approval keeps a
+# numbered snapshot of the printed text (consent_form_versions), never changed afterwards, so
+# the organisation can show what people signed. No list of people: the RoPA says where the
+# signed forms are kept. Journal entries go to registre_events.
+
+def _create_consent_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS consent_forms (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               title TEXT NOT NULL, activity_ids TEXT NOT NULL, settings TEXT NOT NULL,
+               status TEXT NOT NULL DEFAULT 'draft', version INTEGER NOT NULL DEFAULT 0,
+               approved_by TEXT NOT NULL DEFAULT '', approved_at TEXT NOT NULL DEFAULT '',
+               created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               UNIQUE (org_id, ref))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS consent_form_versions (
+               org_id TEXT NOT NULL, form_id INTEGER NOT NULL, version INTEGER NOT NULL,
+               body TEXT NOT NULL, approved_by TEXT NOT NULL, approved_at TEXT NOT NULL,
+               note TEXT NOT NULL DEFAULT '', PRIMARY KEY (org_id, form_id, version))""")
+
+
+def consent_context(conn, org_id: str) -> dict:
+    """What the consent form rules need, read once."""
+    return {"org": dict(get_organisation(conn, org_id)),
+            "activities": list_activities(conn, org_id),
+            "processors": list_processors(conn, org_id),
+            "notice_settings": get_notice_settings(conn, org_id, "privacy")}
+
+
+def _consent_form_dict(row) -> dict:
+    form = dict(row)
+    form["activity_ids"] = json.loads(form["activity_ids"])
+    form["settings"] = json.loads(form["settings"])
+    return form
+
+
+def list_consent_forms(conn, org_id: str) -> list:
+    get_organisation(conn, org_id)
+    rows = conn.execute("SELECT * FROM consent_forms WHERE org_id = ? ORDER BY ref",
+                        (org_id,)).fetchall()
+    return [_consent_form_dict(row) for row in rows]
+
+
+def get_consent_form(conn, org_id: str, form_id: int) -> dict:
+    row = conn.execute("SELECT * FROM consent_forms WHERE org_id = ? AND id = ?",
+                       (org_id, form_id)).fetchone()
+    if row is None:
+        raise ValueError("No such consent form")
+    return _consent_form_dict(row)
+
+
+def _consent_ids(conn, org_id: str, activity_ids) -> list:
+    """The chosen activities belong to the organisation and are based on consent."""
+    ids = _own_activity_ids(conn, org_id, activity_ids)
+    context = consent_context(conn, org_id)
+    allowed = {a["id"] for a in cf.consent_activities(context["activities"],
+                                                      context["notice_settings"])}
+    if set(ids) - allowed:
+        raise ValueError("Only activities based on consent can be on a consent form (set "
+                         "consent to Yes in the RoPA first)")
+    return ids
+
+
+def add_consent_form(conn, org_id: str, actor: str, title: str, activity_ids,
+                     settings: dict = None) -> int:
+    actor = _require_actor(actor)
+    title, ids, settings = cf.check_form_fields(title, activity_ids, settings)
+    ids = _consent_ids(conn, org_id, ids)
+    last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 4) AS INTEGER)) FROM consent_forms "
+                        "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
+    ref, now = f"CF-{last + 1:03d}", _now()
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO consent_forms (org_id, ref, title, activity_ids, settings, created_at, "
+            "updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, ref, title, json.dumps(ids), json.dumps(settings, ensure_ascii=False),
+             now, now, actor))
+        _registre_log(conn, org_id, actor, f"consent form {ref} created: {title}")
+    return cursor.lastrowid
+
+
+def update_consent_form(conn, org_id: str, form_id: int, actor: str, title: str = None,
+                        activity_ids=None, settings: dict = None) -> bool:
+    """Change a form; returns False when nothing changed. A change to an approved form starts
+    a new version in draft; the approved versions stay as they were."""
+    actor = _require_actor(actor)
+    form = get_consent_form(conn, org_id, form_id)
+    if form["status"] == cf.RETIRED:
+        raise ValueError("This form is no longer used; create a new one")
+    merged = {**form["settings"], **(settings or {})}
+    title, ids, merged = cf.check_form_fields(
+        form["title"] if title is None else title,
+        form["activity_ids"] if activity_ids is None else activity_ids, merged)
+    if set(ids) - set(form["activity_ids"]):
+        _consent_ids(conn, org_id, ids)  # newly added activities must be based on consent
+    else:
+        _own_activity_ids(conn, org_id, ids)
+    if (title, ids, merged) == (form["title"], form["activity_ids"], form["settings"]):
+        return False
+    with conn:
+        conn.execute("UPDATE consent_forms SET title = ?, activity_ids = ?, settings = ?, "
+                     "status = ?, updated_at = ?, updated_by = ? WHERE org_id = ? AND id = ?",
+                     (title, json.dumps(ids), json.dumps(merged, ensure_ascii=False), cf.DRAFT,
+                      _now(), actor, org_id, form_id))
+        _registre_log(conn, org_id, actor, f"consent form {form['ref']} changed"
+                      + (" (new version in draft)" if form["status"] == cf.APPROVED else ""))
+    return True
+
+
+def consent_form_findings(conn, org_id: str, form_id: int) -> list:
+    context = consent_context(conn, org_id)
+    return cf.findings(get_consent_form(conn, org_id, form_id), context["org"],
+                       context["activities"], context["processors"], context["notice_settings"])
+
+
+def build_consent_form(conn, org_id: str, form_id: int) -> dict:
+    """The current text of a form (draft or approved), for the preview and the PDF."""
+    context = consent_context(conn, org_id)
+    form = get_consent_form(conn, org_id, form_id)
+    return cf.build(form, context["org"], context["activities"], context["processors"],
+                    version=form["version"] if form["status"] == cf.APPROVED else None)
+
+
+def approve_consent_form(conn, org_id: str, form_id: int, actor: str, note: str = "") -> int:
+    """A named person approves the current text: kept as a new numbered version. Refused while
+    a rule finds something that must be fixed first (level "action")."""
+    actor = _require_actor(actor)
+    context = consent_context(conn, org_id)
+    form = get_consent_form(conn, org_id, form_id)
+    if form["status"] == cf.RETIRED:
+        raise ValueError("This form is no longer used")
+    found = cf.findings(form, context["org"], context["activities"], context["processors"],
+                        context["notice_settings"])
+    if not cf.can_approve(found):
+        raise ValueError("Fix the points marked \"to do\" first: "
+                         + next(f["text"] for f in found if f["level"] == cf.ACTION))
+    note = (note or "").strip()
+    if len(note) > cf.MAX_TEXT or CONTROL_CHARS.search(note):
+        raise ValueError("The note is too long or contains control characters")
+    last = conn.execute("SELECT MAX(version) FROM consent_form_versions WHERE org_id = ? AND "
+                        "form_id = ?", (org_id, form_id)).fetchone()[0] or 0
+    version, now = last + 1, _now()
+    body = cf.build(form, context["org"], context["activities"], context["processors"],
+                    version=version)
+    with conn:
+        conn.execute("INSERT INTO consent_form_versions (org_id, form_id, version, body, "
+                     "approved_by, approved_at, note) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (org_id, form_id, version, json.dumps(body, ensure_ascii=False), actor,
+                      now, note))
+        conn.execute("UPDATE consent_forms SET status = ?, version = ?, approved_by = ?, "
+                     "approved_at = ?, updated_at = ?, updated_by = ? WHERE org_id = ? AND "
+                     "id = ?", (cf.APPROVED, version, actor, now, now, actor, org_id, form_id))
+        _registre_log(conn, org_id, actor, f"consent form {form['ref']} version {version} "
+                      "approved")
+    return version
+
+
+def list_consent_form_versions(conn, org_id: str, form_id: int) -> list:
+    """Approved versions of a form, newest first, with the printed text (body)."""
+    get_consent_form(conn, org_id, form_id)
+    rows = conn.execute("SELECT * FROM consent_form_versions WHERE org_id = ? AND form_id = ? "
+                        "ORDER BY version DESC", (org_id, form_id)).fetchall()
+    return [{**dict(row), "body": json.loads(row["body"])} for row in rows]
+
+
+def retire_consent_form(conn, org_id: str, form_id: int, actor: str) -> None:
+    """The form is no longer handed out; its approved versions are kept as evidence."""
+    actor = _require_actor(actor)
+    form = get_consent_form(conn, org_id, form_id)
+    with conn:
+        conn.execute("UPDATE consent_forms SET status = ?, updated_at = ?, updated_by = ? "
+                     "WHERE org_id = ? AND id = ?", (cf.RETIRED, _now(), actor, org_id, form_id))
+        _registre_log(conn, org_id, actor, f"consent form {form['ref']} no longer used")
+
+
+def delete_consent_form(conn, org_id: str, form_id: int, actor: str) -> None:
+    """Only a form that was never approved can be deleted: an approved text may be needed to
+    show what people agreed to."""
+    actor = _require_actor(actor)
+    form = get_consent_form(conn, org_id, form_id)
+    if form["version"]:
+        raise ValueError("This form was approved and may have been signed: set it to \"no "
+                         "longer used\" instead of deleting it")
+    with conn:
+        conn.execute("DELETE FROM consent_forms WHERE org_id = ? AND id = ?", (org_id, form_id))
+        _registre_log(conn, org_id, actor, f"consent form {form['ref']} deleted (draft)")
+
+
+def consent_overview(conn, org_id: str) -> list:
+    context = consent_context(conn, org_id)
+    return cf.overview(context["org"], context["activities"], context["processors"],
+                       list_consent_forms(conn, org_id), context["notice_settings"])
 
 
 if __name__ == "__main__":

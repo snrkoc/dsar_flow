@@ -103,6 +103,7 @@ PAGES = [
     st.Page("modules/incidents.py", title="Incidents", url_path="incidents"),
     st.Page("modules/security.py", title="Security", url_path="security"),
     st.Page("modules/dpia.py", title="DPIA", url_path="dpia"),
+    st.Page("modules/consent_forms.py", title="Consent forms", url_path="consent-forms"),
     st.Page("modules/documents.py", title="Documents", url_path="documents"),
 ]
 DB = storage.connect()

@@ -6,6 +6,7 @@ database; areas() and next_step() are pure functions. No Streamlit here.
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+import consent_forms as cf
 import dpia as dp
 import incidents as inc
 import notices
@@ -21,7 +22,8 @@ DUE_SOON_DAYS = 7
 PAGES = {"wizard": "modules/wizard.py", "ropa": "modules/ropa.py",
          "processors": "modules/processors.py", "notices": "modules/privacy_notices.py",
          "requests": "modules/requests.py", "incidents": "modules/incidents.py",
-         "security": "modules/security.py", "dpia": "modules/dpia.py"}
+         "security": "modules/security.py", "dpia": "modules/dpia.py",
+         "consent": "modules/consent_forms.py"}
 
 
 @dataclass
@@ -59,6 +61,7 @@ def collect(conn, org_id: str) -> dict:
                              for i in incidents},
         "security": storage.security_rows(conn, org_id),
         "dpia": storage.dpia_overview(conn, org_id),
+        "consent": storage.consent_overview(conn, org_id),
     }
 
 
@@ -192,6 +195,9 @@ def areas(data: dict, now: datetime = None) -> list:
     if data.get("security") is not None:  # Security module (FADP art. 8, OPDo art. 1 to 5)
         status, detail = sec.dashboard_status(data["security"])
         result.append(Area("security", "Security measures", status, detail, PAGES["security"]))
+    if data.get("consent"):  # only when an activity relies on consent (FADP art. 6 para. 6)
+        status, detail = cf.dashboard_status(data["consent"])
+        result.append(Area("consent", "Consent forms", status, detail, PAGES["consent"]))
     return sorted(result, key=lambda area: STATUS_ORDER[area.status])
 
 
@@ -263,6 +269,10 @@ def next_step(data: dict, now: datetime = None) -> Step:
     area = dpia_area(data)
     if area and area.status == TODO:
         return Step(area.detail, PAGES["dpia"], "FADP art. 22 para. 1")
+    if data.get("consent"):
+        status, detail = cf.dashboard_status(data["consent"])
+        if status == TODO:
+            return Step(detail, PAGES["consent"], "FADP art. 6 para. 6 and 7")
     return Step("Everything in order for now. Check again when something changes.",
                 PAGES["ropa"])
 

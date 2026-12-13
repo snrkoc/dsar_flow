@@ -34,6 +34,9 @@ MODULES = [
     ("modules/dpia.py", "DPIA",
      "Data protection impact assessment: check whether one is needed, then rate the risks, "
      "link the measures and approve.", True),
+    ("modules/consent_forms.py", "Consent forms",
+     "Written consent forms built from the RoPA: one box per purpose, an express box for "
+     "sensitive data, a parent block for children; approve, then print and sign.", True),
     ("modules/documents.py", "Documents",
      "Exports, templates and other data protection documents of the organisation in one "
      "place.", False),

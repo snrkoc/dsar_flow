@@ -22,7 +22,7 @@ PLACEHOLDERS = {
     "modules/documents.py": "Documents",
 }
 MENU = ["Dashboard", "Setup wizard", "RoPA", "Processors and transfers", "Privacy notices", "Requests",
-        "Incidents", "Security", "DPIA", "Documents"]
+        "Incidents", "Security", "DPIA", "Consent forms", "Documents"]
 
 
 def widget(elements, name):
@@ -377,7 +377,7 @@ class AppSmokeTest(unittest.TestCase):
         finally:
             localities.load = original
 
-    def test_top_bar_has_brand_and_ten_modules(self):
+    def test_top_bar_has_brand_and_eleven_modules(self):
         app = self.run_app("modules/requests.py")
         links = [link.label for link in app.get("page_link")]
         self.assertEqual(links, ["Castrum DPO"] + [name for name in MENU if name != "Requests"])
