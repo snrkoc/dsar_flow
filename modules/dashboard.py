@@ -80,7 +80,10 @@ for number, area in enumerate(areas):
         else:
             st.markdown(f"**{area.title}**")
         st.markdown(f":{BADGES[area.status]}-badge[{dashboard.STATUS_LABELS[area.status]}]")
-        st.caption(area.detail) if muted else st.markdown(area.detail)
+        if muted:
+            st.caption(area.detail)
+        else:
+            st.markdown(area.detail)
 
 # 5. Recent activity, from the audit log
 recent = progress.recent_activity(db, org_id, accounts.who)
