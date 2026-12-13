@@ -145,7 +145,7 @@ if ROLE == "reporter":  # a reporter only sees the two report forms
     navigation = st.navigation([*PAGES, *EXTRA], position="hidden")
 else:
     allowed = access.PAGES.get(ROLE, {"home"})
-    if ui.current_org() is None and access.may_create_org(DB, USER["id"]):
+    if ui.current_org() is None and access.may_create_own_org(DB, USER["id"]):
         allowed = access.PAGES["admin"]  # each page shows "Get started" until one exists
     PAGES = [page for page in ALL_PAGES if page.url_path in allowed]
     if ROLE in ("admin", "editor"):

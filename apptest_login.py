@@ -11,7 +11,7 @@ import auth
 import storage
 
 PASSWORD = "test horse battery staple"
-FLAGS = {"demo": {"platform_admin": True}, "dpo": {"castrum_dpo": True}}
+FLAGS = {"root": {"platform_admin": True}, "demo": {"castrum_dpo": True}, "dpo": {"castrum_dpo": True}}
 
 
 def ensure_user(db, user_id: str, **flags) -> str:

@@ -112,6 +112,15 @@ def get_started(db, storage, legal_forms: dict) -> bool:
         return True
     with st.container(border=True, key="start_box"):
         st.markdown('<div class="casebar">Get started</div>', unsafe_allow_html=True)
+        if access.enforced(db) and access.is_platform_admin(db, current_user()):
+            st.markdown("As platform administrator you do not join customer organisations. "
+                        "Create a customer and invite its Org Admin in Platform, tab New "
+                        "customer. Its content opens only when its Org Admin grants support "
+                        "access.")
+            if st.button("Open Platform", icon=":material/admin_panel_settings:",
+                         key="start_platform"):
+                st.switch_page("modules/platform.py")
+            return False
         if access.enforced(db) and not access.may_create_org(db, current_user()):
             st.markdown("You are not a member of any organisation yet. Ask your organisation's "
                         "administrator to invite you, or contact Castrum DPO.")
@@ -181,7 +190,7 @@ def user_menu(db, storage, legal_forms: dict, user=None, role: str = None) -> No
         if org_id and role in ("admin", "editor"):
             if st.button("Members", icon=":material/group:", type="tertiary", key="menu_members"):
                 st.switch_page("modules/members.py")
-        if not access.enforced(db) or access.may_create_org(db, user_id):
+        if not access.enforced(db) or access.may_create_own_org(db, user_id):
             if st.button("New organisation", icon=":material/add_business:", type="tertiary",
                          key="menu_org_new"):
                 _new_org_dialog(storage, legal_forms)

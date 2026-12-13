@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import access  # noqa: E402
 import apptest_login  # noqa: E402
 import auth  # noqa: E402
+import platform_admin  # noqa: E402
 import storage  # noqa: E402
 
 APP = str(Path(__file__).parent / "app.py")
@@ -143,10 +144,12 @@ class AuthAppTest(unittest.TestCase):
 
     def test_members_account_and_platform_pages(self):
         org = self.org_with_members()
+        app = self.ok(apptest_login.app(APP, "root").run())
+        app = self.ok(app.switch_page("modules/platform.py").run())
+        self.assertIn("Platform", self.casebars(app))
         app = self.ok(apptest_login.app(APP, "demo").run())
         for page, title in (("modules/members.py", "Members"),
-                            ("modules/account.py", "My account"),
-                            ("modules/platform.py", "Platform")):
+                            ("modules/account.py", "My account")):
             app = self.ok(app.switch_page(page).run())
             self.assertIn(title, self.casebars(app))
         # grant support access from Members
@@ -191,7 +194,7 @@ class AuthAppTest(unittest.TestCase):
 
     def test_platform_admin_deletes_and_cancels(self):
         org = self.org_with_members()
-        app = self.ok(apptest_login.app(APP, "demo").run())
+        app = self.ok(apptest_login.app(APP, "root").run())
         app = self.ok(app.switch_page("modules/platform.py").run())
         app.selectbox(key="plat_del_pick").select("rex")
         app.text_input(key="plat_del_typed").input("DELETE")
@@ -205,6 +208,24 @@ class AuthAppTest(unittest.TestCase):
         self.assertEqual(auth.get_user(db, "rex")["status"], "active")
         self.assertEqual(storage.member_role(db, org, "rex"), "reporter")
         db.close()
+
+    def test_platform_admin_never_joins_a_customer(self):
+        db = storage.connect()
+        apptest_login.ensure_user(db, "root")
+        with self.assertRaises(ValueError):
+            storage.add_organisation(db, "root", "Club", "association", owner="root")
+        org, _ = platform_admin.create_customer(db, "root", "Demo Association", "association",
+                                                "admin@demo.ch")
+        self.assertIsNone(storage.member_role(db, org, "root"))
+        db.close()
+        app = self.ok(apptest_login.app(APP, "root").run())
+        db = storage.connect()  # a new connection must not add the creator as a member
+        self.assertIsNone(storage.member_role(db, org, "root"))
+        db.close()
+        self.assertFalse([b for b in app.button if b.key == "menu_org_new"])
+        self.assertTrue([b for b in app.button if b.key == "start_platform"])
+        self.assertFalse(any("Demo Association" in str(getattr(b, "label", ""))
+                             for b in app.button))
 
     def test_editor_cannot_open_platform_page(self):
         self.org_with_members()

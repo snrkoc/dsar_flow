@@ -160,6 +160,12 @@ def may_create_org(conn, user_id: str) -> bool:
     return is_platform_admin(conn, user_id) or is_castrum_dpo(conn, user_id)
 
 
+def may_create_own_org(conn, user_id: str) -> bool:
+    """May create an organisation and become its Org Admin (the "New organisation" form).
+    Not the platform admin: it creates customers without joining them (Platform page)."""
+    return may_create_org(conn, user_id) and not is_platform_admin(conn, user_id)
+
+
 def check(conn, org_id: str, actor: str, need: str = "edit") -> None:
     """Raise AccessDenied unless `actor` may make this kind of change in `org_id`."""
     if not enforced(conn) or actor == SYSTEM:

@@ -133,13 +133,18 @@ class AppSmokeTest(unittest.TestCase):
         return app.run()
 
     def test_ask_your_dpo_on_every_page_and_message_reaches_the_dpo_inbox(self):
-        for page in (None, "modules/ropa.py", "modules/incidents.py", "modules/dpia.py"):
-            app = self.run_app(page)
-            self.assertTrue([b for b in app.button if b.key == "dpo_help_open"], page)
         db = storage.connect()
-        org = storage.add_organisation(db, "demo", "Club Vaud", "association", owner="demo")
+        apptest_login.ensure_user(db, "demo")
+        apptest_login.ensure_user(db, "ana")  # a client's Org Admin, not DPO staff
+        org = storage.add_organisation(db, "demo", "Club Vaud", "association", owner="ana")
         db.close()
-        app = self.run_app()
+        for page in (None, "modules/ropa.py", "modules/incidents.py", "modules/dpia.py"):
+            app = apptest_login.app(APP, "ana")
+            if page:
+                app.switch_page(page)
+            app = app.run()
+            self.assertTrue([b for b in app.button if b.key == "dpo_help_open"], page)
+        app = apptest_login.app(APP, "ana").run()
         self.click(app, "Ask your DPO")
         self.assertTrue(any(support.PRIVACY_NOTE == w.value for w in app.warning))
         self.assertEqual([t.label for t in app.tabs][:3], [":material/chat: Message",
@@ -151,7 +156,7 @@ class AppSmokeTest(unittest.TestCase):
         db = storage.connect()
         self.assertEqual(storage.list_support_messages(db, org), [])  # not sent yet
         self.click(app, "Send")  # second press sends it as it is
-        self.assertEqual([m["author"] for m in storage.list_support_messages(db, org)], ["demo"])
+        self.assertEqual([m["author"] for m in storage.list_support_messages(db, org)], ["ana"])
         next(t for t in app.text_area if t.label == "Your question").input("Do we need a RoPA?")
         self.click(app, "Send")
         self.assertEqual(len(storage.list_support_messages(db, org)), 2)
@@ -159,7 +164,7 @@ class AppSmokeTest(unittest.TestCase):
 
         db = storage.connect()
         apptest_login.ensure_user(db, "dpo")
-        storage.add_member(db, org, "dpo", "editor", "demo")  # Castrum DPO linked to the client
+        storage.add_member(db, org, "dpo", "editor", "ana")  # Castrum DPO linked to the client
         db.close()
         app = apptest_login.app(APP, "dpo")
         app.run()
@@ -389,7 +394,8 @@ class AppSmokeTest(unittest.TestCase):
     def test_top_bar_has_brand_and_eleven_modules(self):
         app = self.run_app("modules/requests.py")
         links = [link.label for link in app.get("page_link")]
-        self.assertEqual(links, ["Castrum DPO"] + [name for name in MENU if name != "Requests"])
+        self.assertEqual(links, ["Castrum DPO"] + [name for name in MENU if name != "Requests"]
+                         + ["DPO inbox"])  # "demo" is a Castrum DPO (apptest_login.FLAGS)
         self.assertTrue(any('class="current">Requests' in m.value for m in app.markdown))
         self.assertFalse(any("Entreprise Fictive SA" in m.value for m in app.markdown))
 

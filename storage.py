@@ -562,12 +562,9 @@ def _create_registre_tables(conn) -> None:
     for column in ("ended_at", "ended_by", "end_reason"):  # when, by whom, why access closed
         if column not in member_columns:
             conn.execute(f"ALTER TABLE org_members ADD COLUMN {column} TEXT")
-    if conn.execute("SELECT 1 FROM organisations o WHERE NOT EXISTS (SELECT 1 FROM org_members"
-                    " m WHERE m.org_id = o.id) LIMIT 1").fetchone():
-        with conn:  # the user who created an organisation is its first member, as admin
-            conn.execute("INSERT OR IGNORE INTO org_members (org_id, user, role, added_at) "
-                         "SELECT id, owner, 'admin', created_at FROM organisations "
-                         "WHERE owner IS NOT NULL")
+    # No back-fill of members from organisations.owner: a customer created in Platform has no
+    # member until its invited Org Admin accepts, and its creator (the platform admin) must
+    # never become one (see add_organisation).
     conn.execute(
         """CREATE TABLE IF NOT EXISTS register_checks (
                id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
@@ -683,6 +680,11 @@ def add_organisation(conn, actor: str, name: str, legal_form: str, owner: str = 
     owner = (owner or "").strip() or None
     if owner is None and not access.enforced(conn):
         raise ValueError("No user given for the organisation")
+    if owner and access.enforced(conn) and access.is_platform_admin(conn, owner):
+        # Design: the platform admin sees no customer content, so never becomes a member;
+        # customers are created in Platform with an invitation (platform_admin.py).
+        raise ValueError("The platform administrator cannot be a member of a customer "
+                         "organisation. Create customers in Platform, tab New customer.")
     clean = _check_org_fields({"name": name, "legal_form": legal_form, **fields})
     org_id, now = str(uuid.uuid4()), _now()
     columns = ["id", *clean, "owner", "created_at", "updated_at"]
