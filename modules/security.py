@@ -349,7 +349,8 @@ with st.container(border=True, key="reg_box"):
         writer.writerows(sec.csv_rows(rows, activities))
         st.download_button("Download the checklist (CSV)", buffer.getvalue().encode("utf-8-sig"),
                            file_name=f"security_measures_{date.today().isoformat()}.csv",
-                           mime="text/csv", icon=":material/download:")
+                           mime="text/csv", icon=":material/download:",
+                           on_click=ui.log_export, args=("security checklist CSV",))
 
     with tab_needs:
         st.markdown("How much protection each processing activity of your RoPA needs. The tool "

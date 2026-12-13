@@ -1,13 +1,15 @@
 """Castrum DPO: toolbox for data protection advisers (learning prototype, synthetic data only).
 
-Each module is a page in modules/. The menu at the top switches between them.
+Each module is a page in modules/. The menu at the top switches between them. Nothing is
+shown before sign-in (auth_ui.py); the menu then depends on the person's role (access.py).
 Run with: streamlit run app.py
 """
 import streamlit as st
 
+import access
+import auth_ui
 import registre_check
 import storage
-import support
 import ui
 
 st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layout="wide",
@@ -16,7 +18,7 @@ st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layo
 st.markdown("""<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
 .block-container {padding-top: 2.5rem; max-width: 1400px;}
-.st-key-start_box, .st-key-soon_box, .st-key-reg_box, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box, .st-key-wiz_box, .st-key-dash_next, .st-key-dash_areas {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+.st-key-start_box, .st-key-auth_box, .st-key-soon_box, .st-key-reg_box, .st-key-case_box, .st-key-req_box, .st-key-today_box, .st-key-rem_box, .st-key-wiz_box, .st-key-dash_next, .st-key-dash_areas {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
 .casebar {background:#e0e7ff; color:#1e3a8a; font-weight:600; font-size:1.05rem;
           padding:.6rem 1rem; margin:0 -1rem .9rem; border-bottom:1px solid #c7d2fe;}
 .st-key-tile_all button, .st-key-tile_overdue button, .st-key-tile_soon button {
@@ -92,8 +94,9 @@ body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a po
 
 
 # Top bar: the brand on the left, then one plain link per module (no buttons).
+# Which links a person gets depends on their role in the chosen organisation (access.py).
 HOME = st.Page("modules/home.py", title="Home", url_path="home", default=True)
-PAGES = [
+ALL_PAGES = [
     st.Page("modules/dashboard.py", title="Dashboard", url_path="dashboard"),
     st.Page("modules/wizard.py", title="Setup wizard", url_path="wizard"),
     st.Page("modules/ropa.py", title="RoPA", url_path="ropa"),
@@ -106,17 +109,37 @@ PAGES = [
     st.Page("modules/consent_forms.py", title="Consent forms", url_path="consent-forms"),
     st.Page("modules/documents.py", title="Documents", url_path="documents"),
 ]
+# Pages reached from the user menu, not shown in the top bar.
+MEMBERS = st.Page("modules/members.py", title="Members", url_path="members")
+ACCOUNT = st.Page("modules/account.py", title="My account", url_path="account")
+PLATFORM = st.Page("modules/platform.py", title="Platform", url_path="platform")
+DPO_INBOX = st.Page("modules/dpo_inbox.py", title="DPO inbox", url_path="dpo-inbox")
+REPORT_REQUEST = st.Page("modules/report_request.py", title="Pass on a request",
+                         url_path="report-request")
+
 DB = storage.connect()
+USER = auth_ui.gate(DB, storage)  # sign-in screens; stops here until signed in
 ui.settle_org(DB, storage)
-if ui.is_reporter(DB, storage):  # a reporter only sees the incident report form
+ROLE = access.role(DB, ui.current_org(), USER["id"])
+EXTRA = [ACCOUNT]
+if USER["platform_admin"]:
+    EXTRA.append(PLATFORM)
+if storage.is_dpo_staff(DB, USER["id"]):  # the DPO team answers the clients here
+    EXTRA.append(DPO_INBOX)
+if ROLE == "reporter":  # a reporter only sees the two report forms
     PAGES = [st.Page("modules/incidents.py", title="Report an incident", url_path="incidents",
-                     default=True)]
+                     default=True), REPORT_REQUEST]
     HOME = PAGES[0]
-    navigation = st.navigation(PAGES, position="hidden")
+    navigation = st.navigation([*PAGES, *EXTRA], position="hidden")
 else:
-    if support.is_dpo_staff(ui.current_user()):  # the DPO team answers the clients here
-        PAGES.append(st.Page("modules/dpo_inbox.py", title="DPO inbox", url_path="dpo-inbox"))
-    navigation = st.navigation([HOME, *PAGES], position="hidden")
+    allowed = access.PAGES.get(ROLE, {"home"})
+    if ui.current_org() is None and access.may_create_org(DB, USER["id"]):
+        allowed = access.PAGES["admin"]  # each page shows "Get started" until one exists
+    PAGES = [page for page in ALL_PAGES if page.url_path in allowed]
+    if ROLE in ("admin", "editor"):
+        EXTRA.append(MEMBERS)
+    navigation = st.navigation([HOME, *PAGES, *EXTRA], position="hidden")
+st.session_state["nav_paths"] = {page.url_path for page in [HOME, *PAGES, *EXTRA]}
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
         st.page_link(HOME, label="Castrum DPO")
@@ -133,9 +156,10 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
                       vertical_alignment="center"):
         with st.container(key="activeorg", width="content"):  # which organisation; switch
             ui.org_switcher(DB, storage)
-        with st.container(key="signin", width="content"):  # placeholder until sign-in exists
+        with st.container(key="signin", width="content"):
             with st.popover("", icon=":material/account_circle:", type="tertiary",
-                            help=f"User: {ui.current_user()}"):
-                ui.user_menu(DB, storage, registre_check.LEGAL_FORMS)
-ui.dpo_help(DB, storage)  # before the page: a page may stop early
+                            help=f"Signed in as {USER['name']}"):
+                ui.user_menu(DB, storage, registre_check.LEGAL_FORMS, USER, ROLE)
+ui.access_banners(DB, ROLE)  # support access open, licence suspended, read only
+ui.dpo_help(DB, storage, ROLE)  # before the page: a page may stop early
 navigation.run()

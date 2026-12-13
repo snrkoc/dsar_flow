@@ -9,6 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).parent))
 import consent_forms as cf  # noqa: E402
+import apptest_login  # noqa: E402
 import storage  # noqa: E402
 
 APP = str(Path(__file__).parent / "app.py")
@@ -38,7 +39,7 @@ class ConsentPageTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def run_page(self, app=None):
-        app = app or AppTest.from_file(APP, default_timeout=30)
+        app = app or apptest_login.app(APP)
         app.run()  # the page has its own url_path: switch after a first run
         app.switch_page("modules/consent_forms.py")
         app.run()
@@ -102,7 +103,7 @@ class ConsentPageTest(unittest.TestCase):
                             for i in app.info))
 
     def test_dashboard_shows_consent_area(self):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/dashboard.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])

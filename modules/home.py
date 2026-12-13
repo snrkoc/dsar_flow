@@ -53,7 +53,7 @@ with st.container(border=True, key="home_box"):
 db = storage.connect()
 if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     wizard = storage.get_wizard(db, ui.current_org())
-    if not wizard or wizard["status"] != "confirmed":
+    if (not wizard or wizard["status"] != "confirmed") and ui.can_open("modules/wizard.py"):
         with st.container(border=True, key="home_wizard"):
             st.markdown("**New here?** The setup wizard asks simple questions and drafts your "
                         "basic documents in one to two hours.")
@@ -62,6 +62,7 @@ if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     st.caption("Choose an organisation in the top bar, then open a module below or from the "
                "menu.")
 
+MODULES = [module for module in MODULES if ui.can_open(module[0])]  # pages of the role only
 for number, (page, title, text, built) in enumerate(MODULES):
     if number % 5 == 0:  # one row of five cards, so the rows line up
         columns = st.columns(5)

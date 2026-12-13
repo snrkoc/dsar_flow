@@ -206,11 +206,14 @@ def draft_panel(kind: str, generated: dict, settings: dict) -> None:
         download, approve = st.columns(2)
         with download.popover("Download", icon=":material/download:", width="stretch"):
             st.download_button("Markdown", body, f"{slug}.md", "text/markdown",
-                               icon=":material/description:", key=wkey(f"nt_md_{kind}"))
+                               icon=":material/description:", key=wkey(f"nt_md_{kind}"),
+                               on_click=ui.log_export, args=(f"{kind} notice Markdown",))
             st.download_button("HTML (for the website)", nt.to_html(notice), f"{slug}.html",
-                               "text/html", icon=":material/code:", key=wkey(f"nt_html_{kind}"))
+                               "text/html", icon=":material/code:", key=wkey(f"nt_html_{kind}"),
+                               on_click=ui.log_export, args=(f"{kind} notice HTML",))
             st.download_button("PDF", nt.to_pdf(notice), f"{slug}.pdf", "application/pdf",
-                               icon=":material/picture_as_pdf:", key=wkey(f"nt_pdf_{kind}"))
+                               icon=":material/picture_as_pdf:", key=wkey(f"nt_pdf_{kind}"),
+                               on_click=ui.log_export, args=(f"{kind} notice PDF",))
         with approve.popover("Approve", icon=":material/verified:", type="primary",
                              width="stretch"):
             st.markdown("You confirm that you have read this draft and that it matches what "
@@ -1039,7 +1042,9 @@ with st.container(border=True, key="reg_box"):
                     st.download_button("Markdown", version["body"],
                                        f"{kind}-notice-v{version['version']}.md",
                                        "text/markdown", icon=":material/download:",
-                                       key=wkey(f"nt_v_{kind}_{version['version']}"))
+                                       key=wkey(f"nt_v_{kind}_{version['version']}"),
+                                       on_click=ui.log_export,
+                                       args=(f"{kind} notice v{version['version']}",))
                     st.code(version["body"], language="markdown", wrap_lines=True)
         st.caption(rc.LEGAL_REFERENCES)
 

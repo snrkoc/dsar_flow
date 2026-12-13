@@ -65,7 +65,8 @@ def auto_inbox_check():
 def storage_log_download(case_id, approved):
     connection = storage.connect()
     kind = "report" if approved else "draft report"
-    storage.log_event(connection, case_id, "system", f"{kind} downloaded")
+    storage.log_event(connection, case_id, ui.current_user() or "system", f"{kind} downloaded",
+                      need=None)
     connection.close()
 
 

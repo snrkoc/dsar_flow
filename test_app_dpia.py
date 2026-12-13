@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 sys.path.insert(0, str(Path(__file__).parent))
 import dpia as dp  # noqa: E402
 import dpia_catalogue as dc  # noqa: E402
+import apptest_login  # noqa: E402
 import storage  # noqa: E402
 
 APP = str(Path(__file__).parent / "app.py")
@@ -33,7 +34,7 @@ class DpiaPageTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def run_page(self):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/dpia.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])

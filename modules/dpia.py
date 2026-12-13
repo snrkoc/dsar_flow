@@ -582,7 +582,8 @@ def assessments_tab() -> None:
     st.download_button("Download this DPIA (Markdown)", dpia_export.to_markdown(
         item, risks, org, context["activities"]).encode("utf-8"),
         file_name=f"{item['ref']}_v{item['version']}.md", mime="text/markdown",
-        icon=":material/download:", key=wkey("dpia_dl"))
+        icon=":material/download:", key=wkey("dpia_dl"),
+        on_click=ui.log_export, args=(f"DPIA {item['ref']}",))
     allowed, why = dp.can_delete(item, today)
     if not allowed:
         st.caption(why)

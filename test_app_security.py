@@ -8,6 +8,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).parent))
+import apptest_login  # noqa: E402
 import storage  # noqa: E402
 
 APP = str(Path(__file__).parent / "app.py")
@@ -32,7 +33,7 @@ class SecurityPageTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def run_page(self):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/security.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
@@ -81,7 +82,7 @@ class SecurityPageTest(unittest.TestCase):
         self.assertTrue(app.dataframe)  # protection needs table
 
     def open_page(self, page, **state):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page(page)
         for key, value in state.items():
             app.session_state[key] = value
@@ -122,7 +123,7 @@ class SecurityPageTest(unittest.TestCase):
         db = storage.connect()
         storage.save_security_answer(db, self.org, "demo", "D1", answer="yes", owner="Ana")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()  # register the pages first
+        app = apptest_login.app(APP).run()  # register the pages first
         app.session_state["org"] = self.org
         app.switch_page("modules/privacy_notices.py")  # the URL differs from the file name
         app.run()

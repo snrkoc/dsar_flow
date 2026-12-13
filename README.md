@@ -57,6 +57,8 @@ ollama pull llama3.2:3b   # needs the Ollama app
 streamlit run app.py
 ```
 
+Then create the first account: `python -m tools.create_admin` (or `python -m tools.migrate_users` for an existing `dsar.db`, see "Sign-in, users and roles").
+
 Tests: `python3 -m unittest -v` (the PDF tests need `pip install pypdf`)
 
 ### Optional: connect a Gmail test mailbox
@@ -106,11 +108,20 @@ Only the right of access is handled end to end. Erasure, rectification and "othe
 - Masking of personal data before any model call
 - Check of the report wording and content against LPD Art. 25 and GDPR Art. 15
 
-## Users and organisations
-- A user works on the organisations they are a member of (`org_members`: one row per user and organisation, with a role: administrator, editor or read only). Several users can share one organisation; the RoPA Organisation tab lists them and adds users.
-- The journal records the signed-in user's name; no page asks for a name any more.
-- Data made before users existed belongs to the user "demo".
-- Not built yet: sign-in with a password (until then anyone can switch user by name, so the separation is not a security boundary), enforcing what each role may change, removing a member, and per-organisation mailboxes and customer files.
+## Sign-in, users and roles
+
+Nothing is shown before sign-in. Design (approved 13 December 2026): https://claude.ai/artifact/DT59ByE9yAodZ6N2SstHsk
+
+- `auth.py` (no Streamlit): accounts, Argon2id password hashes (argon2-cffi; a random salt per hash), at least 12 characters and no common password, 5 failed attempts lock the account for 15 minutes, same message for an unknown e-mail and a wrong password; sessions end after 30 minutes without activity and after 12 hours; two-step verification with an authenticator app (TOTP, pyotp) and 10 single-use recovery codes, required for the platform administrator and Castrum DPO staff, optional for others unless the organisation requires it; password reset link (60 minutes) and invitation link (7 days), single use, only the SHA-256 of the token is stored
+- `access.py` (no Streamlit): roles per organisation (Org Admin, DPO / Editor, Reporter, Viewer), which pages each role sees, support access granted by the Org Admin (read only or edit, 1 hour, 24 hours or 7 days, with a reason, can be ended), licence status per organisation (trial, active, suspended = read only, closed = no access), "require 2FA" per organisation. `storage.py` checks the right inside every change (through its journal helpers), so a screen cannot change data the role does not allow; the change is rolled back otherwise. A database without any account (before migration, and the old tests) stays open as before
+- `audit.py` (no Streamlit): one central activity log in a separate file (`dsar_audit.db`), append-only, each entry chained to the previous one by a SHA-256 hash (`verify_chain`); sign-ins, failures, lockouts, invitations, role changes, support access, licences, every change made through storage, and downloads (`ui.log_export`). Applies OPDo art. 4 para. 4 and 5 by choice
+- `platform_admin.py` (no Streamlit): the platform administrator creates a customer organisation with no member, sets its licence and invites its first Org Admin, creates Castrum DPO accounts and links them to a customer as DPO / Editor; sees names, licence and counts, never customer content (FADP art. 9 para. 1 let. a)
+- `mailer.py`: invitation and reset e-mails. No e-mail provider yet: mails are written to `outbox/` and the screen shows the link (test mode). The provider must be Swiss (open decision)
+- Screens: `auth_ui.py` (sign in, 2FA code, first 2FA set-up, forgotten password, reset and invitation links via `?reset=` and `?invite=`), `modules/members.py` (people, invitations, roles, closing access, 2FA rule, support access, activity log), `modules/account.py` (name, password, 2FA), `modules/platform.py` (platform administrator), `modules/report_request.py` (a Reporter passes on a request received from a person; it lands in Requests as "to confirm")
+- Reporter: sees only "Report an incident" and "Pass on a request", with the status of their own submissions. Viewer: reads every module including requests and incidents, changes nothing, no setup wizard, no DPO chat
+- First start: `python -m tools.create_admin` (asks e-mail, name and password; 2FA is set up at the first sign-in). Existing data from before sign-in: `python -m tools.migrate_users` copies `dsar.db` to `demo_backup/<date-time>/`, then asks an e-mail for each old user name ("demo", "dpo", ...); the account keeps the old name as id, so memberships and journals stay linked; "demo" chooses a password and can be made the platform administrator; the others get a link to choose theirs. "Switch user" no longer exists
+- Limits: reading is controlled by the menu and the page checks, writing by the backend; edit buttons are still shown to viewers (a change is refused with a message). A browser reload asks to sign in again (persistent sign-in with a secure cookie comes with the cloud step). Per-organisation mailboxes and customer files are not built yet
+- Tests: `test_auth.py`, `test_access.py`, `test_app_auth.py`; `apptest_login.py` signs AppTests in
 
 ## How it was built
 

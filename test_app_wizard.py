@@ -8,6 +8,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).parent))
+import apptest_login  # noqa: E402
 import storage  # noqa: E402
 from test_wizard import complete  # noqa: E402
 
@@ -34,7 +35,7 @@ class WizardAppTest(unittest.TestCase):
             os.environ["DSAR_AUTO_INBOX"] = self._auto
 
     def run_page(self, page):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page(page)
         app.run()
         self.ok(app)
@@ -108,7 +109,7 @@ class WizardAppTest(unittest.TestCase):
         self.assertIn("areas in order", page)
 
     def test_home_offers_the_wizard_until_confirmed(self):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.run()
         self.ok(app)
         self.assertIn("Start the setup wizard", [link.label for link in app.get("page_link")])

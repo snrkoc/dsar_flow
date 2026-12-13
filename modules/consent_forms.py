@@ -345,7 +345,8 @@ def form_detail(form: dict) -> None:
         left.download_button(
             "Download PDF" + (" (draft)" if draft else ""), ce.to_pdf(doc, draft=draft),
             file_name=f"{form['ref']}_{'draft' if draft else 'v' + str(form['version'])}.pdf",
-            mime="application/pdf", icon=":material/download:", key=wkey("cf_pdf"))
+            mime="application/pdf", icon=":material/download:", key=wkey("cf_pdf"),
+            on_click=ui.log_export, args=(f"consent form {form['ref']} PDF",))
         if state in (cf.IN_DRAFT, cf.UPDATE):
             blocked = not cf.can_approve(found)
             if middle.button(f"Approve as {actor}", type="primary",
@@ -370,7 +371,8 @@ def form_detail(form: dict) -> None:
                 button_col.download_button(
                     "PDF", ce.to_pdf(item["body"]), file_name=f"{form['ref']}_v"
                     f"{item['version']}.pdf", mime="application/pdf",
-                    icon=":material/download:", key=wkey(f"cf_vpdf_{item['version']}"))
+                    icon=":material/download:", key=wkey(f"cf_vpdf_{item['version']}"),
+                    on_click=ui.log_export, args=(f"consent form {form['ref']} v{item['version']} PDF",))
     if state != cf.RETIRED:
         if form["version"]:
             if st.button("No longer used", type="tertiary", icon=":material/inventory_2:",

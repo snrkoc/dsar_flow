@@ -563,11 +563,13 @@ with st.container(border=True, key="reg_box"):
             "Export Excel", registre_export.to_xlsx(org, exported, check),
             file_name=f"ropa_{stamp}.xlsx", key="reg_export_xlsx", width="stretch",
             icon=":material/table_view:",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            on_click=ui.log_export, args=("RoPA Excel",))
         tools[1].download_button("Export PDF", registre_export.to_pdf(org, exported, check),
                                  file_name=f"ropa_{stamp}.pdf", mime="application/pdf",
                                  key="reg_export_pdf", width="stretch",
-                                 icon=":material/picture_as_pdf:")
+                                 icon=":material/picture_as_pdf:",
+                                 on_click=ui.log_export, args=("RoPA PDF",))
         if tools[2].button("Add an example", key="reg_example", width="stretch",
                            icon=":material/lightbulb:",
                            help="A fictional example to adapt, as in the CNIL template (tab 4)."):

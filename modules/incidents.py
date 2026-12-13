@@ -369,7 +369,8 @@ def duty_card(chosen: int, number: int, duty: dict, current: dict, sent: list,
             st.download_button("Download as text", text.encode("utf-8"),
                                file_name=f"{current['ref']}_{inc.duty_key(duty)}.txt",
                                key=wkey(f"inc_dl_{chosen}_{number}"),
-                               icon=":material/download:")
+                               icon=":material/download:", on_click=ui.log_export,
+                               args=(f"incident notice {current['ref']}",))
         if closed:
             return
         with buttons[1].popover("Follow-up sent" if done else "Mark as sent",
@@ -857,7 +858,8 @@ with st.container(border=True, key="reg_box"):
             st.download_button("Download the register (CSV)",
                                register.to_csv(index=False).encode("utf-8"),
                                file_name=f"incident_register_{date.today()}.csv",
-                               mime="text/csv", icon=":material/download:")
+                               mime="text/csv", icon=":material/download:",
+                               on_click=ui.log_export, args=("incident register CSV",))
         else:
             st.info("The register is empty.", icon=":material/info:")
 

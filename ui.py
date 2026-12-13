@@ -3,6 +3,10 @@ import re
 
 import streamlit as st
 
+import access
+import audit
+import auth
+import auth_ui
 import support
 
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -21,7 +25,7 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
 # --- Organisation chosen for the whole tool --------------------------------------------------
 # Every module works on st.session_state["org"]. Page widgets keep their values in session
 # state, so a change of organisation clears them: nothing from one client shows in another.
-KEEP_ON_ORG_CHANGE = {"org", "user", "check_time", "check_time_saved"}
+KEEP_ON_ORG_CHANGE = {"org", "user", "auth", "check_time", "check_time_saved"}
 PAGE_PREFIXES = ("reg_", "dp_", "new_org_", "edit_", "case_", "req_", "check_", "open_", "nt_", "inc_",
                  "dpo_", "wiz_", "dash_")
 
@@ -107,10 +111,27 @@ def get_started(db, storage, legal_forms: dict) -> bool:
         return True
     with st.container(border=True, key="start_box"):
         st.markdown('<div class="casebar">Get started</div>', unsafe_allow_html=True)
+        if access.enforced(db) and not access.may_create_org(db, current_user()):
+            st.markdown("You are not a member of any organisation yet. Ask your organisation's "
+                        "administrator to invite you, or contact Castrum DPO.")
+            return False
         st.markdown("To get started, enter your organisation's details. You can add the "
                     "address, contacts and adviser later in RoPA, tab Organisation.")
         new_org_form(db, storage, legal_forms, "org_first")
     return False
+
+
+def can_open(page_file: str) -> bool:
+    """True when the page (e.g. "modules/wizard.py") is in the signed-in person's menu."""
+    paths = st.session_state.get("nav_paths")
+    if paths is None:
+        return True
+    url = {"modules/privacy_notices.py": "privacy-notices",
+           "modules/consent_forms.py": "consent-forms",
+           "modules/dpo_inbox.py": "dpo-inbox",
+           "modules/report_request.py": "report-request"}.get(
+        page_file, page_file.removeprefix("modules/").removesuffix(".py"))
+    return url in paths or (url == "home" and "" in paths)
 
 
 def current_org() -> str | None:
@@ -124,81 +145,60 @@ def is_reporter(db, storage) -> bool:
     return bool(org_id) and storage.member_role(db, org_id, current_user()) == "reporter"
 
 
-def current_user() -> str:
-    """User working in this browser session. No password yet: everyone starts as "demo"."""
-    return st.session_state.setdefault("user", "demo")
+def current_user() -> str | None:
+    """Id of the signed-in user. app.py sets it on every run from a valid session
+    (auth_ui.gate); there is no default user any more."""
+    return st.session_state.get("user")
 
 
-def user_menu(db, storage, legal_forms: dict) -> None:
+def user_menu(db, storage, legal_forms: dict, user=None, role: str = None) -> None:
     """Content of the user menu in the top bar (opens on click: Streamlit has no hover
-    menus). Each item opens a dialog or a page."""
-    user, org_id = current_user(), current_org()
+    menus). Each item opens a dialog or a page; items depend on the person's role."""
+    user_id, org_id = current_user(), current_org()
+    name = user["name"] if user else user_id
     with st.container(key="usermenu", gap=None):  # one compact line per item (app.py CSS)
-        st.markdown(f"Signed in as **{user}**")
-        if st.button("Settings", icon=":material/settings:", type="tertiary", key="menu_settings"):
-            _settings_dialog()
+        st.markdown(f"Signed in as **{name}**")
+        if st.button("My account", icon=":material/manage_accounts:", type="tertiary",
+                     key="menu_account"):
+            st.switch_page("modules/account.py")
+        if user is not None and user["platform_admin"]:
+            if st.button("Platform", icon=":material/admin_panel_settings:", type="tertiary",
+                         key="menu_platform"):
+                st.switch_page("modules/platform.py")
 
         st.caption("ORGANISATION")
         if org_id:
             org = storage.get_organisation(db, org_id)
             st.markdown(f"**{org['name']}**")
-        if org_id and storage.member_role(db, org_id, user) != "reporter":
+            if role:
+                st.caption(f"Your role: {access.ROLES[role]}")
+        if org_id and role == "admin":
             if st.button("Edit details", icon=":material/edit:", type="tertiary",
                          key="menu_org_edit"):
                 st.session_state["reg_open_org"] = True
                 st.switch_page("modules/ropa.py")
+        if org_id and role in ("admin", "editor"):
             if st.button("Members", icon=":material/group:", type="tertiary", key="menu_members"):
-                _members_dialog(storage, org_id)
-        if st.button("New organisation", icon=":material/add_business:", type="tertiary",
-                     key="menu_org_new"):
-            _new_org_dialog(storage, legal_forms)
-        if org_id and storage.member_role(db, org_id, user) == "admin":
+                st.switch_page("modules/members.py")
+        if not access.enforced(db) or access.may_create_org(db, user_id):
+            if st.button("New organisation", icon=":material/add_business:", type="tertiary",
+                         key="menu_org_new"):
+                _new_org_dialog(storage, legal_forms)
+        if org_id and role == "admin":
             if st.button("Delete organisation", icon=":material/delete_forever:", type="tertiary",
                          key="menu_org_delete"):
                 _delete_org_dialog(storage, org_id)
 
         st.markdown('<hr class="menu-rule">', unsafe_allow_html=True)
-        if st.button("Switch user", icon=":material/switch_account:", type="tertiary",
-                     key="menu_switch"):
-            _switch_user_dialog()
-        st.button("Log out", icon=":material/logout:", type="tertiary", key="menu_logout",
-                  disabled=True, help="Comes with sign-in with a password.")
-
-
-@st.dialog("Settings")
-def _settings_dialog() -> None:
-    st.info("Your personal settings will be set here. This part comes later.",
-            icon=":material/construction:")
+        if st.button("Sign out", icon=":material/logout:", type="tertiary", key="menu_logout"):
+            auth_ui.sign_out(db)
+            st.rerun()
 
 
 @st.dialog("New organisation")
 def _new_org_dialog(storage, legal_forms: dict) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     new_org_form(db, storage, legal_forms, "org_create_menu")
-
-
-@st.dialog("Members", width="medium")
-def _members_dialog(storage, org_id: str) -> None:
-    db = storage.connect()  # a dialog reruns on its own thread: open its own connection
-    org = storage.get_organisation(db, org_id)
-    st.markdown(f"People with access to **{org['name']}**")
-    st.dataframe([{"User": m["user"], "Role": storage.MEMBER_ROLES[m["role"]],
-                   "Since": m["added_at"][:10]} for m in storage.list_members(db, org_id)],
-                 hide_index=True, width="stretch")
-    with st.form("add_member", border=False, clear_on_submit=True):
-        new_user = st.text_input("Add a user")
-        role = st.selectbox("Role", list(storage.MEMBER_ROLES),
-                            format_func=storage.MEMBER_ROLES.get)
-        if st.form_submit_button("Add user", type="primary"):
-            try:
-                storage.add_member(db, org_id, new_user, role, current_user())
-                st.session_state["org_toast"] = (
-                    f"{new_user.strip()} can now open {org['name']}.")
-                st.rerun()
-            except ValueError as error:
-                st.error(f"Not saved: {error}", icon=":material/error:")
-    st.caption("Roles are recorded now; what each role may change applies once sign-in with a "
-               "password exists.")
 
 
 @st.dialog("Delete organisation")
@@ -212,8 +212,13 @@ def _delete_org_dialog(storage, org_id: str) -> None:
                "(DPO art. 15 para. 4: two years).", icon=":material/warning:")
     with st.form("delete_org", border=False, clear_on_submit=True):
         typed = st.text_input(f"Type “{org['name']}” to confirm")
+        password = (st.text_input("Your password", type="password", key="delete_org_pw")
+                    if access.enforced(db) else None)
         if st.form_submit_button("Delete organisation", type="primary"):
             try:
+                if access.enforced(db) and not auth.verify_password(db, current_user(),
+                                                                    password):
+                    raise ValueError("The password is not correct")
                 storage.delete_organisation(db, org_id, current_user(), typed)
                 # Select another organisation explicitly, so the picker in the browser
                 # does not keep showing the deleted one.
@@ -229,34 +234,21 @@ def _delete_org_dialog(storage, org_id: str) -> None:
                 st.error(f"Not deleted: {error}", icon=":material/error:")
 
 
-@st.dialog("Switch user")
-def _switch_user_dialog() -> None:
-    st.caption("Each user sees only their own organisations. Sign-in with a password is not "
-               "built yet, so for now you can switch user by name.")
-    with st.form("switch_user", border=False, clear_on_submit=True):
-        name = st.text_input("Switch to user", max_chars=60)
-        if st.form_submit_button("Switch", type="primary"):
-            name = name.strip()
-            if not name or CONTROL.search(name):
-                st.error("Enter a user name.")
-            else:
-                st.session_state["user"] = name
-                st.session_state.pop("org", None)
-                _forget_page_state()
-                st.rerun()
-
-
 # --- Ask your DPO: the button at the bottom of every page -------------------------------------
 # The logic (contact details, checks) is in support.py and the messages in storage.py; this is
 # only the screen.
 
-def dpo_help(db, storage) -> None:
+def dpo_help(db, storage, role: str = None) -> None:
     """Floating button at the bottom right of every page. A client opens the pop-up with the
-    three ways to reach the DPO; the DPO team gets a link to its inbox instead."""
+    three ways to reach the DPO; the DPO team gets a link to its inbox instead. Reporters and
+    viewers do not write to the DPO (permission matrix)."""
     user = current_user()
+    if access.enforced(db) and role in ("reporter", "viewer") \
+            and not storage.is_dpo_staff(db, user):
+        return
     with st.container(key="dpo_help", width="content"):
-        if support.is_dpo_staff(user):
-            waiting = sum(line["unseen"] for line in storage.support_inbox(db))
+        if storage.is_dpo_staff(db, user):
+            waiting = sum(line["unseen"] for line in storage.support_inbox(db, user))
             st.page_link("modules/dpo_inbox.py", icon=":material/inbox:",
                          label=f"DPO inbox ({waiting} new)" if waiting else "DPO inbox")
             return
@@ -347,3 +339,38 @@ def message_form(db, storage, org_id: str, user: str, key: str, label: str,
     st.toast("Message sent.", icon=":material/check_circle:")
     st.rerun(scope="fragment" if in_dialog else "app")  # a pop-up stays open
     return True
+
+
+# --- Access notices and export log --------------------------------------------------------------
+
+def access_banners(db, role: str) -> None:
+    """One line under the top bar when something about access is unusual: Castrum support
+    can see the organisation, the licence is suspended, or the person may only read."""
+    org_id, user = current_org(), current_user()
+    if not org_id or not access.enforced(db):
+        return
+    grant = access.active_grant(db, org_id)
+    if grant:
+        until = grant["ends_at"][:16].replace("T", " ")
+        mode = access.SUPPORT_MODES[grant["mode"]].lower()
+        st.warning(f"Castrum support has access to this organisation ({mode}) until {until}. "
+                   "Every action is logged." + (" You are working through support access."
+                                                if access.via_support(db, org_id, user) else ""),
+                   icon=":material/support_agent:")
+    if access.licence(db, org_id) == "suspended":
+        st.error("The licence of this organisation is suspended: you can read, not change.",
+                 icon=":material/lock:")
+    elif role == "viewer":
+        st.info("You have read-only access to this organisation.", icon=":material/visibility:")
+
+
+def log_export(what: str) -> None:
+    """on_click of a download button: writes who downloaded what to the audit log."""
+    import storage  # here, so ui.py keeps working without the database in small tests
+    db = storage.connect()
+    if access.enforced(db):
+        org_id, user = current_org(), current_user()
+        audit.record(db, f"export downloaded: {what}", user_id=user, org_id=org_id,
+                     role=access.role(db, org_id, user) if org_id else None,
+                     support=bool(org_id) and access.via_support(db, org_id, user))
+    db.close()

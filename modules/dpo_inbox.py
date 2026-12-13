@@ -1,12 +1,11 @@
 """Castrum DPO, DPO inbox: the human DPO team reads and answers the clients' messages.
 
-Only for users of the DPO team (support.DPO_STAFF). The messages stay in our own database;
+Only for Castrum DPO accounts (before accounts existed: support.DPO_STAFF). The messages stay in our own database;
 the logic is in support.py and storage.py, this file is only the screen.
 """
 import streamlit as st
 
 import storage
-import support
 import ui
 
 db = storage.connect()
@@ -14,11 +13,11 @@ user = ui.current_user()
 
 with st.container(border=True, key="dpo_inbox_box"):
     st.markdown('<div class="casebar">DPO inbox</div>', unsafe_allow_html=True)
-    if not support.is_dpo_staff(user):
+    if not storage.is_dpo_staff(db, user):
         st.info("This page is for the DPO team. To ask your DPO a question, use the "
                 "**Ask your DPO** button at the bottom of the page.", icon=":material/info:")
         st.stop()
-    inbox = storage.support_inbox(db)
+    inbox = storage.support_inbox(db, user)  # only the clients this DPO is linked to
     if not inbox:
         st.caption("No messages yet. When a client writes with the Ask your DPO button, the "
                    "conversation appears here.")
@@ -32,7 +31,7 @@ with st.container(border=True, key="dpo_inbox_box"):
     if st.session_state.get("dpo_inbox_org") not in ids:
         st.session_state["dpo_inbox_org"] = ids[0]
     if storage.mark_support_seen(db, st.session_state["dpo_inbox_org"], by_dpo=True):
-        inbox = storage.support_inbox(db)  # the open conversation no longer counts as new
+        inbox = storage.support_inbox(db, user)  # the open conversation no longer counts as new
     left, right = st.columns([1, 2], gap="medium")
     with left:
         for line in inbox:

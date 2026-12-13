@@ -6,6 +6,9 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 
+import access
+import audit
+import auth
 import consent_forms as cf
 import incidents as inc
 import dpia
@@ -28,6 +31,9 @@ OPEN = ("new", "in_review", "approved")  # the answer has not gone out yet
 def connect(path: str = "dsar.db") -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
+    audit.attach(conn, path)  # the audit log is a separate file (dsar_audit.db)
+    auth.create_tables(conn)
+    access.create_tables(conn)
     conn.execute(
         """CREATE TABLE IF NOT EXISTS cases (
                id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,6 +55,8 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
         conn.execute("ALTER TABLE cases ADD COLUMN identity TEXT")
     if "customer_id" not in columns:
         conn.execute("ALTER TABLE cases ADD COLUMN customer_id TEXT")
+    if "submitted_by" not in columns:  # a Reporter who passed on the request
+        conn.execute("ALTER TABLE cases ADD COLUMN submitted_by TEXT")
     for column in ("decision", "decision_ground", "decision_note", "delivery", "delivery_detail"):
         if column not in columns:
             conn.execute(f"ALTER TABLE cases ADD COLUMN {column} TEXT")
@@ -141,11 +149,27 @@ def next_status(status: str):
     return STATUSES[position + 1] if position + 1 < len(STATUSES) else None
 
 
-def _log(conn, case_id: int, actor: str, action: str) -> None:
+def _log(conn, case_id: int, actor: str, action: str, need: str = "edit") -> None:
+    """Journal of one request. Also the permission check and the central audit log entry of
+    every change to a request (it runs inside the change's transaction)."""
+    row = conn.execute("SELECT org_id FROM cases WHERE id = ?", (case_id,)).fetchone()
+    org_id = row["org_id"] if row else None
+    _guard(conn, org_id, actor, need, action, f"request {case_id}")
     conn.execute(
         "INSERT INTO events (case_id, at, actor, action) VALUES (?, ?, ?, ?)",
         (case_id, datetime.now().astimezone().isoformat(timespec="seconds"), actor, action),
     )
+
+
+def _guard(conn, org_id, actor, need, action, obj) -> None:
+    """Check the actor's right (access.py) and write the central audit entry (audit.py).
+    need=None: the caller has checked already (deleting an organisation)."""
+    if need is not None:
+        access.check(conn, org_id, actor, need)
+    if access.enforced(conn):
+        audit.record(conn, action, user_id=actor, org_id=org_id, obj=obj,
+                     role=access.role(conn, org_id, actor) if org_id else None,
+                     support=bool(org_id) and access.via_support(conn, org_id, actor))
 
 
 def list_events(conn, case_id: int) -> list:
@@ -184,6 +208,47 @@ def add_case(conn, requester: str, received: date, law: str,
             note += f" (model suggested {suggested})"
         _log(conn, cursor.lastrowid, "system", note)
     return cursor.lastrowid
+
+
+def submit_request(conn, org_id: str, reporter: str, requester: str, contact: str,
+                   received: date, channel: str, message: str) -> int:
+    """A staff member (any role, Reporter included) passes on a request received from a
+    person. It lands in Requests as "to confirm" (needs_review); the deadline counts from the
+    date received, under both laws until the DPO confirms which applies."""
+    reporter = _require_actor(reporter)
+    get_organisation(conn, org_id)
+    requester, contact = (requester or "").strip(), (contact or "").strip()
+    message = (message or "").strip()
+    if not requester:
+        raise ValueError("Enter the name of the person who asked")
+    if not message:
+        raise ValueError("Write what the person asks for")
+    if channel not in CHANNELS:
+        raise ValueError("Choose how the request came in")
+    if not isinstance(received, date) or received > date.today():
+        raise ValueError("Enter the date the request was received (not in the future)")
+    for value, limit in ((requester, 200), (contact, 200), (message, 4000)):
+        if len(value) > limit or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
+            raise ValueError("A field is too long or contains control characters")
+    text = message + (f"\n\nContact: {contact}" if contact else "")
+    law = "both"
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO cases (requester, received, law, due, request_type, needs_review,"
+            " message, channel, org_id, submitted_by) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)",
+            (requester, received.isoformat(), law, due_date(received, law).isoformat(),
+             "access", text, channel, org_id, reporter))
+        _log(conn, cursor.lastrowid, reporter,
+             f"request passed on by {reporter}, received by {CHANNELS[channel].lower()}",
+             need="report")
+    return cursor.lastrowid
+
+
+def list_submitted_requests(conn, org_id: str, reporter: str) -> list:
+    """The requests one person passed on, newest first, with their status only."""
+    return conn.execute("SELECT id, requester, received, status, due FROM cases WHERE "
+                        "org_id = ? AND submitted_by = ? ORDER BY id DESC",
+                        (org_id, reporter)).fetchall()
 
 
 def list_cases(conn, org_id: str = None) -> list:
@@ -389,9 +454,10 @@ def link_customer(conn, case_id: int, customer_id: str, actor: str) -> None:
         _log(conn, case_id, actor, f"linked to customer {customer_id}")
 
 
-def log_event(conn, case_id: int, actor: str, action: str) -> None:
+def log_event(conn, case_id: int, actor: str, action: str, need: str = "edit") -> None:
+    """need=None for a read action (a download) by anyone who may open the request."""
     with conn:
-        _log(conn, case_id, actor, action)
+        _log(conn, case_id, actor, action, need=need)
 
 
 def confirm_case(conn, case_id: int, request_type: str, law: str, actor: str) -> None:
@@ -488,6 +554,8 @@ def _create_registre_tables(conn) -> None:
         """CREATE TABLE IF NOT EXISTS org_members (
                org_id TEXT NOT NULL, user TEXT NOT NULL, role TEXT NOT NULL,
                added_at TEXT NOT NULL, PRIMARY KEY (org_id, user))""")
+    if "active" not in [row["name"] for row in conn.execute("PRAGMA table_info(org_members)")]:
+        conn.execute("ALTER TABLE org_members ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
     if conn.execute("SELECT 1 FROM organisations o WHERE NOT EXISTS (SELECT 1 FROM org_members"
                     " m WHERE m.org_id = o.id) LIMIT 1").fetchone():
         with conn:  # the user who created an organisation is its first member, as admin
@@ -556,7 +624,9 @@ def _migrate_recipients(conn) -> None:
         conn.commit()
 
 
-def _registre_log(conn, org_id: str, actor: str, action: str) -> None:
+def _registre_log(conn, org_id: str, actor: str, action: str, need: str = "edit") -> None:
+    """Journal of an organisation, with the permission check and the audit entry."""
+    _guard(conn, org_id, actor, need, action, None)
     conn.execute("INSERT INTO registre_events (org_id, at, actor, action) VALUES (?, ?, ?, ?)",
                  (org_id, _now(), actor, action))
 
@@ -601,10 +671,11 @@ def _check_org_fields(fields: dict) -> dict:
 
 def add_organisation(conn, actor: str, name: str, legal_form: str, owner: str = DEMO_USER,
                      **fields) -> str:
-    """New organisation, owned by the user `owner` (only that user sees it)."""
+    """New organisation; the user `owner` becomes its first Org Admin. owner=None (platform
+    admin): no member yet, the first Org Admin is invited (platform.py)."""
     actor = _require_actor(actor)
-    owner = (owner or "").strip()
-    if not owner:
+    owner = (owner or "").strip() or None
+    if owner is None and not access.enforced(conn):
         raise ValueError("No user given for the organisation")
     clean = _check_org_fields({"name": name, "legal_form": legal_form, **fields})
     org_id, now = str(uuid.uuid4()), _now()
@@ -612,10 +683,12 @@ def add_organisation(conn, actor: str, name: str, legal_form: str, owner: str = 
     with conn:
         conn.execute(f"INSERT INTO organisations ({', '.join(columns)}) "
                      f"VALUES ({', '.join('?' * len(columns))})",
-                     (org_id, *clean.values(), owner, now, now))
-        conn.execute("INSERT INTO org_members (org_id, user, role, added_at) VALUES "
-                     "(?, ?, 'admin', ?)", (org_id, owner, now))
-        _registre_log(conn, org_id, actor, f"organisation created: {clean['name']}")
+                     (org_id, *clean.values(), owner or actor, now, now))
+        if owner:
+            conn.execute("INSERT INTO org_members (org_id, user, role, added_at) VALUES "
+                         "(?, ?, 'admin', ?)", (org_id, owner, now))
+        _registre_log(conn, org_id, actor, f"organisation created: {clean['name']}",
+                      need="create_org")
     return org_id
 
 
@@ -630,45 +703,146 @@ def update_organisation(conn, org_id: str, actor: str, **fields) -> None:
     with conn:
         conn.execute(f"UPDATE organisations SET {', '.join(f'{k} = ?' for k in clean)}, "
                      "updated_at = ? WHERE id = ?", (*clean.values(), _now(), org_id))
-        _registre_log(conn, org_id, actor, "organisation updated: " + ", ".join(sorted(clean)))
+        _registre_log(conn, org_id, actor, "organisation updated: " + ", ".join(sorted(clean)),
+                      need="admin")
 
 
 def list_organisations(conn, owner: str = None) -> list:
-    """Organisations of one user (all of them without owner, for maintenance and tests)."""
+    """Organisations a user may open (all of them without owner, for maintenance and tests).
+    Once accounts exist this means active memberships plus open support access."""
     if owner is None:
         return conn.execute("SELECT * FROM organisations ORDER BY name").fetchall()
+    if access.enforced(conn):
+        ids = access.organisations_for(conn, owner)
+        if not ids:
+            return []
+        return conn.execute(f"SELECT * FROM organisations WHERE id IN "
+                            f"({', '.join('?' * len(ids))}) ORDER BY name", ids).fetchall()
     return conn.execute("SELECT o.* FROM organisations o JOIN org_members m "
-                        "ON m.org_id = o.id WHERE m.user = ? ORDER BY o.name",
+                        "ON m.org_id = o.id WHERE m.user = ? AND m.active = 1 ORDER BY o.name",
                         (owner,)).fetchall()
 
 
-MEMBER_ROLES = {"admin": "Administrator", "editor": "Editor", "viewer": "Read only",
-                "reporter": "Reporter (can only report incidents)"}
+MEMBER_ROLES = {"admin": access.ROLES["admin"], "editor": access.ROLES["editor"],
+                "viewer": access.ROLES["viewer"], "reporter": access.ROLES["reporter"]}
+
+
+def _admins_left(conn, org_id: str, without: str) -> int:
+    return conn.execute("SELECT COUNT(*) FROM org_members WHERE org_id = ? AND role = 'admin' "
+                        "AND active = 1 AND user != ?", (org_id, without)).fetchone()[0]
 
 
 def add_member(conn, org_id: str, user: str, role: str, actor: str) -> None:
-    """Give one more user access to an organisation."""
+    """Give one more user access to an organisation (Org Admin). The platform admin may add a
+    Castrum DPO account as DPO / Editor. Once accounts exist, the user must have one; people
+    without an account are invited instead (auth.create_invitation)."""
     actor, user = _require_actor(actor), (user or "").strip()
     if not user:
         raise ValueError("Enter the user name")
     if role not in MEMBER_ROLES:
         raise ValueError("Unknown role")
+    get_organisation(conn, org_id)
+    need = "admin"
+    if access.enforced(conn):
+        if auth.get_user(conn, user) is None:
+            raise ValueError("No account for this user: send an invitation instead")
+        if (access.is_platform_admin(conn, actor) and access.is_castrum_dpo(conn, user)
+                and role == "editor" and member_role(conn, org_id, actor) != "admin"):
+            need = None  # Castrum DPO linked to a client by the platform admin
+    current = member_role(conn, org_id, user)
+    if current == "admin" and role != "admin" and not _admins_left(conn, org_id, user):
+        raise ValueError("An organisation needs at least one Org Admin")
     with conn:
-        conn.execute("INSERT OR REPLACE INTO org_members (org_id, user, role, added_at) "
-                     "VALUES (?, ?, ?, ?)", (org_id, user, role, _now()))
-        _registre_log(conn, org_id, actor, f"member {user} added as {role}")
+        conn.execute("INSERT OR REPLACE INTO org_members (org_id, user, role, added_at, active) "
+                     "VALUES (?, ?, ?, ?, 1)", (org_id, user, role, _now()))
+        _registre_log(conn, org_id, actor, f"member {user} added as {role}", need=need)
 
 
-def list_members(conn, org_id: str) -> list:
-    return conn.execute("SELECT user, role, added_at FROM org_members WHERE org_id = ? "
-                        "ORDER BY user", (org_id,)).fetchall()
+def set_member_role(conn, org_id: str, user: str, role: str, actor: str) -> None:
+    """Change the role of a member (Org Admin). The last Org Admin keeps the role."""
+    actor = _require_actor(actor)
+    current = member_role(conn, org_id, user)
+    if current is None:
+        raise ValueError("This person is not an active member")
+    if role not in MEMBER_ROLES:
+        raise ValueError("Unknown role")
+    if role == current:
+        return
+    if current == "admin" and not _admins_left(conn, org_id, user):
+        raise ValueError("An organisation needs at least one Org Admin")
+    with conn:
+        conn.execute("UPDATE org_members SET role = ? WHERE org_id = ? AND user = ?",
+                     (role, org_id, user))
+        _registre_log(conn, org_id, actor, f"role of {user} changed: {current} -> {role}",
+                      need="admin")
+
+
+def set_member_active(conn, org_id: str, user: str, active: bool, actor: str) -> None:
+    """Close or reopen a person's access to the organisation (Org Admin). Their name stays in
+    the journals. The last Org Admin cannot be closed."""
+    actor = _require_actor(actor)
+    row = conn.execute("SELECT role, active FROM org_members WHERE org_id = ? AND user = ?",
+                       (org_id, user)).fetchone()
+    if row is None:
+        raise ValueError("This person is not a member")
+    if bool(row["active"]) == bool(active):
+        return
+    if not active and row["role"] == "admin" and not _admins_left(conn, org_id, user):
+        raise ValueError("An organisation needs at least one Org Admin")
+    with conn:
+        conn.execute("UPDATE org_members SET active = ? WHERE org_id = ? AND user = ?",
+                     (int(active), org_id, user))
+        _registre_log(conn, org_id, actor, f"access of {user} " +
+                      ("reopened" if active else "closed"), need="admin")
+
+
+def list_members(conn, org_id: str, include_closed: bool = False) -> list:
+    """Members with their account name and e-mail when they have an account."""
+    query = ("SELECT m.user, m.role, m.added_at, m.active, u.name, u.email, u.castrum_dpo, "
+             "u.totp_secret IS NOT NULL AS has_2fa, u.last_login_at FROM org_members m "
+             "LEFT JOIN users u ON u.id = m.user WHERE m.org_id = ?")
+    if not include_closed:
+        query += " AND m.active = 1"
+    return conn.execute(query + " ORDER BY m.active DESC, m.user", (org_id,)).fetchall()
 
 
 def member_role(conn, org_id: str, user: str):
-    """Role of a user in an organisation, or None if the user is not a member."""
-    row = conn.execute("SELECT role FROM org_members WHERE org_id = ? AND user = ?",
-                       (org_id, user)).fetchone()
+    """Role of a user in an organisation, or None if the user is not an active member."""
+    row = conn.execute("SELECT role FROM org_members WHERE org_id = ? AND user = ? AND "
+                       "active = 1", (org_id, user)).fetchone()
     return row["role"] if row else None
+
+
+def invite_member(conn, org_id: str, email: str, role: str, actor: str) -> str:
+    """Invitation link token for a person to join the organisation with a role. Org Admin;
+    the platform admin may invite the first Org Admin."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    if role not in MEMBER_ROLES:
+        raise ValueError("Unknown role")
+    platform_first_admin = (access.is_platform_admin(conn, actor) and role == "admin"
+                            and member_role(conn, org_id, actor) is None)
+    if not platform_first_admin:
+        access.check(conn, org_id, actor, "admin")
+    existing = auth.find_by_email(conn, email)
+    if existing and member_role(conn, org_id, existing["id"]):
+        raise ValueError("This person is already a member")
+    return auth.create_invitation(conn, email, org_id, role, actor)
+
+
+def accept_invitation(conn, token: str, name: str = None, password: str = None) -> dict:
+    """The invited person sets a password (new account) or confirms theirs, and joins the
+    organisation with the role chosen by the person who invited them."""
+    joined = auth.accept_invitation(conn, token, name, password)
+    if joined["org_id"]:
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO org_members (org_id, user, role, added_at, "
+                         "active) VALUES (?, ?, ?, ?, 1)",
+                         (joined["org_id"], joined["user_id"], joined["role"], _now()))
+            _registre_log(conn, joined["org_id"], joined["user_id"],
+                          f"member {joined['user_id']} joined as {joined['role']} (invitation)",
+                          need=None)
+    return joined
 
 
 def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
@@ -679,6 +853,7 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
     org = get_organisation(conn, org_id)
     if member_role(conn, org_id, actor) != "admin":
         raise ValueError("Only an administrator of this organisation can delete it")
+    access.check(conn, org_id, actor, "admin")  # also refuses a suspended licence
     if (typed_name or "").strip() != org["name"]:
         raise ValueError("Type the exact name of the organisation to confirm")
     kept = incidents_to_keep(conn, org_id)
@@ -708,7 +883,8 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
         conn.execute("DELETE FROM organisations WHERE id = ?", (org_id,))
         summary = ", ".join(f"{count} {table.replace('_', ' ')}"
                             for table, count in sorted(removed.items())) or "no records"
-        _registre_log(conn, org_id, actor, f"organisation deleted: {org['name']} ({summary})")
+        _registre_log(conn, org_id, actor, f"organisation deleted: {org['name']} ({summary})",
+                      need=None)
     return removed
 
 
@@ -1200,7 +1376,9 @@ def _create_incident_tables(conn) -> None:
                action TEXT NOT NULL)""")
 
 
-def _incident_log(conn, org_id: str, incident_id: int, actor: str, action: str) -> None:
+def _incident_log(conn, org_id: str, incident_id: int, actor: str, action: str,
+                  need: str = "edit") -> None:
+    _guard(conn, org_id, actor, need, action, f"incident {incident_id}")
     conn.execute("INSERT INTO incident_events (org_id, incident_id, at, actor, action) "
                  "VALUES (?, ?, ?, ?, ?)", (org_id, incident_id, _now(), actor, action))
 
@@ -1542,7 +1720,7 @@ def add_report(conn, org_id: str, reporter: str, noticed_at, what: str, kind: st
             f"INSERT INTO incident_reports ({', '.join(columns)}) "
             f"VALUES ({', '.join('?' * len(columns))})",
             (org_id, ref, reporter, _now(), *values.values()))
-        _registre_log(conn, org_id, reporter, f"incident report {ref} received")
+        _registre_log(conn, org_id, reporter, f"incident report {ref} received", need="report")
     return cursor.lastrowid
 
 
@@ -1644,8 +1822,14 @@ def add_support_message(conn, org_id: str, author: str, body: str) -> int:
     author = _require_actor(author)
     body = support.clean_message(body)
     get_organisation(conn, org_id)  # raises if unknown
-    from_dpo = support.is_dpo_staff(author)
-    if not from_dpo and member_role(conn, org_id, author) is None:
+    from_dpo = is_dpo_staff(conn, author)
+    if access.enforced(conn):
+        if from_dpo:  # Castrum DPO: linked to the client, or through support access
+            if access.role(conn, org_id, author) is None:
+                raise ValueError("You are not linked to this organisation")
+        else:
+            access.check(conn, org_id, author, "edit")  # not reporters and viewers
+    elif not from_dpo and member_role(conn, org_id, author) is None:
         raise ValueError("Only members of this organisation can write here")
     with conn:
         cursor = conn.execute(
@@ -1675,15 +1859,26 @@ def unseen_support_count(conn, org_id: str, by_dpo: bool) -> int:
                         (org_id, 0 if by_dpo else 1)).fetchone()[0]
 
 
-def support_inbox(conn) -> list:
+def is_dpo_staff(conn, user: str) -> bool:
+    """A user who answers as the DPO team: a Castrum DPO account once accounts exist, the
+    names in support.DPO_STAFF before."""
+    if access.enforced(conn):
+        return access.is_castrum_dpo(conn, user)
+    return support.is_dpo_staff(user)
+
+
+def support_inbox(conn, user: str = None) -> list:
     """For the DPO team: one line per organisation that has written, unanswered first, then
-    the most recent."""
+    the most recent. With user (once accounts exist): only the organisations that this
+    Castrum DPO is linked to."""
     rows = conn.execute(
         """SELECT o.id AS org_id, o.name AS org_name, COUNT(m.id) AS messages,
                   SUM(m.from_dpo = 0 AND m.seen_at IS NULL) AS unseen,
                   MAX(m.id) AS last_id
            FROM support_messages m JOIN organisations o ON o.id = m.org_id
            GROUP BY o.id""").fetchall()
+    if user is not None and access.enforced(conn):
+        rows = [row for row in rows if access.role(conn, row["org_id"], user)]
     inbox = []
     for row in rows:
         last = conn.execute("SELECT * FROM support_messages WHERE id = ?",

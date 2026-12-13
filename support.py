@@ -15,8 +15,9 @@ SUPPORT_EMAIL = "info@alpinelegalcyber.ch"
 SUPPORT_PHONE = "00410000000"  # placeholder until the real number is known
 EMAIL_SUBJECT = "Question for my DPO (Castrum DPO)"
 
-# Users who answer as the DPO team. Sign-in with a password does not exist yet, so for now the
-# DPO team works under these user names (top bar, user menu, Switch user).
+# Users who answered as the DPO team before accounts existed. Now Castrum DPO accounts have
+# the castrum_dpo flag (auth.py); this list is used only by an old database without accounts
+# and by tools/migrate_users.py.
 DPO_STAFF = {"dpo"}
 
 MAX_LENGTH = 4000  # characters in one message

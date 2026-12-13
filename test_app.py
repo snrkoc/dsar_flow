@@ -12,6 +12,8 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).parent))
+import apptest_login  # noqa: E402
+import auth  # noqa: E402
 import storage  # noqa: E402
 import support  # noqa: E402
 
@@ -47,7 +49,7 @@ class AppSmokeTest(unittest.TestCase):
             os.environ["DSAR_AUTO_INBOX"] = self._auto
 
     def run_app(self, page=None):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         if page:
             app.switch_page(page)
         app.run()
@@ -90,16 +92,15 @@ class AppSmokeTest(unittest.TestCase):
         db.close()
         app = self.run_app("modules/requests.py")
         self.assertTrue(any("Demo Person" in str(d.value) for d in app.dataframe))
-        self.click(app, "Switch user")  # user menu, top bar
-        next(t for t in app.text_input if t.label == "Switch to user").input("ana")
-        next(b for b in app.button if b.label == "Switch").click().run()
+        # Another person, member of nothing: no data, no modules, asked to wait for an invitation
+        app = apptest_login.app(APP, "ana")
+        app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        self.assertIn("Get started", self.casebars(app))  # no organisation yet
+        self.assertIn("Get started", self.casebars(app))
+        self.assertTrue(any("invite you" in m.value for m in app.markdown))
         self.assertFalse(any("Demo Person" in str(d.value) for d in app.dataframe))
-        self.create_org(app, "Ana Client")
-        self.assertEqual(self.active_org(app), "Ana Client")
-        self.assertEqual([b.label for b in app.button if (b.key or "").startswith("switch_org_")],
-                         ["Ana Client"])
+        self.assertEqual([m.value for m in app.markdown if 'class="current"' in m.value], [])
+        self.assertFalse([b for b in app.button if (b.key or "").startswith("switch_org_")])
 
     def test_home_is_default_page_with_a_card_per_module(self):
         app = self.run_app()
@@ -127,7 +128,7 @@ class AppSmokeTest(unittest.TestCase):
                 self.assertIn(title, self.casebars(self.run_app(page)))
 
     def registre(self):
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/ropa.py")
         return app.run()
 
@@ -156,8 +157,11 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual(len(storage.list_support_messages(db, org)), 2)
         db.close()
 
-        app = AppTest.from_file(APP, default_timeout=30)
-        app.session_state["user"] = "dpo"
+        db = storage.connect()
+        apptest_login.ensure_user(db, "dpo")
+        storage.add_member(db, org, "dpo", "editor", "demo")  # Castrum DPO linked to the client
+        db.close()
+        app = apptest_login.app(APP, "dpo")
         app.run()
         self.assertFalse([b for b in app.button if b.key == "dpo_help_open"])
         app.switch_page("modules/dpo_inbox.py").run()
@@ -200,15 +204,20 @@ class AppSmokeTest(unittest.TestCase):
         app = self.run_app()
         self.create_org(app, "Menu Client")
         self.click(app, "Members")
-        next(t for t in app.text_input if t.label == "Add a user").input("ben")
-        next(b for b in app.button if b.label == "Add user").click().run()
+        self.assertIn("Members", self.casebars(app))
+        next(t for t in app.text_input if t.label == "E-mail").input("ben@example.ch")
+        next(b for b in app.button if b.label == "Send the invitation").click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
         db = storage.connect()
-        org = storage.list_organisations(db, owner="demo")
-        menu = next(o["id"] for o in org if o["name"] == "Menu Client")
-        self.assertEqual(storage.member_role(db, menu, "ben"), "admin")  # first role offered
+        menu = next(o["id"] for o in storage.list_organisations(db, owner="demo")
+                    if o["name"] == "Menu Client")
+        [invite] = auth.pending_invitations(db, menu)
+        self.assertEqual((invite["email"], invite["role"]), ("ben@example.ch", "editor"))
         db.close()
         self.click(app, "Delete organisation")
         next(t for t in app.text_input if t.label.startswith("Type")).input("Menu Client")
+        next(t for t in app.text_input if t.label == "Your password").input(
+            apptest_login.PASSWORD)
         next(b for b in app.button if b.label == "Delete organisation"
              and b.key != "menu_org_delete").click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
@@ -394,7 +403,7 @@ class AppSmokeTest(unittest.TestCase):
             transfers=[{"recipient": "Mailer Inc", "country": "India",
                         "safeguard": "derogation", "note": ""}])
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/processors.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
@@ -427,7 +436,7 @@ class AppSmokeTest(unittest.TestCase):
         db = storage.connect()
         org = storage.add_organisation(db, "demo", "Asso Abroad", "association")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/processors.py")
         app.run()
         next(t for t in app.text_input if t.label == "Name of the data processor").input(
@@ -464,7 +473,7 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual([(p["name"], p["activity_ids"]) for p in saved],
                          [("MailBox AG", [activity])])
         # the processor page offers the way back to the activity
-        page = AppTest.from_file(APP, default_timeout=30)
+        page = apptest_login.app(APP)
         page.session_state["dp_open_next"] = saved[0]["id"]
         page.switch_page("modules/processors.py")
         page.run()
@@ -485,7 +494,7 @@ class AppSmokeTest(unittest.TestCase):
                              role="processor", controller_name="Asso Client")
         storage.add_activity(db, org, "demo", "Staff", "Manage our staff")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30)
+        app = apptest_login.app(APP)
         app.switch_page("modules/processors.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
@@ -509,7 +518,7 @@ class AppSmokeTest(unittest.TestCase):
         storage.add_processor(db, org, "demo", "Mailer", hosting_country="India",
                               activity_ids=[activity])
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()  # register the pages first:
+        app = apptest_login.app(APP).run()  # register the pages first:
         app.switch_page("modules/privacy_notices.py")  # the URL differs from the file name
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
@@ -578,7 +587,7 @@ class AppSmokeTest(unittest.TestCase):
         storage.save_notice_settings(db, org, "privacy", "demo",
                                      {"legal_bases": {str(activity): {"basis": "consent"}}})
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()
+        app = apptest_login.app(APP).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
         self.assertTrue(any("based on consent" in m.value for m in app.markdown))
@@ -600,7 +609,7 @@ class AppSmokeTest(unittest.TestCase):
         db = storage.connect()
         org = storage.add_organisation(db, "demo", "Edit Asso", "association")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()
+        app = apptest_login.app(APP).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
         next(t for t in app.toggle if t.label == "Edit the text").set_value(True).run()
@@ -631,7 +640,7 @@ class AppSmokeTest(unittest.TestCase):
         db = storage.connect()
         org = storage.add_organisation(db, "demo", "Small Asso", "association")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()
+        app = apptest_login.app(APP).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
@@ -659,7 +668,7 @@ class AppSmokeTest(unittest.TestCase):
         storage.add_activity(db, org, "demo", "Members", "Manage the members of the association",
                              data_subjects=["members"])
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()
+        app = apptest_login.app(APP).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
         next(s for s in app.selectbox if s.label == "Language of the notice"
@@ -689,7 +698,7 @@ class AppSmokeTest(unittest.TestCase):
         db = storage.connect()
         org = storage.add_organisation(db, "demo", "Link Asso", "association")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()
+        app = apptest_login.app(APP).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
         # the GDPR answer is changed from the header, in a pop-up
@@ -700,7 +709,7 @@ class AppSmokeTest(unittest.TestCase):
         db = storage.connect()
         self.assertEqual(storage.get_organisation(db, org)["gdpr_applies"], "no")
         db.close()
-        app = AppTest.from_file(APP, default_timeout=30).run()
+        app = apptest_login.app(APP).run()
         app.switch_page("modules/privacy_notices.py")
         app.run()
         # a point with fields to fill opens a pop-up; the data is saved where it lives
@@ -832,8 +841,9 @@ class AppSmokeTest(unittest.TestCase):
         app = self.incident_page("Report Club")
         org = app.session_state["org"]
         db = storage.connect()
+        apptest_login.ensure_user(db, "rita")
         storage.add_member(db, org, "rita", "reporter", "demo")
-        app.session_state["user"] = "rita"
+        apptest_login.sign_in(app, "rita")
         app.run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
         links = [m.value for m in app.markdown if 'class="current"' in m.value]
@@ -847,7 +857,7 @@ class AppSmokeTest(unittest.TestCase):
         self.assertEqual(report["alert"], "no e-mail alert: not configured")
         self.assertIn("RPT-001", " ".join(str(df.value) for df in app.dataframe))
         # The data protection contact sees the new report and creates an incident from it.
-        app.session_state["user"] = "demo"
+        apptest_login.sign_in(app, "demo")
         app.run()
         self.assertTrue(any("1 new incident report" in w.value for w in app.warning))
         self.click(app, "Create incident")
