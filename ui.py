@@ -219,7 +219,7 @@ def _delete_org_dialog(storage, org_id: str) -> None:
                "processing activities, data processors, requests, privacy notices, incidents "
                "and the list of people with access. It cannot be undone. The journal keeps one "
                "line about the deletion. Not possible while incidents must still be kept "
-               "(DPO art. 15 para. 4: two years).", icon=":material/warning:")
+               "(OPDo art. 15 para. 4: two years).", icon=":material/warning:")
     with st.form("delete_org", border=False, clear_on_submit=True):
         typed = st.text_input(f"Type “{org['name']}” to confirm")
         password = (st.text_input("Your password", type="password", key="delete_org_pw")

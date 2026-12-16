@@ -100,7 +100,7 @@ def fiche_rows(activity) -> list:
     return [row for row in rows if row[1] != ""]
 
 
-def _check_rows(check) -> list:
+def check_rows(check) -> list:
     if not check:
         return [("Register check", "not done yet")]
     return [("Register check", f"{check['reference_year']}: {check['decision'].replace('_', ' ')} "
@@ -151,7 +151,7 @@ def to_xlsx(org, activities, check=None) -> bytes:
     generated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
     first = ([("Record of processing activities (RoPA)", ""), ("Generated", generated),
               ("References", rc.LEGAL_REFERENCES)]
-             + controller_rows(org) + _check_rows(check) + [("", "")])
+             + controller_rows(org) + check_rows(check) + [("", "")])
     sheets = [("RoPA", first + list_rows(activities),
                {0, len(first)})]
     used = {"RoPA"}
@@ -243,7 +243,7 @@ def to_pdf(org, activities, check=None) -> bytes:
                 row.cell(_latin(value))
         pdf.ln(3)
 
-    block(controller_rows(org) + _check_rows(check))
+    block(controller_rows(org) + check_rows(check))
     pdf.set_font("Helvetica", "B", 12)
     pdf.cell(0, 8, _latin(f"Processing activities ({len(activities)})"),
              new_x="LMARGIN", new_y="NEXT")

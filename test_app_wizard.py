@@ -116,7 +116,7 @@ class WizardAppTest(unittest.TestCase):
         self.assertIn("Your first steps", page)  # onboarding checklist, not complete yet
         self.assertIn("Review your record (RoPA)", page)
         self.assertNotIn("casebar\">Urgent<", page)
-        self.assertTrue(next(b for b in app.button if b.key == "dash_pdf").disabled)
+        self.assertFalse(next(b for b in app.button if b.key == "dash_pdf").disabled)
 
     def test_dashboard_shows_urgent_deadlines(self):
         from datetime import date, timedelta

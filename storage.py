@@ -87,6 +87,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_security_tables(conn)
     _create_dpia_tables(conn)
     _create_consent_tables(conn)
+    _create_audit_report_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -891,7 +892,7 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
     kept = incidents_to_keep(conn, org_id)
     if kept:
         until = max(i["retain_until"] or "open" for i in kept)
-        raise ValueError(f"{len(kept)} incident(s) must be kept (DPO art. 15 para. 4: at least "
+        raise ValueError(f"{len(kept)} incident(s) must be kept (OPDo art. 15 para. 4: at least "
                          f"two years). Download the incident register first; the organisation "
                          f"can be deleted once every incident is closed and its retention date "
                          f"({until}) has passed")
@@ -1343,9 +1344,9 @@ def list_notice_versions(conn, org_id: str, kind: str) -> list:
 
 
 
-# --- Incidents: data security breaches (FADP art. 24, DPO art. 15, GDPR art. 33 and 34) ------
+# --- Incidents: data security breaches (FADP art. 24, OPDo art. 15, GDPR art. 33 and 34) ------
 # One row per incident; the notices sent and a journal per incident. Nothing is deleted before
-# the end of the retention period (DPO art. 15 para. 4).
+# the end of the retention period (OPDo art. 15 para. 4).
 
 INCIDENT_TEXT_FIELDS = ("title", "description", "discovered_at", "started_at", "ended_at",
                         "reported_by", "cause", "cause_note", "role", "controller_name",
@@ -1696,7 +1697,7 @@ def list_incident_events(conn, org_id: str, incident_id: int) -> list:
 
 def incidents_to_keep(conn, org_id: str, today: date = None) -> list:
     """Incidents that may not be deleted yet: open ones, and closed ones whose retention date
-    has not passed (DPO art. 15 para. 4)."""
+    has not passed (OPDo art. 15 para. 4)."""
     today = (today or date.today()).isoformat()
     return [i for i in list_incidents(conn, org_id)
             if i["status"] != "closed" or (i["retain_until"] or "") >= today]
@@ -2802,6 +2803,69 @@ def consent_overview(conn, org_id: str) -> list:
     context = consent_context(conn, org_id)
     return cf.overview(context["org"], context["activities"], context["processors"],
                        list_consent_forms(conn, org_id), context["notice_settings"])
+
+
+# --- Audit-ready report (GDPR art. 5 para. 2; FADP art. 49 para. 3, art. 50 para. 1 let. a) -----
+# Approved reports only: the PDF as approved and its SHA-256 fingerprint, never changed
+# afterwards, so the organisation can show what it knew on a given date. Drafts are not stored.
+# The approval goes to registre_events and the central audit log (with the fingerprint).
+
+def _create_audit_report_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS audit_reports (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, number TEXT NOT NULL,
+               period_start TEXT NOT NULL, period_end TEXT NOT NULL,
+               approved_by TEXT NOT NULL, approved_at TEXT NOT NULL, actor TEXT NOT NULL,
+               sha256 TEXT NOT NULL, pdf BLOB NOT NULL, rule_version TEXT NOT NULL,
+               with_fiches INTEGER NOT NULL DEFAULT 0, UNIQUE (org_id, number))""")
+
+
+def next_audit_report_number(conn, org_id: str, year: int) -> str:
+    """Next number for an approved report of this organisation: CR-2026-001, CR-2026-002..."""
+    prefix = f"CR-{int(year)}-"
+    last = conn.execute("SELECT MAX(CAST(SUBSTR(number, ?) AS INTEGER)) FROM audit_reports "
+                        "WHERE org_id = ? AND number LIKE ?",
+                        (len(prefix) + 1, org_id, prefix + "%")).fetchone()[0] or 0
+    return f"{prefix}{last + 1:03d}"
+
+
+def add_audit_report(conn, org_id: str, actor: str, number: str, period_start: str,
+                     period_end: str, approved_by: str, approved_at: str, sha256: str,
+                     pdf: bytes, rule_version: str, with_fiches: bool = False) -> int:
+    """Store an approved report. Permission check and audit entry run in the same
+    transaction (only Org Admin and DPO / Editor may approve)."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    if not pdf or not re.fullmatch(r"[0-9a-f]{64}", sha256 or ""):
+        raise ValueError("Report file or fingerprint missing")
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO audit_reports (org_id, number, period_start, period_end, approved_by,"
+            " approved_at, actor, sha256, pdf, rule_version, with_fiches) VALUES "
+            "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, number, period_start, period_end, approved_by, approved_at, actor, sha256,
+             pdf, rule_version, int(bool(with_fiches))))
+        _registre_log(conn, org_id, actor, f"compliance report {number} approved "
+                      f"({period_start} to {period_end}, SHA-256 {sha256})")
+    return cursor.lastrowid
+
+
+def list_audit_reports(conn, org_id: str) -> list:
+    """Approved reports, newest first, without the PDF itself."""
+    get_organisation(conn, org_id)
+    rows = conn.execute("SELECT id, org_id, number, period_start, period_end, approved_by, "
+                        "approved_at, sha256, rule_version, with_fiches FROM audit_reports "
+                        "WHERE org_id = ? ORDER BY id DESC", (org_id,)).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_audit_report(conn, org_id: str, report_id: int) -> dict:
+    """One approved report with its PDF (bytes)."""
+    row = conn.execute("SELECT * FROM audit_reports WHERE org_id = ? AND id = ?",
+                       (org_id, report_id)).fetchone()
+    if row is None:
+        raise ValueError("No such report")
+    return {**dict(row), "pdf": bytes(row["pdf"])}
 
 
 if __name__ == "__main__":

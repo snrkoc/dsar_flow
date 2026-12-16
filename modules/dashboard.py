@@ -1,13 +1,15 @@
 """Castrum DPO, dashboard: where the organisation stands, what is urgent and what comes next.
 
 Screen only: statuses and the next step are computed in dashboard.py, the onboarding steps,
-urgent deadlines and recent activity in progress.py.
+urgent deadlines and recent activity in progress.py, the compliance report in audit_report.py.
 """
 import html
+from datetime import date
 
 import streamlit as st
 
 import accounts
+import audit_report
 import dashboard
 import progress
 import registre_check
@@ -99,5 +101,72 @@ ask, report, _ = st.columns([1.2, 1.8, 3])
 if ui.may_ask_dpo(db, storage) and ask.button("Ask your DPO", key="dash_ask",
                                                icon=":material/support_agent:"):
     ui.open_dpo_dialog(storage)
-report.button("Download audit PDF (coming soon)", key="dash_pdf", disabled=True,
-              icon=":material/picture_as_pdf:")
+
+
+@st.dialog("Compliance report", width="large")
+def _report_dialog(org_id: str) -> None:
+    """Draft, approve and download the audit-ready PDF report (audit_report.py)."""
+    conn = storage.connect()  # a dialog reruns on its own thread: its own connection
+    user = ui.current_user()
+    if audit_report.may_generate(conn, org_id, user):
+        st.markdown("A PDF that shows where your organisation stands: for your board, an "
+                    "auditor, a donor or the FDPIC. Requests and incidents appear as numbers "
+                    "only, without names.")
+        default_start, default_end = audit_report.default_period()
+        left, right = st.columns(2)
+        start = left.date_input("From", default_start, max_value=date.today(),
+                                key="rep_start", format="YYYY-MM-DD")
+        end = right.date_input("To", default_end, max_value=date.today(), key="rep_end",
+                               format="YYYY-MM-DD")
+        st.caption("The period applies to requests, incidents and the activity log; the other "
+                   "sections show the state of today.")
+        fiches = st.checkbox("Add the full RoPA record as an appendix", key="rep_fiches")
+        if st.button("Create draft", key="rep_draft", icon=":material/description:"):
+            try:
+                report_, pdf = audit_report.draft(conn, org_id, user, start, end, fiches)
+                st.session_state["rep_draft_pdf"] = (pdf, audit_report.file_name(report_))
+            except ValueError as error:
+                st.error(f"Not created: {error}", icon=":material/error:")
+        if st.session_state.get("rep_draft_pdf"):
+            pdf, name = st.session_state["rep_draft_pdf"]
+            st.download_button("Download draft", pdf, file_name=name, mime="application/pdf",
+                               key="rep_draft_dl", icon=":material/download:",
+                               on_click=ui.log_export, args=("compliance report (draft)",))
+            with st.container(border=True, key="rep_approve_box"):
+                st.markdown("**Approve**")
+                st.caption("Read the draft first. Approving saves this report with your name "
+                           "and a SHA-256 fingerprint; it can no longer be changed.")
+                agree = st.checkbox("I have read the draft and approve the report",
+                                    key="rep_agree")
+                if st.button("Approve and save", key="rep_approve", type="primary",
+                             disabled=not agree, icon=":material/verified:"):
+                    try:
+                        saved = audit_report.approve(conn, org_id, user, start, end, fiches)
+                        st.session_state.pop("rep_draft_pdf", None)
+                        st.success(f"Report {saved['number']} approved and saved.",
+                                   icon=":material/check_circle:")
+                    except ValueError as error:
+                        st.error(f"Not saved: {error}", icon=":material/error:")
+    reports = storage.list_audit_reports(conn, org_id)
+    st.markdown("**Approved reports**")
+    if not reports:
+        st.caption("No approved report yet.")
+    for item in reports:
+        text, button = st.columns([4, 1.4], vertical_alignment="center")
+        text.markdown(f"**{item['number']}** · {item['period_start']} to {item['period_end']}"
+                      f"  \n:gray[Approved by {html.escape(item['approved_by'])} on "
+                      f"{item['approved_at'][:10]} · SHA-256 {item['sha256'][:16]}...]")
+        stored = storage.get_audit_report(conn, org_id, item["id"])
+        button.download_button("Download", stored["pdf"], mime="application/pdf",
+                               file_name=f"compliance_report_{item['period_end']}_"
+                                         f"{item['number']}.pdf",
+                               key=f"rep_dl_{item['id']}", icon=":material/download:",
+                               on_click=ui.log_export,
+                               args=(f"compliance report {item['number']}",))
+    conn.close()
+
+
+if audit_report.may_download(db, org_id, ui.current_user()):
+    if report.button("Compliance report (PDF)", key="dash_pdf",
+                     icon=":material/picture_as_pdf:"):
+        _report_dialog(org_id)

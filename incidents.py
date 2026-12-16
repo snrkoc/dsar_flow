@@ -13,7 +13,7 @@ EDPB Guidelines 9/2022, on 12 December 2026; recheck the Swiss texts on Fedlex b
   every breach; para. 4: inform the people when necessary for their protection or when the FDPIC
   asks; para. 5 let. a to c: restrict, defer or not inform; para. 6: a notice is used in criminal
   proceedings against the person who reported only with their consent.
-- DPO art. 15 para. 1 let. a to g: content of the notice; para. 2: missing facts later;
+- OPDo art. 15 para. 1 let. a to g: content of the notice; para. 2: missing facts later;
   para. 3: plain language for the people; para. 4: document every breach, keep it at least two
   years from the notice.
 - GDPR art. 3 para. 2: GDPR for organisations outside the EU that offer services to or monitor
@@ -64,7 +64,7 @@ RISK_LEVELS = {NONE: "No risk", RISK: "Risk", HIGH: "High risk"}
 STATUSES = {"open": "Open", "closed": "Closed"}
 FDPIC_TARGET_HOURS = 24  # internal target for "as soon as possible" (decided 12 December 2026)
 GDPR_HOURS = 72
-RETENTION_YEARS = 2  # DPO art. 15 para. 4
+RETENTION_YEARS = 2  # OPDo art. 15 para. 4
 
 # Questions for the risk assessment (FDPIC guide, section 1.6). Each is answered yes, no or
 # not sure; "not sure" counts as yes for the suggestion.
@@ -157,7 +157,7 @@ INTRO = """\
 A **data security breach** is any incident where personal data is lost, deleted, changed, \
 seen by the wrong people or made unavailable, by accident or on purpose (FADP art. 5 let. h). \
 Record every incident here, even small ones: the law asks you to document all of them \
-(DPO art. 15 para. 4). The tool shows who must be told and by when; a person decides and \
+(OPDo art. 15 para. 4). The tool shows who must be told and by when; a person decides and \
 sends.
 """
 
@@ -292,7 +292,7 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
     countries = incident.get("countries") or []
     rows = [{"kind": DOCUMENT, "title": "Document the incident in this register",
              "requirement": REQUIRED, "due": None, "deadline_text": "Now, and keep it updated",
-             "basis": "DPO art. 15 para. 4; GDPR art. 33 para. 5",
+             "basis": "OPDo art. 15 para. 4; GDPR art. 33 para. 5",
              "note": f"Keep for at least {RETENTION_YEARS} years from the notice.", "country": ""}]
     if incident.get("personal_data") == NO:
         return rows
@@ -318,9 +318,9 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
             "requirement": REQUIRED if level == HIGH and not unknown else CHECK,
             "due": _due(found, FDPIC_TARGET_HOURS),
             "deadline_text": f"As soon as possible (internal target {FDPIC_TARGET_HOURS} h)",
-            "basis": "FADP art. 24 para. 1 and 2; DPO art. 15 para. 1",
+            "basis": "FADP art. 24 para. 1 and 2; OPDo art. 15 para. 1",
             "note": "Use the FDPIC reporting portal. Send missing facts later "
-                    "(DPO art. 15 para. 2).", "country": SWITZERLAND})
+                    "(OPDo art. 15 para. 2).", "country": SWITZERLAND})
     elif level == RISK:
         rows.append({
             "kind": FDPIC_VOLUNTARY, "title": "Voluntary report to the FDPIC",
@@ -372,7 +372,7 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
     if fadp_needed or gdpr_needed or level == HIGH:
         bases = []
         if fadp_needed or level == HIGH:
-            bases.append("FADP art. 24 para. 4 and 5; DPO art. 15 para. 3")
+            bases.append("FADP art. 24 para. 4 and 5; OPDo art. 15 para. 3")
         if gdpr_needed:
             bases.append("GDPR art. 34")
         requirement = REQUIRED if (fadp_needed or gdpr_needed) else CHECK
@@ -496,7 +496,7 @@ def draft(duty: dict, incident: dict, org: dict) -> str:
     consequences = incident.get("consequences") or "[possible consequences for the people]"
     measures = incident.get("measures") or "[measures taken or planned]"
     if duty["kind"] in (FDPIC, FDPIC_VOLUNTARY, EU):
-        law = ("DPO art. 15 para. 1" if duty["kind"] != EU else "GDPR art. 33 para. 3")
+        law = ("OPDo art. 15 para. 1" if duty["kind"] != EU else "GDPR art. 33 para. 3")
         return _lines(
             f"Notification of a personal data breach ({law})",
             f"Organisation: {org['name']}",
@@ -566,7 +566,7 @@ FAQ = [
      "When the breach **likely leads to a high risk** for the people, as soon as possible. "
      "Below that, there is no duty, but you must still document the incident. This tool sets "
      "an internal target of 24 hours.",
-     "FADP art. 24 para. 1; DPO art. 15 para. 4"),
+     "FADP art. 24 para. 1; OPDo art. 15 para. 4"),
     ("We have members in France. Is a notice to the FDPIC enough?",
      "Not if the GDPR applies to you. The GDPR asks for a notice for **any risk**, not only a "
      "high risk, within 72 hours. Without an establishment in the EU, you notify the authority "
@@ -631,7 +631,7 @@ def gdpr_in_play(incident: dict, org: dict) -> bool:
 def risk_matrix(gdpr: bool) -> list:
     """What each risk level means (course matrix, FADP and GDPR rows):
     (row label, legal basis, [no risk, risk, high risk])."""
-    rows = [("Document the incident", "DPO art. 15 para. 4", ["Yes", "Yes", "Yes"]),
+    rows = [("Document the incident", "OPDo art. 15 para. 4", ["Yes", "Yes", "Yes"]),
             ("Notify the FDPIC", "FADP art. 24 para. 1", ["No", "Voluntary", "Yes"]),
             ("Inform the people (Swiss law)", "FADP art. 24 para. 4",
              ["If needed to protect them"] * 3)]

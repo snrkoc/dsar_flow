@@ -1,4 +1,4 @@
-"""Castrum DPO, module Incidents: data security breaches (FADP art. 24, DPO art. 15, GDPR art. 33
+"""Castrum DPO, module Incidents: data security breaches (FADP art. 24, OPDo art. 15, GDPR art. 33
 and 34).
 
 Every incident is recorded, even when nothing has to be notified. The rules in incidents.py
@@ -407,7 +407,7 @@ def show_incident(chosen: int) -> None:
                f"{plain(accounts.who(db, current['updated_by']))}"
                + (f" · closed, kept until {current['retain_until']}" if closed else ""))
     if closed:
-        st.info("This incident is closed and read-only (DPO art. 15 para. 4: kept for at "
+        st.info("This incident is closed and read-only (OPDo art. 15 para. 4: kept for at "
                 "least two years).", icon=":material/lock:")
     rows = inc.duties(current, org, now)
     states = inc.step_states(current, org, sent, now)
@@ -659,7 +659,7 @@ def show_incident(chosen: int) -> None:
                     st.rerun()
         if not closed:
             st.caption("Closing makes the incident read-only. It is kept for at least two "
-                       "years from the last notice (DPO art. 15 para. 4).")
+                       "years from the last notice (OPDo art. 15 para. 4).")
             if st.button("Close incident", key=wkey(f"inc_do_close_{chosen}"),
                          icon=":material/lock:"):
                 try:
@@ -842,7 +842,7 @@ with st.container(border=True, key="reg_box"):
     with tab_register:
         st.markdown("All incidents of the organisation, including those not notified, with the "
                     "reason. Show it to the FDPIC or an EU authority if they ask "
-                    "(DPO art. 15 para. 4; GDPR art. 33 para. 5).")
+                    "(OPDo art. 15 para. 4; GDPR art. 33 para. 5).")
         if incidents:
             register = pd.DataFrame([{
                 "Ref": i["ref"], "Discovered": show_time(i["discovered_at"]),
