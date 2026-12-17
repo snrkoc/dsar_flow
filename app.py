@@ -84,18 +84,18 @@ st.markdown("""<style>
 .st-key-topnav [data-testid="stPageLink"] a p, .st-key-topnav [data-testid="stPageLink"] a span {
     color:#dbeafe !important; font-size:.92rem; white-space:nowrap;}
 .st-key-topnav [data-testid="stPageLink"] a:hover p {color:#fff !important; text-decoration:underline;}
-/* Section bar: the pages of the open menu section, right under the top bar */
-.st-key-sectionbar {background:#e0e7ff; border:1px solid #c7d2fe; border-radius:8px;
-    padding:.3rem 1.2rem; margin:-.6rem 0 0; row-gap:.2rem; flex-wrap:wrap;}
-.st-key-sectionbar [data-testid="stMarkdownContainer"] p {margin:0;}
-.st-key-sectionbar [data-testid="stMarkdownContainer"] {margin-bottom:0 !important;}
-.st-key-sectionbar .current {color:#1e3a8a; font-weight:700; font-size:.9rem; white-space:nowrap;
-    display:block; line-height:1.6rem; border-bottom:2px solid #1e3a8a;}
-.st-key-sectionbar [data-testid="stPageLink"] a {background:none !important; padding:0;
-    min-height:0; height:1.6rem; display:flex; align-items:center;}
-.st-key-sectionbar [data-testid="stPageLink"] a p {color:#1e3a8a !important; font-size:.9rem;
-    white-space:nowrap;}
-.st-key-sectionbar [data-testid="stPageLink"] a:hover p {text-decoration:underline;}
+/* Menu sections: a drop-down list of pages under each section name (navcur: the open one) */
+[class*="st-key-navsec_"] [data-testid="stPopoverButton"],
+[class*="st-key-navcur_"] [data-testid="stPopoverButton"] {background:none !important;
+    border:0 !important; padding:0 .1rem; min-height:0; height:1.7rem;}
+[class*="st-key-navsec_"] [data-testid="stPopoverButton"] *,
+[class*="st-key-navcur_"] [data-testid="stPopoverButton"] * {color:#dbeafe !important;
+    font-size:.92rem; white-space:nowrap;}
+[class*="st-key-navsec_"] [data-testid="stPopoverButton"]:hover *,
+[class*="st-key-navcur_"] [data-testid="stPopoverButton"] * {color:#fff !important;}
+[class*="st-key-navcur_"] [data-testid="stPopoverButton"] p {font-weight:600;
+    text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.35rem;}
+.menu-current {display:block; font-weight:700; color:#1e3a8a; padding:.15rem 0 .15rem .5rem;}
 [data-testid="stMetric"] {background:#fff; border:1px solid #e5e7eb; border-radius:10px;
                           padding:.4rem .7rem;}
 [data-testid="stMetricLabel"] p {font-size:.74rem; color:#6b7280;}
@@ -131,8 +131,8 @@ ui_lang.settle(DB)  # language of the sign-in screens: browser or the EN / FR sw
 USER = auth_ui.gate(DB, storage)  # sign-in screens; stops here until signed in
 ui_lang.settle(DB, USER)  # after sign-in: the language saved on the account
 
-# Top bar: the brand on the left, then the five menu sections (menu.py) as plain links; the pages
-# of the open section show in a second bar below. Which pages a person gets depends on their role
+# Top bar: the brand on the left, then the five menu sections (menu.py); each opens a drop-down
+# list of its pages. Which pages a person gets depends on their role
 # in the chosen organisation (access.py); a reporter gets the two report forms as plain links.
 HOME = st.Page("modules/home.py", title=_("Home"), url_path="home", default=True)
 ALL_PAGES = [
@@ -190,8 +190,6 @@ def _menu_link(page, label: str, current: bool) -> None:
 BY_PATH = {page.url_path: page for page in PAGES}
 SECTIONS = [] if ROLE == "reporter" else menu.sections_for(BY_PATH)
 SECTION = menu.section_of(navigation.url_path, SECTIONS)
-st.session_state["menu_last"] = menu.remember(st.session_state.get("menu_last", {}),
-                                              navigation.url_path)
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
         st.page_link(_(HOME), label=_("Castrum DPO"))
@@ -201,9 +199,16 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
         if ROLE == "reporter":  # the two report forms, no sections
             for page in PAGES:
                 _menu_link(page, page.title, page.url_path == navigation.url_path)
-        for section in SECTIONS:
-            target = BY_PATH[menu.landing_page(section, st.session_state["menu_last"])]
-            _menu_link(target, _(section.title), section == SECTION)
+        for section in SECTIONS:  # a drop-down list per section; a click on a page opens it
+            prefix = "navcur" if section == SECTION else "navsec"  # navcur: the open section
+            with st.container(key=f"{prefix}_{section.key}", width="content"):
+                with st.popover(_(section.title), type="tertiary"):
+                    for path in section.pages:
+                        if path == navigation.url_path:  # the page open now, marked
+                            st.markdown(f'<span class="menu-current">{BY_PATH[path].title}'
+                                        '</span>', unsafe_allow_html=True)
+                        else:
+                            st.page_link(BY_PATH[path], label=BY_PATH[path].title)
     with st.container(key="account", horizontal=True, width="content", gap="small",
                       vertical_alignment="center"):
         with st.container(key="langswitch", width="content"):  # EN / FR, saved on the account
@@ -214,10 +219,6 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
             with st.popover("", icon=":material/account_circle:", type="tertiary",
                             help=_("Signed in as {name}").format(name=USER["name"])):
                 ui.user_menu(DB, storage, registre_check.LEGAL_FORMS, USER, ROLE)
-if SECTION and len(SECTION.pages) > 1:  # the pages of the open section
-    with st.container(key="sectionbar", horizontal=True, vertical_alignment="center", gap="medium"):
-        for path in SECTION.pages:
-            _menu_link(BY_PATH[path], BY_PATH[path].title, path == navigation.url_path)
 ui.access_banners(DB, ROLE)  # support access open, licence suspended, read only
 ui.dpo_help(DB, storage, ROLE)  # before the page: a page may stop early
 navigation.run()

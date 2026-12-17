@@ -2,7 +2,7 @@
 
 Plain data and rules, no Streamlit, so the menu can be tested on its own and a later frontend can
 reuse it. Which pages a person may open is decided elsewhere (access.PAGES); this module only
-groups the allowed pages and picks the page a section opens.
+groups the allowed pages; each section opens a drop-down list of them.
 """
 from dataclasses import dataclass
 
@@ -46,15 +46,3 @@ def sections_for(allowed) -> list:
 def section_of(page: str, sections=SECTIONS):
     """The section holding the page (url path), or None (Home, account and admin pages)."""
     return next((section for section in sections if page in section.pages), None)
-
-
-def landing_page(section: Section, last_used: dict) -> str:
-    """The page a click on a section opens: the one last used in it, else its first page."""
-    page = last_used.get(section.key)
-    return page if page in section.pages else section.pages[0]
-
-
-def remember(last_used: dict, page: str) -> dict:
-    """Last used page per section, updated with the page now open (a new dict)."""
-    section = section_of(page)
-    return {**last_used, section.key: page} if section else dict(last_used)

@@ -1,4 +1,4 @@
-"""Tests for menu.py: sections of the top menu, role filtering and the page a section opens."""
+"""Tests for menu.py: sections of the top menu, role filtering, section of a page."""
 import unittest
 
 import access
@@ -41,23 +41,6 @@ class MenuTest(unittest.TestCase):
         self.assertEqual(menu.section_of("documents").key, "documents")
         self.assertIsNone(menu.section_of("home"))
         self.assertIsNone(menu.section_of("members"))
-
-    def test_landing_page_is_first_page_then_last_used(self):
-        records = menu.SECTIONS[1]
-        self.assertEqual(menu.landing_page(records, {}), "ropa")
-        last = menu.remember({}, "dpia")
-        self.assertEqual(menu.landing_page(records, last), "dpia")
-        self.assertEqual(menu.landing_page(menu.SECTIONS[0], last), "dashboard")
-
-    def test_landing_page_ignores_a_page_the_role_no_longer_has(self):
-        overview = menu.sections_for(access.PAGES["viewer"])[0]
-        self.assertEqual(menu.landing_page(overview, {"overview": "wizard"}), "dashboard")
-
-    def test_remember_ignores_pages_outside_sections(self):
-        last = {"records": "ropa"}
-        self.assertEqual(menu.remember(last, "account"), last)
-        self.assertEqual(menu.remember(last, "processors"), {"records": "processors"})
-        self.assertEqual(last, {"records": "ropa"})  # not changed in place
 
 
 if __name__ == "__main__":
