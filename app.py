@@ -165,7 +165,7 @@ else:
 st.session_state["nav_paths"] = {page.url_path for page in [HOME, *PAGES, *EXTRA]}
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
-        st.page_link(HOME, label="Castrum DPO")
+        st.page_link(_(HOME), label=_("Castrum DPO"))
     # The module links wrap inside their own box when space runs out, so the brand and the
     # organisation and user on the right always stay on the first line.
     with st.container(key="navlinks", horizontal=True, vertical_alignment="center", gap="small"):
@@ -174,7 +174,7 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
                 st.markdown(f'<span class="current">{page.title}</span>',
                             unsafe_allow_html=True)
             else:
-                st.page_link(page, label=page.title)
+                st.page_link(_(page), label=_(page.title))
     with st.container(key="account", horizontal=True, width="content", gap="small",
                       vertical_alignment="center"):
         with st.container(key="langswitch", width="content"):  # EN / FR, saved on the account

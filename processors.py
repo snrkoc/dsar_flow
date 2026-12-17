@@ -23,45 +23,46 @@ message FF 2017 6565, 6652, on 11 December 2026):
 - GDPR art. 28 (processor contract) and art. 44 ff. (transfers), where the GDPR applies.
 """
 import registre_check as rc
+from i18n import N_
 
-SWITZERLAND = "Switzerland"
+SWITZERLAND = N_("Switzerland")
 
 SERVICE_TYPES = {
-    "cloud_storage": "Cloud storage and file sharing",
-    "hosting": "Hosting of a website or an application",
-    "email": "E-mail and office software",
-    "newsletter": "Newsletter and mailing",
-    "accounting": "Accounting, payroll or fiduciary",
-    "members": "Member, donor or client management software",
-    "it_support": "IT support and maintenance",
-    "payment": "Online payment and donations",
-    "forms": "Online forms and surveys",
-    "archiving": "Archiving or destruction of documents",
-    "other": "Other (describe)",
+    "cloud_storage": N_("Cloud storage and file sharing"),
+    "hosting": N_("Hosting of a website or an application"),
+    "email": N_("E-mail and office software"),
+    "newsletter": N_("Newsletter and mailing"),
+    "accounting": N_("Accounting, payroll or fiduciary"),
+    "members": N_("Member, donor or client management software"),
+    "it_support": N_("IT support and maintenance"),
+    "payment": N_("Online payment and donations"),
+    "forms": N_("Online forms and surveys"),
+    "archiving": N_("Archiving or destruction of documents"),
+    "other": N_("Other (describe)"),
 }
 
 CONTRACT_STATUS = {
-    "signed": "Signed data processing agreement",
-    "online_terms": "Provider's standard terms accepted online (DPA in the terms)",
-    "in_progress": "Being prepared",
-    "missing": "No contract yet",
+    "signed": N_("Signed data processing agreement"),
+    "online_terms": N_("Provider's standard terms accepted online (DPA in the terms)"),
+    "in_progress": N_("Being prepared"),
+    "missing": N_("No contract yet"),
 }
 
 SUB_PROCESSORS = {
-    "general": "General authorisation, the provider tells us of changes (OPDo art. 7 para. 2)",
-    "specific": "Each sub-processor authorised one by one (OPDo art. 7 para. 1)",
-    "none": "The provider uses no sub-processors",
-    "unknown": "Not known yet",
+    "general": N_("General authorisation, the provider tells us of changes (OPDo art. 7 para. 2)"),
+    "specific": N_("Each sub-processor authorised one by one (OPDo art. 7 para. 1)"),
+    "none": N_("The provider uses no sub-processors"),
+    "unknown": N_("Not known yet"),
 }
 
-ANSWERS = {rc.YES: "Yes", rc.NO: "No", rc.UNSURE: "Not sure"}
+ANSWERS = {rc.YES: N_("Yes"), rc.NO: N_("No"), rc.UNSURE: N_("Not sure")}
 
 # Countries offered in the lists: Switzerland, the OPDo annex 1 countries and frequent hosting
 # or support countries that are not in annex 1. Any other country can be typed in.
 OTHER_COUNTRIES = [
-    "Australia", "Brazil", "China", "Hong Kong", "India", "Indonesia", "Japan", "Mexico",
-    "Morocco", "Philippines", "Russia", "Serbia", "Singapore", "South Africa", "South Korea",
-    "Taiwan", "Tunisia", "Turkey", "Ukraine", "United Arab Emirates", "Vietnam",
+    N_("Australia"), N_("Brazil"), N_("China"), N_("Hong Kong"), N_("India"), N_("Indonesia"), N_("Japan"), N_("Mexico"),
+    N_("Morocco"), N_("Philippines"), N_("Russia"), N_("Serbia"), N_("Singapore"), N_("South Africa"), N_("South Korea"),
+    N_("Taiwan"), N_("Tunisia"), N_("Turkey"), N_("Ukraine"), N_("United Arab Emirates"), N_("Vietnam"),
 ]
 COUNTRIES = [SWITZERLAND] + sorted(set(rc.ADEQUATE_COUNTRIES_EN) | set(OTHER_COUNTRIES))
 
@@ -72,16 +73,16 @@ LEVEL_ORDER = {ACTION: 0, CHECK: 1, INFO: 2}
 # Where the data goes, for one data processor.
 NOT_ABROAD, ABROAD, POSSIBLY_ABROAD = "not_abroad", "abroad", "possibly_abroad"
 UNKNOWN = "unknown"
-ABROAD_LABELS = {NOT_ABROAD: "Switzerland only", ABROAD: "Disclosed abroad",
-                 POSSIBLY_ABROAD: "Possibly abroad (foreign provider)",
-                 UNKNOWN: "Not known yet"}
+ABROAD_LABELS = {NOT_ABROAD: N_("Switzerland only"), ABROAD: N_("Disclosed abroad"),
+                 POSSIBLY_ABROAD: N_("Possibly abroad (foreign provider)"),
+                 UNKNOWN: N_("Not known yet")}
 
-INTRO = """\
+INTRO = N_("""\
 A **data processor** is an outside company or person that handles personal data **for you and \
 on your instructions**, such as cloud storage, e-mail, accounting or IT support (FADP art. 9). \
 :gray[More in the tab Questions and answers: who is or is not a data processor, the cloud and \
 disclosure abroad.]
-"""
+""")
 
 
 def is_switzerland(country: str) -> bool:
@@ -188,7 +189,7 @@ def summary(findings: list) -> str:
     return "ok"
 
 
-SUMMARY_LABELS = {ACTION: "Action needed", CHECK: "To check", "ok": "In order"}
+SUMMARY_LABELS = {ACTION: N_("Action needed"), CHECK: N_("To check"), "ok": N_("In order")}
 
 
 def ropa_suggestions(activities: list, processors: list) -> list:
@@ -257,36 +258,36 @@ def linked_to_activity(processors: list, activity: dict) -> tuple:
 # and from the texts checked on 11 December 2026: FADP art. 5 let. j and k, 9, 16, 17, 19,
 # 24 para. 3, 61; OPDo art. 7; Federal Council message FF 2017 6652; FDPIC guide 2022 p. 5.
 FAQ = [
-    ("Who is a data processor?",
-     "Someone outside your organisation who handles personal data **for you and on your "
+    (N_("Who is a data processor?"),
+     N_("Someone outside your organisation who handles personal data **for you and on your "
      "instructions**, as a service. You decide why the data is used and how: you are the data "
      "controller. Typical examples: an IT company that hosts or analyses your data, a cloud "
-     "storage service, a newsletter tool, a company that anonymises or destroys your files.",
-     "FADP art. 5 let. j and k"),
-    ("Who is not a data processor?",
-     "- **Providers that decide for themselves** how they use the data are data controllers of "
+     "storage service, a newsletter tool, a company that anonymises or destroys your files."),
+     N_("FADP art. 5 let. j and k")),
+    (N_("Who is not a data processor?"),
+     N_("- **Providers that decide for themselves** how they use the data are data controllers of "
      "their own: a bank making a payment for you, a lawyer, an insurer, a social network.\n"
      "- **Providers whose service is not data processing** are neither: a translator who sees "
      "names in a document, a cleaning company that could see papers on a desk.\n"
      "- **Your own staff, volunteers and branches** are not data processors: they belong to the "
-     "same organisation.",
-     "Course notes module 9; FF 2017 6652"),
-    ("Can the same provider be both?",
-     "Yes, it depends on the task. A fiduciary that keeps your accounts and does secretarial "
+     "same organisation."),
+     N_("Course notes module 9; FF 2017 6652")),
+    (N_("Can the same provider be both?"),
+     N_("Yes, it depends on the task. A fiduciary that keeps your accounts and does secretarial "
      "work is your data processor; an auditor that checks your accounts as the law requires is a "
      "data controller. A call centre that answers for your brand on your instructions is a data "
      "processor; one that answers under its own name for several brands is a data controller. "
      "A provider that also uses your data for its own purposes (its own client management or "
-     "accounting) is a data controller for that part.",
-     "Course notes module 9; module 5.3"),
-    ("We only bought software. Is the seller a data processor?",
-     "Only if it actually handles your data, for example because it hosts the software or has "
+     "accounting) is a data controller for that part."),
+     N_("Course notes module 9; module 5.3")),
+    (N_("We only bought software. Is the seller a data processor?"),
+     N_("Only if it actually handles your data, for example because it hosts the software or has "
      "access for support. A publisher that only sells a programme you run on your own computers "
      "is not. Short access for maintenance is enough to make it a data processor. The roles "
-     "follow the facts: you cannot simply agree to call a provider something else.",
-     "Module 5.3 (CNIL guide for processors)"),
-    ("Is storing data in the cloud a disclosure abroad?",
-     "- **Servers in Switzerland, Swiss provider, no access from abroad:** no. It is the use of "
+     "follow the facts: you cannot simply agree to call a provider something else."),
+     N_("Module 5.3 (CNIL guide for processors)")),
+    (N_("Is storing data in the cloud a disclosure abroad?"),
+     N_("- **Servers in Switzerland, Swiss provider, no access from abroad:** no. It is the use of "
      "a data processor (FADP art. 9).\n"
      "- **Servers abroad, or staff abroad who can see the data** (support, maintenance): yes. "
      "The country must offer adequate protection (OPDo annex 1) or you need a safeguard (FADP "
@@ -294,51 +295,51 @@ FAQ = [
      "The FDPIC counts storage on foreign systems (cloud) as a disclosure abroad.\n"
      "- **Servers in Switzerland, but a foreign provider or parent company** (for example a US "
      "group): to check. The FDPIC took the view in 2022 that the risk of access by foreign "
-     "authorities is enough to apply these rules; some lawyers disagree.",
-     "FF 2017 6652; FDPIC guide 2022, p. 5; FADP art. 16, 19"),
-    ("Is the United States a safe country?",
-     "Only for US companies certified under the Swiss-US Data Privacy Framework: they count as "
+     "authorities is enough to apply these rules; some lawyers disagree."),
+     N_("FF 2017 6652; FDPIC guide 2022, p. 5; FADP art. 16, 19")),
+    (N_("Is the United States a safe country?"),
+     N_("Only for US companies certified under the Swiss-US Data Privacy Framework: they count as "
      "adequate (OPDo annex 1). Check the provider on the official DPF list. For other US "
      "companies you need a safeguard, usually the EU standard contractual clauses recognised by "
-     "the FDPIC with the Swiss amendments.",
-     "OPDo annex 1; FADP art. 16 para. 2 let. d"),
-    ("Do we need a written contract?",
-     "Swiss law asks for a contract (or a law) but does not fix its form or content. In practice "
+     "the FDPIC with the Swiss amendments."),
+     N_("OPDo annex 1; FADP art. 16 para. 2 let. d")),
+    (N_("Do we need a written contract?"),
+     N_("Swiss law asks for a contract (or a law) but does not fix its form or content. In practice "
      "accept or sign the provider's data processing agreement (DPA) and keep a dated copy. "
      "If the GDPR applies to you, the contract must contain the points of GDPR art. 28 para. 3 "
      "(instructions, confidentiality, security, help with requests, deletion at the end, "
-     "audits).",
-     "FADP art. 9 para. 1; course notes module 9; GDPR art. 28"),
-    ("What must we check before choosing a provider?",
-     "That it can keep the data secure: ask for its security information (certification such as "
+     "audits)."),
+     N_("FADP art. 9 para. 1; course notes module 9; GDPR art. 28")),
+    (N_("What must we check before choosing a provider?"),
+     N_("That it can keep the data secure: ask for its security information (certification such as "
      "ISO 27001, location of data and backups, who has access). Give it clear instructions and "
-     "keep an eye on it. You stay responsible for the data.",
-     "FADP art. 9 para. 2; course notes module 9"),
-    ("Can our provider use other providers?",
-     "Only with your prior authorisation, given case by case or in general. With a general "
+     "keep an eye on it. You stay responsible for the data."),
+     N_("FADP art. 9 para. 2; course notes module 9")),
+    (N_("Can our provider use other providers?"),
+     N_("Only with your prior authorisation, given case by case or in general. With a general "
      "authorisation, the provider must tell you before it adds or replaces one, and you can "
-     "object. Most cloud providers publish a list of their sub-processors.",
-     "FADP art. 9 para. 3; OPDo art. 7"),
-    ("What if our provider has a data breach?",
-     "It must tell you as soon as possible. You then decide whether to report it to the FDPIC "
-     "and inform the people concerned. Write this duty into the contract.",
-     "FADP art. 24 para. 1 and 3"),
-    ("We handle data under professional secrecy. Can we use the cloud?",
-     "Be careful. The secrecy (for example of a doctor, psychologist or social worker) must not "
+     "object. Most cloud providers publish a list of their sub-processors."),
+     N_("FADP art. 9 para. 3; OPDo art. 7")),
+    (N_("What if our provider has a data breach?"),
+     N_("It must tell you as soon as possible. You then decide whether to report it to the FDPIC "
+     "and inform the people concerned. Write this duty into the contract."),
+     N_("FADP art. 24 para. 1 and 3")),
+    (N_("We handle data under professional secrecy. Can we use the cloud?"),
+     N_("Be careful. The secrecy (for example of a doctor, psychologist or social worker) must not "
      "forbid it, and helpers abroad are hard to hold to Swiss secrecy rules. A Swiss provider, "
-     "or encryption with keys kept only by you in Switzerland, reduces the risk.",
-     "FADP art. 9 para. 1 let. b; course notes module 9"),
-    ("What happens if we ignore these rules?",
-     "Handing data to a data processor without meeting FADP art. 9 para. 1 and 2, or sending "
+     "or encryption with keys kept only by you in Switzerland, reduces the risk."),
+     N_("FADP art. 9 para. 1 let. b; course notes module 9")),
+    (N_("What happens if we ignore these rules?"),
+     N_("Handing data to a data processor without meeting FADP art. 9 para. 1 and 2, or sending "
      "data abroad without a safeguard or exception, can be punished with a fine of up to "
-     "CHF 250,000 for the responsible person, on complaint, if done intentionally.",
-     "FADP art. 61 let. a and b"),
+     "CHF 250,000 for the responsible person, on complaint, if done intentionally."),
+     N_("FADP art. 61 let. a and b")),
 ]
 
 
 ACTS_AS_PROCESSOR = ("processor", "both")
 
-PROCESSOR_DUTIES = """\
+PROCESSOR_DUTIES = N_("""\
 **When your organisation is the data processor**
 - Handle the data only as the data controller instructs, as agreed in the contract \
 (FADP art. 9 para. 1).
@@ -350,7 +351,7 @@ possible (art. 24 para. 3).
 - Keep your own record: who you are, each data controller, what you do for it, your security \
 measures and any disclosure abroad (art. 12 para. 3). Record each service in the RoPA as an \
 activity with the role "Data processor" and the data controller's name.
-"""
+""")
 
 
 def controllers_served(activities: list, processors: list) -> list:

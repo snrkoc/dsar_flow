@@ -152,11 +152,12 @@ class FrenchCatalogueTest(unittest.TestCase):
 
 def same_refs(english: str, french: str) -> bool:
     """True when the French text holds the same legal references as the English one: same
-    articles, paragraphs and letters, and the same named laws."""
+    articles, paragraphs and letters, and every law the English names."""
     en, fr = i18n.find_refs(english, "en"), i18n.find_refs(french, "fr")
     parts = lambda refs: sorted(ref[1:] for ref in refs)  # noqa: E731
     laws = lambda refs: sorted({ref[0] for ref in refs if ref[0]})  # noqa: E731
-    return parts(en) == parts(fr) and laws(en) == laws(fr)
+    # French may name the law where English leaves it to the context, never the reverse
+    return parts(en) == parts(fr) and set(laws(en)) <= set(laws(fr))
 
 
 def flat(value) -> list:

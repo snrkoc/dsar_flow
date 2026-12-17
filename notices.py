@@ -42,52 +42,53 @@ import notice_texts as nx
 import processors as pr
 import registre_check as rc
 import security_catalogue as sc
+from i18n import N_
 
 ACTION, CHECK, INFO = pr.ACTION, pr.CHECK, pr.INFO
 PRIVACY, COOKIES = "privacy", "cookies"
-KINDS = {PRIVACY: "Privacy notice", COOKIES: "Cookie notice"}
+KINDS = {PRIVACY: N_("Privacy notice"), COOKIES: N_("Cookie notice")}
 RULE_VERSION = "2026-12-11"
 
 # Where a finding is fixed: the page or tab the person opens.
-WHERE_ROPA_ORG = "RoPA, tab Organisation"
-WHERE_ROPA = "RoPA, tab Activities"
-WHERE_PROCESSORS = "Processors and transfers"
-WHERE_HERE = "This page, Notice settings"
-WHERE_ADD = "RoPA, or this page, Add a processing activity"
-WHERE_TEXTS = "This page, Texts in the notice language"
-WHERE_SECURITY = "Security"
+WHERE_ROPA_ORG = N_("RoPA, tab Organisation")
+WHERE_ROPA = N_("RoPA, tab Activities")
+WHERE_PROCESSORS = N_("Processors and transfers")
+WHERE_HERE = N_("This page, Notice settings")
+WHERE_ADD = N_("RoPA, or this page, Add a processing activity")
+WHERE_TEXTS = N_("This page, Texts in the notice language")
+WHERE_SECURITY = N_("Security")
 
 LEGAL_BASES = {
-    "consent": "Consent (GDPR art. 6 para. 1 let. a)",
-    "contract": "Contract or steps before a contract (GDPR art. 6 para. 1 let. b)",
-    "legal_obligation": "Legal obligation (GDPR art. 6 para. 1 let. c)",
-    "vital_interests": "Vital interests (GDPR art. 6 para. 1 let. d)",
-    "public_task": "Task in the public interest (GDPR art. 6 para. 1 let. e)",
-    "legitimate_interests": "Legitimate interests (GDPR art. 6 para. 1 let. f)",
+    "consent": N_("Consent (GDPR art. 6 para. 1 let. a)"),
+    "contract": N_("Contract or steps before a contract (GDPR art. 6 para. 1 let. b)"),
+    "legal_obligation": N_("Legal obligation (GDPR art. 6 para. 1 let. c)"),
+    "vital_interests": N_("Vital interests (GDPR art. 6 para. 1 let. d)"),
+    "public_task": N_("Task in the public interest (GDPR art. 6 para. 1 let. e)"),
+    "legitimate_interests": N_("Legitimate interests (GDPR art. 6 para. 1 let. f)"),
 }
 # The wording used inside the notice, for the people who read it.
 LEGAL_BASES_TEXT = nx.LABELS["en"]["legal_bases"]  # other languages: notice_texts.LABELS
-ANSWERS = {rc.YES: "Yes", rc.NO: "No", rc.UNSURE: "Not sure"}
+ANSWERS = {rc.YES: N_("Yes"), rc.NO: N_("No"), rc.UNSURE: N_("Not sure")}
 
 COOKIE_CATEGORIES = {
-    "essential": "Essential (needed for the website to work)",
-    "preferences": "Preferences (remember your choices)",
-    "statistics": "Statistics (count visits and measure use)",
-    "marketing": "Marketing (advertising, tracking across websites, social media)",
+    "essential": N_("Essential (needed for the website to work)"),
+    "preferences": N_("Preferences (remember your choices)"),
+    "statistics": N_("Statistics (count visits and measure use)"),
+    "marketing": N_("Marketing (advertising, tracking across websites, social media)"),
 }
 NON_ESSENTIAL = ("preferences", "statistics", "marketing")
 REFUSE_METHODS = {
-    "banner": "the cookie banner shown on your first visit",
-    "settings_link": "the link “Cookie settings” at the bottom of every page",
-    "browser": "the settings of your browser (block or delete cookies)",
+    "banner": N_("the cookie banner shown on your first visit"),
+    "settings_link": N_("the link “Cookie settings” at the bottom of every page"),
+    "browser": N_("the settings of your browser (block or delete cookies)"),
 }
 CONSENT_MODELS = {
-    "opt_out": "Opt-out: non-essential cookies run until the visitor refuses them",
-    "opt_in": "Opt-in: non-essential cookies run only after the visitor agrees",
+    "opt_out": N_("Opt-out: non-essential cookies run until the visitor refuses them"),
+    "opt_in": N_("Opt-in: non-essential cookies run only after the visitor agrees"),
 }
-EU_COOKIE_REFS = ("Directive 2002/58/EC (ePrivacy) art. 5 para. 3; GDPR art. 4 point 11; "
-                  "CJEU C-673/17 Planet49")
-CONSENT_HELP = """\
+EU_COOKIE_REFS = N_(("Directive 2002/58/EC (ePrivacy) art. 5 para. 3; GDPR art. 4 point 11; "
+                  "CJEU C-673/17 Planet49"))
+CONSENT_HELP = N_("""\
 **Opt-out or opt-in?** In Switzerland, opt-out is the general rule: tell visitors which cookies \
 you use and why, and let them refuse the non-essential ones (LTC art. 45c let. b). Opt-in, \
 asking for **express consent before** setting them, is needed when the cookies are linked to \
@@ -98,45 +99,45 @@ the service the visitor asked for (Directive 2002/58/EC art. 5 para. 3); consent
 positive act (GDPR art. 4 point 11), so a box ticked in advance is not consent (CJEU C-673/17 \
 Planet49, 2019). The box that asks visitors is the **cookie banner** (French: \
 bandeau cookies); the tool that runs it and records the choices is a **CMP** (consent \
-management platform). Essential cookies need no choice."""
+management platform). Essential cookies need no choice.""")
 
 COOKIE_FAQ = [
-    ("What is a cookie banner, and what is a CMP?",
-     "The cookie banner is the box a website shows on the first visit to tell visitors about "
+    (N_("What is a cookie banner, and what is a CMP?"),
+     N_("The cookie banner is the box a website shows on the first visit to tell visitors about "
      "cookies and let them choose. A CMP (consent management platform) is the tool that shows "
      "the banner, records each visitor's choice and blocks cookies until the choice allows "
-     "them. Many website builders include one.", "FDPIC cookie guide v1.1, ch. 3.5.2 (note 32) "
-     "and 3.11.1"),
-    ("What is the difference between opt-out and opt-in?",
-     "Opt-out: non-essential cookies may run, and visitors can refuse them at any time. Opt-in: "
+     "them. Many website builders include one."), N_("FDPIC cookie guide v1.1, ch. 3.5.2 (note 32) "
+     "and 3.11.1")),
+    (N_("What is the difference between opt-out and opt-in?"),
+     N_("Opt-out: non-essential cookies may run, and visitors can refuse them at any time. Opt-in: "
      "they run only after the visitor clicks to agree. Swiss law requires at least opt-out for "
      "non-essential cookies; opt-in is needed for cookies linked to sensitive data or "
-     "high-risk profiling.", "LTC art. 45c let. b; FADP art. 6 para. 7; FDPIC cookie guide "
-     "v1.1, ch. 3.7.2, 3.10"),
-    ("And under EU law (GDPR)?",
-     "For visitors in the EU, a website may store or read cookies only with the visitor's "
+     "high-risk profiling."), N_("LTC art. 45c let. b; FADP art. 6 para. 7; FDPIC cookie guide "
+     "v1.1, ch. 3.7.2, 3.10")),
+    (N_("And under EU law (GDPR)?"),
+     N_("For visitors in the EU, a website may store or read cookies only with the visitor's "
      "consent, given after clear and complete information on the purposes. The only exception "
      "is what is strictly necessary to send a communication or to provide the service the "
      "visitor asked for. Consent must be a clear positive act: a box ticked in advance, which "
      "the visitor must untick, is not consent, whether or not the cookie holds personal data. "
      "The information must also say how long cookies last and whether third parties can "
-     "access them. So, if the GDPR applies, choose opt-in.",
-     "Directive 2002/58/EC art. 5 para. 3; GDPR art. 4 point 11, art. 7; CJEU C-673/17 "
-     "Planet49, 1 October 2019"),
-    ("Which cookies are essential?",
-     "Cookies without which the website does not work or is not secure, for example: the "
+     "access them. So, if the GDPR applies, choose opt-in."),
+     N_("Directive 2002/58/EC art. 5 para. 3; GDPR art. 4 point 11, art. 7; CJEU C-673/17 "
+     "Planet49, 1 October 2019")),
+    (N_("Which cookies are essential?"),
+     N_("Cookies without which the website does not work or is not secure, for example: the "
      "shopping cart, text typed in a form, the login, the language chosen, the cookie that "
      "stores the visitor's choice, load balancing, protection against login attacks and "
      "captcha. There is no binding list. They need no choice, but the cookie notice still "
-     "lists them.", "FDPIC cookie guide v1.1, ch. 3.5.2"),
-    ("How must refusing work?",
-     "The way to refuse must be easy to see on the first visit and on later visits, and take "
+     "lists them."), N_("FDPIC cookie guide v1.1, ch. 3.5.2")),
+    (N_("How must refusing work?"),
+     N_("The way to refuse must be easy to see on the first visit and on later visits, and take "
      "only a few clicks, for example a button in the banner and a link “Cookie settings” at "
-     "the bottom of every page.", "FDPIC cookie guide v1.1, ch. 3.9"),
-    ("Do we need a banner for visitor statistics?",
-     "Statistics are easier to justify when the data is anonymised at once, for example with a "
-     "tool that keeps no full IP address. Visitors must still be told and be able to refuse.",
-     "FDPIC cookie guide v1.1, ch. 3.8.2; LTC art. 45c let. b"),
+     "the bottom of every page."), N_("FDPIC cookie guide v1.1, ch. 3.9")),
+    (N_("Do we need a banner for visitor statistics?"),
+     N_("Statistics are easier to justify when the data is anonymised at once, for example with a "
+     "tool that keeps no full IP address. Visitors must still be told and be able to refuse."),
+     N_("FDPIC cookie guide v1.1, ch. 3.8.2; LTC art. 45c let. b")),
 ]
 
 PRIVACY_DEFAULTS = {"website": "", "contact": "", "other_sources": rc.UNSURE,
@@ -671,18 +672,18 @@ def _safeguard_text(key: str, lang: str = "en") -> str:
 # Questions to ask before writing a privacy notice (course checklist, Prof. S. Métille, UNIL,
 # "Protection des données"): (question, where the tool takes the answer from).
 GUIDED_QUESTIONS = [
-    ("scope", "What is the scope and purpose of the notice?", WHERE_HERE),
-    ("law", "Which law applies (FADP, GDPR)?", WHERE_ROPA_ORG),
-    ("controller", "Who processes the data?", WHERE_ROPA_ORG),
-    ("data", "Which data and which people?", WHERE_ROPA),
-    ("purposes", "For which purposes?", WHERE_ROPA),
-    ("basis", "On which legal basis (GDPR)?", WHERE_HERE),
-    ("processors", "Which data processors and other recipients?", WHERE_PROCESSORS),
-    ("retention", "How long is the data kept?", WHERE_ROPA),
-    ("security", "How is the data protected?", WHERE_SECURITY),
-    ("abroad", "Is data sent abroad, and on which basis?", WHERE_PROCESSORS),
-    ("rights", "Which rights do people have and where do they write?", WHERE_HERE),
-    ("other", "Other: sources, automated decisions, cookies, law and forum, entry into force",
+    ("scope", N_("What is the scope and purpose of the notice?"), WHERE_HERE),
+    ("law", N_("Which law applies (FADP, GDPR)?"), WHERE_ROPA_ORG),
+    ("controller", N_("Who processes the data?"), WHERE_ROPA_ORG),
+    ("data", N_("Which data and which people?"), WHERE_ROPA),
+    ("purposes", N_("For which purposes?"), WHERE_ROPA),
+    ("basis", N_("On which legal basis (GDPR)?"), WHERE_HERE),
+    ("processors", N_("Which data processors and other recipients?"), WHERE_PROCESSORS),
+    ("retention", N_("How long is the data kept?"), WHERE_ROPA),
+    ("security", N_("How is the data protected?"), WHERE_SECURITY),
+    ("abroad", N_("Is data sent abroad, and on which basis?"), WHERE_PROCESSORS),
+    ("rights", N_("Which rights do people have and where do they write?"), WHERE_HERE),
+    ("other", N_("Other: sources, automated decisions, cookies, law and forum, entry into force"),
      WHERE_HERE),
 ]
 QUESTION_TOPICS = {  # full references or words of a finding that belong to a question
@@ -730,11 +731,11 @@ def guided_checklist(notice: dict, settings: dict) -> list:
 
 # The same kind of questions for the cookie notice (LTC art. 45c let. b; FDPIC cookie guide).
 COOKIE_QUESTIONS = [
-    ("website", "Which website does the notice cover?", WHERE_HERE),
-    ("cookies", "Which cookies and tools does it use, why and for how long?", WHERE_HERE),
-    ("refuse", "How can visitors refuse non-essential cookies?", WHERE_HERE),
-    ("consent", "Opt-in or opt-out?", WHERE_HERE),
-    ("abroad", "Do cookies send data abroad?", WHERE_PROCESSORS),
+    ("website", N_("Which website does the notice cover?"), WHERE_HERE),
+    ("cookies", N_("Which cookies and tools does it use, why and for how long?"), WHERE_HERE),
+    ("refuse", N_("How can visitors refuse non-essential cookies?"), WHERE_HERE),
+    ("consent", N_("Opt-in or opt-out?"), WHERE_HERE),
+    ("abroad", N_("Do cookies send data abroad?"), WHERE_PROCESSORS),
 ]
 COOKIE_TOPICS = {
     "website": ("address of the website",),

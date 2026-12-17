@@ -9,6 +9,8 @@ import audit
 import auth
 import auth_ui
 import support
+import ui_lang
+from ui_lang import _
 
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
@@ -17,10 +19,10 @@ def coming_soon(title: str, law: str, purpose: str, covers: list, builds_on: str
     """Page for a module that is planned but not built yet."""
     with st.container(border=True, key="soon_box"):
         st.markdown(f'<div class="casebar">{title}</div>', unsafe_allow_html=True)
-        st.markdown(":orange-badge[Planned, not built yet] " + f":gray-badge[{law}]")
-        st.write(purpose)
-        st.markdown("**Will cover**\n\n" + "\n".join(f"- {item}" for item in covers))
-        st.caption(builds_on)
+        st.markdown(_(":orange-badge[Planned, not built yet]") + f" :gray-badge[{law}]")
+        st.write(_(purpose))
+        st.markdown(_("**Will cover**") + "\n\n" + "\n".join(f"- {item}" for item in covers))
+        st.caption(_(builds_on))
 
 
 # --- Organisation chosen for the whole tool --------------------------------------------------
@@ -50,7 +52,7 @@ def settle_org(db, storage) -> None:
         st.session_state["org"] = st.session_state.pop("org_next")
         _forget_page_state()
     if "org_toast" in st.session_state:
-        st.toast(st.session_state.pop("org_toast"), icon=":material/check_circle:")
+        st.toast(_(st.session_state.pop("org_toast")), icon=":material/check_circle:")
     allowed = [org["id"] for org in storage.list_organisations(db, owner=current_user())]
     if st.session_state.get("org") not in allowed:
         st.session_state.pop("org", None)
@@ -71,12 +73,12 @@ def org_switcher(db, storage) -> None:
     # A long name is shortened so the top bar stays on one line; the full name is in the
     # tooltip and in the list.
     short = name if len(name) <= SHORT_NAME else name[:SHORT_NAME - 1].rstrip() + "…"
-    with st.popover(short, icon=":material/apartment:", type="tertiary",
-                    help=f"Working on: {name}. Click to switch."):
-        st.caption("SWITCH ORGANISATION")
+    with st.popover(_(short), icon=":material/apartment:", type="tertiary",
+                    help=_('Working on: {name}. Click to switch.').format(name=name)):
+        st.caption(_("SWITCH ORGANISATION"))
         for org in organisations:
             current = org["id"] == org_id
-            st.button(org["name"], key=f"switch_org_{org['id']}", type="tertiary",
+            st.button(_(org["name"]), key=f"switch_org_{org['id']}", type="tertiary",
                       icon=":material/check:" if current else ":material/apartment:",
                       disabled=current, on_click=_choose_org, args=(org["id"],))
 
@@ -89,12 +91,12 @@ def _choose_org(org_id: str) -> None:
 def new_org_form(db, storage, legal_forms: dict, key: str) -> None:
     """Name and legal form of a new organisation; the rest goes in RoPA, tab Organisation."""
     with st.form(key, border=False, clear_on_submit=True):
-        name = st.text_input("Name of the organisation")
-        form = st.selectbox("Legal form", list(legal_forms), format_func=legal_forms.get)
+        name = st.text_input(_("Name of the organisation"))
+        form = st.selectbox(_("Legal form"), list(legal_forms), format_func=ui_lang.labels(legal_forms))
         roles = list(storage.rc.ROLES)
-        role = st.radio(storage.rc.ROLE_QUESTION, roles, format_func=storage.rc.ROLES.get,
-                        help=storage.rc.ROLE_HELP)
-        if st.form_submit_button("Create", type="primary"):
+        role = st.radio(_(storage.rc.ROLE_QUESTION), roles, format_func=ui_lang.labels(storage.rc.ROLES),
+                        help=_(storage.rc.ROLE_HELP))
+        if st.form_submit_button(_("Create"), type="primary"):
             try:
                 st.session_state["org_next"] = storage.add_organisation(
                     db, current_user(), name, form, owner=current_user(), role=role)
@@ -103,7 +105,7 @@ def new_org_form(db, storage, legal_forms: dict, key: str) -> None:
                     "tab Organisation.")
                 st.rerun()
             except ValueError as error:
-                st.error(f"Not saved: {error}", icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
 
 
 def get_started(db, storage, legal_forms: dict) -> bool:
@@ -111,22 +113,22 @@ def get_started(db, storage, legal_forms: dict) -> bool:
     if storage.list_organisations(db, owner=current_user()):
         return True
     with st.container(border=True, key="start_box"):
-        st.markdown('<div class="casebar">Get started</div>', unsafe_allow_html=True)
+        st.markdown(_('<div class="casebar">Get started</div>'), unsafe_allow_html=True)
         if access.enforced(db) and access.is_platform_admin(db, current_user()):
-            st.markdown("As platform administrator you do not join customer organisations. "
+            st.markdown(_("As platform administrator you do not join customer organisations. "
                         "Create a customer and invite its Org Admin in Platform, tab New "
                         "customer. Its content opens only when its Org Admin grants support "
-                        "access.")
-            if st.button("Open Platform", icon=":material/admin_panel_settings:",
+                        "access."))
+            if st.button(_("Open Platform"), icon=":material/admin_panel_settings:",
                          key="start_platform"):
                 st.switch_page("modules/platform.py")
             return False
         if access.enforced(db) and not access.may_create_org(db, current_user()):
-            st.markdown("You are not a member of any organisation yet. Ask your organisation's "
-                        "administrator to invite you, or contact Castrum DPO.")
+            st.markdown(_("You are not a member of any organisation yet. Ask your organisation's "
+                        "administrator to invite you, or contact Castrum DPO."))
             return False
-        st.markdown("To get started, enter your organisation's details. You can add the "
-                    "address, contacts and adviser later in RoPA, tab Organisation.")
+        st.markdown(_("To get started, enter your organisation's details. You can add the "
+                    "address, contacts and adviser later in RoPA, tab Organisation."))
         new_org_form(db, storage, legal_forms, "org_first")
     return False
 
@@ -167,40 +169,40 @@ def user_menu(db, storage, legal_forms: dict, user=None, role: str = None) -> No
     user_id, org_id = current_user(), current_org()
     name = user["name"] if user else user_id
     with st.container(key="usermenu", gap=None):  # one compact line per item (app.py CSS)
-        st.markdown(f"Signed in as **{name}**")
-        if st.button("My account", icon=":material/manage_accounts:", type="tertiary",
+        st.markdown(_('Signed in as **{name}**').format(name=name))
+        if st.button(_("My account"), icon=":material/manage_accounts:", type="tertiary",
                      key="menu_account"):
             st.switch_page("modules/account.py")
         if user is not None and user["platform_admin"]:
-            if st.button("Platform", icon=":material/admin_panel_settings:", type="tertiary",
+            if st.button(_("Platform"), icon=":material/admin_panel_settings:", type="tertiary",
                          key="menu_platform"):
                 st.switch_page("modules/platform.py")
 
-        st.caption("ORGANISATION")
+        st.caption(_("ORGANISATION"))
         if org_id:
             org = storage.get_organisation(db, org_id)
             st.markdown(f"**{org['name']}**")
             if role:
-                st.caption(f"Your role: {access.ROLES[role]}")
+                st.caption(_('Your role: {value}').format(value=access.ROLES[role]))
         if org_id and role == "admin":
-            if st.button("Edit details", icon=":material/edit:", type="tertiary",
+            if st.button(_("Edit details"), icon=":material/edit:", type="tertiary",
                          key="menu_org_edit"):
                 st.session_state["reg_open_org"] = True
                 st.switch_page("modules/ropa.py")
         if org_id and role in ("admin", "editor"):
-            if st.button("Members", icon=":material/group:", type="tertiary", key="menu_members"):
+            if st.button(_("Members"), icon=":material/group:", type="tertiary", key="menu_members"):
                 st.switch_page("modules/members.py")
         if not access.enforced(db) or access.may_create_own_org(db, user_id):
-            if st.button("New organisation", icon=":material/add_business:", type="tertiary",
+            if st.button(_("New organisation"), icon=":material/add_business:", type="tertiary",
                          key="menu_org_new"):
                 _new_org_dialog(storage, legal_forms)
         if org_id and role == "admin":
-            if st.button("Delete organisation", icon=":material/delete_forever:", type="tertiary",
+            if st.button(_("Delete organisation"), icon=":material/delete_forever:", type="tertiary",
                          key="menu_org_delete"):
                 _delete_org_dialog(storage, org_id)
 
         st.markdown('<hr class="menu-rule">', unsafe_allow_html=True)
-        if st.button("Sign out", icon=":material/logout:", type="tertiary", key="menu_logout"):
+        if st.button(_("Sign out"), icon=":material/logout:", type="tertiary", key="menu_logout"):
             auth_ui.sign_out(db)
             st.rerun()
 
@@ -211,20 +213,16 @@ def _new_org_dialog(storage, legal_forms: dict) -> None:
     new_org_form(db, storage, legal_forms, "org_create_menu")
 
 
-@st.dialog("Delete organisation")
+@st.dialog(_("Delete organisation"))
 def _delete_org_dialog(storage, org_id: str) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     org = storage.get_organisation(db, org_id)
-    st.warning(f"This deletes **{org['name']}** and everything recorded for it: record of "
-               "processing activities, data processors, requests, privacy notices, incidents "
-               "and the list of people with access. It cannot be undone. The journal keeps one "
-               "line about the deletion. Not possible while incidents must still be kept "
-               "(OPDo art. 15 para. 4: two years).", icon=":material/warning:")
+    st.warning(_('This deletes **{name}** and everything recorded for it: record of processing activities, data processors, requests, privacy notices, incidents and the list of people with access. It cannot be undone. The journal keeps one line about the deletion. Not possible while incidents must still be kept (OPDo art. 15 para. 4: two years).').format(name=org['name']), icon=":material/warning:")
     with st.form("delete_org", border=False, clear_on_submit=True):
-        typed = st.text_input(f"Type “{org['name']}” to confirm")
-        password = (st.text_input("Your password", type="password", key="delete_org_pw")
+        typed = st.text_input(_('Type “{name}” to confirm').format(name=org['name']))
+        password = (st.text_input(_("Your password"), type="password", key="delete_org_pw")
                     if access.enforced(db) else None)
-        if st.form_submit_button("Delete organisation", type="primary"):
+        if st.form_submit_button(_("Delete organisation"), type="primary"):
             try:
                 if access.enforced(db) and not auth.verify_password(db, current_user(),
                                                                     password):
@@ -241,7 +239,7 @@ def _delete_org_dialog(storage, org_id: str) -> None:
                 st.session_state["org_toast"] = f"Organisation “{org['name']}” deleted."
                 st.rerun()
             except ValueError as error:
-                st.error(f"Not deleted: {error}", icon=":material/error:")
+                st.error(_('Not deleted: {error}').format(error=error), icon=":material/error:")
 
 
 # --- Ask your DPO: the button at the bottom of every page -------------------------------------
@@ -265,50 +263,49 @@ def dpo_help(db, storage, role: str = None) -> None:
         org_id = current_org()
         unseen = storage.unseen_support_count(db, org_id, by_dpo=False) if org_id else 0
         label = f"Ask your DPO · {unseen} new" if unseen else "Ask your DPO"
-        if st.button(label, icon=":material/support_agent:", type="primary",
-                     key="dpo_help_open", help="Questions? A real data protection officer "
-                                               "answers."):
+        if st.button(_(label), icon=":material/support_agent:", type="primary",
+                     key="dpo_help_open", help=_("Questions? A real data protection officer "
+                                               "answers.")):
             _dpo_dialog(storage)
 
 
 @st.dialog("Ask your DPO", width="medium")
 def _dpo_dialog(storage) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
-    st.markdown("A real data protection officer (DPO) answers your questions. Choose how you "
-                "want to reach them.")
-    st.warning(support.PRIVACY_NOTE, icon=":material/privacy_tip:")
-    chat, mail, phone = st.tabs([":material/chat: Message", ":material/mail: E-mail",
-                                 ":material/call: Phone"])
+    st.markdown(_("A real data protection officer (DPO) answers your questions. Choose how you "
+                "want to reach them."))
+    st.warning(_(support.PRIVACY_NOTE), icon=":material/privacy_tip:")
+    chat, mail, phone = st.tabs([_(":material/chat: Message"), _(":material/mail: E-mail"),
+                                 _(":material/call: Phone")])
     with chat:
         _dpo_chat(db, storage)
     with mail:
-        st.markdown(f"Write to **{support.SUPPORT_EMAIL}**. Your own e-mail program opens "
-                    "with the address and a subject filled in.")
-        st.link_button("Write an e-mail", support.mailto_link(), icon=":material/mail:")
-        st.caption("E-mails leave the tool: they go through your own mail provider.")
+        st.markdown(_('Write to **{support_email}**. Your own e-mail program opens with the address and a subject filled in.').format(support_email=support.SUPPORT_EMAIL))
+        st.link_button(_("Write an e-mail"), support.mailto_link(), icon=":material/mail:")
+        st.caption(_("E-mails leave the tool: they go through your own mail provider."))
     with phone:
-        st.markdown(f"Call **{support.phone_display()}**")
-        st.link_button("Call now", support.tel_link(), icon=":material/call:")
+        st.markdown(_('Call **{phone_display}**').format(phone_display=support.phone_display()))
+        st.link_button(_("Call now"), support.tel_link(), icon=":material/call:")
 
 
 def _dpo_chat(db, storage) -> None:
     org_id, user = current_org(), current_user()
     if org_id is None:
-        st.info("Create your organisation first; then you can write to your DPO here. Until "
-                "then, use e-mail or phone.", icon=":material/info:")
+        st.info(_("Create your organisation first; then you can write to your DPO here. Until "
+                "then, use e-mail or phone."), icon=":material/info:")
         return
     org = storage.get_organisation(db, org_id)
-    st.caption(f"Conversation of **{org['name']}**. {support.STORAGE_NOTE}")
+    st.caption(_('Conversation of **{name}**. {storage_note}').format(name=org['name'], storage_note=support.STORAGE_NOTE))
     conversation(storage.list_support_messages(db, org_id), viewer_is_dpo=False)
     storage.mark_support_seen(db, org_id, by_dpo=False)
-    message_form(db, storage, org_id, user, "dpo_chat", "Your question",
-                 "Describe your question in a few sentences.")
+    message_form(db, storage, org_id, user, "dpo_chat", _("Your question"),
+                 _("Describe your question in a few sentences."))
 
 
 def conversation(messages: list, viewer_is_dpo: bool, height: int = 300) -> None:
     """The messages of one organisation, oldest at the top; a long one scrolls."""
     if not messages:
-        st.caption("No messages yet.")
+        st.caption(_("No messages yet."))
         return
     with st.container(height=height if len(messages) > 3 else "content", border=True):
         for message in messages:
@@ -327,26 +324,27 @@ def message_form(db, storage, org_id: str, user: str, key: str, label: str,
     Returns True once a message is stored."""
     round_key = f"{key}_round"  # a new text box after each message, so it starts empty
     number = st.session_state.setdefault(round_key, 0)
-    text = st.text_area(label, key=f"{key}_text_{number}", placeholder=placeholder,
+    text = st.text_area(_(label), key=f"{key}_text_{number}", placeholder=_(placeholder),
                         max_chars=support.MAX_LENGTH, height=120)
-    if not st.button("Send", type="primary", icon=":material/send:", key=f"{key}_send"):
+    if not st.button(_("Send"), type="primary", icon=":material/send:", key=f"{key}_send"):
         return False
     hints = support.personal_data_hints(text)
     confirmed = st.session_state.get(f"{key}_confirmed") == text
     if hints and not confirmed:
         st.session_state[f"{key}_confirmed"] = text
-        st.warning("Your message seems to contain " + " and ".join(hints) + ". Remove it if the "
-                   "DPO does not need it. To send the message as it is, press Send again.",
+        st.warning(_("Your message seems to contain {items}. Remove it if the DPO does not need it. To send "
+                   "the message as it is, press Send again.").format(
+                       items=_(" and ").join(_(h) for h in hints)),
                    icon=":material/privacy_tip:")
         return False
     try:
         storage.add_support_message(db, org_id, user, text)
     except ValueError as error:
-        st.error(f"Not sent: {error}", icon=":material/error:")
+        st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
         return False
     st.session_state[round_key] = number + 1
     st.session_state.pop(f"{key}_confirmed", None)
-    st.toast("Message sent.", icon=":material/check_circle:")
+    st.toast(_("Message sent."), icon=":material/check_circle:")
     st.rerun(scope="fragment" if in_dialog else "app")  # a pop-up stays open
     return True
 
@@ -368,10 +366,10 @@ def access_banners(db, role: str) -> None:
                                                 if access.via_support(db, org_id, user) else ""),
                    icon=":material/support_agent:")
     if access.licence(db, org_id) == "suspended":
-        st.error("The licence of this organisation is suspended: you can read, not change.",
+        st.error(_("The licence of this organisation is suspended: you can read, not change."),
                  icon=":material/lock:")
     elif role == "viewer":
-        st.info("You have read-only access to this organisation.", icon=":material/visibility:")
+        st.info(_("You have read-only access to this organisation."), icon=":material/visibility:")
 
 
 def log_export(what: str) -> None:
@@ -412,15 +410,7 @@ def ring(percent: int, caption: str) -> None:
     colour = TONES[tone][1]
     length = 2 * 3.1416 * 42
     st.markdown(
-        f'<div class="ring"><svg viewBox="0 0 100 100" width="112" height="112" role="img" '
-        f'aria-label="{percent}% in order"><circle cx="50" cy="50" r="42" fill="none" '
-        f'stroke="#e5e7eb" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" '
-        f'stroke="{colour}" stroke-width="10" stroke-linecap="round" stroke-dasharray='
-        f'"{length * percent / 100:.1f} {length:.1f}" transform="rotate(-90 50 50)"/>'
-        f'<text x="50" y="49" text-anchor="middle" font-size="20" font-weight="700" '
-        f'fill="#111827">{percent}%</text><text x="50" y="64" text-anchor="middle" '
-        f'font-size="9" fill="#6b7280">in order</text></svg>'
-        f'<div class="ring-caption">{html.escape(caption)}</div></div>',
+        _('<div class="ring"><svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="{percent}% in order"><circle cx="50" cy="50" r="42" fill="none" stroke="#e5e7eb" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="{colour}" stroke-width="10" stroke-linecap="round" stroke-dasharray="{value:.1f} {length:.1f}" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle" font-size="20" font-weight="700" fill="#111827">{percent}%</text><text x="50" y="64" text-anchor="middle" font-size="9" fill="#6b7280">in order</text></svg><div class="ring-caption">{escape}</div></div>').format(percent=percent, colour=colour, value=length * percent / 100, length=length, escape=html.escape(caption)),
         unsafe_allow_html=True)
 
 
@@ -431,21 +421,20 @@ def onboarding_box(steps: list, progress_module, key: str) -> None:
     done, total = progress_module.onboarding_progress(steps)
     current = progress_module.current_step(steps)
     with st.container(border=True, key=key):
-        st.markdown(f'<div class="casebar">Your first steps<span class="casebar-note">{done} of '
-                    f'{total} steps done</span></div>', unsafe_allow_html=True)
+        st.markdown(_('<div class="casebar">Your first steps<span class="casebar-note">{done} of {total} steps done</span></div>').format(done=done, total=total), unsafe_allow_html=True)
         st.progress(done / total if total else 1.0)
         for number, step in enumerate(steps, start=1):
             mark, text, link = st.columns([0.5, 8, 2], vertical_alignment="center")
             if step.done:
                 mark.markdown(":green[:material/check_circle:]")
-                text.markdown(f":gray[{step.title}]")
+                text.markdown(f":gray[{_(step.title)}]")
                 continue
             mark.markdown(f"**{number}**" if step is current else f":gray[{number}]")
-            title = step.title + (" :gray-badge[Optional]" if step.optional else "")
+            title = _(step.title) + (" " + _(":gray-badge[Optional]") if step.optional else "")
             text.markdown(f"**{title}**" if step is current else title)
             if step is current and step.hint:
-                text.caption(step.hint)
-            link.page_link(step.page, label="Start" if step is current else "Open",
+                text.caption(_(step.hint))
+            link.page_link(step.page, label=_("Start") if step is current else _("Open"),
                            icon=":material/arrow_forward:")
 
 

@@ -30,13 +30,14 @@ from datetime import datetime, timedelta
 import access
 import audit
 import auth
+from i18n import N_
 
 GRACE_DAYS = 30
 RETENTION_DAYS = 730          # 2 years (decided by the product owner, 2026-12-13)
 RESEAL_EXPORT_DAYS = 365      # sealed copy of the audit log from before the re-seal
 ACCOUNT_ID = re.compile(r"\ba_[0-9a-f]{16}\b")
 
-STATUS = {"active": "Active", "pending": "Deletion pending", "closed": "Closed"}
+STATUS = {"active": N_("Active"), "pending": N_("Deletion pending"), "closed": N_("Closed")}
 
 # Columns that hold an account id (exact value). Used by the one-time id migration.
 USER_REF_COLUMNS = {"user", "user_id", "actor", "author", "granted_by", "ended_by",

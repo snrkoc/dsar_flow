@@ -11,6 +11,7 @@ import audit
 import dashboard
 import incidents as inc
 import wizard_rules as wr
+from i18n import N_
 
 MEMBERS_PAGE = "modules/members.py"
 ORG_PAGE = "modules/ropa.py"
@@ -66,27 +67,27 @@ def onboarding_steps(data: dict, now: datetime = None) -> list:
     cookie = by_key.get("cookie_notice")
     security = by_key.get("security")
     steps = [
-        OnboardingStep("org", "Enter your organisation's details",
-                       "Name, legal form and address, in RoPA, tab Organisation.", ORG_PAGE,
+        OnboardingStep("org", N_("Enter your organisation's details"),
+                       N_("Name, legal form and address, in RoPA, tab Organisation."), ORG_PAGE,
                        _org_details_done(org)),
-        OnboardingStep("wizard", "Answer the setup wizard",
-                       "Simple yes/no questions; it drafts your record, processors and notice.",
+        OnboardingStep("wizard", N_("Answer the setup wizard"),
+                       N_("Simple yes/no questions; it drafts your record, processors and notice."),
                        dashboard.PAGES["wizard"],
                        bool(wizard) and wizard.get("status") == "confirmed"),
-        OnboardingStep("ropa", "Review your record (RoPA)",
+        OnboardingStep("ropa", N_("Review your record (RoPA)"),
                        ropa.detail if ropa else "", dashboard.PAGES["ropa"],
                        bool(data["activities"]) and bool(ropa) and ropa.status == dashboard.DONE),
-        OnboardingStep("processors", "Check your data processors",
+        OnboardingStep("processors", N_("Check your data processors"),
                        processors.detail if processors else "", dashboard.PAGES["processors"],
                        bool(data["processors"]) and bool(processors)
                        and processors.status != dashboard.TODO),
-        OnboardingStep("notice", "Approve your privacy notice",
+        OnboardingStep("notice", N_("Approve your privacy notice"),
                        privacy.detail if privacy else "", dashboard.PAGES["notices"],
                        bool(data["privacy_versions"])
                        and not (cookie and cookie.status == dashboard.TODO)),
     ]
     if security is not None:
-        steps.append(OnboardingStep("security", "Fill in the security checklist",
+        steps.append(OnboardingStep("security", N_("Fill in the security checklist"),
                                     security.detail, dashboard.PAGES["security"],
                                     security.status != dashboard.TODO))
     dpia = by_key.get("dpia")
@@ -94,8 +95,8 @@ def onboarding_steps(data: dict, now: datetime = None) -> list:
         steps.append(OnboardingStep("dpia", "Check which activities need an impact assessment",
                                     dpia.detail, dashboard.PAGES["dpia"],
                                     dpia.status != dashboard.TODO))
-    steps.append(OnboardingStep("team", "Invite your team",
-                                "Optional: colleagues who help with data protection.",
+    steps.append(OnboardingStep("team", N_("Invite your team"),
+                                N_("Optional: colleagues who help with data protection."),
                                 MEMBERS_PAGE, len(data.get("members") or []) > 1,
                                 optional=True))
     return steps
@@ -195,24 +196,24 @@ def recent_activity(conn, org_id: str, who, limit: int = 5, now: datetime = None
 # --- Setup wizard result page --------------------------------------------------------------------
 
 LAW_KEYS = ("fadp", "gdpr", "vaud")
-LAW_SHORT = {"fadp": "FADP", "gdpr": "GDPR", "vaud": "Vaud LPrD"}
+LAW_SHORT = {"fadp": N_("FADP"), "gdpr": N_("GDPR"), "vaud": N_("Vaud LPrD")}
 
 REQUIRED, TO_CHECK, GOOD_TO_KNOW, NOT_NEEDED = "required", "to_check", "good_to_know", "not_needed"
-GROUPS = [(REQUIRED, "Required"), (TO_CHECK, "To check with your DPO"),
-          (GOOD_TO_KNOW, "Recommended or good to know"), (NOT_NEEDED, "Not needed")]
+GROUPS = [(REQUIRED, N_("Required")), (TO_CHECK, N_("To check with your DPO")),
+          (GOOD_TO_KNOW, N_("Recommended or good to know")), (NOT_NEEDED, N_("Not needed"))]
 _GROUP_OF = {wr.REQUIRED: REQUIRED, wr.TO_REVIEW: TO_CHECK, wr.RECOMMENDED: GOOD_TO_KNOW,
              wr.APPLIES: GOOD_TO_KNOW}
 
 # Where the user acts on each result: (button label, page)
 ACTIONS = {
-    "ropa_fadp": ("Open RoPA", dashboard.PAGES["ropa"]),
-    "ropa_gdpr": ("Open RoPA", dashboard.PAGES["ropa"]),
-    "sensitive": ("Open RoPA", dashboard.PAGES["ropa"]),
-    "dpia": ("Open DPIA", dashboard.PAGES["dpia"]),
-    "processors": ("Open Processors", dashboard.PAGES["processors"]),
-    "privacy_notice": ("Open Privacy notices", dashboard.PAGES["notices"]),
-    "cookie_notice": ("Open Privacy notices", dashboard.PAGES["notices"]),
-    "children": ("Open Consent forms", dashboard.PAGES["consent"]),
+    "ropa_fadp": (N_("Open RoPA"), dashboard.PAGES["ropa"]),
+    "ropa_gdpr": (N_("Open RoPA"), dashboard.PAGES["ropa"]),
+    "sensitive": (N_("Open RoPA"), dashboard.PAGES["ropa"]),
+    "dpia": (N_("Open DPIA"), dashboard.PAGES["dpia"]),
+    "processors": (N_("Open Processors"), dashboard.PAGES["processors"]),
+    "privacy_notice": (N_("Open Privacy notices"), dashboard.PAGES["notices"]),
+    "cookie_notice": (N_("Open Privacy notices"), dashboard.PAGES["notices"]),
+    "children": (N_("Open Consent forms"), dashboard.PAGES["consent"]),
 }
 
 

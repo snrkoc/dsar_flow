@@ -8,8 +8,9 @@ Placeholders in braces are filled with str.format.
 """
 import processors as pr
 import registre_check as rc
+from i18n import N_
 
-LANGUAGES = {"en": "English", "fr": "French"}  # names shown in the tool (English)
+LANGUAGES = {"en": N_("English"), "fr": N_("French")}  # names shown in the tool (English)
 
 TEXTS = {
     "en": {

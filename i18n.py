@@ -98,8 +98,8 @@ def catalogue(lang: str) -> _Catalogue:
 def gettext(text: str, lang: str) -> str:
     """The text in the language, or the English text when there is no translation."""
     lang = normalise(lang)
-    if lang == DEFAULT or not text:
-        return text
+    if lang == DEFAULT or not text or not isinstance(text, str):
+        return text  # numbers, tables and other values pass through unchanged
     found = catalogue(lang).messages.get(text)
     return punctuate(found, lang) if found else text
 
@@ -152,11 +152,14 @@ def legal_ref(law: str, art, para=None, let=None, lang: str = DEFAULT) -> str:
 # Reading references back from a text, to check that a translation kept every reference
 # whole. English: "FADP art. 19 para. 1 let. a"; French: "art. 19, al. 1, let. a, LPD".
 _ART = r"art\. (?P<art>\d+[a-z]?)"
-_EN_REF = re.compile(r"(?:\b(?P<law>" + "|".join(LAWS) + r") )?" + _ART
+_EN_ALIASES = {"LTC": "TCA"}  # English texts sometimes use the French abbreviation
+_EN_REF = re.compile(r"(?:\b(?P<law>" + "|".join([*LAWS, *_EN_ALIASES]) + r") )?" + _ART
                      + r"(?: para\. (?P<para>\d+))?(?: let\. (?P<let>[a-z])\b)?")
 _FR_NAMES = {names["fr"]: law for law, names in LAWS.items()}
-_FR_REF = re.compile(_ART + r"(?:,? (?:al|par)\. (?P<para>\d+))?"
-                     r"(?:,? (?:let\. (?P<let>[a-z])\b|point (?P<point>[a-z])\)))?"
+_FR_REF = re.compile(r"(?i:art)\. (?P<art>\d+[a-z]?)"
+                     r"(?:,? (?:al|par)\. (?P<para>\d+)(?: et \d+)?)?"
+                     r"(?:,? (?:let\. (?P<let>[a-z])\b|point (?P<point>[a-z])\)|point \d+))?"
+                     r"(?:(?:,? et|,? à| ou) (?:\d+[a-z]?|[a-z]\b\)?))*"  # "art. 22 et 23 LPD", "let. b et c"
                      r"(?:,? (?P<law>" + "|".join(_FR_NAMES) + r")\b)?")
 # French references must use commas between the parts: "art. 26, al. 1, let. a, LPD".
 FRENCH_STYLE_PROBLEM = re.compile(r"art\. \d+[a-z]? (?:al|par)\.|(?:al|par)\. \d+ (?:let|point)\b"
@@ -173,7 +176,8 @@ def find_refs(text: str, lang: str) -> list:
             found.append((law, match["art"], match["para"], match["let"] or match["point"]))
     else:
         for match in _EN_REF.finditer(text or ""):
-            found.append((match["law"], match["art"], match["para"], match["let"]))
+            law = _EN_ALIASES.get(match["law"], match["law"])
+            found.append((law, match["art"], match["para"], match["let"]))
     return found
 
 

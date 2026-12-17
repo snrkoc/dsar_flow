@@ -23,6 +23,12 @@ def _(text: str) -> str:
     return i18n.gettext(text, lang())
 
 
+def labels(mapping: dict):
+    """A format_func for a choice list: the label of each key, in the session's language.
+    The labels are marked N_() where the mapping is defined."""
+    return lambda key: _(mapping.get(key, key))
+
+
 def ngettext(singular: str, plural: str, count: int) -> str:
     """Singular or plural screen text for `count`, in the session's language."""
     return i18n.ngettext(singular, plural, count, lang())

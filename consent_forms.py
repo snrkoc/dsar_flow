@@ -23,6 +23,7 @@ Legal basis (read on Fedlex and EUR-Lex on 12 December 2026):
 import processors as pr
 import registre_check as rc
 import consent_texts as ct
+from i18n import N_
 
 RULE_VERSION = "2026-12-12"
 ACTION, CHECK, INFO = "action", "check", "info"
@@ -30,19 +31,19 @@ LEVEL_ORDER = {ACTION: 0, CHECK: 1, INFO: 2}
 
 # Stored status of a form; DRAFT also covers a new version being prepared after an approval.
 DRAFT, APPROVED, RETIRED = "draft", "approved", "retired"
-STATUSES = {DRAFT: "Draft", APPROVED: "Approved", RETIRED: "No longer used"}
-VOLUNTARY = {"": "Not answered", "yes": "Yes, people can say no and still take part",
-             "no": "No, people must agree to take part"}
+STATUSES = {DRAFT: N_("Draft"), APPROVED: N_("Approved"), RETIRED: N_("No longer used")}
+VOLUNTARY = {"": N_("Not answered"), "yes": N_("Yes, people can say no and still take part"),
+             "no": N_("No, people must agree to take part")}
 
 # Where an activity stands (overview).
 NO_FORM, IN_DRAFT, UPDATE, READY = "no_form", "in_draft", "update", "ready"
-STATE_LABELS = {NO_FORM: "No form yet", IN_DRAFT: "Form in draft", UPDATE: "Needs update",
-                READY: "Ready to use"}
+STATE_LABELS = {NO_FORM: N_("No form yet"), IN_DRAFT: N_("Form in draft"), UPDATE: N_("Needs update"),
+                READY: N_("Ready to use")}
 STEP_ORDER = {UPDATE: 0, NO_FORM: 1, IN_DRAFT: 2}
-TILES = (("no_form", "No form yet", (NO_FORM,), "open"),
-         ("in_draft", "Form in draft", (IN_DRAFT,), "partly"),
-         ("update", "Needs update", (UPDATE,), "open"),
-         ("ready", "Ready to use", (READY,), "done"))
+TILES = (("no_form", N_("No form yet"), (NO_FORM,), "open"),
+         ("in_draft", N_("Form in draft"), (IN_DRAFT,), "partly"),
+         ("update", N_("Needs update"), (UPDATE,), "open"),
+         ("ready", N_("Ready to use"), (READY,), "done"))
 
 MAX_TITLE = 120
 MAX_TEXT = 1000

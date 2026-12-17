@@ -98,7 +98,7 @@ class WizardAppTest(unittest.TestCase):
         self.assertIn("Open Privacy notices", [link.label for link in app.get("page_link")])
         next(c for c in app.checkbox if c.key == "wiz_agree").check().run()
         self.click(app, "wiz_create")
-        self.assertTrue(any("Done: 6 draft activities" in s.value for s in app.success))
+        self.assertTrue(any("Done: 6 draft activity(ies)" in s.value for s in app.success))
         self.assertEqual(len(storage.list_activities(self.db, self.org)), 6)
         self.assertEqual(storage.get_wizard(self.db, self.org)["status"], "confirmed")
 
