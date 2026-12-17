@@ -1,8 +1,17 @@
-streamlit>=1.68.0
-ollama>=0.6.4
-fpdf2>=2.8
-argon2-cffi>=25.1
-pyotp>=2.9
-segno>=1.6
-babel>=2.19
-python-docx>=1.2
+# Pinned exactly (project rule). Update deliberately, then run the whole test suite.
+# Screens (Streamlit, until the React app reaches parity)
+streamlit==1.68.0
+# Web API for the React app
+fastapi==0.168.3
+uvicorn==0.58.0
+# Core
+ollama==0.6.5
+fpdf2==2.9.0
+argon2-cffi==25.1.0
+pyotp==2.12.5
+segno==1.6.6
+babel==2.19.0
+python-docx==1.2.0
+# Tests (API test client, PDF checks)
+httpx2==2.18.1
+pypdf==7.4.1

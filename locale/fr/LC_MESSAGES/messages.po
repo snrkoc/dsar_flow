@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 20:53+0000\n"
+"POT-Creation-Date: 2026-12-17 21:52+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -10023,6 +10023,9 @@ msgstr ""
 "situation sans noms, dates de naissance, numéros AVS, informations de "
 "santé ou coordonnées bancaires. Si le DPO en a besoin, il les demandera."
 
+msgid "Please sign in"
+msgstr "Veuillez vous connecter"
+
 msgid "Poland"
 msgstr "Pologne"
 
@@ -11591,6 +11594,9 @@ msgstr "Protection des logiciels (mises à jour, antivirus)"
 
 msgid "Sole trader"
 msgstr "Entreprise individuelle"
+
+msgid "Some fields are missing or not valid"
+msgstr "Certains champs sont manquants ou non valides"
 
 msgid "Someone acted on purpose and harm is possible."
 msgstr "Quelqu'un a agi intentionnellement et un préjudice est possible."
@@ -14597,6 +14603,9 @@ msgstr "Votre question"
 
 msgid "Your record of processing activities is complete and up to date"
 msgstr "Votre registre des activités de traitement est complet et à jour"
+
+msgid "Your role does not allow this"
+msgstr "Votre rôle ne le permet pas"
 
 #, python-brace-format
 msgid "Your role: {value}"

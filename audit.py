@@ -67,11 +67,15 @@ def record(conn, action: str, user_id: str = None, org_id: str = None, obj: str 
         raise ValueError(N_("Audit entry without action"))
     entry = {"at": at or _now(), "user_id": user_id, "user_name": user_name, "role": role,
              "org_id": org_id, "action": action[:500], "object": obj, "support": int(support)}
+    in_transaction = conn.in_transaction
+    # Take the audit log's write lock BEFORE reading the last hash: with several connections
+    # (web API workers), two writers could otherwise read the same last hash and fork the chain.
+    # A write statement that changes nothing still takes the lock (and opens the transaction).
+    conn.execute(f"UPDATE {SCHEMA}.audit_log SET id = id WHERE 0")
     last = conn.execute(f"SELECT hash FROM {SCHEMA}.audit_log ORDER BY id DESC LIMIT 1"
                         ).fetchone()
     prev_hash = last[0] if last else GENESIS
     digest = _digest(prev_hash, entry)
-    in_transaction = conn.in_transaction
     cursor = conn.execute(
         f"INSERT INTO {SCHEMA}.audit_log ({', '.join(FIELDS)}, prev_hash, hash) "
         f"VALUES ({', '.join('?' * len(FIELDS))}, ?, ?)",

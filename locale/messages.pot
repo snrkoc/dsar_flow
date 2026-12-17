@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 20:53+0000\n"
+"POT-Creation-Date: 2026-12-17 21:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8621,6 +8621,9 @@ msgid ""
 "bank details. If the DPO needs them, they will ask."
 msgstr ""
 
+msgid "Please sign in"
+msgstr ""
+
 msgid "Poland"
 msgstr ""
 
@@ -10040,6 +10043,9 @@ msgid "Software protection (updates, antivirus)"
 msgstr ""
 
 msgid "Sole trader"
+msgstr ""
+
+msgid "Some fields are missing or not valid"
 msgstr ""
 
 msgid "Someone acted on purpose and harm is possible."
@@ -12506,6 +12512,9 @@ msgid "Your question"
 msgstr ""
 
 msgid "Your record of processing activities is complete and up to date"
+msgstr ""
+
+msgid "Your role does not allow this"
 msgstr ""
 
 #, python-brace-format

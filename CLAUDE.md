@@ -8,7 +8,19 @@ applies, the EU GDPR. Python, Streamlit, SQLite. Learning prototype: synthetic d
 The rule: **Streamlit screens contain no business logic.** Legal rules, storage, templates and exports
 live in plain Python modules that never import Streamlit and can be tested without the UI. A screen
 reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.py`, `ui.py` and
-`modules/*.py` may import Streamlit.
+`modules/*.py` may import Streamlit; `api/` never does.
+
+### Web API (FastAPI, for the React app; replaces Streamlit page by page)
+
+- `api/main.py`: `create_app()` and `app` (`uvicorn api.main:app`); error format, security
+  headers; no `/docs` (CDN scripts), schema at `/api/openapi.json`
+- `api/deps.py`: one SQLite connection per request, signed-in user from the `castrum_session`
+  cookie, `org_access(need)` role check for reads and writes (404 for organisations the user
+  cannot open)
+- `api/errors.py`: `{"error": {"code", "message"}}`, core messages translated per request
+- `api/routes/`: one file per area; routes stay thin (no legal rules)
+- Settings from the environment: `CASTRUM_DB`, `CASTRUM_SECURE_COOKIES`
+- Tests: `test_api_*.py` (FastAPI TestClient under `unittest`)
 
 ### UI layer (Streamlit)
 

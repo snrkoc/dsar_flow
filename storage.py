@@ -34,8 +34,10 @@ STAGES = ("Enregistrer", "Identifier", "Traiter", "Répondre", "Clôturer")  # t
 OPEN = ("new", "in_review", "approved")  # the answer has not gone out yet
 
 
-def connect(path: str = "dsar.db") -> sqlite3.Connection:
-    conn = sqlite3.connect(path)
+def connect(path: str = "dsar.db", check_same_thread: bool = True) -> sqlite3.Connection:
+    """Open the database (and its audit log), creating or upgrading the tables.
+    check_same_thread=False: for the web API, where one request may span worker threads."""
+    conn = sqlite3.connect(path, check_same_thread=check_same_thread)
     conn.row_factory = sqlite3.Row
     audit.attach(conn, path)  # the audit log is a separate file (dsar_audit.db)
     auth.create_tables(conn)
