@@ -1,4 +1,5 @@
 """Case register for data access requests, stored in SQLite (synthetic data only)."""
+import hashlib
 import json
 import math
 import re
@@ -15,6 +16,7 @@ import incidents as inc
 import dpia
 import dpia_catalogue
 import i18n
+import library
 import localities
 import processors as pr
 import registre_check as rc
@@ -90,6 +92,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_dpia_tables(conn)
     _create_consent_tables(conn)
     _create_audit_report_tables(conn)
+    _create_library_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -2876,6 +2879,380 @@ def get_audit_report(conn, org_id: str, report_id: int) -> dict:
     if row is None:
         raise ValueError(N_("No such report"))
     return {**dict(row), "pdf": bytes(row["pdf"])}
+
+
+# --- Document library (OPDo art. 5; FADP art. 9 para. 1; GDPR art. 24 para. 2) ----------------
+# Files are kept in the database itself (local now, Swiss hosting later), with their SHA-256
+# fingerprint. An approved version is evidence: it is archived when replaced, never deleted;
+# only a version waiting for approval can be deleted. Every change and every download of a
+# stored file goes to registre_events and the central audit log, with the fingerprint.
+
+def _create_library_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS library_documents (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               doc_type TEXT NOT NULL, title TEXT NOT NULL, processor_id INTEGER,
+               review_months INTEGER NOT NULL DEFAULT 12, next_review TEXT,
+               reviewed_at TEXT, reviewed_by TEXT, archived_at TEXT,
+               created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               UNIQUE (org_id, ref))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS library_versions (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               document_id INTEGER NOT NULL, version_no INTEGER NOT NULL,
+               filename TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+               sha256 TEXT NOT NULL, content BLOB NOT NULL, note TEXT NOT NULL DEFAULT '',
+               uploaded_at TEXT NOT NULL, uploaded_by TEXT NOT NULL,
+               approved_by TEXT, approved_at TEXT, archived_at TEXT,
+               UNIQUE (document_id, version_no))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS training_sessions (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, day TEXT NOT NULL,
+               topic TEXT NOT NULL, audience TEXT NOT NULL, participants INTEGER NOT NULL,
+               document_id INTEGER, note TEXT NOT NULL DEFAULT '',
+               created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)""")
+
+
+_VERSION_META = ("id, org_id, document_id, version_no, filename, mime, size, sha256, note, "
+                 "uploaded_at, uploaded_by, approved_by, approved_at, archived_at")
+
+
+def _library_versions(conn, org_id: str, document_id: int) -> list:
+    rows = conn.execute(f"SELECT {_VERSION_META} FROM library_versions WHERE org_id = ? AND "
+                        "document_id = ? ORDER BY version_no DESC", (org_id, document_id))
+    return [dict(row) for row in rows]
+
+
+def _library_dict(conn, row) -> dict:
+    """A document with its current approved version and its version waiting for approval."""
+    document = dict(row)
+    versions = _library_versions(conn, document["org_id"], document["id"])
+    document["current"] = next((v for v in versions if v["approved_at"]
+                                and not v["archived_at"]), None)
+    document["draft"] = next((v for v in versions if not v["approved_at"]), None)
+    document["versions"] = len(versions)
+    return document
+
+
+def list_library_documents(conn, org_id: str, archived: bool = False) -> list:
+    """Documents in use (archived=False) or archived ones (True), by reference."""
+    get_organisation(conn, org_id)
+    rows = conn.execute("SELECT * FROM library_documents WHERE org_id = ? AND archived_at IS "
+                        + ("NOT NULL" if archived else "NULL") + " ORDER BY ref", (org_id,))
+    return [_library_dict(conn, row) for row in rows.fetchall()]
+
+
+def get_library_document(conn, org_id: str, document_id: int) -> dict:
+    row = conn.execute("SELECT * FROM library_documents WHERE org_id = ? AND id = ?",
+                       (org_id, document_id)).fetchone()
+    if row is None:
+        raise ValueError(N_("No such document"))
+    return _library_dict(conn, row)
+
+
+def list_library_versions(conn, org_id: str, document_id: int) -> list:
+    """All versions of a document, newest first, without the files themselves."""
+    get_library_document(conn, org_id, document_id)
+    return _library_versions(conn, org_id, document_id)
+
+
+def archived_library_versions(conn, org_id: str) -> list:
+    """Replaced approved versions and the versions of archived documents, newest first."""
+    get_organisation(conn, org_id)
+    rows = conn.execute(
+        f"SELECT v.{_VERSION_META.replace(', ', ', v.')}, d.ref, d.title, d.doc_type "
+        "FROM library_versions v JOIN library_documents d ON d.id = v.document_id "
+        "WHERE v.org_id = ? AND v.approved_at IS NOT NULL AND (v.archived_at IS NOT NULL OR "
+        "d.archived_at IS NOT NULL) ORDER BY COALESCE(v.archived_at, d.archived_at) DESC, "
+        "v.id DESC", (org_id,))
+    return [dict(row) for row in rows.fetchall()]
+
+
+def _insert_library_version(conn, org_id: str, document_id: int, actor: str, filename: str,
+                            data: bytes, note: str) -> tuple:
+    name, mime = library.check_file(filename, data)
+    note = library.check_note(note)
+    last = conn.execute("SELECT MAX(version_no) FROM library_versions WHERE document_id = ?",
+                        (document_id,)).fetchone()[0] or 0
+    digest = hashlib.sha256(data).hexdigest()
+    conn.execute("INSERT INTO library_versions (org_id, document_id, version_no, filename, "
+                 "mime, size, sha256, content, note, uploaded_at, uploaded_by) VALUES "
+                 "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                 (org_id, document_id, last + 1, name, mime, len(data), digest,
+                  sqlite3.Binary(data), note, _now(), actor))
+    return last + 1, digest
+
+
+def add_library_document(conn, org_id: str, actor: str, doc_type: str, title: str,
+                         filename: str, data: bytes, processor_id: int = None,
+                         note: str = "", review_months: int = None) -> int:
+    """A new document with its first file, waiting for approval. A data processing agreement
+    names the processor it belongs to."""
+    actor = _require_actor(actor)
+    kind = library.check_type(doc_type)
+    title = library.check_title(title)
+    months = library.check_review_months(kind.review_months if review_months is None
+                                         else review_months)
+    if kind.per_processor:
+        if processor_id is None:
+            raise ValueError(N_("Choose the service provider of this agreement"))
+        get_processor(conn, org_id, int(processor_id))
+        processor_id = int(processor_id)
+    else:
+        processor_id = None
+    last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 5) AS INTEGER)) FROM library_documents "
+                        "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
+    ref, now = f"DOC-{last + 1:03d}", _now()
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO library_documents (org_id, ref, doc_type, title, processor_id, "
+            "review_months, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, ref, kind.key, title, processor_id, months, now, now, actor))
+        version, digest = _insert_library_version(conn, org_id, cursor.lastrowid, actor,
+                                                  filename, data, note)
+        _registre_log(conn, org_id, actor, f"library {ref} created ({kind.key}), version "
+                      f"{version} uploaded (SHA-256 {digest})")
+    return cursor.lastrowid
+
+
+def add_library_version(conn, org_id: str, document_id: int, actor: str, filename: str,
+                        data: bytes, note: str = "") -> int:
+    """A new file for a document, waiting for approval; the approved version stays valid
+    until the new one is approved."""
+    actor = _require_actor(actor)
+    document = get_library_document(conn, org_id, document_id)
+    if document["archived_at"]:
+        raise ValueError(N_("This document is archived"))
+    if document["draft"]:
+        raise ValueError(N_("A version is already waiting for approval: approve or delete it "
+                            "first"))
+    with conn:
+        version, digest = _insert_library_version(conn, org_id, document_id, actor, filename,
+                                                  data, note)
+        conn.execute("UPDATE library_documents SET updated_at = ?, updated_by = ? WHERE id = ?",
+                     (_now(), actor, document_id))
+        _registre_log(conn, org_id, actor, f"library {document['ref']} version {version} "
+                      f"uploaded (SHA-256 {digest})")
+    return version
+
+
+def approve_library_version(conn, org_id: str, document_id: int, actor: str,
+                            today: date = None) -> int:
+    """A named person approves the version waiting for approval. The version it replaces is
+    archived (kept); the next review date starts from today."""
+    actor = _require_actor(actor)
+    document = get_library_document(conn, org_id, document_id)
+    draft = document["draft"]
+    if document["archived_at"] or draft is None:
+        raise ValueError(N_("No version is waiting for approval"))
+    today, now = today or date.today(), _now()
+    following = library.next_review(today, document["review_months"])
+    with conn:
+        if document["current"]:
+            conn.execute("UPDATE library_versions SET archived_at = ? WHERE id = ?",
+                         (now, document["current"]["id"]))
+        conn.execute("UPDATE library_versions SET approved_by = ?, approved_at = ? WHERE id = ?",
+                     (accounts.signature(conn, actor, org_id), now, draft["id"]))
+        conn.execute("UPDATE library_documents SET next_review = ?, reviewed_at = NULL, "
+                     "reviewed_by = NULL, updated_at = ?, updated_by = ? WHERE id = ?",
+                     (following.isoformat() if following else None, now, actor, document_id))
+        _registre_log(conn, org_id, actor, f"library {document['ref']} version "
+                      f"{draft['version_no']} approved (SHA-256 {draft['sha256']})")
+    return draft["version_no"]
+
+
+def confirm_library_review(conn, org_id: str, document_id: int, actor: str,
+                           today: date = None) -> None:
+    """The approved version was reviewed and is still valid: the review date moves on."""
+    actor = _require_actor(actor)
+    document = get_library_document(conn, org_id, document_id)
+    if document["archived_at"] or not document["current"]:
+        raise ValueError(N_("Only an approved document can be confirmed"))
+    today = today or date.today()
+    following = library.next_review(today, document["review_months"])
+    with conn:
+        conn.execute("UPDATE library_documents SET next_review = ?, reviewed_at = ?, "
+                     "reviewed_by = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                     (following.isoformat() if following else None, _now(),
+                      accounts.signature(conn, actor, org_id), _now(), actor, document_id))
+        _registre_log(conn, org_id, actor, f"library {document['ref']} version "
+                      f"{document['current']['version_no']} reviewed, still valid")
+
+
+def set_library_document(conn, org_id: str, document_id: int, actor: str, title: str = None,
+                         review_months: int = None) -> bool:
+    """Change the title or the review cycle; the review date is computed again from the last
+    approval or review. Returns False when nothing changed."""
+    actor = _require_actor(actor)
+    document = get_library_document(conn, org_id, document_id)
+    title = document["title"] if title is None else library.check_title(title)
+    months = (document["review_months"] if review_months is None
+              else library.check_review_months(review_months))
+    if (title, months) == (document["title"], document["review_months"]):
+        return False
+    following = document["next_review"]
+    if document["current"] and months != document["review_months"]:
+        start = (document["reviewed_at"] or document["current"]["approved_at"])[:10]
+        found = library.next_review(date.fromisoformat(start), months)
+        following = found.isoformat() if found else None
+    with conn:
+        conn.execute("UPDATE library_documents SET title = ?, review_months = ?, next_review = ?,"
+                     " updated_at = ?, updated_by = ? WHERE id = ?",
+                     (title, months, following, _now(), actor, document_id))
+        _registre_log(conn, org_id, actor, f"library {document['ref']} changed (review every "
+                      f"{months} months)")
+    return True
+
+
+def delete_library_draft(conn, org_id: str, document_id: int, actor: str) -> None:
+    """Delete the version waiting for approval; a document left without any version goes too.
+    Approved versions are never deleted."""
+    actor = _require_actor(actor)
+    document = get_library_document(conn, org_id, document_id)
+    draft = document["draft"]
+    if draft is None:
+        raise ValueError(N_("Approved versions are kept as evidence: archive the document "
+                            "instead"))
+    with conn:
+        conn.execute("DELETE FROM library_versions WHERE id = ?", (draft["id"],))
+        gone = document["versions"] == 1
+        if gone:
+            conn.execute("UPDATE training_sessions SET document_id = NULL WHERE org_id = ? AND "
+                         "document_id = ?", (org_id, document_id))
+            conn.execute("DELETE FROM library_documents WHERE id = ?", (document_id,))
+        _registre_log(conn, org_id, actor, f"library {document['ref']} version "
+                      f"{draft['version_no']} deleted (not approved)"
+                      + ("; document removed" if gone else ""))
+
+
+def archive_library_document(conn, org_id: str, document_id: int, actor: str) -> None:
+    """The document is no longer in use; its approved versions stay, readable, as evidence.
+    A version still waiting for approval must be deleted first."""
+    actor = _require_actor(actor)
+    document = get_library_document(conn, org_id, document_id)
+    if document["archived_at"]:
+        return
+    if document["draft"]:
+        raise ValueError(N_("Delete or approve the version waiting for approval first"))
+    with conn:
+        conn.execute("UPDATE library_documents SET archived_at = ?, updated_at = ?, "
+                     "updated_by = ? WHERE id = ?", (_now(), _now(), actor, document_id))
+        _registre_log(conn, org_id, actor, f"library {document['ref']} archived")
+
+
+def get_library_file(conn, org_id: str, version_id: int, actor: str) -> dict:
+    """A stored file for download: {"filename", "mime", "content", "sha256", ...}. Readers
+    (Org Admin, DPO / Editor, Viewer) only; each download is logged with the fingerprint."""
+    actor = _require_actor(actor)
+    row = conn.execute("SELECT v.*, d.ref FROM library_versions v JOIN library_documents d ON "
+                       "d.id = v.document_id WHERE v.org_id = ? AND v.id = ?",
+                       (org_id, version_id)).fetchone()
+    if row is None:
+        raise ValueError(N_("No such file"))
+    with conn:
+        _registre_log(conn, org_id, actor, f"library {row['ref']} version {row['version_no']} "
+                      f"downloaded (SHA-256 {row['sha256']})", need="read")
+    return {**dict(row), "content": bytes(row["content"])}
+
+
+def _check_attendance(conn, org_id: str, document_id) -> object:
+    if document_id in (None, ""):
+        return None
+    document = get_library_document(conn, org_id, int(document_id))
+    if document["doc_type"] != "training":
+        raise ValueError(N_("The attendance sheet must be a training record"))
+    return document["id"]
+
+
+def add_training_session(conn, org_id: str, actor: str, day, topic: str, audience: str,
+                         participants: int, note: str = "", document_id: int = None) -> int:
+    """A training session: date, topic, group and number of people, no names. The attendance
+    sheet, if any, is a library document of type "training"."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    day, topic, audience, participants, note = library.check_session(day, topic, audience,
+                                                                      participants, note)
+    document_id = _check_attendance(conn, org_id, document_id)
+    now = _now()
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO training_sessions (org_id, day, topic, audience, participants, "
+            "document_id, note, created_at, updated_at, updated_by) VALUES "
+            "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (org_id, day.isoformat(), topic, audience, participants, document_id, note, now,
+             now, actor))
+        _registre_log(conn, org_id, actor, f"training session {day.isoformat()} added "
+                      f"({participants} people)")
+    return cursor.lastrowid
+
+
+def update_training_session(conn, org_id: str, session_id: int, actor: str, day, topic: str,
+                            audience: str, participants: int, note: str = "",
+                            document_id: int = None) -> None:
+    actor = _require_actor(actor)
+    _training_session(conn, org_id, session_id)
+    day, topic, audience, participants, note = library.check_session(day, topic, audience,
+                                                                      participants, note)
+    document_id = _check_attendance(conn, org_id, document_id)
+    with conn:
+        conn.execute("UPDATE training_sessions SET day = ?, topic = ?, audience = ?, "
+                     "participants = ?, document_id = ?, note = ?, updated_at = ?, "
+                     "updated_by = ? WHERE org_id = ? AND id = ?",
+                     (day.isoformat(), topic, audience, participants, document_id, note, _now(),
+                      actor, org_id, session_id))
+        _registre_log(conn, org_id, actor, f"training session {session_id} changed")
+
+
+def delete_training_session(conn, org_id: str, session_id: int, actor: str) -> None:
+    """Remove a session entered by mistake (its attendance sheet stays in the library)."""
+    actor = _require_actor(actor)
+    session = _training_session(conn, org_id, session_id)
+    with conn:
+        conn.execute("DELETE FROM training_sessions WHERE org_id = ? AND id = ?",
+                     (org_id, session_id))
+        _registre_log(conn, org_id, actor, f"training session {session['day']} deleted")
+
+
+def _training_session(conn, org_id: str, session_id: int) -> dict:
+    row = conn.execute("SELECT * FROM training_sessions WHERE org_id = ? AND id = ?",
+                       (org_id, session_id)).fetchone()
+    if row is None:
+        raise ValueError(N_("No such training session"))
+    return dict(row)
+
+
+def list_training_sessions(conn, org_id: str) -> list:
+    """Training sessions, newest first."""
+    get_organisation(conn, org_id)
+    rows = conn.execute("SELECT * FROM training_sessions WHERE org_id = ? ORDER BY day DESC, "
+                        "id DESC", (org_id,))
+    return [dict(row) for row in rows.fetchall()]
+
+
+def library_context(conn, org_id: str) -> dict:
+    """What the library rules need: the security context (organisation, processors, large
+    scale and profiling answers), the documents in use and the training sessions."""
+    context = security_context(conn, org_id)
+    context["documents"] = list_library_documents(conn, org_id)
+    context["sessions"] = list_training_sessions(conn, org_id)
+    return context
+
+
+def library_rows(conn, org_id: str, today: date = None) -> list:
+    """The "What you need" table of the organisation (library.Row objects)."""
+    context = library_context(conn, org_id)
+    return library.rows(context, context["documents"], context["sessions"],
+                        today or date.today())
+
+
+def library_may_edit(conn, org_id: str, user_id: str) -> bool:
+    """Org Admin and DPO / Editor upload, approve and archive (anyone while sign-in is off)."""
+    return not access.enforced(conn) or access.can(conn, org_id, user_id, "edit")
+
+
+def library_may_read(conn, org_id: str, user_id: str) -> bool:
+    """Viewers also read and download; Reporters do not see the library."""
+    return not access.enforced(conn) or access.can(conn, org_id, user_id, "read")
 
 
 if __name__ == "__main__":

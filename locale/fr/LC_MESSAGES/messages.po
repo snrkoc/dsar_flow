@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 08:47+0000\n"
+"POT-Creation-Date: 2026-12-17 09:21+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1475,6 +1475,11 @@ msgstr ""
 "seulement, la loi vaudoise sur la protection des données personnelles "
 "(LPrD) peut aussi s'appliquer."
 
+msgid "A version is already waiting for approval: approve or delete it first"
+msgstr ""
+"Une version attend déjà d'être approuvée : approuvez-la ou supprimez-la "
+"d'abord"
+
 msgid "A volunteer opens files they do not need; an account is hacked."
 msgstr ""
 "Un bénévole ouvre des fichiers dont il n'a pas besoin ; un compte est "
@@ -1521,6 +1526,9 @@ msgstr "Accès"
 
 msgid "Access limited to the committee, personal passwords, monthly backup"
 msgstr "Accès limité au comité, mots de passe personnels, sauvegarde mensuelle"
+
+msgid "Access request procedure"
+msgstr "Procédure pour les demandes d'accès"
 
 msgid "Accompany visitors; consider an alarm for rooms with sensitive files."
 msgstr ""
@@ -1930,6 +1938,9 @@ msgstr "Les réponses doivent être un dictionnaire"
 msgid "Answers saved. See the risk level at the top."
 msgstr "Réponses enregistrées. Voir le niveau de risque en haut."
 
+msgid "Any other proof: board decision, letter from the FDPIC, audit report."
+msgstr "Toute autre preuve : décision du comité, lettre du PFPDT, rapport d'audit."
+
 msgid "Appendix A: Legal references and method"
 msgstr "Annexe A : Références légales et méthode"
 
@@ -1990,6 +2001,10 @@ msgstr "Approuver votre politique de confidentialité"
 msgid "Approved"
 msgstr "Approuvé"
 
+msgctxt "library"
+msgid "Approved"
+msgstr "Approuvé"
+
 msgid "Approved by"
 msgstr "Approuvé par"
 
@@ -2010,6 +2025,11 @@ msgstr "Approuvé le"
 
 msgid "Approved versions"
 msgstr "Versions approuvées"
+
+msgid "Approved versions are kept as evidence: archive the document instead"
+msgstr ""
+"Les versions approuvées sont conservées comme preuves : archivez plutôt "
+"le document"
 
 msgid "Approved, but the delivery method is not recorded."
 msgstr "Approuvé, mais le mode de remise n'est pas enregistré."
@@ -2310,6 +2330,9 @@ msgstr ""
 "Les données biométriques ou génétiques sont rares dans les associations :"
 " votre DPO vérifie l'utilisation."
 
+msgid "Board"
+msgstr "Comité"
+
 msgid "Board members who work for the association"
 msgstr "Membres du comité qui travaillent pour l'association"
 
@@ -2318,6 +2341,9 @@ msgstr "À la fois responsable du traitement et sous-traitant"
 
 msgid "Brazil"
 msgstr "Brésil"
+
+msgid "Breach procedure"
+msgstr "Procédure en cas de violation de la sécurité des données"
 
 #, python-brace-format
 msgid ""
@@ -2668,6 +2694,9 @@ msgstr "Choisissez un mot de passe : au moins {min_password} caractères."
 msgid "Choose a request type"
 msgstr "Choisissez un type de demande"
 
+msgid "Choose a review cycle"
+msgstr "Choisissez une fréquence de révision"
+
 msgid "Choose activities"
 msgstr "Choisir des activités"
 
@@ -2714,8 +2743,14 @@ msgstr "Choisissez le motif légal (art. 26)"
 msgid "Choose the separate channel used for the password"
 msgstr "Choisissez le canal séparé utilisé pour le mot de passe"
 
+msgid "Choose the service provider of this agreement"
+msgstr "Choisissez le prestataire de ce contrat"
+
 msgid "Choose whether you will do a DPIA"
 msgstr "Choisissez si vous ferez une AIPD"
+
+msgid "Choose who took part"
+msgstr "Indiquez qui a participé"
 
 msgid "Choose…"
 msgstr "Choisir…"
@@ -2819,6 +2854,9 @@ msgstr "Calculé : **{value}** :gray[({plain})]"
 
 msgid "Confidentiality"
 msgstr "Confidentialité"
+
+msgid "Confidentiality undertaking (model)"
+msgstr "Engagement de confidentialité (modèle)"
 
 msgid "Confirm again and add what is missing"
 msgstr "Confirmer à nouveau et ajouter ce qui manque"
@@ -3523,6 +3561,9 @@ msgstr "Supprimer définitivement"
 msgid "Delete my account"
 msgstr "Supprimer mon compte"
 
+msgid "Delete or approve the version waiting for approval first"
+msgstr "Supprimez ou approuvez d'abord la version en attente d'approbation"
+
 msgid "Delete organisation"
 msgstr "Supprimer l'organisation"
 
@@ -3602,6 +3643,15 @@ msgstr ""
 
 msgid "Describe your question in a few sentences."
 msgstr "Décrivez votre question en quelques phrases."
+
+msgid ""
+"Describes the internal organisation, how data is processed and checked, "
+"and the security measures, for sensitive data on a large scale or high-"
+"risk profiling."
+msgstr ""
+"Décrit l'organisation interne, les procédures de traitement et de "
+"contrôle des données et les mesures de sécurité, pour des données "
+"sensibles en grande quantité ou un profilage à risque élevé."
 
 msgid "Description"
 msgstr "Description"
@@ -4077,6 +4127,10 @@ msgstr "Télécharger cette AIPD (Markdown)"
 msgid "Draft"
 msgstr "Brouillon"
 
+msgctxt "library"
+msgid "Draft"
+msgstr "Brouillon"
+
 msgid "Draft (edit it, then send it yourself)"
 msgstr "Brouillon (modifiez-le, puis envoyez-le vous-même)"
 
@@ -4310,6 +4364,9 @@ msgstr ""
 "Indiquez le pays où les données sont stockées, et tout pays depuis lequel"
 " on peut y accéder."
 
+msgid "Enter the date of the session"
+msgstr "Indiquez la date de la séance"
+
 msgid "Enter the date the request was received (not in the future)"
 msgstr "Indiquez la date de réception de la demande (pas dans le futur)"
 
@@ -4327,6 +4384,12 @@ msgstr "Indiquez le nom du sous-traitant"
 
 msgid "Enter the name of the person who asked"
 msgstr "Indiquez le nom de la personne qui a fait la demande"
+
+msgid "Enter the number of people"
+msgstr "Indiquez le nombre de personnes"
+
+msgid "Enter the topic of the session"
+msgstr "Indiquez le thème de la séance"
 
 msgid "Enter the user name"
 msgstr "Indiquez le nom d'utilisateur"
@@ -4745,8 +4808,14 @@ msgstr "Art. 24, al. 5, let. b et c, LPD ; art. 34, par. 3, point c), RGPD"
 msgid "FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63"
 msgstr "Art. 24, al. 6, art. 51, al. 3, let. f, et art. 63 LPD"
 
+msgid "FADP art. 24; OPDo art. 15 para. 4"
+msgstr "art. 24 LPD ; art. 15, al. 4, OPDo"
+
 msgid "FADP art. 24; OPDo art. 15; GDPR art. 33 and 34"
 msgstr "art. 24 LPD ; art. 15 OPDo ; art. 33 et 34 RGPD"
+
+msgid "FADP art. 25"
+msgstr "art. 25 LPD"
 
 msgid "FADP art. 25 para. 7; GDPR art. 12 para. 3"
 msgstr "art. 25, al. 7, LPD ; art. 12, par. 3, RGPD"
@@ -4892,6 +4961,9 @@ msgstr "art. 9, al. 1, LPD, art. 28, par. 3, RGPD"
 msgid "FADP art. 9 para. 1: a contract or a law."
 msgstr "Art. 9, al. 1, LPD : un contrat ou une loi."
 
+msgid "FADP art. 9 para. 1; GDPR art. 28 para. 3"
+msgstr "art. 9, al. 1, LPD ; art. 28, par. 3, RGPD"
+
 msgid "FADP art. 9 para. 1; course notes module 9; GDPR art. 28"
 msgstr "Art. 9, al. 1, LPD ; notes de cours module 9 ; art. 28 RGPD"
 
@@ -4989,6 +5061,9 @@ msgstr "Fiduciaire ; hébergeur du logiciel de gestion"
 
 msgid "Files are locked or a ransom message appeared"
 msgstr "Des fichiers sont verrouillés ou un message de rançon est apparu"
+
+msgid "Files with macros cannot be stored"
+msgstr "Les fichiers contenant des macros ne peuvent pas être enregistrés"
 
 msgid "Fill empty fields from the RoPA and Processors"
 msgstr "Remplir les champs vides depuis le registre et les sous-traitants"
@@ -5285,6 +5360,9 @@ msgstr "art. 13, par. 1, point d), art. 14, par. 2, point b), RGPD"
 msgid "GDPR art. 13 para. 2 let. a"
 msgstr "art. 13, par. 2, point a), RGPD"
 
+msgid "GDPR art. 24 para. 2"
+msgstr "art. 24, par. 2, RGPD"
+
 msgid "GDPR art. 25 para. 1 and 2"
 msgstr "art. 25, par. 1 et 2, RGPD"
 
@@ -5385,6 +5463,9 @@ msgstr "art. 36, par. 1, RGPD ; art. 23, al. 1 et 4, LPD"
 msgid "GDPR art. 37 para. 1 let. b and c"
 msgstr "art. 37, par. 1, points b) et c), RGPD"
 
+msgid "GDPR art. 39 para. 1 let. b"
+msgstr "art. 39, par. 1, point b), RGPD"
+
 msgid "GDPR art. 5 para. 2; art. 24 para. 1"
 msgstr "art. 5, par. 2, RGPD ; art. 24, par. 1, RGPD"
 
@@ -5443,6 +5524,9 @@ msgstr "Gibraltar"
 msgid "Give the DPIA a title"
 msgstr "Donnez un titre à l'AIPD"
 
+msgid "Give the document a title"
+msgstr "Donnez un titre au document"
+
 msgid "Give the form a title, for example \"Membership form\""
 msgstr "Donnez un titre au formulaire, par exemple « Formulaire d'adhésion »"
 
@@ -5467,6 +5551,15 @@ msgstr "Aller à la connexion"
 #, python-brace-format
 msgid "Go to step {value}"
 msgstr "Aller à l'étape {value}"
+
+msgid "Good practice and evidence for a Security measure."
+msgstr "Bonne pratique et preuve pour une mesure de sécurité."
+
+msgid "Good practice."
+msgstr "Bonne pratique."
+
+msgid "Good practice: it shows staff and volunteers the rules."
+msgstr "Bonne pratique : il montre les règles au personnel et aux bénévoles."
 
 msgid "Grant support access"
 msgstr "Accorder un accès de support"
@@ -5654,6 +5747,9 @@ msgstr "Hébergement d'un site web ou d'une application"
 
 msgid "How"
 msgstr "Comment"
+
+msgid "How a request from a person who wants to see their data is handled."
+msgstr "Comment traiter la demande d'une personne qui veut voir ses données."
 
 msgid "How can people withdraw their consent?"
 msgstr "Comment les personnes peuvent-elles retirer leur consentement ?"
@@ -5977,11 +6073,17 @@ msgstr "Informer les personnes concernées"
 msgid "Inform the requester first"
 msgstr "Informez d'abord le demandeur"
 
+msgid "Information security policy"
+msgstr "Politique de sécurité de l'information"
+
 msgid "Institutional or commercial partners"
 msgstr "Partenaires institutionnels ou commerciaux"
 
 msgid "Integrity"
 msgstr "Intégrité"
+
+msgid "Internal data protection policy"
+msgstr "Politique interne de protection des données"
 
 #, python-brace-format
 msgid "Internal notes ({notes_found}): review before deciding"
@@ -6214,6 +6316,13 @@ msgstr ""
 msgid "It is not yet clear whether the GDPR applies."
 msgstr "On ne sait pas encore si le RGPD s'applique."
 
+msgid ""
+"It is not yet clear whether you process sensitive data on a large scale: "
+"answer the register check in the RoPA."
+msgstr ""
+"On ne sait pas encore si vous traitez des données sensibles en grande "
+"quantité : répondez au contrôle du registre."
+
 msgid "It is required for your account and cannot be turned off."
 msgstr "Elle est obligatoire pour votre compte et ne peut pas être désactivée."
 
@@ -6353,6 +6462,9 @@ msgstr "Garde les versions approuvées."
 
 msgid "Keeps this text as a new numbered version."
 msgstr "Garde ce texte comme nouvelle version numérotée."
+
+msgid "Kept as evidence."
+msgstr "Conservé comme preuve."
 
 msgid "Kept for"
 msgstr "Durée de conservation"
@@ -6722,6 +6834,9 @@ msgstr "Marketing (publicité, suivi sur plusieurs sites, réseaux sociaux)"
 msgid "Maybe required by law: ask your DPO"
 msgstr "Peut-être exigé par la loi : demandez à votre DPO"
 
+msgid "Maybe required: ask your DPO"
+msgstr "Peut-être obligatoire : demandez à votre DPO"
+
 msgid "Measure"
 msgstr "Mesure"
 
@@ -6824,6 +6939,9 @@ msgstr ""
 
 msgid "Minors"
 msgstr "Mineurs"
+
+msgid "Missing"
+msgstr "Manquant"
 
 msgid "Mistake by staff or a volunteer (deleted, published by error)"
 msgstr "Erreur du personnel ou d'un bénévole (supprimé, publié par erreur)"
@@ -7360,6 +7478,12 @@ msgstr "Ce formulaire de consentement n'existe pas"
 msgid "No such data processor in this organisation"
 msgstr "Ce sous-traitant n'existe pas dans cette organisation"
 
+msgid "No such document"
+msgstr "Document introuvable"
+
+msgid "No such file"
+msgstr "Fichier introuvable"
+
 msgid "No such incident in this organisation"
 msgstr "Cet incident n'existe pas dans cette organisation"
 
@@ -7372,6 +7496,9 @@ msgstr "Ce rapport n'existe pas"
 msgid "No such report in this organisation"
 msgstr "Ce rapport n'existe pas dans cette organisation"
 
+msgid "No such training session"
+msgstr "Séance de formation introuvable"
+
 #, python-brace-format
 msgid "No suggestion available, choose the type yourself. ({error})"
 msgstr "Aucune proposition disponible, choisissez le type vous-même. ({error})"
@@ -7381,6 +7508,9 @@ msgstr "Aucun accès de support n'est ouvert."
 
 msgid "No user given for the organisation"
 msgstr "Aucun utilisateur indiqué pour l'organisation"
+
+msgid "No version is waiting for approval"
+msgstr "Aucune version n'attend d'approbation"
 
 msgid "No website."
 msgstr "Pas de site web."
@@ -7873,6 +8003,11 @@ msgstr "Formulaires en ligne, sondages, visioconférences et messagerie"
 msgid "Online payment and donations"
 msgstr "Paiement en ligne et dons"
 
+msgid "Only PDF, Word, Excel, OpenDocument, PNG and JPG files can be stored"
+msgstr ""
+"Seuls les fichiers PDF, Word, Excel, OpenDocument, PNG et JPG peuvent "
+"être enregistrés"
+
 msgid "Only a legal duty to do this processing, not a simple permission."
 msgstr ""
 "Seulement une obligation légale d'effectuer ce traitement, pas une simple"
@@ -7900,6 +8035,9 @@ msgstr "Seul un administrateur de cette organisation peut la supprimer"
 
 msgid "Only an approved DPIA gets a new version"
 msgstr "Seule une AIPD approuvée reçoit une nouvelle version"
+
+msgid "Only an approved document can be confirmed"
+msgstr "Seul un document approuvé peut être confirmé"
 
 msgid ""
 "Only for US companies certified under the Swiss-US Data Privacy "
@@ -8202,6 +8340,9 @@ msgstr "Autre (préciser)"
 
 msgid "Other country"
 msgstr "Autre pays"
+
+msgid "Other evidence"
+msgstr "Autre preuve"
 
 msgid "Other internal services involved"
 msgstr "Autres services internes concernés"
@@ -8626,6 +8767,9 @@ msgstr "Activités de traitement qui font appel à ce sous-traitant"
 
 msgid "Processing ended"
 msgstr "Fin du traitement"
+
+msgid "Processing regulation"
+msgstr "Règlement de traitement"
 
 msgid "Processors and transfers"
 msgstr "Sous-traitants et communication à l'étranger"
@@ -9283,6 +9427,9 @@ msgstr "Révision due"
 msgid "Review needed"
 msgstr "Révision nécessaire"
 
+msgid "Review overdue"
+msgstr "Révision en retard"
+
 #, python-brace-format
 msgid "Review the draft activity \"{name}\" in the RoPA."
 msgstr "Vérifiez l'activité en projet « {name} » dans le registre."
@@ -9739,6 +9886,9 @@ msgstr "Assistant de démarrage"
 msgid "Setup wizard: {question}"
 msgstr "Assistant de démarrage : {question}"
 
+msgid "Several groups"
+msgstr "Plusieurs groupes"
+
 msgid "Severity"
 msgstr "Gravité"
 
@@ -9769,6 +9919,11 @@ msgstr ""
 "des données dans une association ou une petite entreprise. Elles "
 "expliquent la loi ; ce ne sont pas des conseils juridiques pour votre "
 "cas."
+
+msgid "Short data protection training once a year, with the attendance sheet."
+msgstr ""
+"Une courte formation à la protection des données chaque année, avec la "
+"liste de présence."
 
 msgid "Short or reused passwords are guessed or leaked first."
 msgstr ""
@@ -10427,6 +10582,9 @@ msgstr ""
 "Le RGPD s'applique mais aucun pays de l'UE/EEE n'est enregistré. Ajoutez "
 "les pays des personnes touchées."
 
+msgid "The GDPR applies to you."
+msgstr "Le RGPD s'applique à vous."
+
 msgid ""
 "The GDPR applies without an establishment in the EU: a representative in "
 "the EU is required, in writing."
@@ -10523,6 +10681,9 @@ msgstr "La réponse à {qid} est trop longue ou contient des caractères de cont
 msgid "The answer was already sent"
 msgstr "La réponse a déjà été envoyée"
 
+msgid "The attendance sheet must be a training record"
+msgstr "La liste de présence doit être une attestation de formation"
+
 #, python-brace-format
 msgid "The automatic inbox check failed: {error}"
 msgstr "Le contrôle automatique de la boîte de réception a échoué : {error}"
@@ -10549,6 +10710,14 @@ msgstr ""
 
 msgid "The contact e-mail address is not valid"
 msgstr "L'adresse e-mail de contact n'est pas valable"
+
+msgid "The content of the file does not match its extension"
+msgstr "Le contenu du fichier ne correspond pas à son extension"
+
+msgid "The contract with a service provider that handles personal data for you."
+msgstr ""
+"Le contrat avec un prestataire qui traite des données personnelles pour "
+"vous."
 
 msgid ""
 "The cookie banner is the box a website shows on the first visit to tell "
@@ -10652,6 +10821,15 @@ msgstr ""
 "Moins il y a de personnes qui voient un dossier, plus le dommage est "
 "petit si un compte est détourné."
 
+msgid "The file has no name"
+msgstr "Le fichier n'a pas de nom"
+
+msgid "The file is empty"
+msgstr "Le fichier est vide"
+
+msgid "The file is larger than 10 MB"
+msgstr "Le fichier dépasse 10 Mo"
+
 msgid "The form is set to no longer used."
 msgstr "Le formulaire est marqué comme plus utilisé."
 
@@ -10727,6 +10905,13 @@ msgstr "Le nombre de personnes ne peut pas être négatif"
 
 msgid "The organisation's data protection documents in one place."
 msgstr "Les documents de protection des données de l'organisation au même endroit."
+
+msgid ""
+"The organisation's rules for handling personal data, known to staff and "
+"volunteers."
+msgstr ""
+"Les règles de l'organisation pour traiter les données personnelles, "
+"connues du personnel et des bénévoles."
 
 msgid "The password is not correct"
 msgstr "Le mot de passe n'est pas correct"
@@ -10816,6 +11001,9 @@ msgstr ""
 msgid "The security checklist has not been started."
 msgstr "La liste de contrôle de sécurité n'a pas encore été commencée."
 
+msgid "The security rules people must follow (passwords, devices, sharing)."
+msgstr "Les règles de sécurité à suivre (mots de passe, appareils, partage)."
+
 msgid "The sending time is in the future"
 msgstr "L'heure d'envoi est dans le futur"
 
@@ -10831,6 +11019,17 @@ msgstr "Le début de la période doit précéder sa fin"
 
 msgid "The street address of the organisation is missing."
 msgstr "L'adresse (rue) de l'organisation manque."
+
+msgid "The text contains control characters"
+msgstr "Le texte contient des caractères de contrôle"
+
+msgid "The text is too long"
+msgstr "Le texte est trop long"
+
+msgid "The text staff and volunteers sign before they see personal data."
+msgstr ""
+"Le texte que le personnel et les bénévoles signent avant de voir des "
+"données personnelles."
 
 msgid "The time you noticed it is in the future"
 msgstr "Le moment où vous l'avez constaté est dans le futur"
@@ -10969,6 +11168,9 @@ msgstr ""
 " Impossible tant que des incidents doivent encore être conservés (art. "
 "15, al. 4, OPDo : deux ans)."
 
+msgid "This document is archived"
+msgstr "Ce document est archivé"
+
 msgid ""
 "This entry probably contains sensitive data (FADP art. 5 let. c). You "
 "decide; the choice is recorded in the journal.\n"
@@ -11084,6 +11286,9 @@ msgstr ""
 
 msgid "This report has already been handled"
 msgstr "Ce signalement a déjà été traité"
+
+msgid "This service provider handles personal data for you."
+msgstr "Ce prestataire traite des données personnelles pour vous."
 
 msgid "This version is approved and locked. Start a new version to change it"
 msgstr ""
@@ -11202,6 +11407,9 @@ msgstr "Traçabilité (journaux)"
 
 msgid "Traceability and detection"
 msgstr "Traçabilité et détection"
+
+msgid "Training record"
+msgstr "Attestation de formation"
 
 msgid "Treasurer or accounting"
 msgstr "Trésorier ou comptabilité"
@@ -11457,6 +11665,9 @@ msgstr "Mesure de sécurité inconnue"
 
 msgid "Unknown status"
 msgstr "Statut inconnu"
+
+msgid "Unknown type of document"
+msgstr "Type de document inconnu"
 
 #, python-brace-format
 msgid "Unknown value for {key}"
@@ -12076,6 +12287,11 @@ msgstr ""
 "modifié : chaque ligne est chaînée à la précédente. Conservé au moins un "
 "an."
 
+msgid "Who does what when data is lost, stolen or sent to the wrong person."
+msgstr ""
+"Qui fait quoi lorsque des données sont perdues, volées ou envoyées à la "
+"mauvaise personne."
+
 msgid "Who exactly, e.g. the committee, a newsletter provider in Switzerland"
 msgstr "Qui exactement, p. ex. le comité, un fournisseur de newsletter en Suisse"
 
@@ -12342,6 +12558,13 @@ msgstr ""
 "Vous estimez que le traitement pourrait gravement porter atteinte aux "
 "personnes concernées."
 
+msgid ""
+"You do not process sensitive data on a large scale and do no high-risk "
+"profiling."
+msgstr ""
+"Vous ne traitez pas de données sensibles en grande quantité et ne faites "
+"pas de profilage à risque élevé."
+
 msgid "You have an establishment in the EU."
 msgstr "Vous avez un établissement dans l'UE."
 
@@ -12378,6 +12601,13 @@ msgid "You offer goods or services, paid or free, to people in the EU."
 msgstr ""
 "Vous offrez des biens ou des services, payants ou gratuits, à des "
 "personnes dans l'UE."
+
+msgid ""
+"You process sensitive data on a large scale or carry out high-risk "
+"profiling."
+msgstr ""
+"Vous traitez des données sensibles en grande quantité ou faites du "
+"profilage à risque élevé."
 
 #, python-brace-format
 msgid ""

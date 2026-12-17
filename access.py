@@ -36,6 +36,7 @@ NEEDS = {
     "edit": {"admin", "editor"},
     "report": {"admin", "editor", "reporter"},
     "admin": {"admin"},
+    "read": {"admin", "editor", "viewer"},  # downloads of stored files (logged)
 }
 
 # Pages (menu entries) per role. Reporter pages are the two submission forms.
