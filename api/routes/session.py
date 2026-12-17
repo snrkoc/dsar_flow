@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 import access
+import auth
 import menu
 import storage
 
@@ -31,6 +32,9 @@ class Me(BaseModel):
     language: str
     platform_admin: bool
     castrum_dpo: bool
+    has_2fa: bool
+    must_set_up_2fa: bool
+    recovery_codes_left: int
     organisations: list[Organisation]
 
 
@@ -50,8 +54,10 @@ def health() -> dict:
 
 
 @router.get("/me", response_model=Me)
-def me(user=Depends(deps.current_user), conn: sqlite3.Connection = Depends(deps.get_db)) -> Me:
-    """The signed-in user and the organisations they may open, by name."""
+def me(user=Depends(deps.signed_in_user), conn: sqlite3.Connection = Depends(deps.get_db)) -> Me:
+    """The signed-in user and the organisations they may open, by name. Works before 2FA is
+    set up, so the app can show the set-up screen (must_set_up_2fa)."""
+    must_set_up = auth.must_set_up_2fa(conn, user)
     organisations = [
         Organisation(id=org["id"], name=org["name"],
                      role=access.role(conn, org["id"], user["id"]) or "",
@@ -59,7 +65,10 @@ def me(user=Depends(deps.current_user), conn: sqlite3.Connection = Depends(deps.
         for org in storage.list_organisations(conn, user["id"])]
     return Me(id=user["id"], name=user["name"], email=user["email"],
               language=user["language"] or "en", platform_admin=bool(user["platform_admin"]),
-              castrum_dpo=bool(user["castrum_dpo"]), organisations=organisations)
+              castrum_dpo=bool(user["castrum_dpo"]), has_2fa=bool(user["totp_secret"]),
+              must_set_up_2fa=must_set_up,
+              recovery_codes_left=auth.recovery_codes_left(conn, user["id"]),
+              organisations=[] if must_set_up else organisations)
 
 
 @router.get("/orgs/{org_id}/access", response_model=OrgAccess)

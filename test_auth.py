@@ -154,6 +154,32 @@ class AuthTest(unittest.TestCase):
         with self.assertRaises(auth.AuthError):
             auth.disable_totp(self.db, admin, PW)
 
+    def test_locked_account_refuses_even_a_right_2fa_code(self):
+        secret, _ = auth.begin_totp(self.db, self.uid)
+        auth.confirm_totp(self.db, self.uid, pyotp.TOTP(secret).now())
+        for _ in range(auth.MAX_FAILURES):
+            self.assertFalse(auth.check_second_factor(self.db, self.uid, "000000"))
+        self.assertFalse(auth.check_second_factor(self.db, self.uid, pyotp.TOTP(secret).now()))
+        later = datetime.now().astimezone() + timedelta(minutes=auth.LOCK_MINUTES + 1)
+        self.assertTrue(auth.check_second_factor(self.db, self.uid,
+                                                 pyotp.TOTP(secret).at(later), now=later))
+
+    def test_pending_step_token(self):
+        token = auth.start_pending(self.db, self.uid, "signin_code")
+        self.assertEqual(auth.pending_user(self.db, token, "signin_code")["id"], self.uid)
+        newer = auth.start_pending(self.db, self.uid, "signin_setup")
+        self.assertIsNone(auth.pending_user(self.db, token, "signin_code"))  # revoked
+        self.assertEqual(auth.pending_user(self.db, newer, "signin_setup")["id"], self.uid)
+        with self.assertRaises(ValueError):
+            auth.start_pending(self.db, self.uid, "reset")
+
+    def test_messages_have_french(self):
+        import i18n
+        self.assertNotEqual(i18n.gettext(auth.SIGN_IN_FAILED, "fr"), auth.SIGN_IN_FAILED)
+        problem = auth.password_problem("short", "a@b.ch")
+        self.assertIn(str(auth.MIN_PASSWORD), i18n.gettext(problem, "fr"))
+        self.assertNotEqual(i18n.gettext(problem, "fr"), problem)
+
     # invitations
     def test_invitation_creates_account_once(self):
         token = auth.create_invitation(self.db, "new@example.ch", None, "editor", self.uid)

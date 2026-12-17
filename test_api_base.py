@@ -30,11 +30,20 @@ class ApiTestCase(unittest.TestCase):
         storage.add_member(db, self.org, "rex", "reporter", "ada")
         storage.add_member(db, self.org, "vic", "viewer", "ada")
         db.close()
-        self.client = TestClient(create_app(settings.Settings(db_path=self.path)))
+        self.client = TestClient(create_app(settings.Settings(db_path=self.path)),
+                                 base_url="https://testserver")  # Secure cookies need https
 
     def tearDown(self):
         self.client.close()
         self.tmp.cleanup()
+
+    def send(self, method: str, path: str, **kwargs):
+        """A change request as our page sends it: with the CSRF header from the cookie."""
+        if deps.CSRF_COOKIE not in self.client.cookies:
+            self.client.get("/api/health")
+        headers = {deps.CSRF_HEADER: self.client.cookies[deps.CSRF_COOKIE],
+                   **kwargs.pop("headers", {})}
+        return self.client.request(method, path, headers=headers, **kwargs)
 
     def sign_in_as(self, user_id: str) -> None:
         """Give the client a session cookie for `user_id` (sign-in screens come in step 2)."""
@@ -89,7 +98,16 @@ class FoundationTest(ApiTestCase):
         self.sign_in_as(self.root)
         body = self.client.get("/api/me").json()
         self.assertTrue(body["platform_admin"])
-        self.assertEqual(body["organisations"], [])
+        self.assertTrue(body["must_set_up_2fa"])  # required for the platform admin
+        answer = self.client.get(f"/api/orgs/{self.org}/access")
+        self.assertEqual(answer.status_code, 403)
+        self.assertEqual(answer.json()["error"]["code"], "setup_2fa_required")
+        db = storage.connect(self.path)
+        with db:
+            db.execute("UPDATE users SET totp_secret = 'JBSWY3DPEHPK3PXP' WHERE id = ?",
+                       (self.root,))
+        db.close()
+        self.assertEqual(self.client.get("/api/me").json()["organisations"], [])
         self.assertEqual(self.client.get(f"/api/orgs/{self.org}/access").status_code, 404)
 
     def test_session_ended_after_sign_out(self):

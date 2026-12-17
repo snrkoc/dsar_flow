@@ -18,6 +18,10 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
   cookie, `org_access(need)` role check for reads and writes (404 for organisations the user
   cannot open)
 - `api/errors.py`: `{"error": {"code", "message"}}`, core messages translated per request
+- `api/cookies.py` + CSRF check in `api/main.py`: httpOnly SameSite=Strict session cookie;
+  every POST/PUT/PATCH/DELETE needs the `X-CSRF-Token` header equal to the `castrum_csrf`
+  cookie; between password and 2FA only a 10-minute pending token (`auth.start_pending`)
+- `api/routes/auth.py`: sign-in, 2FA code and set-up, sign-out, forgot/reset, invitations
 - `api/routes/`: one file per area; routes stay thin (no legal rules)
 - Settings from the environment: `CASTRUM_DB`, `CASTRUM_SECURE_COOKIES`
 - Tests: `test_api_*.py` (FastAPI TestClient under `unittest`)

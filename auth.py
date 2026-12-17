@@ -36,6 +36,8 @@ LOCK_MINUTES = 15
 IDLE_MINUTES = 30
 SESSION_HOURS = 12
 RESET_MINUTES = 60
+PENDING_MINUTES = 10  # between the password step and the 2FA step (web API)
+PENDING_KINDS = ("signin_code", "signin_setup")
 INVITE_DAYS = 7
 RECOVERY_CODES = 10
 ISSUER = "Castrum DPO"
@@ -118,14 +120,14 @@ def accounts_exist(conn) -> bool:
 def clean_email(email: str) -> str:
     email = (email or "").strip().lower()
     if not _EMAIL.match(email) or len(email) > 254:
-        raise AuthError("Enter a valid e-mail address")
+        raise AuthError(N_("Enter a valid e-mail address"))
     return email
 
 
 def clean_name(name: str) -> str:
     name = (name or "").strip()
     if not name or _CONTROL.search(name) or len(name) > 100:
-        raise AuthError("Enter your name (at most 100 characters)")
+        raise AuthError(N_("Enter your name (at most 100 characters)"))
     return name
 
 
@@ -133,16 +135,18 @@ def password_problem(password: str, email: str = "", name: str = "") -> str | No
     """Why a new password is refused, in plain words, or None if it is fine."""
     password = password or ""
     if len(password) < MIN_PASSWORD:
-        return f"The password needs at least {MIN_PASSWORD} characters"
+        return i18n.fmt(N_("The password needs at least {count} characters"),
+                        count=MIN_PASSWORD)
     if len(password) > MAX_PASSWORD:
-        return f"The password may have at most {MAX_PASSWORD} characters"
+        return i18n.fmt(N_("The password may have at most {count} characters"),
+                        count=MAX_PASSWORD)
     lowered = password.lower()
     if lowered in COMMON_PASSWORDS or len(set(lowered)) < 4:
-        return "This password is too common or too simple. Choose another one"
+        return N_("This password is too common or too simple. Choose another one")
     local = (email or "").split("@")[0].lower()
     if (local and len(local) >= 4 and local in lowered) or \
             (name and len(name) >= 4 and name.lower().replace(" ", "") in lowered):
-        return "The password must not contain your name or e-mail"
+        return N_("The password must not contain your name or e-mail")
     return None
 
 
@@ -192,10 +196,10 @@ def create_user(conn, email: str, name: str, password: str = None, user_id: str 
     and tests. Without password the person sets it through an invitation or reset link."""
     email, name = clean_email(email), clean_name(name)
     if find_by_email(conn, email):
-        raise AuthError("An account with this e-mail already exists")
+        raise AuthError(N_("An account with this e-mail already exists"))
     user_id = (user_id or new_account_id()).strip()
     if get_user(conn, user_id):
-        raise AuthError("This account already exists")
+        raise AuthError(N_("This account already exists"))
     if password is not None:
         problem = password_problem(password, email, name)
         if problem:
@@ -231,11 +235,11 @@ def set_active(conn, user_id: str, active: bool, actor: str) -> None:
     """Disable or enable a whole account (platform admin). Disabling ends its sessions."""
     user = get_user(conn, user_id)
     if not user:
-        raise AuthError("Unknown account")
+        raise AuthError(N_("Unknown account"))
     if user["status"] != "active":
-        raise AuthError("This account is being deleted: cancel the deletion first")
+        raise AuthError(N_("This account is being deleted: cancel the deletion first"))
     if not active and user_id == actor:
-        raise AuthError("You cannot disable your own account")
+        raise AuthError(N_("You cannot disable your own account"))
     with conn:
         conn.execute("UPDATE users SET active = ? WHERE id = ?", (int(active), user_id))
         if not active:
@@ -262,7 +266,7 @@ def set_language(conn, user_id: str, lang: str) -> None:
 def change_password(conn, user_id: str, current: str, new: str) -> None:
     user = get_user(conn, user_id)
     if not user or not _check_password(user["password_hash"], current):
-        raise AuthError("The current password is not correct")
+        raise AuthError(N_("The current password is not correct"))
     _set_password(conn, user, new, "password changed")
 
 
@@ -305,7 +309,7 @@ def must_set_up_2fa(conn, user) -> bool:
     return row is not None
 
 
-SIGN_IN_FAILED = "E-mail or password not correct"
+SIGN_IN_FAILED = N_("E-mail or password not correct")
 
 
 def check_password_step(conn, email: str, password: str, now: datetime = None) -> str:
@@ -319,8 +323,8 @@ def check_password_step(conn, email: str, password: str, now: datetime = None) -
         raise AuthError(SIGN_IN_FAILED)
     if user["locked_until"] and _parse(user["locked_until"]) > now:
         audit.record(conn, "sign-in refused (locked)", user_id=user["id"])
-        raise AuthError(f"Too many attempts. Try again in {LOCK_MINUTES} minutes, or reset "
-                        "your password")
+        raise AuthError(i18n.fmt(N_("Too many attempts. Try again in {minutes} minutes, or "
+                                    "reset your password"), minutes=LOCK_MINUTES))
     if not _check_password(user["password_hash"], password):
         failures = user["failed_count"] + 1
         locked = _iso(now + timedelta(minutes=LOCK_MINUTES)) if failures >= MAX_FAILURES \
@@ -334,17 +338,21 @@ def check_password_step(conn, email: str, password: str, now: datetime = None) -
     if not user["active"]:
         audit.record(conn, "sign-in refused (account disabled)", user_id=user["id"])
         if user["status"] == "pending":
-            raise AuthError("This account is being deleted. To keep it, contact "
-                            "info@alpinelegalcyber.ch before " + user["closes_at"][:10])
-        raise AuthError("This account is disabled. Contact your administrator")
+            raise AuthError(i18n.fmt(N_("This account is being deleted. To keep it, contact "
+                                        "info@alpinelegalcyber.ch before {date}"),
+                                     date=user["closes_at"][:10]))
+        raise AuthError(N_("This account is disabled. Contact your administrator"))
     return user["id"]
 
 
 def check_second_factor(conn, user_id: str, code: str, now: datetime = None) -> bool:
     """Authenticator code (6 digits) or an unused recovery code. Failures count towards the
-    lock like wrong passwords."""
+    lock like wrong passwords; a locked account is refused without checking the code."""
     user = get_user(conn, user_id)
     code = re.sub(r"\s", "", code or "")
+    if user and user["locked_until"] and _parse(user["locked_until"]) > (now or _now()):
+        audit.record(conn, "2FA code refused (locked)", user_id=user_id)
+        return False
     ok = False
     if user and user["totp_secret"] and re.fullmatch(r"\d{6}", code):
         ok = pyotp.TOTP(user["totp_secret"]).verify(code, for_time=now, valid_window=1)
@@ -383,6 +391,43 @@ def start_session(conn, user_id: str, now: datetime = None) -> str:
                      " WHERE id = ?", (_iso(now), user_id))
         audit.record(conn, "signed in", user_id=user_id)
     return token
+
+
+def start_pending(conn, user_id: str, kind: str, now: datetime = None) -> str:
+    """After a correct password, when a second step is still needed ("signin_code": enter the
+    2FA code; "signin_setup": set 2FA up first). Returns a short-lived token for that step
+    only; it opens no session. Earlier unused tokens of the user are revoked."""
+    if kind not in PENDING_KINDS:
+        raise ValueError(f"unknown step {kind!r}")
+    now = now or _now()
+    token = secrets.token_urlsafe(32)
+    with conn:
+        conn.execute("UPDATE auth_tokens SET revoked_at = ? WHERE kind IN (?, ?) AND user_id = ?"
+                     " AND used_at IS NULL AND revoked_at IS NULL",
+                     (_iso(now), *PENDING_KINDS, user_id))
+        conn.execute("INSERT INTO auth_tokens (token_hash, kind, user_id, created_at, expires_at)"
+                     " VALUES (?, ?, ?, ?, ?)",
+                     (_token_hash(token), kind, user_id, _iso(now),
+                      _iso(now + timedelta(minutes=PENDING_MINUTES))))
+    return token
+
+
+def pending_user(conn, token: str, kind: str, now: datetime = None):
+    """The user waiting at step `kind` with this token, or None (wrong, used, expired, or the
+    account is disabled meanwhile)."""
+    if not token or kind not in PENDING_KINDS:
+        return None
+    row = _valid_token(conn, token, kind, now)
+    user = get_user(conn, row["user_id"]) if row else None
+    return user if user is not None and user["active"] else None
+
+
+def end_pending(conn, token: str, now: datetime = None) -> None:
+    """The second step is done (or abandoned): the token cannot be used again."""
+    if token:
+        with conn:
+            conn.execute("UPDATE auth_tokens SET used_at = ? WHERE token_hash = ? AND kind IN "
+                         "(?, ?)", (_iso(now or _now()), _token_hash(token), *PENDING_KINDS))
 
 
 def session_user(conn, token: str, now: datetime = None):
@@ -447,7 +492,7 @@ def confirm_totp(conn, user_id: str, code: str, now: datetime = None) -> list:
     secret = user["totp_pending"] if user else None
     code = re.sub(r"\s", "", code or "")
     if not secret or not pyotp.TOTP(secret).verify(code, for_time=now, valid_window=1):
-        raise AuthError("The code is not correct. Check the time on your phone and try again")
+        raise AuthError(N_("The code is not correct. Check the time on your phone and try again"))
     codes = [f"{secrets.token_hex(3)}-{secrets.token_hex(3)}" for _ in range(RECOVERY_CODES)]
     with conn:
         conn.execute("UPDATE users SET totp_secret = ?, totp_pending = NULL WHERE id = ?",
@@ -462,10 +507,10 @@ def confirm_totp(conn, user_id: str, code: str, now: datetime = None) -> list:
 def disable_totp(conn, user_id: str, password: str) -> None:
     user = get_user(conn, user_id)
     if must_set_up_2fa(conn, {**dict(user), "totp_secret": None}):
-        raise AuthError("Two-step verification is required for your account")
+        raise AuthError(N_("Two-step verification is required for your account"))
     if not _check_password(user["password_hash"], password):
         audit.record(conn, "2FA turn-off refused (wrong password)", user_id=user_id)
-        raise AuthError("The password is not correct")
+        raise AuthError(N_("The password is not correct"))
     with conn:
         conn.execute("UPDATE users SET totp_secret = NULL, totp_pending = NULL WHERE id = ?",
                      (user_id,))
@@ -513,7 +558,7 @@ def _valid_token(conn, token: str, kind: str, now: datetime = None):
 def reset_password(conn, token: str, new_password: str, now: datetime = None) -> str:
     row = _valid_token(conn, token, "reset", now)
     if row is None:
-        raise AuthError("This link has expired or was already used. Ask for a new one")
+        raise AuthError(N_("This link has expired or was already used. Ask for a new one"))
     user = get_user(conn, row["user_id"])
     _set_password(conn, user, new_password, "password reset")
     with conn:
@@ -574,17 +619,17 @@ def accept_invitation(conn, token: str, name: str = None, password: str = None,
     membership (storage.add_member) in the same step."""
     row = invitation(conn, token, now)
     if row is None:
-        raise AuthError("This invitation has expired or was already used. Ask for a new one")
+        raise AuthError(N_("This invitation has expired or was already used. Ask for a new one"))
     user = find_by_email(conn, row["email"])
     if user is None:
         user_id = create_user(conn, row["email"], name, password)
     else:
         if not user["active"]:
-            raise AuthError("This account is disabled. Contact your administrator")
+            raise AuthError(N_("This account is disabled. Contact your administrator"))
         if user["password_hash"] is None:  # account made by the migration, no password yet
             _set_password(conn, user, password, "password set from invitation")
         elif not _check_password(user["password_hash"], password):
-            raise AuthError("The password is not correct")
+            raise AuthError(N_("The password is not correct"))
         user_id = user["id"]
     with conn:
         conn.execute("UPDATE auth_tokens SET used_at = ? WHERE token_hash = ?",

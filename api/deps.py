@@ -14,7 +14,19 @@ import i18n
 import storage
 from i18n import N_
 
-SESSION_COOKIE = "castrum_session"
+SESSION_COOKIE = "castrum_session"  # httpOnly; the token is stored only as SHA-256
+PENDING_COOKIE = "castrum_pending"  # httpOnly; between the password and the 2FA step
+CSRF_COOKIE = "castrum_csrf"  # readable by the page, sent back in the CSRF_HEADER
+CSRF_HEADER = "X-CSRF-Token"
+
+
+class ApiError(Exception):
+    """An answer with a status, a message (an English msgid, translated when sent) and a
+    machine-readable code for the React app."""
+
+    def __init__(self, status: int, message: str, code: str):
+        super().__init__(message)
+        self.status, self.message, self.code = status, message, code
 
 
 def init_db(db_path: str) -> None:
@@ -50,12 +62,21 @@ def request_language(request: Request) -> str:
     return i18n.from_browser(header.split(",")[0].split(";")[0])
 
 
-def current_user(request: Request, conn: sqlite3.Connection = Depends(get_db)):
-    """The signed-in user (a users row), or 401. Refreshes the session's idle timer."""
+def signed_in_user(request: Request, conn: sqlite3.Connection = Depends(get_db)):
+    """The signed-in user (a users row), or 401. Refreshes the session's idle timer.
+    Only for the few routes that must work before 2FA is set up (me, 2FA set-up, sign-out)."""
     user = auth.session_user(conn, request.cookies.get(SESSION_COOKIE, ""))
     if user is None:
         raise HTTPException(401, N_("Please sign in"))
     request.state.user = user
+    return user
+
+
+def current_user(user=Depends(signed_in_user), conn: sqlite3.Connection = Depends(get_db)):
+    """The signed-in user, or 401; 403 "setup_2fa_required" while the account must still set
+    up two-step verification (e.g. the organisation now requires it)."""
+    if auth.must_set_up_2fa(conn, user):
+        raise ApiError(403, N_("Set up two-step verification first"), "setup_2fa_required")
     return user
 
 

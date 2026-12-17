@@ -41,6 +41,12 @@ def install(app: FastAPI) -> None:
         return JSONResponse(error_body(exc.status_code, i18n.gettext(detail, lang)),
                             status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
+    @app.exception_handler(deps.ApiError)
+    async def api_error(request: Request, exc: deps.ApiError):
+        lang = deps.request_language(request)
+        return JSONResponse(error_body(exc.status, i18n.gettext(exc.message, lang), exc.code),
+                            status_code=exc.status)
+
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError):
         lang = deps.request_language(request)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 21:52+0000\n"
+"POT-Creation-Date: 2026-12-17 22:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1723,6 +1723,9 @@ msgid "An Org Admin or Editor starts and approves the gap analysis."
 msgstr ""
 
 msgid "An account was hacked, or a suspicious e-mail or link was opened"
+msgstr ""
+
+msgid "An account with this e-mail already exists"
 msgstr ""
 
 msgid "An activity does not belong to this organisation"
@@ -4115,6 +4118,9 @@ msgstr ""
 msgid "E-mail of its first Org Admin"
 msgstr ""
 
+msgid "E-mail or password not correct"
+msgstr ""
+
 msgid "E-mail sending service provider"
 msgstr ""
 
@@ -4225,6 +4231,9 @@ msgstr ""
 msgid "English"
 msgstr ""
 
+msgid "Enter a valid e-mail address"
+msgstr ""
+
 msgid ""
 "Enter the 6-digit code from your authenticator app, or one of your "
 "recovery codes."
@@ -4280,6 +4289,9 @@ msgid ""
 msgstr ""
 
 msgid "Enter your name"
+msgstr ""
+
+msgid "Enter your name (at most 100 characters)"
 msgstr ""
 
 msgid "Enter your name before changing a status"
@@ -9270,6 +9282,12 @@ msgstr ""
 msgid "Request no. {id}: the answer is {when} ({due})."
 msgstr ""
 
+msgid "Request refused: it does not come from this site"
+msgstr ""
+
+msgid "Request refused: please reload the page and try again"
+msgstr ""
+
 msgid "Request text (optional, saved with the case)"
 msgstr ""
 
@@ -9893,6 +9911,9 @@ msgid ""
 msgstr ""
 
 msgid "Set up two-step verification"
+msgstr ""
+
+msgid "Set up two-step verification first"
 msgstr ""
 
 msgid "Settings"
@@ -10610,6 +10631,9 @@ msgstr ""
 msgid "The code is not correct."
 msgstr ""
 
+msgid "The code is not correct. Check the time on your phone and try again"
+msgstr ""
+
 msgid ""
 "The confirmed level differs from the current suggestion. Check whether it"
 " still fits (button at the top)."
@@ -10630,6 +10654,9 @@ msgid ""
 "platform) is the tool that shows the banner, records each visitor's "
 "choice and blocks cookies until the choice allows them. Many website "
 "builders include one."
+msgstr ""
+
+msgid "The current password is not correct"
 msgstr ""
 
 msgid ""
@@ -10786,6 +10813,17 @@ msgid ""
 msgstr ""
 
 msgid "The password is not correct"
+msgstr ""
+
+#, python-brace-format
+msgid "The password may have at most {count} characters"
+msgstr ""
+
+msgid "The password must not contain your name or e-mail"
+msgstr ""
+
+#, python-brace-format
+msgid "The password needs at least {count} characters"
 msgstr ""
 
 msgid ""
@@ -10983,6 +11021,21 @@ msgid ""
 "you) and what could go wrong."
 msgstr ""
 
+msgid "This account already exists"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"This account is being deleted. To keep it, contact "
+"info@alpinelegalcyber.ch before {date}"
+msgstr ""
+
+msgid "This account is being deleted: cancel the deletion first"
+msgstr ""
+
+msgid "This account is disabled. Contact your administrator"
+msgstr ""
+
 msgid "This account is not a Castrum DPO"
 msgstr ""
 
@@ -11072,12 +11125,18 @@ msgid ""
 "least two years)."
 msgstr ""
 
+msgid "This invitation has expired or was already used. Ask for a new one"
+msgstr ""
+
 msgid ""
 "This invitation has expired or was already used. Ask the person who "
 "invited you for a new one."
 msgstr ""
 
 msgid "This is a follow-up with new facts"
+msgstr ""
+
+msgid "This link has expired or was already used. Ask for a new one"
 msgstr ""
 
 msgid ""
@@ -11110,6 +11169,9 @@ msgid "This page, Texts in the notice language"
 msgstr ""
 
 msgid "This page, Website and cookies"
+msgstr ""
+
+msgid "This password is too common or too simple. Choose another one"
 msgstr ""
 
 msgid "This person is already a member"
@@ -11237,6 +11299,10 @@ msgstr ""
 msgid "Too late: notice must be given before the due date"
 msgstr ""
 
+#, python-brace-format
+msgid "Too many attempts. Try again in {minutes} minutes, or reset your password"
+msgstr ""
+
 msgid "Topic"
 msgstr ""
 
@@ -11323,11 +11389,17 @@ msgstr ""
 msgid "Two-step verification"
 msgstr ""
 
+msgid "Two-step verification is already on."
+msgstr ""
+
 msgid "Two-step verification is on."
 msgstr ""
 
 #, python-brace-format
 msgid "Two-step verification is on. Recovery codes left: {recovery_codes_left}."
+msgstr ""
+
+msgid "Two-step verification is required for your account"
 msgstr ""
 
 msgid "Type"
@@ -11389,6 +11461,9 @@ msgid "United Kingdom"
 msgstr ""
 
 msgid "United States"
+msgstr ""
+
+msgid "Unknown account"
 msgstr ""
 
 msgid "Unknown activity"
@@ -12341,6 +12416,9 @@ msgstr ""
 msgid "You can untick what you do not do, and remove any draft later."
 msgstr ""
 
+msgid "You cannot disable your own account"
+msgstr ""
+
 msgid "You checked that every data processor keeps the data secure"
 msgstr ""
 
@@ -12522,6 +12600,9 @@ msgid "Your role: {value}"
 msgstr ""
 
 msgid "Your session has ended. Please sign in again."
+msgstr ""
+
+msgid "Your sign-in has expired. Please sign in again."
 msgstr ""
 
 msgid "Your text is kept."

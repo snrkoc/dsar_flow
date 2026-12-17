@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 21:52+0000\n"
+"POT-Creation-Date: 2026-12-17 22:01+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -2064,6 +2064,9 @@ msgstr "Un Org Admin ou un éditeur commence et approuve l'analyse des écarts."
 
 msgid "An account was hacked, or a suspicious e-mail or link was opened"
 msgstr "Un compte a été piraté, ou un e-mail ou un lien suspect a été ouvert"
+
+msgid "An account with this e-mail already exists"
+msgstr "Un compte existe déjà avec cette adresse e-mail"
 
 msgid "An activity does not belong to this organisation"
 msgstr "Une activité n'appartient pas à cette organisation"
@@ -4857,6 +4860,9 @@ msgstr "E-mail et logiciels de bureau"
 msgid "E-mail of its first Org Admin"
 msgstr "E-mail de son premier Org Admin"
 
+msgid "E-mail or password not correct"
+msgstr "E-mail ou mot de passe incorrect"
+
 msgid "E-mail sending service provider"
 msgstr "Prestataire d'envoi d'e-mails"
 
@@ -4989,6 +4995,9 @@ msgstr "Terminé le (si connu)"
 msgid "English"
 msgstr "anglais"
 
+msgid "Enter a valid e-mail address"
+msgstr "Saisissez une adresse e-mail valide"
+
 msgid ""
 "Enter the 6-digit code from your authenticator app, or one of your "
 "recovery codes."
@@ -5054,6 +5063,9 @@ msgstr ""
 
 msgid "Enter your name"
 msgstr "Indiquez votre nom"
+
+msgid "Enter your name (at most 100 characters)"
+msgstr "Saisissez votre nom (100 caractères au plus)"
 
 msgid "Enter your name before changing a status"
 msgstr "Indiquez votre nom avant de changer un statut"
@@ -10740,6 +10752,12 @@ msgstr "N° de demande"
 msgid "Request no. {id}: the answer is {when} ({due})."
 msgstr "Demande n° {id} : la réponse est {when} ({due})."
 
+msgid "Request refused: it does not come from this site"
+msgstr "Requête refusée : elle ne provient pas de ce site"
+
+msgid "Request refused: please reload the page and try again"
+msgstr "Requête refusée : rechargez la page et réessayez"
+
 msgid "Request text (optional, saved with the case)"
 msgstr "Texte de la demande (facultatif, enregistré avec le dossier)"
 
@@ -11417,6 +11435,9 @@ msgstr ""
 
 msgid "Set up two-step verification"
 msgstr "Configurer la vérification en deux étapes"
+
+msgid "Set up two-step verification first"
+msgstr "Configurez d'abord la vérification en deux étapes"
 
 msgid "Settings"
 msgstr "Paramètres"
@@ -12307,6 +12328,9 @@ msgstr "Le dossier peut être clos après l'envoi de la réponse (étape 4)."
 msgid "The code is not correct."
 msgstr "Le code n'est pas correct."
 
+msgid "The code is not correct. Check the time on your phone and try again"
+msgstr "Le code n'est pas correct. Vérifiez l'heure de votre téléphone et réessayez"
+
 msgid ""
 "The confirmed level differs from the current suggestion. Check whether it"
 " still fits (button at the top)."
@@ -12338,6 +12362,9 @@ msgstr ""
 "l'outil qui affiche la bannière, enregistre le choix de chaque visiteur "
 "et bloque les cookies jusqu'à ce que le choix les autorise. Beaucoup de "
 "créateurs de sites en incluent une."
+
+msgid "The current password is not correct"
+msgstr "Le mot de passe actuel n'est pas correct"
 
 msgid ""
 "The data cannot be read by anyone else (for example strong encryption, "
@@ -12539,6 +12566,17 @@ msgstr ""
 
 msgid "The password is not correct"
 msgstr "Le mot de passe n'est pas correct"
+
+#, python-brace-format
+msgid "The password may have at most {count} characters"
+msgstr "Le mot de passe peut comporter au plus {count} caractères"
+
+msgid "The password must not contain your name or e-mail"
+msgstr "Le mot de passe ne doit pas contenir votre nom ni votre e-mail"
+
+#, python-brace-format
+msgid "The password needs at least {count} characters"
+msgstr "Le mot de passe doit comporter au moins {count} caractères"
 
 msgid ""
 "The period applies to requests, incidents and the activity log; the other"
@@ -12807,6 +12845,23 @@ msgstr ""
 "personnes dans le besoin, personnel qui dépend de vous) et de ce qui "
 "pourrait mal tourner."
 
+msgid "This account already exists"
+msgstr "Ce compte existe déjà"
+
+#, python-brace-format
+msgid ""
+"This account is being deleted. To keep it, contact "
+"info@alpinelegalcyber.ch before {date}"
+msgstr ""
+"Ce compte est en cours de suppression. Pour le conserver, contactez "
+"info@alpinelegalcyber.ch avant le {date}"
+
+msgid "This account is being deleted: cancel the deletion first"
+msgstr "Ce compte est en cours de suppression : annulez d'abord la suppression"
+
+msgid "This account is disabled. Contact your administrator"
+msgstr "Ce compte est désactivé. Contactez votre administrateur"
+
 msgid "This account is not a Castrum DPO"
 msgstr "Ce compte n'est pas un Castrum DPO"
 
@@ -12927,6 +12982,9 @@ msgstr ""
 "Cet incident est clos et en lecture seule (art. 15, al. 4, OPDo : "
 "conservé au moins deux ans)."
 
+msgid "This invitation has expired or was already used. Ask for a new one"
+msgstr "Cette invitation a expiré ou a déjà été utilisée. Demandez-en une nouvelle"
+
 msgid ""
 "This invitation has expired or was already used. Ask the person who "
 "invited you for a new one."
@@ -12936,6 +12994,9 @@ msgstr ""
 
 msgid "This is a follow-up with new facts"
 msgstr "C'est un complément avec de nouveaux faits"
+
+msgid "This link has expired or was already used. Ask for a new one"
+msgstr "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau"
 
 msgid ""
 "This list holds the data processors your organisation uses. For the data "
@@ -12974,6 +13035,9 @@ msgstr "Cette page, Textes dans la langue de la politique"
 
 msgid "This page, Website and cookies"
 msgstr "Cette page, Site web et cookies"
+
+msgid "This password is too common or too simple. Choose another one"
+msgstr "Ce mot de passe est trop courant ou trop simple. Choisissez-en un autre"
 
 msgid "This person is already a member"
 msgstr "Cette personne est déjà membre"
@@ -13123,6 +13187,10 @@ msgstr "À : {controller}"
 msgid "Too late: notice must be given before the due date"
 msgstr "Trop tard : l'information doit être donnée avant l'échéance"
 
+#, python-brace-format
+msgid "Too many attempts. Try again in {minutes} minutes, or reset your password"
+msgstr "Trop de tentatives. Réessayez dans {minutes} minutes ou réinitialisez votre mot de passe"
+
 msgid "Topic"
 msgstr "Thème"
 
@@ -13221,6 +13289,9 @@ msgstr ""
 msgid "Two-step verification"
 msgstr "Vérification en deux étapes"
 
+msgid "Two-step verification is already on."
+msgstr "La vérification en deux étapes est déjà activée."
+
 msgid "Two-step verification is on."
 msgstr "La vérification en deux étapes est activée."
 
@@ -13229,6 +13300,9 @@ msgid "Two-step verification is on. Recovery codes left: {recovery_codes_left}."
 msgstr ""
 "La vérification en deux étapes est activée. Codes de récupération "
 "restants : {recovery_codes_left}."
+
+msgid "Two-step verification is required for your account"
+msgstr "La vérification en deux étapes est obligatoire pour votre compte"
 
 msgid "Type"
 msgstr "Type"
@@ -13299,6 +13373,9 @@ msgstr "Royaume-Uni"
 
 msgid "United States"
 msgstr "États-Unis"
+
+msgid "Unknown account"
+msgstr "Compte inconnu"
 
 msgid "Unknown activity"
 msgstr "Activité inconnue"
@@ -14379,6 +14456,9 @@ msgstr ""
 "Vous pouvez décocher ce que vous ne faites pas et retirer tout brouillon "
 "plus tard."
 
+msgid "You cannot disable your own account"
+msgstr "Vous ne pouvez pas désactiver votre propre compte"
+
 msgid "You checked that every data processor keeps the data secure"
 msgstr "Vous avez vérifié que chaque sous-traitant protège les données"
 
@@ -14613,6 +14693,9 @@ msgstr "Votre rôle : {value}"
 
 msgid "Your session has ended. Please sign in again."
 msgstr "Votre session est terminée. Veuillez vous reconnecter."
+
+msgid "Your sign-in has expired. Please sign in again."
+msgstr "Votre connexion a expiré. Veuillez vous reconnecter."
 
 msgid "Your text is kept."
 msgstr "Votre texte est gardé."
