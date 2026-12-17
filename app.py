@@ -166,11 +166,11 @@ ui_lang.settle(DB, USER)  # after sign-in: the language saved on the account
 HOME = st.Page("modules/home.py", title=_("Home"), url_path="home", default=True)
 ALL_PAGES = [
     st.Page("modules/dashboard.py", title=_("Dashboard"), url_path="dashboard"),
+    st.Page("modules/data_flow.py", title=_("Data flow map"), url_path="data-flow"),
     st.Page("modules/wizard.py", title=_("Setup wizard"), url_path="wizard"),
     st.Page("modules/gap_analysis.py", title=_("Gap analysis"), url_path="gap-analysis"),
     st.Page("modules/ropa.py", title=_("RoPA"), url_path="ropa"),
     st.Page("modules/processors.py", title=_("Processors and transfers"), url_path="processors"),
-    st.Page("modules/data_flow.py", title=_("Data flow map"), url_path="data-flow"),
     st.Page("modules/privacy_notices.py", title=_("Privacy notices"), url_path="privacy-notices"),
     st.Page("modules/requests.py", title=_("Requests"), url_path="requests"),
     st.Page("modules/incidents.py", title=_("Incidents"), url_path="incidents"),

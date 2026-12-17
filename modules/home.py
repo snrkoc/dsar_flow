@@ -16,6 +16,9 @@ MODULES = [
     ("modules/dashboard.py", N_("Dashboard"),
      N_("One view of where the organisation stands: open requests, deadlines, the record and "
      "the next step."), True),
+    ("modules/data_flow.py", N_("Data flow map"),
+     N_("One picture of where personal data comes from and where it goes, drawn from the RoPA "
+     "and the data processors, with flows abroad and sensitive data in colour."), True),
     ("modules/wizard.py", N_("Setup wizard"),
      N_("Plain yes/no questions, about one hour: drafts your record, your data processors and "
      "your privacy notice, for you to check and confirm."), True),
@@ -28,9 +31,6 @@ MODULES = [
     ("modules/processors.py", N_("Processors and transfers"),
      N_("Data processors (outside services that handle data for you, such as the cloud), their "
      "contracts, and data sent to other countries with the safeguards used."), True),
-    ("modules/data_flow.py", N_("Data flow map"),
-     N_("One picture of where personal data comes from and where it goes, drawn from the RoPA "
-     "and the data processors, with flows abroad and sensitive data in colour."), True),
     ("modules/privacy_notices.py", N_("Privacy notices"),
      N_("Privacy notice and website cookie notice drafted from the RoPA and the data processors, "
      "so what you tell people matches what you do."), True),

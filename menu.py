@@ -19,8 +19,9 @@ class Section:
 
 
 SECTIONS = (
-    Section("overview", pgettext("menu", "Overview"), ("dashboard", "wizard", "gap-analysis")),
-    Section("records", pgettext("menu", "Records"), ("ropa", "processors", "data-flow", "dpia")),
+    Section("overview", pgettext("menu", "Overview"),
+            ("dashboard", "data-flow", "wizard", "gap-analysis")),
+    Section("records", pgettext("menu", "Records"), ("ropa", "processors", "dpia")),
     Section("documents", pgettext("menu", "Documents"),
             ("privacy-notices", "consent-forms", "documents")),
     Section("events", pgettext("menu", "Requests and incidents"), ("requests", "incidents")),

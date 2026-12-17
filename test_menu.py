@@ -11,8 +11,9 @@ class MenuTest(unittest.TestCase):
         self.assertEqual(len(pages), len(set(pages)))
         self.assertEqual(len(pages), 13)
 
-    def test_data_flow_map_in_records_for_every_reader(self):
-        self.assertEqual(menu.section_of("data-flow").key, "records")
+    def test_data_flow_map_in_overview_after_dashboard_for_every_reader(self):
+        self.assertEqual(menu.section_of("data-flow").key, "overview")
+        self.assertEqual(menu.SECTIONS[0].pages[:2], ("dashboard", "data-flow"))
         for role in ("admin", "editor", "viewer"):
             self.assertIn("data-flow", access.PAGES[role])
         self.assertNotIn("data-flow", access.PAGES["reporter"])
@@ -34,7 +35,7 @@ class MenuTest(unittest.TestCase):
 
     def test_viewer_has_no_setup_wizard(self):
         shown = menu.sections_for(access.PAGES["viewer"])
-        self.assertEqual(shown[0].pages, ("dashboard", "gap-analysis"))
+        self.assertEqual(shown[0].pages, ("dashboard", "data-flow", "gap-analysis"))
         self.assertEqual(len(shown), 5)
 
     def test_empty_sections_are_dropped(self):
