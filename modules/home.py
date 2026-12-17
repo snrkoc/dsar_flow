@@ -28,6 +28,9 @@ MODULES = [
     ("modules/processors.py", N_("Processors and transfers"),
      N_("Data processors (outside services that handle data for you, such as the cloud), their "
      "contracts, and data sent to other countries with the safeguards used."), True),
+    ("modules/data_flow.py", N_("Data flow map"),
+     N_("One picture of where personal data comes from and where it goes, drawn from the RoPA "
+     "and the data processors, with flows abroad and sensitive data in colour."), True),
     ("modules/privacy_notices.py", N_("Privacy notices"),
      N_("Privacy notice and website cookie notice drafted from the RoPA and the data processors, "
      "so what you tell people matches what you do."), True),
@@ -74,9 +77,10 @@ for section in menu.SECTIONS:  # one row of cards per section, pages of the role
     if not modules:
         continue
     st.markdown(f"##### {_(section.title)}")
-    columns = st.columns(3)
     for number, (page, title, text, built) in enumerate(modules):
-        with columns[number].container(border=True, key=f"home_card_{page[8:-3]}",
+        if number % 3 == 0:  # three cards per row
+            columns = st.columns(3)
+        with columns[number % 3].container(border=True, key=f"home_card_{page[8:-3]}",
                                        height="stretch"):
             st.page_link(page, label=_(title), icon=":material/arrow_forward:")
             st.caption(_(text))

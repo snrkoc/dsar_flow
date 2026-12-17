@@ -36,6 +36,8 @@ import accounts
 import audit
 import consent_forms as cf
 import dashboard
+import dataflow as df
+import dataflow_export as dx
 import deadlines
 import dpia as dp
 import gap
@@ -72,7 +74,8 @@ INK, MUTED, RULE, BRAND = (17, 24, 39), (107, 114, 128), (229, 231, 235), (30, 5
 SECTION_AREAS = {"profile": ("profile",), "ropa": ("ropa",), "processors": ("processors",),
                  "notices": ("privacy_notice", "cookie_notice"), "security": ("security",),
                  "dpia": ("dpia",), "consent": ("consent",), "requests": ("requests",),
-                 "incidents": ("incidents",), "library": ("library",), "gap": ("gap",)}
+                 "incidents": ("incidents",), "library": ("library",), "gap": ("gap",),
+                 "flows": ("flows",)}
 
 REQUEST_TYPES = {"access": N_("Access"), "rectification": N_("Rectification"),
                  "erasure": N_("Erasure"), "objection": N_("Objection"),
@@ -142,6 +145,7 @@ class Report:
     open_items: list = field(default_factory=list)   # (area title, status, detail)
     sections: list = field(default_factory=list)     # Section
     fiches: list = field(default_factory=list)       # (heading, [(label, value)])
+    flow_map: object = None                          # dataflow.FlowMap, drawn as an appendix
     lang: str = i18n.DEFAULT                         # the organisation's document language
 
     @property
@@ -516,6 +520,44 @@ def _gap(data: dict):
     return section
 
 
+FLOW_STATUS = {df.NO_SAFEGUARD: N_("No safeguard recorded"), df.TO_CHECK: N_("To check"),
+               "": N_("Adequate country or safeguard recorded")}
+
+
+def _flows(data: dict):
+    """Data flows: a summary of the data flow map (the map itself is an appendix)."""
+    flow = data.get("flow_map")
+    if flow is None:
+        return None
+    section = Section("flows", N_("Data flows"),
+                      basis=N_("FADP art. 12 para. 2 let. c, d and g; FADP art. 16 and 17"))
+    if not flow.column(df.ACTIVITY):
+        section.empty = N_("No activity in the RoPA yet, so no data flow to draw.")
+        return section
+    numbers = df.counts(flow)
+    section.facts = [(N_("Activities on the map"), str(numbers["activities"])),
+                     (N_("Flows abroad"), str(numbers["abroad"])),
+                     (N_("Flows abroad without a safeguard"), str(numbers["no_safeguard"])),
+                     (N_("Activities with sensitive data"), str(numbers["sensitive"])),
+                     (N_("Items to check or fill in"), str(numbers["to_check"]))]
+    rows = []
+    for edge in flow.edges:
+        place = flow.nodes[edge.target]
+        if place.column != df.PLACE or df.ABROAD not in edge.flags:
+            continue
+        status = next((k for k in (df.NO_SAFEGUARD, df.TO_CHECK) if k in edge.flags), "")
+        rows.append((flow.nodes[edge.source].label,
+                     place.sub if place.id == df.ADEQUATE_ID else place.label,
+                     FLOW_STATUS[status]))
+    if rows:
+        section.tables.append(Table((N_("Recipient"), N_("Country"), N_("Status")), rows,
+                                    (60, 60, 60)))
+    section.bullets = [i18n.fmt(N_("{level}: {text}"), level=df.LEVEL_LABELS[f.level],
+                                text=f.text) for f in flow.fixes[:8]]
+    section.paragraphs.append(N_("The map itself is in the appendix."))
+    return section
+
+
 def _requests(data: dict) -> Section:
     start, end = data["start"], data["end"]
     section = Section("requests", N_("Requests from people (DSAR)"),
@@ -692,8 +734,12 @@ def build(data: dict, generated_by: str, now: datetime = None, status: str = DRA
     report.open_items = [(a.title, a.status, _area_detail(a, data, now)) for a in area_list
                          if a.status in (dashboard.TODO, dashboard.CHECK)]
     status_of = {a.key: a.status for a in area_list}
+    if data.get("activities") is not None:
+        data["flow_map"] = df.build(data["activities"], data.get("processors") or [],
+                                    data["org"].get("gdpr_applies") == "yes")
+        report.flow_map = data["flow_map"]
     sections = [_profile(data), _ropa(data), _processors(data), _notices(data),
-                _security(data), _dpia(data), _consent(data), _library(data), _gap(data), _requests(data),
+                _security(data), _dpia(data), _consent(data), _library(data), _gap(data), _flows(data), _requests(data),
                 _incidents(data), _activity_log(data), _action_plan(report.open_items)]
     for section in sections:
         if section is not None:
@@ -985,6 +1031,13 @@ def to_pdf(report: Report) -> bytes:
                 pdf.add_page()
             _text(pdf, heading, 11, "B")
             _facts(pdf, rows)
+    if report.flow_map is not None and report.flow_map.column(df.ACTIVITY):
+        pdf.add_page(orientation="L")
+        title = i18n.fmt(N_("Appendix {letter}: Data flow map"),
+                         letter="C" if report.fiches else "B")
+        _heading(pdf, "", Section("flow_map", title))
+        dx.draw_map(pdf, df.layout(report.flow_map), 15, pdf.get_y() + 2, 267, 150,
+                    report.lang)
     return bytes(pdf.output())
 
 

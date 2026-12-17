@@ -21,14 +21,15 @@ TODO, CHECK, DONE, SOON = "todo", "check", "done", "soon"
 STATUS_LABELS = {TODO: N_("To do"), CHECK: N_("To check"), DONE: N_("In order"), SOON: N_("Coming soon")}
 STATUS_ORDER = {TODO: 0, CHECK: 1, DONE: 2, SOON: 3}
 DUE_SOON_DAYS = 7
-NOT_COUNTED = ("gap",)  # areas shown as a card but kept out of the dashboard % (gap: own score)
+NOT_COUNTED = ("gap", "flows")  # cards kept out of the dashboard % (gap: own score; flows:
+# a picture of the RoPA and Processors areas, which are counted already)
 
 PAGES = {"wizard": "modules/wizard.py", "ropa": "modules/ropa.py",
          "processors": "modules/processors.py", "notices": "modules/privacy_notices.py",
          "requests": "modules/requests.py", "incidents": "modules/incidents.py",
          "security": "modules/security.py", "dpia": "modules/dpia.py",
          "consent": "modules/consent_forms.py", "library": "modules/documents.py",
-         "gap": "modules/gap_analysis.py"}
+         "gap": "modules/gap_analysis.py", "flows": "modules/data_flow.py"}
 
 
 @dataclass
@@ -217,6 +218,12 @@ def areas(data: dict, now: datetime = None) -> list:
         import gap  # gap reads dashboard.collect, so it is imported here
         status, detail = gap.dashboard_status(data["gap"], today)
         result.append(Area("gap", N_("Gap analysis"), status, detail, PAGES["gap"]))
+    if any(a.get("status") != "retired" for a in data.get("activities") or []):
+        import dataflow  # data flow map: drawn from the RoPA and the processor list
+        status, detail = dataflow.dashboard_status(dataflow.build(
+            data["activities"], data.get("processors") or [],
+            (data.get("org") or {}).get("gdpr_applies") == "yes"))
+        result.append(Area("flows", N_("Data flow map"), status, detail, PAGES["flows"]))
     return sorted(result, key=lambda area: STATUS_ORDER[area.status])
 
 

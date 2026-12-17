@@ -23,7 +23,7 @@ PLACEHOLDERS = {
     "modules/dpia.py": "DPIA",
     "modules/documents.py": "Document library",
 }
-MENU = ["Dashboard", "Setup wizard", "Gap analysis", "RoPA", "Processors and transfers", "DPIA", "Privacy notices",
+MENU = ["Dashboard", "Setup wizard", "Gap analysis", "RoPA", "Processors and transfers", "Data flow map", "DPIA", "Privacy notices",
         "Consent forms", "Document library", "Requests", "Incidents", "Security"]  # home cards
 SECTIONS = ["Overview", "Records", "Documents", "Requests and incidents", "Security"]
 

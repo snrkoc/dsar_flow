@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 20:44+0000\n"
+"POT-Creation-Date: 2026-12-17 20:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1048,6 +1048,12 @@ msgstr ""
 msgid "<div class=\"casebar\">DPO inbox</div>"
 msgstr ""
 
+msgid ""
+"<div class=\"casebar\">Data flow map<span class=\"casebar-note\">Where "
+"personal data comes from and where it goes, drawn from your RoPA and "
+"processor list.</span></div>"
+msgstr ""
+
 msgid "<div class=\"casebar\">Document library</div>"
 msgstr ""
 
@@ -1066,6 +1072,11 @@ msgid "<div class=\"casebar\">Get started</div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Incidents</div>"
+msgstr ""
+
+msgid ""
+"<div class=\"casebar\">Map<span class=\"casebar-note\">click a box to see"
+" the details</span></div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Members</div>"
@@ -1110,6 +1121,11 @@ msgid "<div class=\"casebar\">Setup wizard</div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">So far</div>"
+msgstr ""
+
+msgid ""
+"<div class=\"casebar\">To fix before the map is complete<span class"
+"=\"casebar-note\">most urgent first</span></div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Today</div>"
@@ -1477,6 +1493,9 @@ msgstr ""
 msgid "Activities covered"
 msgstr ""
 
+msgid "Activities on the map"
+msgstr ""
+
 msgid "Activities on this form (based on consent in the RoPA)"
 msgstr ""
 
@@ -1486,6 +1505,9 @@ msgid ""
 msgstr ""
 
 msgid "Activities with children and young people"
+msgstr ""
+
+msgid "Activities with sensitive data"
 msgstr ""
 
 msgid "Activity"
@@ -1558,6 +1580,9 @@ msgstr ""
 msgid "Add the service provider in Processors and transfers first."
 msgstr ""
 
+msgid "Add to Processors and transfers"
+msgstr ""
+
 msgid "Add to Security as planned"
 msgstr ""
 
@@ -1584,7 +1609,13 @@ msgstr ""
 msgid "Adequate"
 msgstr ""
 
+msgid "Adequate countries"
+msgstr ""
+
 msgid "Adequate country (OPDo annex 1)"
+msgstr ""
+
+msgid "Adequate country or safeguard recorded"
 msgstr ""
 
 msgid "Adequate protection (OPDo annex 1)."
@@ -1623,10 +1654,16 @@ msgstr ""
 msgid "All ({n})"
 msgstr ""
 
+msgid "All activities"
+msgstr ""
+
 msgid "All activities based on consent"
 msgstr ""
 
 msgid "All activities of the RoPA"
+msgstr ""
+
+msgid "All data categories"
 msgstr ""
 
 msgid ""
@@ -1852,6 +1889,10 @@ msgid "Appendix A: Legal references and method"
 msgstr ""
 
 msgid "Appendix B: Record of processing activities"
+msgstr ""
+
+#, python-brace-format
+msgid "Appendix {letter}: Data flow map"
 msgstr ""
 
 msgid "Appendix: the answers given"
@@ -2219,6 +2260,9 @@ msgstr ""
 msgid "Belgium"
 msgstr ""
 
+msgid "Beliefs"
+msgstr ""
+
 msgid "Beneficiaries"
 msgstr ""
 
@@ -2226,6 +2270,9 @@ msgid "Beneficiary support"
 msgstr ""
 
 msgid "Binding corporate rules (art. 16 para. 2 let. e)"
+msgstr ""
+
+msgid "Biometric"
 msgstr ""
 
 msgid "Biometric data that uniquely identify a person"
@@ -2796,6 +2843,9 @@ msgid ""
 "text; the tool sends nothing."
 msgstr ""
 
+msgid "Connection data"
+msgstr ""
+
 msgid "Connection data (IP address, logs)"
 msgstr ""
 
@@ -3203,6 +3253,12 @@ msgstr ""
 msgid "Data controller: {name}"
 msgstr ""
 
+msgid "Data flow map"
+msgstr ""
+
+msgid "Data flows"
+msgstr ""
+
 msgid "Data is corrected or deleted when someone asks"
 msgstr ""
 
@@ -3216,6 +3272,9 @@ msgid "Data is really deleted or anonymised when the retention period ends"
 msgstr ""
 
 msgid "Data is shared more than needed"
+msgstr ""
+
+msgid "Data it receives"
 msgstr ""
 
 msgid ""
@@ -3991,6 +4050,14 @@ msgstr ""
 msgid "Draw up contracts"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"Drawn on {day} from the RoPA and the list of data processors. "
+"{activities} activities, {no_safeguard} flow(s) abroad without a "
+"safeguard, {sensitive} activity(ies) with sensitive data, {to_check} "
+"item(s) to check or fill in."
+msgstr ""
+
 msgid "Drops your edits."
 msgstr ""
 
@@ -4409,7 +4476,13 @@ msgstr ""
 msgid "FADP art. 12 para. 2 let. b"
 msgstr ""
 
+msgid "FADP art. 12 para. 2 let. c"
+msgstr ""
+
 msgid "FADP art. 12 para. 2 let. c and e"
+msgstr ""
+
+msgid "FADP art. 12 para. 2 let. c, d and g; FADP art. 16 and 17"
 msgstr ""
 
 msgid "FADP art. 12 para. 2 let. d"
@@ -4446,6 +4519,9 @@ msgid "FADP art. 16 para. 1 and 2; FADP art. 17"
 msgstr ""
 
 msgid "FADP art. 16 para. 1 and 2; FADP art. 19 para. 4"
+msgstr ""
+
+msgid "FADP art. 16 para. 2"
 msgstr ""
 
 msgid "FADP art. 16 para. 2 and art. 17."
@@ -4918,6 +4994,9 @@ msgid ""
 "incidents."
 msgstr ""
 
+msgid "Financial"
+msgstr ""
+
 msgid "Financial data or identity numbers are affected and could be misused."
 msgstr ""
 
@@ -4946,6 +5025,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "Fix the points marked \"to do\" first: {point}"
+msgstr ""
+
+msgid "Flows abroad"
+msgstr ""
+
+msgid "Flows abroad without a safeguard"
 msgstr ""
 
 msgid "Follow-up"
@@ -5260,6 +5345,9 @@ msgstr ""
 msgid "GDPR art. 30 para. 1"
 msgstr ""
 
+msgid "GDPR art. 30 para. 1 let. e"
+msgstr ""
+
 msgid "GDPR art. 30 para. 1, 2 and 5"
 msgstr ""
 
@@ -5414,6 +5502,9 @@ msgstr ""
 msgid "Generated {time} · FADP art. 12"
 msgstr ""
 
+msgid "Genetic"
+msgstr ""
+
 msgid "Genetic data"
 msgstr ""
 
@@ -5544,6 +5635,9 @@ msgid "Have your processors been checked for security?"
 msgstr ""
 
 msgid "Head counts must be zero or more"
+msgstr ""
+
+msgid "Health"
 msgstr ""
 
 msgid "Health information about children is sensitive data; ask the parents."
@@ -5780,6 +5874,9 @@ msgstr ""
 msgid "Iceland"
 msgstr ""
 
+msgid "Identity"
+msgstr ""
+
 msgid "Identity NOT verified. The case cannot be approved or sent."
 msgstr ""
 
@@ -5980,6 +6077,9 @@ msgid "Institutional or commercial partners"
 msgstr ""
 
 msgid "Integrity"
+msgstr ""
+
+msgid "Internal"
 msgstr ""
 
 msgid "Internal data protection policy"
@@ -6215,6 +6315,9 @@ msgstr ""
 msgid "Item"
 msgstr ""
 
+msgid "Items to check or fill in"
+msgstr ""
+
 msgid "Japan"
 msgstr ""
 
@@ -6316,6 +6419,9 @@ msgid "Kept as evidence."
 msgstr ""
 
 msgid "Kept for"
+msgstr ""
+
+msgid "Kept in"
 msgstr ""
 
 msgid "Kept in the register, above all when nothing is notified."
@@ -6555,6 +6661,9 @@ msgid "Lithuania"
 msgstr ""
 
 msgid "Lituanie"
+msgstr ""
+
+msgid "Location"
 msgstr ""
 
 msgid "Location data"
@@ -6903,6 +7012,9 @@ msgstr ""
 msgid "Name, legal form and address, in RoPA, tab Organisation."
 msgstr ""
 
+msgid "Named in"
+msgstr ""
+
 msgid "Names and details of contact persons"
 msgstr ""
 
@@ -7047,11 +7159,17 @@ msgstr ""
 msgid "No activity in the RoPA yet"
 msgstr ""
 
+msgid "No activity in the RoPA yet, so no data flow to draw."
+msgstr ""
+
 msgid ""
 "No activity in your RoPA is based on consent yet. If you ask people for "
 "their consent (for example a newsletter for non-members, photos published"
 " online, health information for a camp), set \"Is this activity based on "
 "consent?\" to Yes in the RoPA, section 6."
+msgstr ""
+
+msgid "No activity matches these filters."
 msgstr ""
 
 msgid "No activity recorded yet."
@@ -7268,6 +7386,12 @@ msgid "No review date"
 msgstr ""
 
 msgid "No risk"
+msgstr ""
+
+msgid "No safeguard"
+msgstr ""
+
+msgid "No safeguard recorded"
 msgstr ""
 
 msgid ""
@@ -7510,6 +7634,9 @@ msgid ""
 "(art. 17) is needed."
 msgstr ""
 
+msgid "Not in processor list"
+msgstr ""
+
 msgid "Not in the Document library yet."
 msgstr ""
 
@@ -7621,7 +7748,21 @@ msgstr ""
 msgid "Nothing open: every area is in order."
 msgstr ""
 
+msgid "Nothing selected."
+msgstr ""
+
 msgid "Nothing to confirm for this case"
+msgstr ""
+
+msgid ""
+"Nothing to draw yet. The map is drawn from the activities in your RoPA: "
+"add your first activity there."
+msgstr ""
+
+msgid "Nothing to draw yet: add activities to the RoPA first."
+msgstr ""
+
+msgid "Nothing to fix on this map."
 msgstr ""
 
 #, python-brace-format
@@ -7839,6 +7980,12 @@ msgid "One person named by the board"
 msgstr ""
 
 msgid ""
+"One picture of where personal data comes from and where it goes, drawn "
+"from the RoPA and the data processors, with flows abroad and sensitive "
+"data in colour."
+msgstr ""
+
+msgid ""
 "One row per cookie or tool. Find them with your web agency, a cookie "
 "scanner or the developer tools of your browser."
 msgstr ""
@@ -7886,6 +8033,9 @@ msgstr ""
 msgid "Only an approved gap analysis can be exported"
 msgstr ""
 
+msgid "Only flows abroad"
+msgstr ""
+
 msgid ""
 "Only for US companies certified under the Swiss-US Data Privacy "
 "Framework: they count as adequate (OPDo annex 1). Check the provider on "
@@ -7917,6 +8067,9 @@ msgid "Only members of this organisation can write here"
 msgstr ""
 
 msgid "Only needed when the GDPR applies without an establishment in the EU."
+msgstr ""
+
+msgid "Only sensitive data"
 msgstr ""
 
 msgid "Only the activities concerned must be in the record."
@@ -8009,7 +8162,13 @@ msgstr ""
 msgid "Open form"
 msgstr ""
 
+msgid "Open in Processors and transfers"
+msgstr ""
+
 msgid "Open in RoPA"
+msgstr ""
+
+msgid "Open in the RoPA"
 msgstr ""
 
 msgid "Open incidents"
@@ -8141,6 +8300,9 @@ msgid "Other (specify)"
 msgstr ""
 
 msgid "Other country"
+msgstr ""
+
+msgid "Other data"
 msgstr ""
 
 msgid "Other evidence"
@@ -8296,6 +8458,9 @@ msgstr ""
 msgid "Pays-Bas"
 msgstr ""
 
+msgid "People"
+msgstr ""
+
 msgid "People (about)"
 msgstr ""
 
@@ -8397,6 +8562,9 @@ msgid "Personal data is affected; no high-risk factor was found."
 msgstr ""
 
 msgid "Personal data it handles"
+msgstr ""
+
+msgid "Personal life"
 msgstr ""
 
 msgid "Personal life (family situation, habits)"
@@ -8580,6 +8748,10 @@ msgid ""
 "assessment first."
 msgstr ""
 
+#, python-brace-format
+msgid "Processor · {ref}"
+msgstr ""
+
 msgid "Processors and abroad"
 msgstr ""
 
@@ -8593,6 +8765,9 @@ msgid "Produced by other modules"
 msgstr ""
 
 msgid "Profiling or automatic decisions treat people unfairly"
+msgstr ""
+
+msgid "Prosecution"
 msgstr ""
 
 msgid "Prospects"
@@ -8765,6 +8940,9 @@ msgid "Received through"
 msgstr ""
 
 msgid "Recipient"
+msgstr ""
+
+msgid "Recipient abroad"
 msgstr ""
 
 #, python-brace-format
@@ -9199,6 +9377,9 @@ msgstr ""
 msgid "Retention"
 msgstr ""
 
+msgid "Retention missing"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Retention period missing for: {refs} (RoPA, section Data, column "
@@ -9351,6 +9532,9 @@ msgid "SHA-256"
 msgstr ""
 
 msgid "SMS to the registered phone number"
+msgstr ""
+
+msgid "SVG"
 msgstr ""
 
 msgid "SWITCH ORGANISATION"
@@ -9554,6 +9738,9 @@ msgid "Seen, copied or sent to people who should not have it"
 msgstr ""
 
 msgid "Select candidates for open positions"
+msgstr ""
+
+msgid "Selected"
 msgstr ""
 
 msgid "Send"
@@ -9767,10 +9954,17 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+msgid "Show all"
+msgstr ""
+
 msgid "Show all typed texts, not only the flagged ones"
 msgstr ""
 
 msgid "Show the organisation's activities with photos and videos"
+msgstr ""
+
+#, python-brace-format
+msgid "Showing {shown} of {total} activities: only those with something to fix."
 msgstr ""
 
 msgid "Shown on every form under \"Who is asking\"."
@@ -9825,6 +10019,9 @@ msgid "Slovaquie"
 msgstr ""
 
 msgid "Slovenia"
+msgstr ""
+
+msgid "Social aid"
 msgstr ""
 
 msgid "Social assistance measures"
@@ -10539,6 +10736,15 @@ msgstr ""
 msgid "The main establishment must be in an EU/EEA country"
 msgstr ""
 
+msgid "The map as a picture, to put in a presentation or a document."
+msgstr ""
+
+msgid "The map as shown, with the list of things to fix (A4 landscape)."
+msgstr ""
+
+msgid "The map itself is in the appendix."
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "The message is too long ({text} characters, at most {max_length}). Split "
@@ -10997,6 +11203,9 @@ msgid "To do"
 msgstr ""
 
 msgid "To do or to check"
+msgstr ""
+
+msgid "To fix before the map is complete"
 msgstr ""
 
 msgid ""
@@ -11832,6 +12041,9 @@ msgstr ""
 msgid "Where do the people affected live?"
 msgstr ""
 
+msgid "Where it is kept"
+msgstr ""
+
 msgid "Where it stands"
 msgstr ""
 
@@ -11914,6 +12126,9 @@ msgstr ""
 msgid "Who is this notice for?"
 msgstr ""
 
+msgid "Who keeps data here"
+msgstr ""
+
 msgid "Who looks after data protection"
 msgstr ""
 
@@ -11921,6 +12136,9 @@ msgid "Who must be told"
 msgstr ""
 
 msgid "Who processes the data?"
+msgstr ""
+
+msgid "Who receives it"
 msgstr ""
 
 msgid "Who receives the data"
@@ -12353,6 +12571,9 @@ msgstr ""
 msgid "a. Nature of the breach: {what}"
 msgstr ""
 
+msgid "abroad, no safeguard (FADP art. 16 para. 2)"
+msgstr ""
+
 msgid "access limited to a named group"
 msgstr ""
 
@@ -12364,6 +12585,12 @@ msgid "account deletion"
 msgstr ""
 
 msgid "accounting, invoices, payments"
+msgstr ""
+
+msgid "activities on the map"
+msgstr ""
+
+msgid "activity(ies) with sensitive data"
 msgstr ""
 
 msgid "address not entered yet"
@@ -12448,6 +12675,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "confirmed by {who} on {time}"
+msgstr ""
+
+msgid "country"
 msgstr ""
 
 msgid "criminal record extracts of people who work with children"
@@ -12660,6 +12890,9 @@ msgstr ""
 msgid "f. Measures taken or planned: {measures}"
 msgstr ""
 
+msgid "flow(s) abroad without a safeguard"
+msgstr ""
+
 msgid "from the setup wizard"
 msgstr ""
 
@@ -12694,6 +12927,12 @@ msgid ""
 " no tasks that conflict with the role, has the needed expertise, and your"
 " organisation has published the adviser's contact details and notified "
 "them to the FDPIC"
+msgstr ""
+
+msgid "internal, processors, partners"
+msgstr ""
+
+msgid "item(s) to check or fill in"
 msgstr ""
 
 msgid "job and volunteer applications"
@@ -12751,11 +12990,20 @@ msgstr ""
 msgid "none recorded in Security yet"
 msgstr ""
 
+msgid "normal flow"
+msgstr ""
+
 msgctxt "decision"
 msgid "not applicable"
 msgstr ""
 
 msgid "not done yet"
+msgstr ""
+
+msgid "not entered"
+msgstr ""
+
+msgid "not in processor list"
 msgstr ""
 
 msgid "not known yet"
@@ -12885,6 +13133,9 @@ msgstr ""
 msgid "to check"
 msgstr ""
 
+msgid "to check or missing in the record"
+msgstr ""
+
 msgctxt "decision"
 msgid "to review"
 msgstr ""
@@ -12934,6 +13185,9 @@ msgid ""
 "or social aid"
 msgstr ""
 
+msgid "whose data"
+msgstr ""
+
 msgid "yes"
 msgstr ""
 
@@ -12976,6 +13230,10 @@ msgid "{category} (sensitive)"
 msgstr ""
 
 #, python-brace-format
+msgid "{category}: {retention}"
+msgstr ""
+
+#, python-brace-format
 msgid "{changed} change(s) since version {version}."
 msgstr ""
 
@@ -12987,6 +13245,10 @@ msgstr ""
 msgid ""
 "{collaborators} collaborators on 1 January: the exemption only applies "
 "below {threshold}."
+msgstr ""
+
+#, python-brace-format
+msgid "{column}: {label}"
 msgstr ""
 
 #, python-brace-format
@@ -13033,6 +13295,10 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid "{count} activities drawn, no gap found."
+msgstr ""
+
+#, python-brace-format
 msgid "{count} activity(ies) in the record."
 msgstr ""
 
@@ -13053,7 +13319,15 @@ msgid "{count} draft(s) to keep, change or remove, on the Dashboard."
 msgstr ""
 
 #, python-brace-format
+msgid "{count} flow(s) abroad without a safeguard."
+msgstr ""
+
+#, python-brace-format
 msgid "{count} incident(s) with a notice past its deadline."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} item(s) to check or fill in on the map."
 msgstr ""
 
 #, python-brace-format
@@ -13341,6 +13615,10 @@ msgid "{level} suggested, to confirm"
 msgstr ""
 
 #, python-brace-format
+msgid "{level}: {text}"
+msgstr ""
+
+#, python-brace-format
 msgid "{missing_count} item(s) still missing before approval."
 msgstr ""
 
@@ -13370,6 +13648,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} (closes on {date})"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} ({country}): adequate only under a condition. {note}"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} ({country}): no safeguard recorded"
 msgstr ""
 
 #, python-brace-format
@@ -13422,6 +13708,16 @@ msgstr ""
 msgid ""
 "{name}: say which data you use (RoPA, data categories). People can only "
 "agree if they know."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{name}: servers in Switzerland but a provider from {country}; ask who can"
+" access the data from abroad"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: the country where the data is kept is not entered"
 msgstr ""
 
 #, python-brace-format
@@ -13533,11 +13829,23 @@ msgid "{ref} version {version}, {status}"
 msgstr ""
 
 #, python-brace-format
+msgid "{ref} {name}: no data subjects entered"
+msgstr ""
+
+#, python-brace-format
+msgid "{ref} {name}: no retention period for {categories}"
+msgstr ""
+
+#, python-brace-format
 msgid "{ref} {title}, version {version}"
 msgstr ""
 
 #, python-brace-format
 msgid "{ref} · not approved yet"
+msgstr ""
+
+#, python-brace-format
+msgid "{ref} · retention missing"
 msgstr ""
 
 #, python-brace-format
@@ -13729,6 +14037,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "· {count} sessions, last {on}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"“{name}” is named as a recipient in {ref} but is not in your processor "
+"list"
 msgstr ""
 
 #, python-brace-format

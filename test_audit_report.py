@@ -111,9 +111,21 @@ class ReportTest(unittest.TestCase):
         report = self.build(include_fiches=True)
         self.assertEqual(len(report.fiches), 6)
         text = pdf_text(ar.to_pdf(report))
-        self.assertIn("Appendix B", text)
+        self.assertIn("Appendix B: Record of processing activities", text)
+        self.assertIn("Appendix C: Data flow map", text)
         self.assertIn("Purpose (let. b)", text)
-        self.assertNotIn("Appendix B", pdf_text(ar.to_pdf(self.build())))
+        without = pdf_text(ar.to_pdf(self.build()))
+        self.assertNotIn("Appendix B: Record of processing activities", without)
+        self.assertIn("Appendix B: Data flow map", without)
+
+    def test_data_flows_section(self):
+        self.fill()
+        report = self.build()
+        section = next(s for s in report.sections if s.key == "flows")
+        self.assertEqual(section.title, "Data flows")
+        self.assertIn("FADP art. 12 para. 2 let. c, d and g", section.basis)
+        self.assertEqual(dict(section.facts)["Activities on the map"], "6")
+        self.assertIsNotNone(report.flow_map)
 
     def test_unicode_names_print(self):
         storage.update_organisation(self.db, self.org, "demo", name="Œuvre d’entraide – Café €")

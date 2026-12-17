@@ -147,6 +147,10 @@ body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a po
 .st-key-dash_urgent {border-left:4px solid #b91c1c;}
 [class*="st-key-wiz_group"], [class*="st-key-gap_q_"] {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
 [class*="st-key-dash_card"] {background:#fff;}
+.st-key-dfm_map, .st-key-dfm_side, .st-key-dfm_fix {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+.dfm-k {font-size:.78rem; color:#6b7280; margin-top:.45rem;}
+.dfm-v {font-size:.92rem; color:#1f2937;}
+.dfm-ref {display:block; font-size:.78rem; color:#6b7280; margin:.1rem 0 .2rem;}
 [class*="st-key-dash_card"] [data-testid="stPageLink"] a p {font-weight:600; color:#1e3a8a;}
 </style>""", unsafe_allow_html=True)
 
@@ -166,6 +170,7 @@ ALL_PAGES = [
     st.Page("modules/gap_analysis.py", title=_("Gap analysis"), url_path="gap-analysis"),
     st.Page("modules/ropa.py", title=_("RoPA"), url_path="ropa"),
     st.Page("modules/processors.py", title=_("Processors and transfers"), url_path="processors"),
+    st.Page("modules/data_flow.py", title=_("Data flow map"), url_path="data-flow"),
     st.Page("modules/privacy_notices.py", title=_("Privacy notices"), url_path="privacy-notices"),
     st.Page("modules/requests.py", title=_("Requests"), url_path="requests"),
     st.Page("modules/incidents.py", title=_("Incidents"), url_path="incidents"),

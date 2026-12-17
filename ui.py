@@ -4,6 +4,7 @@ from i18n import N_
 import re
 
 import streamlit as st
+import streamlit.components.v2  # noqa: F401  (st.components.v2, the clickable map)
 
 import access
 import audit
@@ -143,6 +144,7 @@ def can_open(page_file: str) -> bool:
            "modules/consent_forms.py": "consent-forms",
            "modules/dpo_inbox.py": "dpo-inbox",
            "modules/gap_analysis.py": "gap-analysis",
+           "modules/data_flow.py": "data-flow",
            "modules/report_request.py": "report-request"}.get(
         page_file, page_file.removeprefix("modules/").removesuffix(".py"))
     return url in paths or (url == "home" and "" in paths)
@@ -560,3 +562,45 @@ def _delete_org_dialog(storage, org_id: str) -> None:
 
 def _dpo_dialog(storage) -> None:
     st.dialog(_("Ask your DPO"), width="medium")(_dpo_body)(storage)
+
+
+# --- Clickable drawing (data flow map) ------------------------------------------------------------
+# A small inline component (st.components.v2, no extra package): it shows an SVG drawn by our
+# own code and sends back the data-node of the box that was clicked. Registered once, here.
+_SVG_JS = """
+export default function(component) {
+    const { data, setTriggerValue, parentElement } = component;
+    let holder = parentElement.querySelector('.svg-map');
+    if (!holder) {
+        holder = document.createElement('div');
+        holder.className = 'svg-map';
+        parentElement.appendChild(holder);
+    }
+    holder.innerHTML = data;
+    holder.querySelectorAll('[data-node]').forEach((box) => {
+        const send = () => setTriggerValue('clicked', box.getAttribute('data-node'));
+        box.onclick = send;
+        box.onkeydown = (event) => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); send(); }
+        };
+    });
+}
+"""
+_SVG_CSS = """
+.svg-map { overflow-x: auto; }
+.svg-map svg { max-width: 100%; height: auto; display: block; }
+.svg-map [data-node] { cursor: pointer; outline: none; }
+.svg-map [data-node]:hover > rect:first-of-type, .svg-map [data-node]:focus > rect:first-of-type {
+    filter: brightness(0.96); stroke-width: 2.5; }
+"""
+_svg_component = None
+
+
+def clickable_svg(svg: str, key: str):
+    """Show an SVG (built and escaped by our own code, never raw user HTML) and return the
+    data-node of the box clicked in this run, or None."""
+    global _svg_component
+    if _svg_component is None:
+        _svg_component = st.components.v2.component("castrum_svg_map", js=_SVG_JS, css=_SVG_CSS)
+    result = _svg_component(data=svg, key=key, on_clicked_change=lambda: None)
+    return getattr(result, "clicked", None)

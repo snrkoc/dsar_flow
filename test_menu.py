@@ -9,7 +9,13 @@ class MenuTest(unittest.TestCase):
     def test_every_menu_page_is_in_exactly_one_section(self):
         pages = menu.all_pages()
         self.assertEqual(len(pages), len(set(pages)))
-        self.assertEqual(len(pages), 12)
+        self.assertEqual(len(pages), 13)
+
+    def test_data_flow_map_in_records_for_every_reader(self):
+        self.assertEqual(menu.section_of("data-flow").key, "records")
+        for role in ("admin", "editor", "viewer"):
+            self.assertIn("data-flow", access.PAGES[role])
+        self.assertNotIn("data-flow", access.PAGES["reporter"])
 
     def test_every_role_page_except_home_and_account_pages_is_in_a_section(self):
         outside = {"home", "members", "account", "report-request", "incidents"}
