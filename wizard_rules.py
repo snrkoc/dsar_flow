@@ -6,8 +6,9 @@ rule cannot settle is "to_review" and becomes a question for the human DPO.
 
 Legal basis read on 12 December 2026: FADP (SR 235.1) on Fedlex; GDPR (Regulation (EU)
 2016/679) on EUR-Lex. OPDo art. 24 and LTC art. 45c as in registre_check.py and notices.py.
-Vaud LPrD (BLV 172.65) art. 3 para. 2 let. e from the course copy (in force 1 September 2023);
-the cantonal site could not be reached on 12 December 2026, re-check before release.
+Cantonal laws read on the official sites on 17 December 2026: Vaud LPrD (BLV 172.65, version
+in force since 1 September 2023) art. 3 para. 2 let. e; Geneva LIPAD (rsGE A 2 08, last change
+11 January 2025) art. 3 para. 2 let. a no. 2 and let. b, para. 4. FADP art. 5 let. i on Fedlex.
 Not legal advice.
 """
 from dataclasses import dataclass, field
@@ -20,7 +21,7 @@ import wizard_flow as wf
 import i18n
 from i18n import N_
 
-RULE_VERSION = "2026-12-12"
+RULE_VERSION = "2026-12-17"
 YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
 
 # Result statuses
@@ -56,6 +57,8 @@ def sensitive_by_group(answers: dict) -> dict:
             for key in answers.get(f"{question}_groups") or []:
                 if key in result:
                     result[key].add(category)
+    if "criminal_records" in result:  # the extracts are data on criminal proceedings
+        result["criminal_records"].add("prosecution")
     if wf.is_yes(answers, "sens_beliefs"):  # membership shows the person's views
         for key in ("members", "donors", "volunteers"):
             if key in result:
@@ -308,16 +311,46 @@ def r13_children(answers: dict, gdpr: Finding) -> Finding:
     return Finding("children", title, APPLIES, reasons)
 
 
-def r14_vaud(answers: dict) -> Finding:
-    title = N_("Vaud data protection law (LPrD)")
-    answer = answers.get("public_task")
-    if answer == NO:
-        return Finding("vaud", title, NOT_APPLICABLE, [
-            (N_("The Vaud law applies to private bodies only for public tasks given to them by the "
-             "canton or a commune."), N_("LPrD (VD) art. 3 para. 2 let. e"))])
-    return Finding("vaud", title, TO_REVIEW, [
-        (N_("For the public task given by the canton or a commune, the Vaud law may apply as well. "
-         "Your DPO checks which law covers which part."), N_("LPrD (VD) art. 3 para. 2 let. e"))])
+# Cantonal laws with a checked reference: canton -> (law name, reference for a public task)
+CANTON_LAWS = {
+    "VD": (N_("Vaud data protection law (LPrD)"), N_("LPrD (VD) art. 3 para. 2 let. e")),
+    "GE": (N_("Geneva law on information and data protection (LIPAD)"),
+           N_("LIPAD (GE) art. 3 para. 2 let. b and para. 4")),
+}
+GE_FUNDING_REF = N_("LIPAD (GE) art. 3 para. 2 let. a no. 2 and para. 4")
+
+
+def r14_canton(answers: dict) -> Finding:
+    """Cantonal (or federal public-body) rules reach a private organisation only for a public
+    task given to it, and in Geneva also when the canton or communes fund most of it."""
+    title = N_("Cantonal data protection law")
+    canton = answers.get("canton") or ""
+    law, ref = CANTON_LAWS.get(canton, ("", ""))
+    task = answers.get("public_task")
+    funding = answers.get("public_funding") if canton == "GE" else NO
+    reasons = []
+    if task in (YES, UNSURE):
+        if law:
+            reasons.append((i18n.fmt(N_("For the public task given by the canton or a commune, "
+                                        "the {law} may apply as well. Your DPO checks which law "
+                                        "covers which part."), law=law), ref))
+        else:
+            reasons.append((N_("For the public task given by the canton or a commune, the data "
+                               "protection law of your canton may apply as well. Your DPO "
+                               "checks which law covers which part."), ""))
+        reasons.append((N_("For a task of the Confederation, you count as a federal body for "
+                           "that task, with stricter rules."), N_("FADP art. 5 let. i")))
+    if funding in (YES, UNSURE):
+        reasons.append((N_("In Geneva, private bodies mostly funded by the canton or communes "
+                           "fall under the LIPAD, mainly for access to documents; it leaves "
+                           "the processing of personal data by private persons to the FADP. "
+                           "Your DPO checks what applies."), GE_FUNDING_REF))
+    if reasons:
+        return Finding("canton", title, TO_REVIEW, reasons)
+    return Finding("canton", title, NOT_APPLICABLE, [
+        (N_("Cantonal data protection laws apply to private organisations only for public "
+            "tasks given to them; the FADP applies to you."),
+         ref or N_("FADP art. 2 para. 1 let. a"))])
 
 
 def evaluate(answers: dict) -> list:
@@ -326,7 +359,7 @@ def evaluate(answers: dict) -> list:
     return [r1_fadp(answers), gdpr, r2_ropa_fadp(answers), r4_ropa_gdpr(answers, gdpr),
             r5_eu_representative(answers, gdpr), r6_dpo(answers, gdpr), r7_sensitive(answers),
             r8_dpia(answers), r9_r10_processors(answers), r11_privacy_notice(answers, gdpr),
-            r12_cookie_notice(answers), r13_children(answers, gdpr), r14_vaud(answers)]
+            r12_cookie_notice(answers), r13_children(answers, gdpr), r14_canton(answers)]
 
 
 def by_key(findings: list) -> dict:

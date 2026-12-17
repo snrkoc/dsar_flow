@@ -20,6 +20,7 @@ import library
 import localities
 import processors as pr
 import registre_check as rc
+import sector_templates as stpl
 import security
 import security_catalogue
 import support
@@ -93,6 +94,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_consent_tables(conn)
     _create_audit_report_tables(conn)
     _create_library_tables(conn)
+    _create_template_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -3305,6 +3307,103 @@ def library_may_edit(conn, org_id: str, user_id: str) -> bool:
 def library_may_read(conn, org_id: str, user_id: str) -> bool:
     """Viewers also read and download; Reporters do not see the library."""
     return not access.enforced(conn) or access.can(conn, org_id, user_id, "read")
+
+
+# --- Sector templates (sector_templates.py) -------------------------------------------------------
+# Which drafts a template created, and the organisation's review of each one (keep / not for
+# us). A draft marked "not for us" is never proposed again by the same template.
+
+def _create_template_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS template_items (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL,
+               template TEXT NOT NULL, kind TEXT NOT NULL, item_key TEXT NOT NULL,
+               record_id INTEGER, status TEXT NOT NULL DEFAULT 'to_review',
+               created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               UNIQUE (org_id, template, kind, item_key))""")
+
+
+def add_template_item(conn, org_id: str, actor: str, template: str, kind: str, item_key: str,
+                      record_id: int) -> int:
+    """Record a draft created by a template, waiting for review."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    stpl.get(template)
+    stpl.check_kind(kind)
+    now = _now()
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO template_items (org_id, template, kind, item_key, record_id, status, "
+            "created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (org_id, template, kind, item_key) DO UPDATE SET "
+            "record_id = excluded.record_id, status = excluded.status, "
+            "updated_at = excluded.updated_at, updated_by = excluded.updated_by",
+            (org_id, template, kind, item_key, int(record_id), stpl.TO_REVIEW, now, now, actor))
+        _registre_log(conn, org_id, actor, f"template {template}: {kind} {item_key} drafted")
+    return cursor.lastrowid or conn.execute(
+        "SELECT id FROM template_items WHERE org_id = ? AND template = ? AND kind = ? AND "
+        "item_key = ?", (org_id, template, kind, item_key)).fetchone()[0]
+
+
+def _template_record(conn, org_id: str, kind: str, record_id: int):
+    """The draft a template item points to, or None when it no longer exists."""
+    table = {stpl.ACTIVITY: "processing_activities", stpl.CONSENT_FORM: "consent_forms",
+             stpl.LIBRARY: "library_documents"}[kind]
+    row = conn.execute(f"SELECT * FROM {table} WHERE org_id = ? AND id = ?",
+                       (org_id, record_id)).fetchone()
+    return dict(row) if row else None
+
+
+def list_template_items(conn, org_id: str) -> list:
+    """Template drafts of the organisation with the current name of each draft. A draft
+    deleted elsewhere has exists False."""
+    get_organisation(conn, org_id)
+    items = []
+    for row in conn.execute("SELECT * FROM template_items WHERE org_id = ? ORDER BY id",
+                            (org_id,)):
+        item = dict(row)
+        record = _template_record(conn, org_id, item["kind"], item["record_id"])
+        item["exists"] = record is not None
+        item["name"] = (record.get("name") or record.get("title") or "") if record else ""
+        items.append(item)
+    return items
+
+
+def dismissed_template_keys(conn, org_id: str, template: str, kind: str) -> set:
+    """Item keys the organisation marked "not for us": the template never adds them again."""
+    return {row[0] for row in conn.execute(
+        "SELECT item_key FROM template_items WHERE org_id = ? AND template = ? AND kind = ? "
+        "AND status = ?", (org_id, template, kind, stpl.DISMISSED))}
+
+
+def review_template_item(conn, org_id: str, item_id: int, actor: str, status: str) -> None:
+    """Keep a template draft, or mark it "not for us": an activity is set to retired (it may
+    already be linked elsewhere), a consent form or library draft never approved is deleted."""
+    actor = _require_actor(actor)
+    status = stpl.check_review(status)
+    row = conn.execute("SELECT * FROM template_items WHERE org_id = ? AND id = ?",
+                       (org_id, int(item_id))).fetchone()
+    if row is None:
+        raise ValueError(N_("Template draft not found"))
+    item = dict(row)
+    record = _template_record(conn, org_id, item["kind"], item["record_id"])
+    if status == stpl.DISMISSED and record is not None:
+        if item["kind"] == stpl.ACTIVITY:
+            update_activity(conn, org_id, record["id"], actor, status="retired")
+        elif item["kind"] == stpl.CONSENT_FORM:
+            if record["version"]:
+                retire_consent_form(conn, org_id, record["id"], actor)
+            else:
+                delete_consent_form(conn, org_id, record["id"], actor)
+        elif get_library_document(conn, org_id, record["id"])["current"] is None:
+            delete_library_draft(conn, org_id, record["id"], actor)
+        else:
+            archive_library_document(conn, org_id, record["id"], actor)
+    with conn:
+        conn.execute("UPDATE template_items SET status = ?, updated_at = ?, updated_by = ? "
+                     "WHERE id = ?", (status, _now(), actor, item["id"]))
+        _registre_log(conn, org_id, actor, f"template {item['template']}: {item['kind']} "
+                      f"{item['item_key']} reviewed ({status})")
 
 
 if __name__ == "__main__":

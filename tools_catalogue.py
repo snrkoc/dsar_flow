@@ -5,6 +5,7 @@ provider's parent company is given here; where the data is stored (hosting count
 until the organisation checks its contract, because many providers offer Swiss or EU hosting
 as an option. A foreign provider with Swiss servers is still flagged "possible disclosure
 abroad, check" by processors.assess(). Countries as known on CHECKED; to be re-checked.
+An empty country means "not checked yet": the organisation fills it in from its contract.
 """
 from i18n import N_
 
@@ -34,6 +35,8 @@ TOOLS = {
     "paypal": ("PayPal", "payment", "payment", "United States"),
     "bexio": ("bexio", "admin", "accounting", "Switzerland"),
     "abacus": ("Abacus", "admin", "accounting", "Switzerland"),
+    "webling": ("Webling", "admin", "members", ""),
+    "clubdesk": ("ClubDesk", "admin", "members", ""),
     "fiduciary": ("Fiduciary or external accountant", "admin", "accounting", ""),
     "google_forms": ("Google Forms", "online", "forms", "United States"),
     "zoom": ("Zoom", "online", "other", "United States"),
@@ -49,7 +52,7 @@ SERVICE_ACTIVITIES = {
     "newsletter": ["newsletter", "events"],
     "payment": ["donors", "members", "events"],
     "accounting": ["accounting", "staff", "members", "donors"],
-    "members": ["members", "donors", "volunteers"],
+    "members": ["members", "board_assembly", "donors", "volunteers"],
     "hosting": ["website"],
     "forms": ["events", "volunteers", "recruitment"],
     "other": ["members", "volunteers", "events"],

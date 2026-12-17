@@ -9,6 +9,9 @@ import registre_check as rc
 from i18n import N_
 
 NONPROFIT, COMPANY, BOTH = "nonprofit", "company", "both"
+# Accounting records: 10 years from the end of the financial year (CO art. 958f para. 1; for
+# associations through CC art. 69a). Checked on Fedlex on 17 December 2026.
+ACCOUNTING_RETENTION = N_("10 years after the end of the financial year (CO art. 958f para. 1)")
 
 CATALOGUE = {
     "members": {
@@ -23,7 +26,7 @@ CATALOGUE = {
             {"category": "identity", "description": N_("Name, first name, address, e-mail, phone"),
              "retention": N_("Duration of membership, then 2 years")},
             {"category": "financial", "description": N_("Fees paid"),
-             "retention": N_("Retention period for accounting records")}],
+             "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "internal", "detail": N_("Committee")}],
         "security": ["access_control", "backup"],
     },
@@ -39,7 +42,7 @@ CATALOGUE = {
             {"category": "identity", "description": N_("Name, first name, address, e-mail"),
              "retention": N_("Up to 2 years after the last donation")},
             {"category": "financial", "description": N_("Amounts and dates of donations, bank details"),
-             "retention": N_("Retention period for accounting records")}],
+             "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "internal", "detail": N_("Treasurer, committee")}],
         "security": ["access_control", "backup"],
     },
@@ -99,7 +102,7 @@ CATALOGUE = {
             {"category": "identity", "description": N_("Name, address, e-mail, phone"),
              "retention": N_("Duration of the business relationship, then 2 years")},
             {"category": "financial", "description": N_("Invoices and payments"),
-             "retention": N_("Retention period for accounting records")}],
+             "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "internal", "detail": N_("Sales team")}],
         "security": ["access_control", "backup"],
     },
@@ -117,7 +120,7 @@ CATALOGUE = {
             {"category": "avs", "description": N_("AVS number"),
              "retention": N_("Duration of the contract, then as required by law")},
             {"category": "financial", "description": N_("Salary, bank details"),
-             "retention": N_("Retention period for accounting records")}],
+             "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "internal", "detail": N_("Human resources")},
                        {"type": "partners", "detail": N_("Compensation funds and social insurers")}],
         "security": ["access_control", "backup", "encryption"],
@@ -134,7 +137,7 @@ CATALOGUE = {
             {"category": "identity", "description": N_("Names and details of contact persons"),
              "retention": N_("Duration of the relationship, then 2 years")},
             {"category": "financial", "description": N_("Invoices, bank details"),
-             "retention": N_("Retention period for accounting records")}],
+             "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "internal", "detail": N_("Purchasing, accounting")}],
         "security": ["access_control"],
     },
@@ -188,7 +191,7 @@ CATALOGUE = {
         "data_subjects": ["other"],
         "data_categories": [
             {"category": "financial", "description": N_("Accounting records, payments"),
-             "retention": N_("Legal retention period for accounting records")}],
+             "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "internal", "detail": N_("Treasurer or accounting")},
                        {"type": "partners", "detail": N_("Fiduciary, auditors")}],
         "security": ["access_control", "backup"],
@@ -233,9 +236,43 @@ CATALOGUE = {
         "data_subjects": ["beneficiaries", "staff", "other"],
         "data_categories": [
             {"category": "identity", "description": N_("Names or figures in reports (prefer "
-             "anonymised figures)"), "retention": N_("Retention period for accounting records")}],
+             "anonymised figures)"), "retention": ACCOUNTING_RETENTION}],
         "recipients": [{"type": "partners", "detail": N_("Canton, communes, foundations that fund")}],
         "security": ["access_control"],
+    },
+    "board_assembly": {
+        "audience": NONPROFIT,
+        "hint": N_("board meetings, general assembly, minutes"),
+        "name": N_("Board and general assembly"),
+        "purpose": N_("Run the association's bodies as its statutes require"),
+        "sub_purposes": [N_("Convene the board and the general assembly"),
+                         N_("Keep minutes, attendance lists and votes"),
+                         N_("Record who sits on the board and who may sign")],
+        "data_subjects": ["committee", "members"],
+        "data_categories": [
+            {"category": "identity", "description": N_("Names, functions, contact details, "
+             "attendance and votes in the minutes"),
+             "retention": N_("Minutes: kept for the history of the association; contact "
+                             "details: until the end of the mandate")}],
+        "recipients": [{"type": "internal", "detail": N_("Board, members (minutes)")}],
+        "security": ["access_control", "backup"],
+    },
+    "criminal_records": {
+        "audience": NONPROFIT,
+        "hint": N_("criminal record extracts of people who work with children"),
+        "name": N_("Criminal record extracts"),
+        "purpose": N_("Check that the people who work with children are suitable"),
+        "sub_purposes": [N_("Ask for the extract before the engagement"),
+                         N_("Note that the extract was seen and when")],
+        "data_subjects": ["volunteers", "staff"],
+        "data_categories": [
+            {"category": "identity", "description": N_("Name and the date the extract was "
+             "seen; keep no copy unless needed"),
+             "retention": N_("Note kept for the duration of the engagement")}],
+        "recipients": [{"type": "internal", "detail": N_("One person named by the board")}],
+        "security": ["access_control"],
+        "sensitive": ["prosecution"],  # data on criminal proceedings (FADP art. 5 let. c)
+        "check_sensitive": True,
     },
 }
 
@@ -253,6 +290,8 @@ def draft_fiche(key: str) -> dict:
     """Fields for storage.add_activity: name, purpose and the prefilled lists, status draft."""
     entry = CATALOGUE[key]
     fiche = {"name": entry["name"], "status": "draft"}
+    if entry.get("sensitive"):  # sensitive by its very purpose (criminal record extracts)
+        fiche["sensitive"] = list(entry["sensitive"])
     for field in FICHE_FIELDS:
         value = entry[field]
         fiche[field] = [dict(item) for item in value] if field in (

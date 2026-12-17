@@ -11,6 +11,7 @@ import audit
 import dashboard
 import incidents as inc
 import library as lib
+import sector_templates as stpl
 import wizard_rules as wr
 import i18n
 from i18n import N_, pgettext
@@ -47,6 +48,35 @@ class ResultRow:
     action_label: str = ""
     action_page: str = ""
     ask_dpo: bool = False
+
+
+@dataclass
+class TemplateRow:
+    id: int
+    kind: str
+    kind_label: str
+    name: str
+    hint: str  # what to look at for sensitive data ("" if nothing)
+    page: str
+
+
+TEMPLATE_PAGES = {stpl.ACTIVITY: dashboard.PAGES["ropa"],
+                  stpl.CONSENT_FORM: dashboard.PAGES["consent"],
+                  stpl.LIBRARY: dashboard.PAGES["library"]}
+DASHBOARD_PAGE = "modules/dashboard.py"
+
+
+def template_review(items: list) -> list:
+    """Template drafts still to review (keep, change or not for us), activities first. A draft
+    deleted elsewhere in the meantime is not listed."""
+    rows = []
+    for item in stpl.open_items([i for i in items if i.get("exists", True)]):
+        template = stpl.TEMPLATES.get(item["template"])
+        hint = stpl.sensitive_hint(template, item["item_key"]) \
+            if template and item["kind"] == stpl.ACTIVITY else ""
+        rows.append(TemplateRow(item["id"], item["kind"], stpl.ITEM_KIND_LABELS[item["kind"]],
+                                item["name"], hint, TEMPLATE_PAGES[item["kind"]]))
+    return rows
 
 
 # --- Onboarding checklist ----------------------------------------------------------------------
@@ -88,6 +118,14 @@ def onboarding_steps(data: dict, now: datetime = None) -> list:
                        bool(data["privacy_versions"])
                        and not (cookie and cookie.status == dashboard.TODO)),
     ]
+    items = data.get("template_items") or []
+    if items:  # right after the wizard, which created the drafts
+        left = len(template_review(items))
+        steps.insert(2, OnboardingStep(
+            "template", N_("Review the template drafts"),
+            i18n.fmt(N_("{count} draft(s) to keep, change or remove, on the Dashboard."),
+                     count=left) if left else N_("Every draft reviewed."),
+            DASHBOARD_PAGE, left == 0))
     if security is not None:
         steps.append(OnboardingStep("security", N_("Fill in the security checklist"),
                                     security.detail, dashboard.PAGES["security"],
@@ -202,8 +240,9 @@ def recent_activity(conn, org_id: str, who, limit: int = 5, now: datetime = None
 
 # --- Setup wizard result page --------------------------------------------------------------------
 
-LAW_KEYS = ("fadp", "gdpr", "vaud")
-LAW_SHORT = {"fadp": N_("FADP"), "gdpr": N_("GDPR"), "vaud": N_("Vaud LPrD")}
+LAW_KEYS = ("fadp", "gdpr", "canton", "vaud")  # "vaud": results confirmed before 17 Dec 2026
+LAW_SHORT = {"fadp": N_("FADP"), "gdpr": N_("GDPR"), "canton": N_("Cantonal law"),
+             "vaud": N_("Vaud LPrD")}
 
 REQUIRED, TO_CHECK, GOOD_TO_KNOW, NOT_NEEDED = "required", "to_check", "good_to_know", "not_needed"
 GROUPS = [(REQUIRED, N_("Required")), (TO_CHECK, N_("To check with your DPO")),
@@ -229,7 +268,7 @@ def group_of(status: str) -> str:
 
 
 def law_badges(findings: list) -> list:
-    """(short name, status) for the FADP, the GDPR and the Vaud law, in that order."""
+    """(short name, status) for the FADP, the GDPR and the cantonal law, in that order."""
     found = wr.by_key(findings)
     return [(LAW_SHORT[key], found[key].status) for key in LAW_KEYS if key in found]
 

@@ -7,8 +7,10 @@ question id -> value. Yes/no questions take "yes", "no" or "unsure" ("I don't kn
 from dataclasses import dataclass, field
 from typing import Callable
 
+import localities
 import registre_catalogue as cat
 import registre_check as rc
+import sector_templates as stpl
 import tools_catalogue as tc
 import i18n
 from i18n import N_
@@ -53,10 +55,14 @@ SITE_FEATURES = {
     "unsure": N_("I don't know"),
 }
 LANGUAGES = {"fr": "French", "en": "English"}
+# Canton of the seat; "abroad" for a seat outside Switzerland. Codes are shown as they are.
+CANTON_CHOICES = {**{code: code for code in localities.CANTONS},
+                  "abroad": N_("Outside Switzerland")}
 
 # Groups of people (step 3): catalogue key -> plain question. Order = order on screen.
 GROUP_QUESTIONS = {
     "members": N_("Do you keep a list of members?"),
+    "board_assembly": N_("Do you have a board and a general assembly with minutes?"),
     "donors": N_("Do you receive donations from private people?"),
     "volunteers": N_("Do volunteers help you?"),
     "staff": N_("Do you employ staff (paid employees)?"),
@@ -69,6 +75,8 @@ GROUP_QUESTIONS = {
     "accounting": N_("Do you keep accounts with names in them (invoices, payments)?"),
     "recruitment": N_("Do you recruit staff or volunteers through applications?"),
     "youth_activities": N_("Do you run activities with children or young people (camps, courses)?"),
+    "criminal_records": N_("Do you ask the people who work with children for a criminal record "
+                        "extract?"),
     "photos_media": N_("Do you publish photos or videos of people (website, social media)?"),
     "grants_reporting": N_("Do you apply for grants or report to the canton, a commune or a "
                         "foundation with names of people in it?"),
@@ -105,7 +113,19 @@ def groups(answers: dict) -> list:
 
 
 def group_shown(answers: dict, key: str) -> bool:
+    if key == "criminal_records" and not is_yes(answers, "group_youth_activities"):
+        return False
     return key in cat.entries_for(answers.get("legal_form") or "association")
+
+
+def template_for(answers: dict):
+    """The sector template offered for the legal form chosen, or None."""
+    return stpl.for_legal_form(answers.get("legal_form") or "")
+
+
+def uses_template(answers: dict) -> bool:
+    """The organisation starts from its sector template (a yes in step 1)."""
+    return template_for(answers) is not None and is_yes(answers, "use_template")
 
 
 def staff_count(answers: dict) -> int:
@@ -127,12 +147,25 @@ def _questions() -> list:
     q = []
     # Step 1
     q.append(Question("legal_form", 1, N_("What kind of organisation is it?"), "choice", LEGAL_FORMS))
-    q.append(Question("sector", 1, N_("What does your organisation mainly do?"), "choice", SECTORS))
     q.append(Question(
-        "public_task", 1, N_("Does the canton of Vaud or a commune give you a public task to carry "
-        "out for them (for example running a public service under a mandate)?"), "yn", YES_NO,
-        help=N_("A subsidy alone is not a public task. For that task only, the Vaud data "
-             "protection law (LPrD) may apply as well.")))
+        "use_template", 1, N_("Start from the Swiss association template? Typical activities "
+        "are ticked in advance and drafts are prepared for you to review."), "yn", YES_NO,
+        help=N_("You can untick what you do not do, and remove any draft later."),
+        show_if=lambda a: template_for(a) is not None))
+    q.append(Question("sector", 1, N_("What does your organisation mainly do?"), "choice", SECTORS))
+    q.append(Question("canton", 1, N_("In which canton is your seat?"), "choice", CANTON_CHOICES))
+    q.append(Question(
+        "public_task", 1, N_("Does the Confederation, a canton or a commune give you a public task "
+        "to carry out for them (for example running a public service under a mandate)?"), "yn",
+        YES_NO,
+        help=N_("A subsidy alone is not a public task. For that task only, other data protection "
+             "rules may apply as well.")))
+    q.append(Question(
+        "public_funding", 1, N_("Do the canton or communes pay at least half of your running "
+        "costs (and at least CHF 50,000 a year)?"), "yn", YES_NO,
+        help=N_("In Geneva, the cantonal law on information and data protection (LIPAD) also "
+             "covers private bodies funded this way."),
+        show_if=lambda a: a.get("canton") == "GE"))
     # Step 2
     q.append(Question(
         "headcount", 2, N_("On 1 January, how many people worked with you? Count every person once, "
@@ -310,6 +343,8 @@ def defaults(org: dict) -> dict:
     answers = {}
     if org.get("legal_form") in LEGAL_FORMS:
         answers["legal_form"] = org["legal_form"]
+    if org.get("canton") in CANTON_CHOICES:
+        answers["canton"] = org["canton"]
     if org.get("responsible_name"):
         answers["responsible_name"] = org["responsible_name"]
     if org.get("contact_email"):
@@ -318,12 +353,21 @@ def defaults(org: dict) -> dict:
 
 
 def suggested(question: Question, answers: dict):
-    """Pre-filled answer when the earlier answers already say it (the person can change it)."""
+    """Pre-filled answer when the earlier answers already say it (the person can change it).
+    With the sector template, its typical activities are ticked in advance."""
+    if question.id == "use_template":
+        return YES
+    if question.id.startswith("group_") and uses_template(answers):
+        if question.id[len("group_"):] in stpl.preticked(template_for(answers),
+                                                       staff_count(answers)):
+            return YES
     if question.id == "group_volunteers" and (answers.get("headcount") or {}).get("volunteers"):
         return YES
     if question.id == "group_staff" and staff_count(answers):
         return YES
     if question.id == "sens_beliefs" and answers.get("sector") in BELIEF_SECTORS:
+        return YES
+    if question.id == "sens_prosecution" and is_yes(answers, "group_criminal_records"):
         return YES
     if question.id == "group_youth_activities" and answers.get("sector") == "youth":
         return YES

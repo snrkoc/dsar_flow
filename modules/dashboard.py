@@ -70,6 +70,40 @@ if urgent:
 if not progress.onboarding_complete(steps):
     ui.onboarding_box(steps, progress, "dash_start")
 
+# 3b. Drafts from the sector template, to keep, change or remove
+review = ui_lang.tr(progress.template_review(data["template_items"]))
+if review:
+    with st.container(border=True, key="dash_template"):
+        st.markdown(_('<div class="casebar">Review the template drafts<span class="casebar-note">'
+                      '{count} to review</span></div>').format(count=len(review)),
+                    unsafe_allow_html=True)
+        st.caption(_("Keep what fits your association, change what is different, and remove "
+                     "what you do not do. Nothing is final until you confirm it in its page."))
+        user = ui.current_user()
+        for row in review:
+            text, keep, change, drop = st.columns([5, 1.2, 1.2, 1.5], vertical_alignment="center")
+            text.markdown(f":gray-badge[{_(row.kind_label)}] **{html.escape(row.name)}**")
+            if row.hint:
+                text.caption(_(row.hint))
+            if keep.button(_("Keep"), key=f"tpl_keep_{row.id}", icon=":material/check:"):
+                try:
+                    storage.review_template_item(db, org_id, row.id, user, "kept")
+                except ValueError as error:
+                    st.error(_('Not done: {error}').format(error=ui_lang.err(error)),
+                             icon=":material/error:")
+                else:
+                    st.rerun()
+            if ui.can_open(row.page):
+                change.page_link(row.page, label=_("Change"), icon=":material/edit:")
+            if drop.button(_("Not for us"), key=f"tpl_drop_{row.id}", icon=":material/close:"):
+                try:
+                    storage.review_template_item(db, org_id, row.id, user, "dismissed")
+                except ValueError as error:
+                    st.error(_('Not done: {error}').format(error=ui_lang.err(error)),
+                             icon=":material/error:")
+                else:
+                    st.rerun()
+
 # 4. One card per area, open items first, done ones muted
 st.markdown(_("**Your modules**"))
 for number, area in enumerate(areas):

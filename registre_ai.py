@@ -89,6 +89,9 @@ ACTIVITY_TERMS = {
                     r"\bfacebook",
     "grants_reporting": r"\bsubvention|\bsubsid|\bgrants?\b|\bbailleur|\bfondation donatrice|"
                         r"\brapport d.activite",
+    "board_assembly": r"\bcomite\b|\bassemblee generale|\bproces-verba|\bboard\b|"
+                      r"\bgeneral assembly|\bvorstand|\bgeneralversammlung",
+    "criminal_records": r"\bcasier judiciaire|\bcriminal record|\bstrafregister",
 }
 
 

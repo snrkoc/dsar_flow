@@ -17,7 +17,8 @@ import wizard_rules as wr
 def complete(**overrides) -> dict:
     """A small Vaud association that answered every question."""
     answers = {
-        "legal_form": "association", "sector": "social_health", "public_task": "no",
+        "legal_form": "association", "use_template": "no", "sector": "social_health",
+        "canton": "VD", "public_task": "no",
         "headcount": {"full_time": 2, "part_time": 3, "volunteers": 30},
         "sens_health": "yes", "sens_health_groups": ["beneficiaries"], "sens_beliefs": "no",
         "sens_social_aid": "no", "sens_prosecution": "no", "sens_biometric": "no",
@@ -114,7 +115,7 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(found["gdpr"].status, wr.NOT_APPLICABLE)
         self.assertEqual(found["eu_rep"].status, wr.NOT_APPLICABLE)
         self.assertEqual(found["dpia"].status, wr.NOT_REQUIRED)
-        self.assertEqual(found["vaud"].status, wr.NOT_APPLICABLE)
+        self.assertEqual(found["canton"].status, wr.NOT_APPLICABLE)
 
     def test_large_scale_sensitive_data_requires_record_and_dpia(self):
         found = self.results(sens_large_scale="yes")
@@ -144,7 +145,7 @@ class RulesTest(unittest.TestCase):
         findings = wr.evaluate(answers)
         found = wr.by_key(findings)
         self.assertEqual(found["gdpr"].status, wr.TO_REVIEW)
-        self.assertEqual(found["vaud"].status, wr.TO_REVIEW)
+        self.assertEqual(found["canton"].status, wr.TO_REVIEW)
         questions = wr.dpo_questions(answers, findings)
         self.assertTrue(any("EU data protection law" in q for q in questions))
         self.assertTrue(any("follow what visitors do" in q for q in questions))
@@ -152,8 +153,8 @@ class RulesTest(unittest.TestCase):
 
     def test_vaud_law_only_for_public_tasks(self):
         found = self.results(public_task="yes")
-        self.assertEqual(found["vaud"].status, wr.TO_REVIEW)
-        self.assertIn("LPrD (VD) art. 3 para. 2 let. e", str(found["vaud"].reasons))
+        self.assertEqual(found["canton"].status, wr.TO_REVIEW)
+        self.assertIn("LPrD (VD) art. 3 para. 2 let. e", str(found["canton"].reasons))
 
     def test_membership_of_a_church_is_sensitive(self):
         answers = complete(sector="religious", sens_beliefs="yes")

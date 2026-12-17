@@ -39,6 +39,8 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `wizard_rules.py`, `wizard_flow.py`, `wizard_apply.py`: setup wizard rules, questions/progress,
   applying confirmed results as drafts in the other modules
 - `progress.py`, `dashboard.py`: onboarding checklist, urgent deadlines, next step
+- `sector_templates.py`: sector starter packs (Swiss association): pre-ticked activities, legal
+  bases, consent forms and library drafts; `storage.template_items` keeps their review
 - `menu.py`: the five top menu sections and their pages, filtered by role
 - `identity.py`: match a request to the (synthetic) customer database
 - `library.py`: document library: which internal documents are needed, statuses, review dates,

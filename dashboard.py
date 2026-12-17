@@ -67,6 +67,7 @@ def collect(conn, org_id: str) -> dict:
         "consent": storage.consent_overview(conn, org_id),
         "members": storage.list_members(conn, org_id),
         "library": storage.library_context(conn, org_id),
+        "template_items": storage.list_template_items(conn, org_id),
     }
 
 

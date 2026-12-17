@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 09:37+0000\n"
+"POT-Creation-Date: 2026-12-17 13:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -502,6 +502,9 @@ msgid "1. Who is responsible"
 msgstr ""
 
 msgid "10 years (accounting records)"
+msgstr ""
+
+msgid "10 years after the end of the financial year (CO art. 958f para. 1)"
 msgstr ""
 
 msgid "2. Context"
@@ -1056,6 +1059,12 @@ msgstr ""
 msgid "<div class=\"casebar\">Requests ({cases})</div>"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"<div class=\"casebar\">Review the template drafts<span class=\"casebar-"
+"note\">{count} to review</span></div>"
+msgstr ""
+
 msgid "<div class=\"casebar\">Security</div>"
 msgstr ""
 
@@ -1276,8 +1285,8 @@ msgid "A stolen password alone is then not enough to get in."
 msgstr ""
 
 msgid ""
-"A subsidy alone is not a public task. For that task only, the Vaud data "
-"protection law (LPrD) may apply as well."
+"A subsidy alone is not a public task. For that task only, other data "
+"protection rules may apply as well."
 msgstr ""
 
 msgid "A version is already waiting for approval: approve or delete it first"
@@ -1891,6 +1900,9 @@ msgid ""
 " 24 para. 3; GDPR art. 33 para. 2)."
 msgstr ""
 
+msgid "Ask for the extract before the engagement"
+msgstr ""
+
 msgid "Ask the requester to verify. Copy this text; the tool sends nothing."
 msgstr ""
 
@@ -2076,7 +2088,13 @@ msgstr ""
 msgid "Board"
 msgstr ""
 
+msgid "Board and general assembly"
+msgstr ""
+
 msgid "Board members who work for the association"
+msgstr ""
+
+msgid "Board, members (minutes)"
 msgstr ""
 
 msgid "Both data controller and data processor"
@@ -2175,6 +2193,17 @@ msgid "Canton"
 msgstr ""
 
 msgid "Canton, communes, foundations that fund"
+msgstr ""
+
+msgid "Cantonal data protection law"
+msgstr ""
+
+msgid ""
+"Cantonal data protection laws apply to private organisations only for "
+"public tasks given to them; the FADP applies to you."
+msgstr ""
+
+msgid "Cantonal law"
 msgstr ""
 
 msgid "Case not found or already verified"
@@ -2328,6 +2357,9 @@ msgstr ""
 msgid ""
 "Check that the data processor can keep the data secure (security page, "
 "certification such as ISO 27001, location of backups)."
+msgstr ""
+
+msgid "Check that the people who work with children are suitable"
 msgstr ""
 
 msgid "Check the people who supervise"
@@ -2613,6 +2645,9 @@ msgstr ""
 msgid "Consent (GDPR art. 6 para. 1 let. a)"
 msgstr ""
 
+msgid "Consent form"
+msgstr ""
+
 #, python-brace-format
 msgid "Consent form {ref} {title}, version {version}"
 msgstr ""
@@ -2692,6 +2727,9 @@ msgid "Contract or steps before a contract (GDPR art. 6 para. 1 let. b)"
 msgstr ""
 
 msgid "Control of data processors"
+msgstr ""
+
+msgid "Convene the board and the general assembly"
 msgstr ""
 
 msgid "Convene the general assembly"
@@ -2832,6 +2870,9 @@ msgid "Creates the data processor, linked to this activity, and opens it."
 msgstr ""
 
 msgid "Criminal or administrative prosecution or sanctions"
+msgstr ""
+
+msgid "Criminal record extracts"
 msgstr ""
 
 msgid "Croatia"
@@ -2980,6 +3021,11 @@ msgid "Data is kept longer than needed"
 msgstr ""
 
 msgid "Data is shared more than needed"
+msgstr ""
+
+msgid ""
+"Data on criminal proceedings are sensitive data. Look at the extract, "
+"note the date, keep no copy."
 msgstr ""
 
 msgid "Data on private devices or sticks is easily lost and hard to delete later."
@@ -3267,6 +3313,9 @@ msgstr ""
 msgid "Diagnostic"
 msgstr ""
 
+msgid "Diet or health information asked at registration is sensitive data."
+msgstr ""
+
 msgid "Diet, emergency contacts and safety information"
 msgstr ""
 
@@ -3346,6 +3395,11 @@ msgstr ""
 msgid "Do staff and volunteers know how to report a suspected breach?"
 msgstr ""
 
+msgid ""
+"Do the canton or communes pay at least half of your running costs (and at"
+" least CHF 50,000 a year)?"
+msgstr ""
+
 msgid "Do volunteers help you?"
 msgstr ""
 
@@ -3378,6 +3432,11 @@ msgid ""
 "(for example for volunteers who work with children)?"
 msgstr ""
 
+msgid ""
+"Do you ask the people who work with children for a criminal record "
+"extract?"
+msgstr ""
+
 msgid "Do you collect data without the people knowing?"
 msgstr ""
 
@@ -3406,6 +3465,9 @@ msgstr ""
 msgid ""
 "Do you handle personal data for other organisations, as a service "
 "(bookkeeping, IT, hosting for them)?"
+msgstr ""
+
+msgid "Do you have a board and a general assembly with minutes?"
 msgstr ""
 
 msgid "Do you have a website or a contact form?"
@@ -3557,6 +3619,12 @@ msgstr ""
 msgid "Does not apply"
 msgstr ""
 
+msgid ""
+"Does the Confederation, a canton or a commune give you a public task to "
+"carry out for them (for example running a public service under a "
+"mandate)?"
+msgstr ""
+
 msgid "Does the GDPR apply (people in the EU, offers to them, monitoring)?"
 msgstr ""
 
@@ -3567,11 +3635,6 @@ msgid "Does the GDPR apply?"
 msgstr ""
 
 msgid "Does the GDPR change anything?"
-msgstr ""
-
-msgid ""
-"Does the canton of Vaud or a commune give you a public task to carry out "
-"for them (for example running a public service under a mandate)?"
 msgstr ""
 
 msgid ""
@@ -3661,6 +3724,11 @@ msgid "Draft deleted."
 msgstr ""
 
 msgid "Draft from template"
+msgstr ""
+
+msgid ""
+"Draft from the Swiss association template: complete it, then upload the "
+"final version for approval."
 msgstr ""
 
 msgid "Draft notice for the requester (copy it; the tool sends nothing):"
@@ -3963,6 +4031,9 @@ msgid ""
 "Every country outside Switzerland where your personal data goes, from "
 "this list and from the RoPA (section Disclosure abroad). Name these "
 "countries in your privacy notice (FADP art. 19 para. 4)."
+msgstr ""
+
+msgid "Every draft reviewed."
 msgstr ""
 
 msgid "Everything in order for now. Check again when something changes."
@@ -4324,6 +4395,9 @@ msgstr ""
 msgid "FADP art. 5 let. h; GDPR art. 4 para. 12"
 msgstr ""
 
+msgid "FADP art. 5 let. i"
+msgstr ""
+
 msgid "FADP art. 5 let. j and k"
 msgstr ""
 
@@ -4586,6 +4660,11 @@ msgid "For a church, a party or a union, the membership itself is sensitive."
 msgstr ""
 
 msgid ""
+"For a task of the Confederation, you count as a federal body for that "
+"task, with stricter rules."
+msgstr ""
+
+msgid ""
 "For example a blacklist, a decision on who gets aid, or a check before "
 "admission."
 msgstr ""
@@ -4652,8 +4731,15 @@ msgid ""
 msgstr ""
 
 msgid ""
-"For the public task given by the canton or a commune, the Vaud law may "
-"apply as well. Your DPO checks which law covers which part."
+"For the public task given by the canton or a commune, the data protection"
+" law of your canton may apply as well. Your DPO checks which law covers "
+"which part."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"For the public task given by the canton or a commune, the {law} may apply"
+" as well. Your DPO checks which law covers which part."
 msgstr ""
 
 msgid ""
@@ -4721,6 +4807,12 @@ msgstr ""
 msgid ""
 "From the RoPA: activities with the role “Data processor”. Sub-processors "
 "are the data processors of this list linked to the activity."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"From the template: {forms} consent form(s) and {documents} document(s) "
+"drafted."
 msgstr ""
 
 msgid "Full answer"
@@ -4906,6 +4998,9 @@ msgstr ""
 msgid "Genetic data"
 msgstr ""
 
+msgid "Geneva law on information and data protection (LIPAD)"
+msgstr ""
+
 msgid "Germany"
 msgstr ""
 
@@ -5010,12 +5105,20 @@ msgstr ""
 msgid "Head counts must be zero or more"
 msgstr ""
 
+msgid "Health information about children is sensitive data; ask the parents."
+msgstr ""
+
 msgid ""
 "Health or social aid data processed regularly: probably large scale (the "
 "FDPIC names health and social action associations)."
 msgstr ""
 
 msgid "Health, intimate sphere, racial or ethnic origin"
+msgstr ""
+
+msgid ""
+"Health, social aid or a person's private situation are often noted: these"
+" are sensitive data."
 msgstr ""
 
 msgid "Health, social help or belief data can harm people badly if it leaks."
@@ -5257,6 +5360,11 @@ msgid ""
 "breach this can mean that you do not have to inform the people concerned."
 msgstr ""
 
+msgid ""
+"If being a member shows a person's religion, political or union views, "
+"the member list is sensitive data."
+msgstr ""
+
 msgid "If needed to protect them"
 msgstr ""
 
@@ -5303,6 +5411,18 @@ msgid "Imported, to confirm"
 msgstr ""
 
 msgid ""
+"In Geneva, private bodies mostly funded by the canton or communes fall "
+"under the LIPAD, mainly for access to documents; it leaves the processing"
+" of personal data by private persons to the FADP. Your DPO checks what "
+"applies."
+msgstr ""
+
+msgid ""
+"In Geneva, the cantonal law on information and data protection (LIPAD) "
+"also covers private bodies funded this way."
+msgstr ""
+
+msgid ""
 "In a breach you must decide fast who informs the FDPIC and the people "
 "concerned."
 msgstr ""
@@ -5317,6 +5437,9 @@ msgid "In place"
 msgstr ""
 
 msgid "In private accounts you cannot control, find or delete the data."
+msgstr ""
+
+msgid "In which canton is your seat?"
 msgstr ""
 
 msgid "In which language should your privacy notice be?"
@@ -5639,6 +5762,9 @@ msgstr ""
 msgid "Journal"
 msgstr ""
 
+msgid "Keep"
+msgstr ""
+
 msgid ""
 "Keep a copy (PDF) of the provider's data processing terms as accepted, "
 "with the date."
@@ -5659,6 +5785,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Keep it until {until} (OPDo art. 14)."
+msgstr ""
+
+msgid "Keep minutes, attendance lists and votes"
 msgstr ""
 
 msgid "Keep my text"
@@ -5692,6 +5821,11 @@ msgstr ""
 msgid "Keep this account"
 msgstr ""
 
+msgid ""
+"Keep what fits your association, change what is different, and remove "
+"what you do not do. Nothing is final until you confirm it in its page."
+msgstr ""
+
 msgid "Keeping a record voluntarily is still recommended."
 msgstr ""
 
@@ -5723,6 +5857,12 @@ msgid "Kind"
 msgstr ""
 
 msgid "Kinds of data"
+msgstr ""
+
+msgid "LIPAD (GE) art. 3 para. 2 let. a no. 2 and para. 4"
+msgstr ""
+
+msgid "LIPAD (GE) art. 3 para. 2 let. b and para. 4"
 msgstr ""
 
 msgid "LPrD (VD) art. 3 para. 2 let. e"
@@ -5843,9 +5983,6 @@ msgid "Legal ground (FADP art. 26)"
 msgstr ""
 
 msgid "Legal obligation (GDPR art. 6 para. 1 let. c)"
-msgstr ""
-
-msgid "Legal retention period for accounting records"
 msgstr ""
 
 msgid ""
@@ -6083,6 +6220,11 @@ msgid ""
 " all stolen passwords reset before anyone used them)"
 msgstr ""
 
+msgid ""
+"Medical certificates and the religion used for church tax are sensitive "
+"data."
+msgstr ""
+
 msgid "Medium"
 msgstr ""
 
@@ -6136,6 +6278,11 @@ msgid ""
 msgstr ""
 
 msgid "Minors"
+msgstr ""
+
+msgid ""
+"Minutes: kept for the history of the association; contact details: until "
+"the end of the mandate"
 msgstr ""
 
 msgid "Missing"
@@ -6196,6 +6343,9 @@ msgid "Name"
 msgstr ""
 
 msgid "Name and reason are required"
+msgstr ""
+
+msgid "Name and the date the extract was seen; keep no copy unless needed"
 msgstr ""
 
 msgid ""
@@ -6277,6 +6427,9 @@ msgstr ""
 msgid "Names or figures in reports (prefer anonymised figures)"
 msgstr ""
 
+msgid "Names, functions, contact details, attendance and votes in the minutes"
+msgstr ""
+
 #, python-brace-format
 msgid "National data protection authority of {country}: check its portal."
 msgstr ""
@@ -6344,6 +6497,9 @@ msgid "Newsletter and mailing"
 msgstr ""
 
 msgid "Newsletter subscribers"
+msgstr ""
+
+msgid "Newsletter subscription"
 msgstr ""
 
 msgid "Next deadline"
@@ -6782,6 +6938,9 @@ msgstr ""
 msgid "Not done: {error}"
 msgstr ""
 
+msgid "Not for us"
+msgstr ""
+
 msgid ""
 "Not if the GDPR applies to you. The GDPR asks for a notice for **any "
 "risk**, not only a high risk, within 72 hours. Without an establishment "
@@ -6878,11 +7037,20 @@ msgstr ""
 msgid "Note (required if your decision differs from the suggestion)"
 msgstr ""
 
+msgid "Note kept for the duration of the engagement"
+msgstr ""
+
+msgid "Note that the extract was seen and when"
+msgstr ""
+
 msgid "Note the tracking reference of the letter."
 msgstr ""
 
 #, python-brace-format
 msgid "Note: {plain}"
+msgstr ""
+
+msgid "Notes on health (fitness, allergies) are sensitive data."
 msgstr ""
 
 msgid "Nothing changed, so nothing was saved."
@@ -7083,6 +7251,9 @@ msgid ""
 msgstr ""
 
 msgid "One page with the rules makes them known and lets you show what you do."
+msgstr ""
+
+msgid "One person named by the board"
 msgstr ""
 
 msgid ""
@@ -7442,6 +7613,9 @@ msgstr ""
 msgid "Out of scope"
 msgstr ""
 
+msgid "Outside Switzerland"
+msgstr ""
+
 msgid ""
 "Outside Switzerland and the EU/EEA. This tool has no rules for this "
 "country yet."
@@ -7483,6 +7657,9 @@ msgid "PDF"
 msgstr ""
 
 msgid "Paper files and computers are personal data too."
+msgstr ""
+
+msgid "Parents' consent for activities with children"
 msgstr ""
 
 msgid "Part-time staff (any rate, also 20 %)"
@@ -7609,6 +7786,9 @@ msgstr ""
 msgid "Phone call"
 msgstr ""
 
+msgid "Photos and videos"
+msgstr ""
+
 msgid "Photos, videos and social media"
 msgstr ""
 
@@ -7700,6 +7880,9 @@ msgid "Postcode"
 msgstr ""
 
 msgid "Postcode and town"
+msgstr ""
+
+msgid "Prefer anonymised figures in reports to funders."
 msgstr ""
 
 msgid "Preferences (remember your choices)"
@@ -7897,6 +8080,12 @@ msgstr ""
 msgid "Reading the mailbox and the inbox folder..."
 msgstr ""
 
+msgid ""
+"Ready drafts for a typical association in Switzerland: members, board, "
+"donors, volunteers, events, newsletter, website, accounting and photos. "
+"You review each draft and keep, change or remove it."
+msgstr ""
+
 msgid "Ready to use"
 msgstr ""
 
@@ -8056,6 +8245,9 @@ msgid ""
 msgstr ""
 
 msgid "Record verification"
+msgstr ""
+
+msgid "Record who sits on the board and who may sign"
 msgstr ""
 
 msgid "Recorded as not sensitive."
@@ -8353,9 +8545,6 @@ msgstr ""
 msgid "Retention"
 msgstr ""
 
-msgid "Retention period for accounting records"
-msgstr ""
-
 #, python-brace-format
 msgid ""
 "Retention period missing for: {refs} (RoPA, section Data, column "
@@ -8394,6 +8583,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Review the draft activity \"{name}\" in the RoPA."
+msgstr ""
+
+msgid "Review the template drafts"
 msgstr ""
 
 msgid "Review your record (RoPA)"
@@ -8437,6 +8629,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "RoPA activities: {names}"
+msgstr ""
+
+msgid "RoPA activity"
 msgstr ""
 
 msgid "RoPA, as drafts: "
@@ -8484,6 +8679,9 @@ msgid "Royaume-Uni"
 msgstr ""
 
 msgid "Rules"
+msgstr ""
+
+msgid "Run the association's bodies as its statutes require"
 msgstr ""
 
 msgid "Running"
@@ -9058,6 +9256,11 @@ msgstr ""
 msgid "Start a new version"
 msgstr ""
 
+msgid ""
+"Start from the Swiss association template? Typical activities are ticked "
+"in advance and drafts are prepared for you to review."
+msgstr ""
+
 msgid "Start the DPIA"
 msgstr ""
 
@@ -9202,6 +9405,9 @@ msgstr ""
 msgid "Swiss Civil Code art. 16 and art. 19c para. 1; GDPR art. 8 para. 1"
 msgstr ""
 
+msgid "Swiss association template"
+msgstr ""
+
 msgid "Swiss data protection law (FADP)"
 msgstr ""
 
@@ -9305,6 +9511,9 @@ msgstr ""
 msgid ""
 "Telling each person is impossible or would take disproportionate effort: "
 "a public announcement is made instead"
+msgstr ""
+
+msgid "Template draft not found"
 msgstr ""
 
 msgid "Temporary agency staff"
@@ -9437,11 +9646,6 @@ msgid ""
 msgstr ""
 
 msgid "The Security column is internal and never appears in the report."
-msgstr ""
-
-msgid ""
-"The Vaud law applies to private bodies only for public tasks given to "
-"them by the canton or a commune."
 msgstr ""
 
 #, python-brace-format
@@ -10267,6 +10471,10 @@ msgstr ""
 msgid "Unknown report fields: {sorted}"
 msgstr ""
 
+#, python-brace-format
+msgid "Unknown review status: {status}"
+msgstr ""
+
 msgid "Unknown risk"
 msgstr ""
 
@@ -10289,6 +10497,14 @@ msgid "Unknown security measure"
 msgstr ""
 
 msgid "Unknown status"
+msgstr ""
+
+#, python-brace-format
+msgid "Unknown template item: {kind}"
+msgstr ""
+
+#, python-brace-format
+msgid "Unknown template: {key}"
 msgstr ""
 
 msgid "Unknown type of document"
@@ -11049,6 +11265,9 @@ msgstr ""
 msgid "You are the only member."
 msgstr ""
 
+msgid "You can untick what you do not do, and remove any draft later."
+msgstr ""
+
 msgid "You checked your text: hide this warning."
 msgstr ""
 
@@ -11297,6 +11516,9 @@ msgctxt "inbox"
 msgid "answered"
 msgstr ""
 
+msgid "answering the messages people send us"
+msgstr ""
+
 #, python-brace-format
 msgid "approved {on}"
 msgstr ""
@@ -11319,6 +11541,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "b. Time and duration: {when}."
+msgstr ""
+
+msgid "board meetings, general assembly, minutes"
 msgstr ""
 
 msgid "button Approve, then publish it yourself"
@@ -11350,6 +11575,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "confirmed by {who} on {time}"
+msgstr ""
+
+msgid "criminal record extracts of people who work with children"
 msgstr ""
 
 msgid "customer portal login"
@@ -11612,6 +11840,9 @@ msgctxt "access end"
 msgid "left"
 msgstr ""
 
+msgid "legal bases from the association template"
+msgstr ""
+
 msgid "membership, fees, general assembly"
 msgstr ""
 
@@ -11710,6 +11941,9 @@ msgstr ""
 msgid "reply from the registered email address"
 msgstr ""
 
+msgid "reporting to our funders on the use of their money"
+msgstr ""
+
 msgctxt "decision"
 msgid "required"
 msgstr ""
@@ -11755,6 +11989,9 @@ msgid "suggested by {sources}"
 msgstr ""
 
 msgid "suppliers, contacts, purchases"
+msgstr ""
+
+msgid "thanking donors, issuing receipts and asking them to support us again"
 msgstr ""
 
 msgid "the cookie banner shown on your first visit"
@@ -11914,6 +12151,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{count} draft entry(ies) added. Open each one to adapt it."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} draft(s) to keep, change or remove, on the Dashboard."
 msgstr ""
 
 #, python-brace-format
@@ -12456,6 +12697,13 @@ msgstr ""
 
 #, python-brace-format
 msgid "{subjects} (about {count})"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{template}: suggested legal bases, consent forms for the activities based"
+" on consent, and drafts of the internal data protection policy and the "
+"confidentiality undertaking. You review each draft on the Dashboard."
 msgstr ""
 
 #, python-brace-format

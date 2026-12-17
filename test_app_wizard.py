@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 sys.path.insert(0, str(Path(__file__).parent))
 import apptest_login  # noqa: E402
 import storage  # noqa: E402
+from test_sector_templates import template_answers  # noqa: E402
 from test_wizard import complete  # noqa: E402
 
 APP = str(Path(__file__).parent / "app.py")
@@ -60,6 +61,13 @@ class WizardAppTest(unittest.TestCase):
         self.assertTrue(any("Please answer" in w.value for w in app.warning))
         next(r for r in app.radio if r.key == "wiz_q_public_task").set_value("no")
         next(s for s in app.selectbox if s.key == "wiz_q_sector").set_value("youth")
+        next(s for s in app.selectbox if s.key == "wiz_q_canton").set_value("GE")
+        app.run()
+        self.ok(app)
+        self.assertTrue(any(r.key == "wiz_q_public_funding" for r in app.radio))  # Geneva only
+        self.click(app, "wiz_next")
+        self.assertTrue(any("Please answer" in w.value for w in app.warning))
+        next(r for r in app.radio if r.key == "wiz_q_public_funding").set_value("no")
         app.run()
         self.click(app, "wiz_next")
         self.assertIn("Step 2 of 9", app.get("progress")[0].proto.text)
@@ -67,6 +75,7 @@ class WizardAppTest(unittest.TestCase):
         self.assertEqual(saved["step"], 2)
         self.assertEqual(saved["answers"]["sector"], "youth")
         self.assertEqual(saved["answers"]["legal_form"], "association")  # from the organisation
+        self.assertEqual(saved["answers"]["use_template"], "yes")  # template offered by default
         # a new visit resumes at the saved step
         again = self.run_page("modules/wizard.py")
         self.assertIn("Step 2 of 9", again.get("progress")[0].proto.text)
@@ -79,6 +88,25 @@ class WizardAppTest(unittest.TestCase):
         app = self.run_page("modules/wizard.py")
         self.assertEqual(next(r for r in app.radio if r.key == "wiz_q_sens_beliefs").value,
                          "yes")
+
+    def test_template_drafts_reviewed_on_the_dashboard(self):
+        import wizard_apply
+        storage.save_wizard(self.db, self.org, "demo", template_answers(), 9)
+        app = self.run_page("modules/wizard.py")
+        self.assertIn("Swiss association template: suggested legal bases", self.text(app))
+        wizard_apply.apply(self.db, self.org, "demo", template_answers())
+        app = self.run_page("modules/dashboard.py")
+        page = self.text(app)
+        self.assertIn("Review the template drafts", page)
+        self.assertIn("Board and general assembly", page)
+        first = storage.list_template_items(self.db, self.org)[0]
+        self.click(app, f"tpl_drop_{first['id']}")
+        activity = storage.get_activity(self.db, self.org, first["record_id"])
+        self.assertEqual(activity["status"], "retired")
+        second = storage.list_template_items(self.db, self.org)[1]
+        self.click(app, f"tpl_keep_{second['id']}")
+        statuses = [i["status"] for i in storage.list_template_items(self.db, self.org)][:2]
+        self.assertEqual(statuses, ["dismissed", "kept"])
 
     def test_check_confirm_and_create_drafts(self):
         storage.save_wizard(self.db, self.org, "demo", complete(eu_target="unsure"), 9)

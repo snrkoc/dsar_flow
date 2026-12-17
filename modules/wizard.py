@@ -231,9 +231,7 @@ with st.container(border=True, key="wiz_box"):
                         except ValueError as error:
                             st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
-        todo = wa.plan(answers, storage.list_activities(db, org_id),
-                       storage.list_processors(db, org_id),
-                       storage.document_language(storage.get_organisation(db, org_id)))
+        todo = wa.preview(db, org_id, answers)
         with st.container(border=True, key="wiz_plan"):
             st.markdown(_("**Drafts to create**"))
             if todo["activities"]:
@@ -248,6 +246,11 @@ with st.container(border=True, key="wiz_box"):
             st.markdown((_("Privacy notice and cookie notice: settings filled in, drafts ready to read in Privacy "
                   "notices.") if wf.is_yes(answers, "group_website") else
                 _("Privacy notice: settings filled in, draft ready to read in Privacy notices.")))
+            if todo["template"]:
+                st.markdown(_("{template}: suggested legal bases, consent forms for the activities "
+                              "based on consent, and drafts of the internal data protection "
+                              "policy and the confidentiality undertaking. You review each "
+                              "draft on the Dashboard.").format(template=_(todo["template"])))
         agree = st.checkbox(_('I ({who}) have read these results and confirm them.').format(who=accounts.who(db, user)),
                             key="wiz_agree")
         back, create = st.columns([1, 2])
@@ -267,5 +270,10 @@ with st.container(border=True, key="wiz_box"):
         if created:
             st.success(_('Done: {activities} draft activity(ies) and {processors} data processor(s) added.').format(activities=len(created['activities']), processors=len(created['processors'])),
                        icon=":material/task_alt:")
+            if created.get("consent_forms") or created.get("library"):
+                st.success(_("From the template: {forms} consent form(s) and {documents} "
+                             "document(s) drafted.").format(
+                    forms=len(created.get("consent_forms") or []),
+                    documents=len(created.get("library") or [])), icon=":material/task_alt:")
             st.page_link("modules/dashboard.py", label=_("See your dashboard and your next steps"),
                          icon=":material/arrow_forward:")
