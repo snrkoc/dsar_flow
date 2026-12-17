@@ -18,16 +18,18 @@ import security as sec
 import security_catalogue as sc
 import storage
 import ui
+import ui_lang
+from ui_lang import _
 
 db = storage.connect()
 
-STATUS_BADGES = {sec.OPEN: ":red-badge[Open]", sec.REVIEW: ":orange-badge[Review due]",
-                 sec.CONFIRM: ":orange-badge[To confirm]", sec.PARTLY: ":orange-badge[Partly]",
-                 sec.DONE: ":green-badge[In place]", sec.NOT_RELEVANT: ":gray-badge[Not relevant]",
-                 sec.NOT_NEEDED: ":gray-badge[Not needed]"}
-LEVEL_BADGES = {sc.ESSENTIAL: ":blue-badge[Essential]", sec.REQUIRED: ":red-badge[Required by law]",
-                sec.LAW_CHECK: ":orange-badge[Maybe required]",
-                sc.RECOMMENDED: ":gray-badge[Recommended]"}
+STATUS_BADGES = {sec.OPEN: _(":red-badge[Open]"), sec.REVIEW: _(":orange-badge[Review due]"),
+                 sec.CONFIRM: _(":orange-badge[To confirm]"), sec.PARTLY: _(":orange-badge[Partly]"),
+                 sec.DONE: _(":green-badge[In place]"), sec.NOT_RELEVANT: _(":gray-badge[Not relevant]"),
+                 sec.NOT_NEEDED: _(":gray-badge[Not needed]")}
+LEVEL_BADGES = {sc.ESSENTIAL: _(":blue-badge[Essential]"), sec.REQUIRED: _(":red-badge[Required by law]"),
+                sec.LAW_CHECK: _(":orange-badge[Maybe required]"),
+                sc.RECOMMENDED: _(":gray-badge[Recommended]")}
 WARNING_ICONS = {"action": ":material/error:", "check": ":material/warning:"}
 WIDTHS = [5.2, 1.3, 1.5, 1.3, 0.45]  # measure, importance, owner, status, pencil
 ROW_STYLE = """<style>
@@ -74,8 +76,8 @@ def ring_svg(percent: int, counts: dict) -> str:
             f'stroke-dasharray="{filled:.1f} {length:.1f}" transform="rotate(-90 85 85)"/>'
             f'<text x="85" y="88" text-anchor="middle" font-size="34" font-weight="700" '
             f'fill="#111827">{percent}%</text>'
-            f'<text x="85" y="112" text-anchor="middle" font-size="12" fill="#6b7280">'
-            f'{counts["done"]} of {counts["total"]} essential</text></svg>')
+            f'<text x="85" y="112" text-anchor="middle" font-size="12" fill="#6b7280">' +
+            _('{done} of {total} essential').format(done=counts["done"], total=counts["total"]) + '</text></svg>')
 
 
 def plain(text) -> str:
@@ -94,7 +96,7 @@ def flash(text: str) -> None:
 
 def card(key: str, title: str, note: str = "", expanded: bool = True):
     """A box whose title bar opens and closes it (same style as the RoPA boxes, see app.py)."""
-    label = f"**{plain(title)}**" + (f" :gray[{plain(note)}]" if note else "")
+    label = f"**{plain(_(title))}**" + (f" :gray[{plain(_(note))}]" if note else "")
     return st.expander(label, expanded=expanded, key=f"reg_card_sec_{key}")
 
 
@@ -105,7 +107,7 @@ def date_value(text: str):
         return None
 
 
-@st.dialog("Security measure", width="large")
+@st.dialog(_("Security measure"), width="large")
 def edit_dialog(key: str) -> None:
     """Answer one measure in place: answer, owner, evidence, review date, scope."""
     local = storage.connect()  # the pop-up reruns on its own, in another thread than the page
@@ -114,45 +116,45 @@ def edit_dialog(key: str) -> None:
     st.markdown(f"{LEVEL_BADGES.get(row['level'], '')} {STATUS_BADGES[row['status']]} "
                 f":gray[{plain(row['reference'])}]")
     if row["why"]:
-        st.caption(row["why"])
+        st.caption(_(row["why"]))
     for tip in row["how"]:
         st.markdown(f"- {plain(tip)}")
     if row["computed"]:
-        st.info("This point is answered in Processors and transfers, one data processor at a "
-                "time (question \"Have you checked that it keeps the data secure?\").",
+        st.info(_("This point is answered in Processors and transfers, one data processor at a "
+                "time (question \"Have you checked that it keeps the data secure?\")."),
                 icon=":material/info:")
-        if st.button("Open Processors and transfers", icon=":material/open_in_new:"):
+        if st.button(_("Open Processors and transfers"), icon=":material/open_in_new:"):
             st.switch_page("modules/processors.py")
         return
     if row["imported"]:
-        st.warning("Taken over from your RoPA tick boxes as \"Partly\". Check the answer and "
-                   "save it to confirm.", icon=":material/move_down:")
+        st.warning(_("Taken over from your RoPA tick boxes as \"Partly\". Check the answer and "
+                   "save it to confirm."), icon=":material/move_down:")
     names = {a["id"]: f"{a['ref']} · {a['name']}" for a in activities}
     with st.form(wkey(f"sec_form_{key}"), border=False):
         options = list(sc.ANSWERS)
-        answer = st.segmented_control("Answer", options, format_func=sc.ANSWERS.get,
+        answer = st.segmented_control(_("Answer"), options, format_func=ui_lang.labels(sc.ANSWERS),
                                       default=row["answer"] or None, key=wkey(f"sec_a_{key}"))
         left, right = st.columns(2)
-        owner = left.text_input("Who is responsible?", row["owner"],
-                                placeholder="e.g. Anna Muster, treasurer")
-        review = right.date_input("Next review", date_value(row["review_date"]),
+        owner = left.text_input(_("Who is responsible?"), row["owner"],
+                                placeholder=_("e.g. Anna Muster, treasurer"))
+        review = right.date_input(_("Next review"), date_value(row["review_date"]),
                                   format="DD.MM.YYYY",
-                                  help="Empty: 12 months from today for Yes and Partly "
-                                       "(OPDo art. 1 para. 5).")
-        evidence = st.text_area("Evidence (what shows it is done)", row["evidence"], height=70,
-                                placeholder="e.g. setting screenshot in the IT folder, signed "
-                                            "forms in the office binder")
-        link = st.text_input("Link to the evidence (optional)", row["evidence_link"],
-                             placeholder="https://...")
-        scope = st.multiselect("Applies to", list(names),
+                                  help=_("Empty: 12 months from today for Yes and Partly "
+                                       "(OPDo art. 1 para. 5)."))
+        evidence = st.text_area(_("Evidence (what shows it is done)"), row["evidence"], height=70,
+                                placeholder=_("e.g. setting screenshot in the IT folder, signed "
+                                            "forms in the office binder"))
+        link = st.text_input(_("Link to the evidence (optional)"), row["evidence_link"],
+                             placeholder=_("https://..."))
+        scope = st.multiselect(_("Applies to"), list(names),
                                default=[i for i in row["activity_ids"] if i in names],
-                               format_func=names.get, placeholder="Whole organisation",
-                               help="Leave empty when the measure covers the whole "
-                                    "organisation.")
-        reason = st.text_input("If not relevant: why?", row["reason"],
-                               placeholder="e.g. we keep no paper files")
-        note = st.text_area("Note (optional)", row["note"], height=70)
-        saved = st.form_submit_button("Save", type="primary", icon=":material/save:")
+                               format_func=ui_lang.labels(names), placeholder=_("Whole organisation"),
+                               help=_("Leave empty when the measure covers the whole "
+                                    "organisation."))
+        reason = st.text_input(_("If not relevant: why?"), row["reason"],
+                               placeholder=_("e.g. we keep no paper files"))
+        note = st.text_area(_("Note (optional)"), row["note"], height=70)
+        saved = st.form_submit_button(_("Save"), type="primary", icon=":material/save:")
     if saved:
         try:
             storage.save_security_answer(
@@ -162,15 +164,15 @@ def edit_dialog(key: str) -> None:
             flash(f"{key} saved.")
             st.rerun()
         except ValueError as error:
-            st.error(f"Not saved: {error}", icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
     if row["custom"]:
-        if st.button("Delete this custom measure", icon=":material/delete:", type="tertiary"):
+        if st.button(_("Delete this custom measure"), icon=":material/delete:", type="tertiary"):
             storage.delete_security_custom(local, org_id, actor, key)
             flash(f"{key} deleted.")
             st.rerun()
 
 
-@st.dialog("Protection need", width="medium")
+@st.dialog(_("Protection need"), width="medium")
 def need_dialog(activity_id: int) -> None:
     local = storage.connect()
     line = next(r for r in sec.needs(storage.security_context(local, org_id),
@@ -178,25 +180,24 @@ def need_dialog(activity_id: int) -> None:
                 if r["activity"]["id"] == activity_id)
     activity = line["activity"]
     st.markdown(f"**{plain(activity['ref'])} · {plain(activity['name'])}**")
-    st.markdown(f"Computed: **{sec.NEED_LABELS[line['computed']]}** :gray[("
-                f"{plain('; '.join(line['reasons']))})]")
-    st.caption("OPDo art. 1 para. 2: the protection need depends on the type of data and on "
-               "the purpose, nature, extent and circumstances of the processing.")
+    st.markdown(_('Computed: **{value}** :gray[({plain})]').format(value=sec.NEED_LABELS[line['computed']], plain=plain('; '.join(line['reasons']))))
+    st.caption(_("OPDo art. 1 para. 2: the protection need depends on the type of data and on "
+               "the purpose, nature, extent and circumstances of the processing."))
     with st.form(wkey(f"sec_need_{activity_id}"), border=False):
         levels = list(sec.NEED_LABELS)
-        level = st.radio("Protection need", levels, horizontal=True,
-                         index=levels.index(line["level"]), format_func=sec.NEED_LABELS.get)
-        reason = st.text_input("Why (required when you change it)",
+        level = st.radio(_("Protection need"), levels, horizontal=True,
+                         index=levels.index(line["level"]), format_func=ui_lang.labels(sec.NEED_LABELS))
+        reason = st.text_input(_("Why (required when you change it)"),
                                line["override"]["reason"] if line["override"] else "")
-        saved = st.form_submit_button("Save", type="primary", icon=":material/save:")
+        saved = st.form_submit_button(_("Save"), type="primary", icon=":material/save:")
     if saved:
         try:
             storage.set_protection_need(local, org_id, actor, activity_id,
                                         None if level == line["computed"] else level, reason)
-            flash("Protection need saved.")
+            flash(_("Protection need saved."))
             st.rerun()
         except ValueError as error:
-            st.error(f"Not saved: {error}", icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
 
 
 def measure_rows(area: str, row_list: list, prefix: str) -> None:
@@ -204,7 +205,7 @@ def measure_rows(area: str, row_list: list, prefix: str) -> None:
     with st.container(key=f"sec_head_{prefix}_{area}"):
         for column, header in zip(st.columns(WIDTHS), ("Measure", "Importance", "Owner",
                                                        "Status", "")):
-            column.markdown(header)
+            column.markdown(_(header))
     for row in [r for r in row_list if r["area"] == area]:
         muted = "m" if row["status"] in (sec.DONE, sec.NOT_RELEVANT, sec.NOT_NEEDED) else ""
         with st.container(key=f"sec_row{muted}_{prefix}_{row['key']}"):
@@ -212,18 +213,18 @@ def measure_rows(area: str, row_list: list, prefix: str) -> None:
             text = f"{row['key']} · {plain(row['question'])}"
             cols[0].markdown(f":gray[{text}]" if muted else text)
             if row["activity_ids"]:
-                cols[0].caption("Applies to: " + ", ".join(
-                    activity_names.get(i, str(i)) for i in row["activity_ids"]))
-            cols[1].markdown(LEVEL_BADGES.get(row["level"], ""))
-            cols[2].markdown(plain(row["owner"]) if row["owner"] else ":gray[-]")
-            cols[3].markdown(STATUS_BADGES[row["status"]])
+                cols[0].caption(_("Applies to: {activities}").format(activities=", ".join(
+                    activity_names.get(i, str(i)) for i in row["activity_ids"])))
+            cols[1].markdown(_(LEVEL_BADGES.get(row["level"], "")))
+            cols[2].markdown(plain(row["owner"]) if row["owner"] else _(":gray[-]"))
+            cols[3].markdown(_(STATUS_BADGES[row["status"]]))
             if cols[4].button("", key=wkey(f"sec_edit_{prefix}_{row['key']}"), type="tertiary",
-                              icon=":material/edit:", help="Answer or change"):
+                              icon=":material/edit:", help=_("Answer or change")):
                 edit_dialog(row["key"])
 
 
 with st.container(border=True, key="reg_box"):
-    st.markdown('<div class="casebar">Security</div>', unsafe_allow_html=True)
+    st.markdown(_('<div class="casebar">Security</div>'), unsafe_allow_html=True)
 
     if not ui.get_started(db, storage, rc.LEGAL_FORMS):
         st.stop()
@@ -238,7 +239,7 @@ with st.container(border=True, key="reg_box"):
               "from your RoPA. Confirm each one (marked To confirm).")
     message = st.session_state.pop("sec_flash", None)
     if message:
-        st.toast(message, icon=":material/check_circle:")
+        st.toast(_(message), icon=":material/check_circle:")
 
     context = storage.security_context(db, org_id)
     activities = context["activities"]
@@ -248,48 +249,47 @@ with st.container(border=True, key="reg_box"):
     counts = sec.progress(rows)
     found = sec.warnings(context, rows)
 
-    st.markdown(f"Data controller: **{plain(org['name'])}**")
-    st.markdown("How your organisation protects personal data: who can see what, devices, "
+    st.markdown(_('Data controller: **{plain}**').format(plain=plain(org['name'])))
+    st.markdown(_("How your organisation protects personal data: who can see what, devices, "
                 "updates, backups, sending, breach readiness and rules for people. Answer each "
                 "question with Yes, Partly, No, Not relevant or Don't know, and name who is "
-                "responsible (FADP art. 8; OPDo art. 1 to 3).")
-    st.markdown(ROW_STYLE, unsafe_allow_html=True)
+                "responsible (FADP art. 8; OPDo art. 1 to 3)."))
+    st.markdown(_(ROW_STYLE), unsafe_allow_html=True)
 
-    tab_names = [":material/dashboard: Overview", ":material/checklist: Checklist",
-                 ":material/shield_person: Protection needs",
-                 ":material/quiz: Questions and answers"]
+    tab_names = [_(":material/dashboard: Overview"), _(":material/checklist: Checklist"),
+                 _(":material/shield_person: Protection needs"),
+                 _(":material/quiz: Questions and answers")]
     tab_overview, tab_list, tab_needs, tab_faq = st.tabs(tab_names)
 
     with tab_overview:
-        st.markdown(OVERVIEW_STYLE, unsafe_allow_html=True)
+        st.markdown(_(OVERVIEW_STYLE), unsafe_allow_html=True)
         left, right = st.columns([1, 2], gap="large")
         with left.container(key="sec_ring_box"):
-            st.markdown(ring_svg(sec.score(rows), counts), unsafe_allow_html=True)
-            st.caption(f"{counts['open']} open · {counts['partly']} partly · "
-                       f"{counts['review']} review due · {counts['confirm']} to confirm")
+            st.markdown(_(ring_svg(sec.score(rows), counts)), unsafe_allow_html=True)
+            st.caption(_('{open} open · {partly} partly · {review} review due · {confirm} to confirm').format(open=counts['open'], partly=counts['partly'], review=counts['review'], confirm=counts['confirm']))
         with right.container(key="sec_next_box"):
-            st.markdown("**Your next steps**")
+            st.markdown(_("**Your next steps**"))
             actions = sec.next_actions(rows)
             if not actions:
-                st.markdown(":green[:material/check_circle:] Nothing open. Check the measures "
-                            "again at their review date.")
+                st.markdown(_(":green[:material/check_circle:] Nothing open. Check the measures "
+                            "again at their review date."))
             for number, row in enumerate(actions, 1):
                 with st.container(key=f"sec_next_{row['key']}"):
                     text_col, button_col = st.columns([6, 1], vertical_alignment="center")
                     text_col.markdown(f"**{number}.** {plain(row['question'])}  \n"
                                       f"{LEVEL_BADGES.get(row['level'], '')} "
                                       f"{STATUS_BADGES[row['status']]}")
-                    if button_col.button("Fix", key=wkey(f"sec_next_go_{row['key']}"),
+                    if button_col.button(_("Fix"), key=wkey(f"sec_next_go_{row['key']}"),
                                          icon=":material/edit:"):
                         edit_dialog(row["key"])
         for number, (level, text, key) in enumerate(found):
             if level != "action":  # the overview shows the serious gaps only
                 continue
             text_col, button_col = st.columns([6, 1], vertical_alignment="center")
-            text_col.error(text, icon=WARNING_ICONS[level])
-            if button_col.button("Fix", key=wkey(f"sec_warn_{number}"), icon=":material/edit:"):
+            text_col.error(_(text), icon=WARNING_ICONS[level])
+            if button_col.button(_("Fix"), key=wkey(f"sec_warn_{number}"), icon=":material/edit:"):
                 edit_dialog(key)
-        st.markdown("**The seven areas** :gray[· click an area to see its measures]")
+        st.markdown(_("**The seven areas** :gray[· click an area to see its measures]"))
         tiles = sec.area_summary(rows)
         picked = st.session_state.get(wkey("sec_area"))
         for line in (tiles[:4], tiles[4:]):
@@ -301,11 +301,11 @@ with st.container(border=True, key="reg_box"):
                     st.markdown(f"<div class='sec-tile-count'>{tile['done']}"
                                 f"<span>/{tile['total']}</span></div>", unsafe_allow_html=True)
                     note = ", ".join(part for part in (
-                        f"{tile['open']} open" if tile["open"] else "",
+                        _("{count} open").format(count=tile['open']) if tile["open"] else "",
                         f"{tile['partly']} partly or to confirm" if tile["partly"] else "")
                         if part) or "all in place"
                     st.markdown(f":gray[{note}]{law}")
-                    if st.button("Hide" if picked == tile["area"] else "Show",
+                    if st.button(_("Hide") if picked == tile["area"] else _("Show"),
                                  key=wkey(f"sec_go_area_{tile['area']}"), type="tertiary",
                                  icon=":material/expand_less:" if picked == tile["area"]
                                  else ":material/expand_more:"):
@@ -321,44 +321,44 @@ with st.container(border=True, key="reg_box"):
             if level == "action":  # serious gaps are on the overview
                 continue
             text_col, button_col = st.columns([6, 1], vertical_alignment="center")
-            text_col.warning(text, icon=WARNING_ICONS[level])
-            if button_col.button("Fix", key=wkey(f"sec_chk_{number}"), icon=":material/edit:"):
+            text_col.warning(_(text), icon=WARNING_ICONS[level])
+            if button_col.button(_("Fix"), key=wkey(f"sec_chk_{number}"), icon=":material/edit:"):
                 edit_dialog(key)
         for area, title in sc.AREAS.items():
             in_area = [r for r in rows if r["area"] == area]
             open_count = sum(r["status"] in sec.OPEN_STATUSES for r in in_area)
             with card(f"list_{area}", f"{area}. {title}",
-                      f"· {open_count} open" if open_count else "· in order"):
+                      "· " + (_("{count} open").format(count=open_count) if open_count else _("in order"))):
                 measure_rows(area, rows, "list")
-        with card("custom", "Add your own measure", expanded=False):
+        with card("custom", _("Add your own measure"), expanded=False):
             with st.form(wkey("sec_custom"), border=False, clear_on_submit=True):
                 left, right = st.columns([3, 1])
-                title = left.text_input("Measure", placeholder="e.g. alarm system in the office")
-                area = right.selectbox("Area", list(sc.AREAS), format_func=sc.AREAS.get)
-                added = st.form_submit_button("Add", icon=":material/add:")
+                title = left.text_input(_("Measure"), placeholder=_("e.g. alarm system in the office"))
+                area = right.selectbox(_("Area"), list(sc.AREAS), format_func=ui_lang.labels(sc.AREAS))
+                added = st.form_submit_button(_("Add"), icon=":material/add:")
             if added:
                 try:
                     new_key = storage.add_security_custom(db, org_id, actor, title, area)
                     flash(f"{new_key} added. Answer it in its area.")
                     st.rerun()
                 except ValueError as error:
-                    st.error(f"Not saved: {error}", icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
         buffer = io.StringIO()
         writer = csv.writer(buffer)
         writer.writerow(sec.CSV_HEADER)
         writer.writerows(sec.csv_rows(rows, activities))
-        st.download_button("Download the checklist (CSV)", buffer.getvalue().encode("utf-8-sig"),
+        st.download_button(_("Download the checklist (CSV)"), buffer.getvalue().encode("utf-8-sig"),
                            file_name=f"security_measures_{date.today().isoformat()}.csv",
                            mime="text/csv", icon=":material/download:",
                            on_click=ui.log_export, args=("security checklist CSV",))
 
     with tab_needs:
-        st.markdown("How much protection each processing activity of your RoPA needs. The tool "
+        st.markdown(_("How much protection each processing activity of your RoPA needs. The tool "
                     "computes it from the data and the people concerned; you can change it "
-                    "with a reason (OPDo art. 1 para. 2).")
+                    "with a reason (OPDo art. 1 para. 2)."))
         lines = sec.needs(context, storage.protection_overrides(db, org_id))
         if not lines:
-            st.info("No processing activity in the RoPA yet.", icon=":material/info:")
+            st.info(_("No processing activity in the RoPA yet."), icon=":material/info:")
         else:
             st.dataframe(pd.DataFrame([{
                 "Activity": f"{line['activity']['ref']} · {line['activity']['name']}",
@@ -369,17 +369,17 @@ with st.container(border=True, key="reg_box"):
                 "Measures in place": len(sec.activity_measures(rows, line["activity"]["id"])),
             } for line in lines]), hide_index=True, width="stretch")
             left, right = st.columns([3, 1], vertical_alignment="bottom")
-            chosen = left.selectbox("Change the protection need of", [
-                line["activity"]["id"] for line in lines], format_func=activity_names.get,
+            chosen = left.selectbox(_("Change the protection need of"), [
+                line["activity"]["id"] for line in lines], format_func=ui_lang.labels(activity_names),
                 key=wkey("sec_need_pick"))
-            if right.button("Change", icon=":material/edit:", key=wkey("sec_need_go")):
+            if right.button(_("Change"), icon=":material/edit:", key=wkey("sec_need_go")):
                 need_dialog(chosen)
 
     with tab_faq:
-        st.markdown("Short answers for people who look after data protection in an association "
+        st.markdown(_("Short answers for people who look after data protection in an association "
                     "or a small company. They explain the law; they are not legal advice for "
-                    "your case.")
+                    "your case."))
         for question, answer, source in sc.FAQ:
-            with st.expander(question):
-                st.markdown(answer)
-                st.caption(f"Source: {source}")
+            with st.expander(_(question)):
+                st.markdown(_(answer))
+                st.caption(_('Source: {source}').format(source=source))

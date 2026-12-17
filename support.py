@@ -9,11 +9,12 @@ E-mail and phone are offered as plain links: the tool sends nothing by itself.
 """
 import re
 from urllib.parse import quote
+from i18n import N_
 
 # --- Contact details of the human DPO team: change them here, and only here. ---
 SUPPORT_EMAIL = "info@alpinelegalcyber.ch"
 SUPPORT_PHONE = "00410000000"  # placeholder until the real number is known
-EMAIL_SUBJECT = "Question for my DPO (Castrum DPO)"
+EMAIL_SUBJECT = N_("Question for my DPO (Castrum DPO)")
 
 # Users who answered as the DPO team before accounts existed. Now Castrum DPO accounts have
 # the castrum_dpo flag (auth.py); this list is used only by an old database without accounts
@@ -22,22 +23,22 @@ DPO_STAFF = {"dpo"}
 
 MAX_LENGTH = 4000  # characters in one message
 
-PRIVACY_NOTE = ("Please do not share more personal data than needed. Describe the situation "
+PRIVACY_NOTE = N_(("Please do not share more personal data than needed. Describe the situation "
                 "without names, dates of birth, AVS numbers, health details or bank details. "
-                "If the DPO needs them, they will ask.")
-STORAGE_NOTE = ("Messages are stored in Castrum DPO, hosted in Switzerland, and only your "
-                "organisation and the DPO team can read them.")
+                "If the DPO needs them, they will ask."))
+STORAGE_NOTE = N_(("Messages are stored in Castrum DPO, hosted in Switzerland, and only your "
+                "organisation and the DPO team can read them."))
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")  # keeps tab and line breaks
 
 # Personal data that a question rarely needs. A hint only: the person decides.
 _HINTS = [
     ("an AVS number", re.compile(r"\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b")),
-    ("a bank account number (IBAN)", re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}"
+    (N_("a bank account number (IBAN)"), re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}"
                                                  r"(?:\s?[A-Z0-9]{1,4})?\b")),
-    ("a payment card number", re.compile(r"\b(?:\d[ -]?){13,19}\b")),
-    ("a date of birth", re.compile(r"\b(?:born|birth|né|née|naissance)\b", re.IGNORECASE)),
-    ("an e-mail address", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
+    (N_("a payment card number"), re.compile(r"\b(?:\d[ -]?){13,19}\b")),
+    (N_("a date of birth"), re.compile(r"\b(?:born|birth|né|née|naissance)\b", re.IGNORECASE)),
+    (N_("an e-mail address"), re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
 ]
 
 

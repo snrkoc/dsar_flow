@@ -32,36 +32,37 @@ Not legal advice.
 from datetime import datetime, timedelta
 
 import registre_check as rc
+from i18n import N_
 
 RULE_VERSION = "2026-12-12"
 
 YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
-ANSWERS = {YES: "Yes", NO: "No", UNSURE: "Not sure"}
+ANSWERS = {YES: N_("Yes"), NO: N_("No"), UNSURE: N_("Not sure")}
 
 # What happened, in plain words (confidentiality, integrity, availability).
 EFFECTS = {
-    "confidentiality": "Seen, copied or sent to people who should not have it",
-    "integrity": "Changed or corrupted without permission",
-    "availability": "Lost, deleted or unavailable",
+    "confidentiality": N_("Seen, copied or sent to people who should not have it"),
+    "integrity": N_("Changed or corrupted without permission"),
+    "availability": N_("Lost, deleted or unavailable"),
 }
 CAUSES = {
-    "lost_device": "Lost or stolen device, file or paper",
-    "wrong_recipient": "Sent to the wrong person (e-mail, letter)",
-    "hacking": "Hacking, phishing or a stolen password",
-    "ransomware": "Ransomware or other malware",
-    "staff_error": "Mistake by staff or a volunteer (deleted, published by error)",
-    "processor": "Incident at one of our data processors",
-    "misuse": "Misuse by someone inside the organisation",
-    "other": "Other (describe)",
+    "lost_device": N_("Lost or stolen device, file or paper"),
+    "wrong_recipient": N_("Sent to the wrong person (e-mail, letter)"),
+    "hacking": N_("Hacking, phishing or a stolen password"),
+    "ransomware": N_("Ransomware or other malware"),
+    "staff_error": N_("Mistake by staff or a volunteer (deleted, published by error)"),
+    "processor": N_("Incident at one of our data processors"),
+    "misuse": N_("Misuse by someone inside the organisation"),
+    "other": N_("Other (describe)"),
 }
-ROLES = {"controller": "Our own data (we are the data controller)",
-         "processor": "Data we handle for another organisation (we are its data processor)"}
-PERSONAL_DATA = {YES: "Yes", NO: "No", UNSURE: "Not known yet"}
+ROLES = {"controller": N_("Our own data (we are the data controller)"),
+         "processor": N_("Data we handle for another organisation (we are its data processor)")}
+PERSONAL_DATA = {YES: N_("Yes"), NO: N_("No"), UNSURE: N_("Not known yet")}
 
 NONE, RISK, HIGH = "none", "risk", "high"
-RISK_LEVELS = {NONE: "No risk", RISK: "Risk", HIGH: "High risk"}
+RISK_LEVELS = {NONE: N_("No risk"), RISK: N_("Risk"), HIGH: N_("High risk")}
 
-STATUSES = {"open": "Open", "closed": "Closed"}
+STATUSES = {"open": N_("Open"), "closed": N_("Closed")}
 FDPIC_TARGET_HOURS = 24  # internal target for "as soon as possible" (decided 12 December 2026)
 GDPR_HOURS = 72
 RETENTION_YEARS = 2  # OPDo art. 15 para. 4
@@ -69,20 +70,20 @@ RETENTION_YEARS = 2  # OPDo art. 15 para. 4
 # Questions for the risk assessment (FDPIC guide, section 1.6). Each is answered yes, no or
 # not sure; "not sure" counts as yes for the suggestion.
 RISK_QUESTIONS = {
-    "identifiable": "Can the people be identified easily from the data (names, e-mail, "
-                    "photos, numbers that point to a person)?",
-    "harm": "Could people suffer harm: fraud, identity theft, financial loss, discrimination, "
-            "damage to reputation, pressure or distress?",
-    "vulnerable": "Are vulnerable people affected, for example children, patients or people "
-                  "who receive social help?",
-    "malicious": "Was it done on purpose by someone (theft, hacking, ransomware)?",
-    "exposed": "Is the data now in unknown hands, published on the internet or offered on the "
-               "darknet?",
-    "contained": "Has the data been recovered, or has a trusted recipient confirmed that it was "
-                 "deleted without being used?",
-    "already_public": "Was all of this data already public anyway?",
-    "self_protect": "Can the people do something to protect themselves if they know (change a "
-                    "password, block a card, watch out for fake e-mails)?",
+    "identifiable": N_("Can the people be identified easily from the data (names, e-mail, "
+                    "photos, numbers that point to a person)?"),
+    "harm": N_("Could people suffer harm: fraud, identity theft, financial loss, discrimination, "
+            "damage to reputation, pressure or distress?"),
+    "vulnerable": N_("Are vulnerable people affected, for example children, patients or people "
+                  "who receive social help?"),
+    "malicious": N_("Was it done on purpose by someone (theft, hacking, ransomware)?"),
+    "exposed": N_("Is the data now in unknown hands, published on the internet or offered on the "
+               "darknet?"),
+    "contained": N_("Has the data been recovered, or has a trusted recipient confirmed that it was "
+                 "deleted without being used?"),
+    "already_public": N_("Was all of this data already public anyway?"),
+    "self_protect": N_("Can the people do something to protect themselves if they know (change a "
+                    "password, block a card, watch out for fake e-mails)?"),
 }
 
 # Categories that the FDPIC guide names as usually leading to a high risk, besides sensitive
@@ -91,75 +92,75 @@ HIGH_RISK_CATEGORIES = {"financial", "avs"}
 
 # Exceptions to informing the people.
 EXCEPTIONS = {
-    "encrypted": ("The data cannot be read by anyone else (for example strong encryption, key "
-                  "not stolen)", "GDPR art. 34 para. 3 let. a"),
-    "risk_removed": ("Measures taken since then mean the high risk will not happen (for "
-                     "example all stolen passwords reset before anyone used them)",
-                     "GDPR art. 34 para. 3 let. b"),
-    "disproportionate": ("Telling each person is impossible or would take disproportionate "
-                         "effort: a public announcement is made instead",
-                         "FADP art. 24 para. 5 let. b and c; GDPR art. 34 para. 3 let. c"),
-    "third_party": ("Overriding interests of a third party or a legal duty of secrecy forbid "
-                    "it", "FADP art. 24 para. 5 let. a"),
+    "encrypted": (N_("The data cannot be read by anyone else (for example strong encryption, key "
+                  "not stolen)"), N_("GDPR art. 34 para. 3 let. a")),
+    "risk_removed": (N_("Measures taken since then mean the high risk will not happen (for "
+                     "example all stolen passwords reset before anyone used them)"),
+                     N_("GDPR art. 34 para. 3 let. b")),
+    "disproportionate": (N_("Telling each person is impossible or would take disproportionate "
+                         "effort: a public announcement is made instead"),
+                         N_("FADP art. 24 para. 5 let. b and c; GDPR art. 34 para. 3 let. c")),
+    "third_party": (N_("Overriding interests of a third party or a legal duty of secrecy forbid "
+                    "it"), N_("FADP art. 24 para. 5 let. a")),
 }
 
 # EU and EEA countries (the GDPR applies in the EEA too), with the authority to notify.
 # Neighbours of Switzerland come with the authority's name; the others say "national authority"
 # until the list is completed and checked.
 EU_EEA = [
-    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia",
-    "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia",
-    "Liechtenstein", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Norway", "Poland",
-    "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden",
+    N_("Austria"), N_("Belgium"), N_("Bulgaria"), N_("Croatia"), N_("Cyprus"), N_("Czechia"), N_("Denmark"), N_("Estonia"),
+    N_("Finland"), N_("France"), N_("Germany"), N_("Greece"), N_("Hungary"), N_("Iceland"), N_("Ireland"), N_("Italy"), N_("Latvia"),
+    N_("Liechtenstein"), N_("Lithuania"), N_("Luxembourg"), N_("Malta"), N_("Netherlands"), N_("Norway"), N_("Poland"),
+    N_("Portugal"), N_("Romania"), N_("Slovakia"), N_("Slovenia"), N_("Spain"), N_("Sweden"),
 ]
 AUTHORITIES = {
     "France": "CNIL (Commission nationale de l'informatique et des libertés)",
-    "Germany": "Data protection authority of the federal state (Land) concerned: check which one",
+    "Germany": N_("Data protection authority of the federal state (Land) concerned: check which one"),
     "Italy": "Garante per la protezione dei dati personali",
     "Austria": "Österreichische Datenschutzbehörde",
     "Liechtenstein": "Datenschutzstelle Liechtenstein",
 }
-SWITZERLAND = "Switzerland"
-COUNTRIES = [SWITZERLAND] + EU_EEA + ["United Kingdom", "United States", "Other country"]
+SWITZERLAND = N_("Switzerland")
+COUNTRIES = [SWITZERLAND] + EU_EEA + [N_("United Kingdom"), N_("United States"), N_("Other country")]
 
 # Duty kinds, in the order they are shown.
 DOCUMENT, FDPIC, FDPIC_VOLUNTARY, EU, PEOPLE, CONTROLLER, FOREIGN, OTHER = (
     "document", "fdpic", "fdpic_voluntary", "eu", "people", "controller", "foreign", "other")
 REQUIRED, OPTIONAL, CHECK, NOT_NEEDED = "required", "optional", "check", "not_needed"
-REQUIREMENT_LABELS = {REQUIRED: "Required", OPTIONAL: "Optional", CHECK: "To check",
-                      NOT_NEEDED: "Not needed"}
-CHANNELS = {"portal": "Authority's online portal", "email": "E-mail", "letter": "Letter",
-            "phone": "Phone", "public": "Public announcement (website, media)",
-            "in_app": "Message in an app or member area", "other": "Other"}
+REQUIREMENT_LABELS = {REQUIRED: N_("Required"), OPTIONAL: N_("Optional"), CHECK: N_("To check"),
+                      NOT_NEEDED: N_("Not needed")}
+CHANNELS = {"portal": N_("Authority's online portal"), "email": N_("E-mail"), "letter": N_("Letter"),
+            "phone": N_("Phone"), "public": N_("Public announcement (website, media)"),
+            "in_app": N_("Message in an app or member area"), "other": N_("Other")}
 
 # Kinds of incident in the staff report form: (label, cause, effects) for the incident made
 # from it.
 REPORT_KINDS = {
-    "lost_device": ("A device, file or paper was lost or stolen", "lost_device",
+    "lost_device": (N_("A device, file or paper was lost or stolen"), "lost_device",
                     ["confidentiality", "availability"]),
-    "wrong_recipient": ("Something was sent to the wrong person", "wrong_recipient",
+    "wrong_recipient": (N_("Something was sent to the wrong person"), "wrong_recipient",
                         ["confidentiality"]),
-    "hacking": ("An account was hacked, or a suspicious e-mail or link was opened", "hacking",
+    "hacking": (N_("An account was hacked, or a suspicious e-mail or link was opened"), "hacking",
                 ["confidentiality"]),
-    "ransomware": ("Files are locked or a ransom message appeared", "ransomware",
+    "ransomware": (N_("Files are locked or a ransom message appeared"), "ransomware",
                    ["availability"]),
-    "deleted": ("Data was deleted, changed or cannot be reached", "staff_error",
+    "deleted": (N_("Data was deleted, changed or cannot be reached"), "staff_error",
                 ["integrity", "availability"]),
-    "other": ("Something else", "other", []),
+    "other": (N_("Something else"), "other", []),
 }
-REPORT_STATUSES = {"new": "New", "incident": "Incident created", "merged": "Added to an incident",
-                   "not_breach": "Not a personal data breach"}
-REPORT_WARNING = ("Do not wait until you are sure: report now. Do not delete anything, and do "
+REPORT_STATUSES = {"new": N_("New"), "incident": N_("Incident created"), "merged": N_("Added to an incident"),
+                   "not_breach": N_("Not a personal data breach")}
+REPORT_WARNING = N_(("Do not wait until you are sure: report now. Do not delete anything, and do "
                   "not try to investigate on your own. The data protection contact will "
-                  "follow up.")
+                  "follow up."))
 
-INTRO = """\
+INTRO = N_("""\
 A **data security breach** is any incident where personal data is lost, deleted, changed, \
 seen by the wrong people or made unavailable, by accident or on purpose (FADP art. 5 let. h). \
 Record every incident here, even small ones: the law asks you to document all of them \
 (OPDo art. 15 para. 4). The tool shows who must be told and by when; a person decides and \
 sends.
-"""
+""")
 
 
 def copy_from_ropa(incident: dict, activities: list) -> dict:
@@ -423,7 +424,7 @@ def duty_state(duty: dict, notices: list, now: datetime) -> str:
     return "open"
 
 
-STATE_LABELS = {"done": "Sent", "overdue": "Overdue", "open": "To do", "none": "-"}
+STATE_LABELS = {"done": N_("Sent"), "overdue": N_("Overdue"), "open": N_("To do"), "none": "-"}
 
 
 def needs_late_reason(duty: dict, sent_at: datetime) -> bool:
@@ -556,46 +557,46 @@ def draft(duty: dict, incident: dict, org: dict) -> str:
 
 
 FAQ = [
-    ("Is every security incident a data breach?",
-     "No. It is a data breach only when **personal data** is affected: lost, deleted, changed, "
+    (N_("Is every security incident a data breach?"),
+     N_("No. It is a data breach only when **personal data** is affected: lost, deleted, changed, "
      "seen by the wrong people or unavailable. A stolen laptop without personal data is a "
      "security incident, not a data breach. If you do not know yet, record it anyway and "
-     "answer “Not known yet”.",
-     "FADP art. 5 let. h; GDPR art. 4 para. 12"),
-    ("When must we notify the FDPIC?",
-     "When the breach **likely leads to a high risk** for the people, as soon as possible. "
+     "answer “Not known yet”."),
+     N_("FADP art. 5 let. h; GDPR art. 4 para. 12")),
+    (N_("When must we notify the FDPIC?"),
+     N_("When the breach **likely leads to a high risk** for the people, as soon as possible. "
      "Below that, there is no duty, but you must still document the incident. This tool sets "
-     "an internal target of 24 hours.",
-     "FADP art. 24 para. 1; OPDo art. 15 para. 4"),
-    ("We have members in France. Is a notice to the FDPIC enough?",
-     "Not if the GDPR applies to you. The GDPR asks for a notice for **any risk**, not only a "
+     "an internal target of 24 hours."),
+     N_("FADP art. 24 para. 1; OPDo art. 15 para. 4")),
+    (N_("We have members in France. Is a notice to the FDPIC enough?"),
+     N_("Not if the GDPR applies to you. The GDPR asks for a notice for **any risk**, not only a "
      "high risk, within 72 hours. Without an establishment in the EU, you notify the authority "
      "of **each** EU/EEA country where affected people live; an EU representative does not "
-     "change this.",
-     "GDPR art. 3 para. 2, art. 33 para. 1, art. 56 para. 1; EDPB Guidelines 9/2022 para. 73"),
-    ("Must we tell the people affected?",
-     "Under Swiss law, when it is **necessary to protect them** (for example so they can change "
+     "change this."),
+     N_("GDPR art. 3 para. 2, art. 33 para. 1, art. 56 para. 1; EDPB Guidelines 9/2022 para. 73")),
+    (N_("Must we tell the people affected?"),
+     N_("Under Swiss law, when it is **necessary to protect them** (for example so they can change "
      "a password) or when the FDPIC asks. Under the GDPR, when the risk is **high**. There are "
      "exceptions, for example strong encryption, or a public announcement when individual "
-     "messages are impossible.",
-     "FADP art. 24 para. 4 and 5; GDPR art. 34"),
-    ("We are the data processor. What must we do?",
-     "Tell the data controller about **every** breach, as soon as possible, whatever the risk. "
+     "messages are impossible."),
+     N_("FADP art. 24 para. 4 and 5; GDPR art. 34")),
+    (N_("We are the data processor. What must we do?"),
+     N_("Tell the data controller about **every** breach, as soon as possible, whatever the risk. "
      "The data controller decides on the notices to the authority and the people; you help "
-     "it with the facts.",
-     "FADP art. 24 para. 3; GDPR art. 33 para. 2, art. 28 para. 3 let. f"),
-    ("Can a notice be used against us?",
-     "A notice to the FDPIC may be used in criminal proceedings against the person who "
+     "it with the facts."),
+     N_("FADP art. 24 para. 3; GDPR art. 33 para. 2, art. 28 para. 3 let. f")),
+    (N_("Can a notice be used against us?"),
+     N_("A notice to the FDPIC may be used in criminal proceedings against the person who "
      "reported only with that person's consent. Not reporting is not a criminal offence, but "
-     "the FDPIC can order it, and ignoring the order can be fined.",
-     "FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63"),
+     "the FDPIC can order it, and ignoring the order can be fined."),
+     N_("FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63")),
 ]
 
 
 # --- Helpers for the page: steps, the risk matrix and the effect of each answer ---------------
 
-STEPS = ("What happened", "Personal data and people", "Risk", "Who must be told",
-         "Measures and closing")
+STEPS = (N_("What happened"), N_("Personal data and people"), N_("Risk"), N_("Who must be told"),
+         N_("Measures and closing"))
 
 
 def step_states(incident: dict, org: dict, notices: list, now: datetime) -> list:

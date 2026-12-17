@@ -7,25 +7,25 @@ import streamlit as st
 
 import storage
 import ui
+from ui_lang import _
 
 db = storage.connect()
 user = ui.current_user()
 
 with st.container(border=True, key="dpo_inbox_box"):
-    st.markdown('<div class="casebar">DPO inbox</div>', unsafe_allow_html=True)
+    st.markdown(_('<div class="casebar">DPO inbox</div>'), unsafe_allow_html=True)
     if not storage.is_dpo_staff(db, user):
-        st.info("This page is for the DPO team. To ask your DPO a question, use the "
-                "**Ask your DPO** button at the bottom of the page.", icon=":material/info:")
+        st.info(_("This page is for the DPO team. To ask your DPO a question, use the "
+                "**Ask your DPO** button at the bottom of the page."), icon=":material/info:")
         st.stop()
     inbox = storage.support_inbox(db, user)  # only the clients this DPO is linked to
     if not inbox:
-        st.caption("No messages yet. When a client writes with the Ask your DPO button, the "
-                   "conversation appears here.")
+        st.caption(_("No messages yet. When a client writes with the Ask your DPO button, the "
+                   "conversation appears here."))
         st.stop()
 
     waiting = sum(1 for line in inbox if line["waiting"])
-    st.caption(f"{len(inbox)} organisation(s) have written; {waiting} wait for an answer. "
-               "Answer in plain language and give the legal source.")
+    st.caption(_('{inbox} organisation(s) have written; {waiting} wait for an answer. Answer in plain language and give the legal source.').format(inbox=len(inbox), waiting=waiting))
 
     ids = [line["org_id"] for line in inbox]
     if st.session_state.get("dpo_inbox_org") not in ids:
@@ -51,5 +51,5 @@ with st.container(border=True, key="dpo_inbox_box"):
         st.markdown(f"**{org['name']}**")
         ui.conversation(storage.list_support_messages(db, org_id), viewer_is_dpo=True,
                         height=420)
-        ui.message_form(db, storage, org_id, user, f"dpo_reply_{org_id}", "Your answer",
-                        "Answer in plain language, with the legal source.", in_dialog=False)
+        ui.message_form(db, storage, org_id, user, f"dpo_reply_{org_id}", _("Your answer"),
+                        _("Answer in plain language, with the legal source."), in_dialog=False)

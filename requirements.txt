@@ -4,3 +4,4 @@ fpdf2>=2.8
 argon2-cffi>=25.1
 pyotp>=2.9
 segno>=1.6
+babel>=2.19

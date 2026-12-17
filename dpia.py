@@ -20,25 +20,26 @@ from datetime import date, timedelta
 import dpia_catalogue as dc
 import registre_check as rc
 import security as sec
+from i18n import N_
 
 VERSION = dc.VERSION
 YES, NO, UNSURE = dc.YES, dc.NO, dc.UNSURE
 
 # Check results
 REQUIRED, RECOMMENDED, NOT_NEEDED, TO_REVIEW = "required", "recommended", "not_needed", "to_review"
-RESULT_LABELS = {REQUIRED: "Required", RECOMMENDED: "Recommended", NOT_NEEDED: "Not needed",
-                 TO_REVIEW: "Ask your DPO"}
+RESULT_LABELS = {REQUIRED: N_("Required"), RECOMMENDED: N_("Recommended"), NOT_NEEDED: N_("Not needed"),
+                 TO_REVIEW: N_("Ask your DPO")}
 # What the person decides after the check
 DO, DONT = "do", "dont"
 
 # DPIA status
 DRAFT, APPROVED, REVIEW_DUE = "draft", "approved", "review_due"
-STATUS_LABELS = {DRAFT: "Draft", APPROVED: "Approved", REVIEW_DUE: "Review due"}
+STATUS_LABELS = {DRAFT: N_("Draft"), APPROVED: N_("Approved"), REVIEW_DUE: N_("Review due")}
 
 # Result of the assessment
 RESIDUAL_HIGH, RESIDUAL_REDUCED, INCOMPLETE = "high", "reduced", "incomplete"
-RESIDUAL_LABELS = {RESIDUAL_HIGH: "High", RESIDUAL_REDUCED: "Reduced",
-                   INCOMPLETE: "Not assessed yet"}
+RESIDUAL_LABELS = {RESIDUAL_HIGH: N_("High"), RESIDUAL_REDUCED: N_("Reduced"),
+                   INCOMPLETE: N_("Not assessed yet")}
 
 MAX_TEXT = 300
 MAX_NOTE = 4000
@@ -378,10 +379,10 @@ def add_months(day: date, months: int) -> date:
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
-ADVISER_CONDITIONS = ("independent from your organisation and takes no instructions from it, "
+ADVISER_CONDITIONS = N_(("independent from your organisation and takes no instructions from it, "
                       "has no tasks that conflict with the role, has the needed expertise, and "
                       "your organisation has published the adviser's contact details and "
-                      "notified them to the FDPIC")
+                      "notified them to the FDPIC"))
 
 
 def consultation(result: str, org: dict, consultation_data: dict) -> list:
@@ -579,9 +580,9 @@ def dashboard_status(rows: list) -> tuple:
 # (state, sentence, action, target) per overview row; target is "check" or "dpia".
 NOT_CHECKED, NO_DPIA, IN_PROGRESS, DONE_STATE, REVIEW_STATE, TO_START = (
     "not_checked", "no_dpia", "in_progress", "approved", "review", "to_start")
-STATE_LABELS = {NOT_CHECKED: "Not checked yet", NO_DPIA: "No DPIA needed",
-                TO_START: "DPIA to start", IN_PROGRESS: "DPIA in progress",
-                DONE_STATE: "DPIA approved", REVIEW_STATE: "Review needed"}
+STATE_LABELS = {NOT_CHECKED: N_("Not checked yet"), NO_DPIA: N_("No DPIA needed"),
+                TO_START: N_("DPIA to start"), IN_PROGRESS: N_("DPIA in progress"),
+                DONE_STATE: N_("DPIA approved"), REVIEW_STATE: N_("Review needed")}
 
 
 def explain(row: dict, missing_count: int = 0) -> tuple:
@@ -624,10 +625,10 @@ def summary(rows: list, states: list) -> dict:
 
 STEP_ORDER = {REVIEW_STATE: 0, TO_START: 1, IN_PROGRESS: 2, NOT_CHECKED: 3}
 # Overview tiles: (key, title, states, colour state)
-TILES = [("not_checked", "Not checked yet", (NOT_CHECKED,), "open"),
-         ("todo", "DPIA to do", (TO_START, IN_PROGRESS), "partly"),
-         ("review", "Review needed", (REVIEW_STATE,), "open"),
-         ("in_order", "In order", (DONE_STATE, NO_DPIA), "done")]
+TILES = [("not_checked", N_("Not checked yet"), (NOT_CHECKED,), "open"),
+         ("todo", N_("DPIA to do"), (TO_START, IN_PROGRESS), "partly"),
+         ("review", N_("Review needed"), (REVIEW_STATE,), "open"),
+         ("in_order", N_("In order"), (DONE_STATE, NO_DPIA), "done")]
 
 
 def score(states: list) -> int:
@@ -679,8 +680,8 @@ def matrix_cells(risk_list: list, after: bool = False) -> dict:
 
 
 # --- Result at a glance (top of an assessment) -------------------------------------------------
-APPOINT_TEXT = ("To appoint a data protection adviser (DPO), contact Alpine Legal Cyber: "
-                "{email}.")
+APPOINT_TEXT = N_(("To appoint a data protection adviser (DPO), contact Alpine Legal Cyber: "
+                "{email}."))
 
 
 def result_advice(result: str, org: dict) -> dict:

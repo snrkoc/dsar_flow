@@ -13,6 +13,8 @@ import ui
 import wizard_apply as wa
 import wizard_flow as wf
 import wizard_rules as wr
+import ui_lang
+from ui_lang import _
 
 BADGES = {wr.REQUIRED: "red", wr.TO_REVIEW: "orange", wr.APPLIES: "blue",
           wr.RECOMMENDED: "blue", wr.NOT_REQUIRED: "gray", wr.NOT_APPLICABLE: "gray",
@@ -54,7 +56,7 @@ def save(to: int) -> None:
     try:
         storage.save_wizard(db, org_id, user, st.session_state["wiz_answers"], to)
     except ValueError as error:
-        st.error(f"Not saved: {error}", icon=":material/error:")
+        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
         return
     go(to)
 
@@ -70,29 +72,29 @@ def ask(question: wf.Question, work: dict):
         keys = list(options)
         index = keys.index(value) if value in keys else None
         if question.kind == "yn" or len(keys) <= 3:
-            return st.radio(label, keys, index=index, format_func=options.get, horizontal=True,
-                            key=key(question.id), help=helptext)
-        return st.selectbox(label, keys, index=index, format_func=options.get,
-                            key=key(question.id), help=helptext, placeholder="Choose…")
+            return st.radio(_(label), keys, index=index, format_func=ui_lang.labels(options), horizontal=True,
+                            key=key(question.id), help=_(helptext))
+        return st.selectbox(_(label), keys, index=index, format_func=ui_lang.labels(options),
+                            key=key(question.id), help=_(helptext), placeholder=_("Choose…"))
     if question.kind == "multi":
         default = [v for v in (value or []) if v in options]
-        return st.multiselect(label, list(options), default=default, format_func=options.get,
-                              key=key(question.id), help=helptext, placeholder="Choose…")
+        return st.multiselect(_(label), list(options), default=default, format_func=ui_lang.labels(options),
+                              key=key(question.id), help=_(helptext), placeholder=_("Choose…"))
     if question.kind == "headcount":
-        st.markdown(f"**{label}**", help=helptext)
+        st.markdown(f"**{label}**", help=_(helptext))
         counts = dict(value or {})
         columns = st.columns(4)
         for number, (person_type, type_label) in enumerate(options.items()):
             counts[person_type] = int(columns[number % 4].number_input(
-                type_label, min_value=0, step=1, value=int(counts.get(person_type) or 0),
+                _(type_label), min_value=0, step=1, value=int(counts.get(person_type) or 0),
                 key=f"{key(question.id)}_{person_type}"))
         return counts
-    return st.text_input(label, value=value or "", key=key(question.id), help=helptext,
+    return st.text_input(_(label), value=value or "", key=key(question.id), help=_(helptext),
                          max_chars=wf.MAX_TEXT)
 
 
 with st.container(border=True, key="wiz_box"):
-    st.markdown('<div class="casebar">Setup wizard</div>', unsafe_allow_html=True)
+    st.markdown(_('<div class="casebar">Setup wizard</div>'), unsafe_allow_html=True)
     done, total = wf.progress(answers)
     st.progress(done / total if total else 0.0,
                 text=f"{done} of {total} questions answered" + (
@@ -100,14 +102,14 @@ with st.container(border=True, key="wiz_box"):
 
     if step == 0:  # welcome
         st.markdown(
-            "Answer simple questions about your organisation, about one hour in total. The "
+            _("Answer simple questions about your organisation, about one hour in total. The "
             "tool then drafts your **record of processing activities**, your list of **data "
             "processors** and your **privacy notice**. You read and confirm everything at the "
             "end; nothing is created before.\n\n"
             "- Your answers are saved at every step: you can stop and come back later.\n"
             "- Not sure? Choose **I don't know**. Your DPO will help with these points.\n"
-            "- Questions at any time: the **Ask your DPO** button, bottom right.")
-        if st.button("Start", type="primary", icon=":material/play_arrow:", key="wiz_start"):
+            "- Questions at any time: the **Ask your DPO** button, bottom right."))
+        if st.button(_("Start"), type="primary", icon=":material/play_arrow:", key="wiz_start"):
             save(1)
 
     elif step <= wf.LAST_QUESTION_STEP:
@@ -127,15 +129,15 @@ with st.container(border=True, key="wiz_box"):
         st.session_state["wiz_answers"] = work
         missing = wf.missing(work, step)
         back, stop, forward = st.columns([1, 1, 2])
-        if back.button("Back", icon=":material/arrow_back:", key="wiz_back"):
+        if back.button(_("Back"), icon=":material/arrow_back:", key="wiz_back"):
             save(step - 1)
-        if stop.button("Save and stop here", icon=":material/save:", key="wiz_stop"):
+        if stop.button(_("Save and stop here"), icon=":material/save:", key="wiz_stop"):
             save(step)
-        if forward.button("Save and continue", type="primary", icon=":material/arrow_forward:",
+        if forward.button(_("Save and continue"), type="primary", icon=":material/arrow_forward:",
                           key="wiz_next"):
             if missing:
-                st.warning("Please answer: " + "; ".join(q.text for q in missing) + " "
-                           "(\"I don't know\" is a valid answer).", icon=":material/info:")
+                st.warning(_("Please answer: {questions} (\"I don't know\" is a valid answer).").format(
+                               questions="; ".join(_(q.text) for q in missing)), icon=":material/info:")
             else:
                 save(step + 1)
 
@@ -143,22 +145,19 @@ with st.container(border=True, key="wiz_box"):
         missing = wf.missing(answers)
         if missing:
             steps = sorted({q.step for q in missing})
-            st.warning(f"{len(missing)} question(s) still open, in step(s) "
-                       f"{', '.join(map(str, steps))}.", icon=":material/info:")
-            if st.button(f"Go to step {steps[0]}", key="wiz_goto"):
+            st.warning(_('{missing} question(s) still open, in step(s) {join}.').format(missing=len(missing), join=', '.join(map(str, steps))), icon=":material/info:")
+            if st.button(_('Go to step {value}').format(value=steps[0]), key="wiz_goto"):
                 go(steps[0])
             st.stop()
         findings = wr.evaluate(answers)
         confirmed = session and session["status"] == "confirmed"
         if confirmed:
-            st.success(f"Confirmed by {session['confirmed_by']} on "
-                       f"{session['confirmed_at'][:10]}. Your drafts are in the RoPA, "
-                       "Processors and transfers and Privacy notices.",
+            st.success(_('Confirmed by {confirmed_by} on {value}. Your drafts are in the RoPA, Processors and transfers and Privacy notices.').format(confirmed_by=session['confirmed_by'], value=session['confirmed_at'][:10]),
                        icon=":material/check_circle:")
         rows = progress.result_rows(findings)
         counts = {group: len(items) for group, items in rows.items()}
         with st.container(border=True, key="wiz_summary"):
-            st.markdown('<div class="casebar">What the rules found</div>',
+            st.markdown(_('<div class="casebar">What the rules found</div>'),
                         unsafe_allow_html=True)
             ui.stat_tiles([(counts[progress.REQUIRED], "Required", "red"),
                            (counts[progress.TO_CHECK], "To check with your DPO", "orange"),
@@ -169,10 +168,10 @@ with st.container(border=True, key="wiz_box"):
                 f":{LAW_BADGES.get(status, 'gray')}-badge[{name}: "
                 f"{wr.STATUS_LABELS.get(status, status)}]"
                 for name, status in progress.law_badges(findings)))
-            with st.expander("Why do these laws apply?"):
+            with st.expander(_("Why do these laws apply?")):
                 for finding in findings:
                     if finding.key in progress.LAW_KEYS:
-                        st.markdown(f"**{finding.title}**\n\n" + reasons_md(finding.reasons))
+                        st.markdown(f"**{_(finding.title)}**\n\n" + reasons_md(finding.reasons))
 
         sent = st.session_state.setdefault("wiz_sent", [])
         for group, heading in progress.GROUPS:
@@ -189,14 +188,14 @@ with st.container(border=True, key="wiz_box"):
                     badge = (f":{BADGES.get(row.status, 'gray')}-badge["
                              f"{wr.STATUS_LABELS.get(row.status, row.status)}]")
                     muted = group == progress.NOT_NEEDED
-                    text.markdown((f":gray[{row.title}]" if muted else f"**{row.title}**")
+                    text.markdown((f":gray[{_(row.title)}]" if muted else f"**{_(row.title)}**")
                                   + f" {badge}")
-                    text.caption(row.sentence)
+                    text.caption(_(row.sentence))
                     if row.ask_dpo:
                         question = progress.dpo_question(row)
                         if question in sent:
-                            action.markdown(":green-badge[Sent to your DPO]")
-                        elif action.button("Ask your DPO", key=f"wiz_ask_{row.key}",
+                            action.markdown(_(":green-badge[Sent to your DPO]"))
+                        elif action.button(_("Ask your DPO"), key=f"wiz_ask_{row.key}",
                                            icon=":material/support_agent:"):
                             try:
                                 storage.add_support_message(
@@ -204,25 +203,25 @@ with st.container(border=True, key="wiz_box"):
                                 sent.append(question)
                                 st.rerun()
                             except ValueError as error:
-                                st.error(f"Not sent: {error}", icon=":material/error:")
+                                st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
                     elif row.action_page and ui.can_open(row.action_page):
-                        action.page_link(row.action_page, label=row.action_label,
+                        action.page_link(row.action_page, label=_(row.action_label),
                                          icon=":material/arrow_forward:")
-                    if any(ref for _, ref in row.reasons):
-                        with text.expander("Why?"):
-                            st.markdown(reasons_md(row.reasons))
+                    if any(ref for _reason, ref in row.reasons):
+                        with text.expander(_("Why?")):
+                            st.markdown(_(reasons_md(row.reasons)))
 
         questions = progress.unsure_questions(answers, findings)
         if questions:
             with st.container(border=True, key="wiz_dpo"):
-                st.markdown("**Questions you answered \"I don't know\"**")
-                st.caption("Nothing is sent by itself. Send a question when you are ready.")
+                st.markdown(_("**Questions you answered \"I don't know\"**"))
+                st.caption(_("Nothing is sent by itself. Send a question when you are ready."))
                 for number, text in enumerate(questions):
                     left, right = st.columns([5, 1])
-                    left.markdown(text)
+                    left.markdown(_(text))
                     if text in sent:
-                        right.markdown(":green-badge[Sent]")
-                    elif right.button("Send", key=f"wiz_send_{number}",
+                        right.markdown(_(":green-badge[Sent]"))
+                    elif right.button(_("Send"), key=f"wiz_send_{number}",
                                       icon=":material/send:"):
                         try:
                             storage.add_support_message(
@@ -230,45 +229,42 @@ with st.container(border=True, key="wiz_box"):
                             sent.append(text)
                             st.rerun()
                         except ValueError as error:
-                            st.error(f"Not sent: {error}", icon=":material/error:")
+                            st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
 
         todo = wa.plan(answers, storage.list_activities(db, org_id),
                        storage.list_processors(db, org_id))
         with st.container(border=True, key="wiz_plan"):
-            st.markdown("**Drafts to create**")
+            st.markdown(_("**Drafts to create**"))
             if todo["activities"]:
                 st.markdown("RoPA, as drafts: " + ", ".join(d["name"] for d in
                                                             todo["activities"]))
             if todo["processors"]:
-                st.markdown("Data processors: " + ", ".join(t["name"] for t in
-                                                            todo["processors"]))
+                st.markdown(_("Data processors: {names}").format(names=", ".join(_(t["name"]) for t in
+                                                                                  todo["processors"])))
             if todo["existing_activities"] or todo["existing_processors"]:
-                st.caption("Already there, left as they are: " + ", ".join(
-                    todo["existing_activities"] + todo["existing_processors"]))
-            st.markdown("Privacy notice" + (" and cookie notice" if wf.is_yes(
-                answers, "group_website") else "") + ": settings filled in, draft ready to "
-                "read in Privacy notices.")
-        agree = st.checkbox(f"I ({accounts.who(db, user)}) have read these results and confirm "
-                            "them.",
+                st.caption(_("Already there, left as they are: {names}").format(names=", ".join(
+                    todo["existing_activities"] + todo["existing_processors"])))
+            st.markdown((_("Privacy notice and cookie notice: settings filled in, drafts ready to read in Privacy "
+                  "notices.") if wf.is_yes(answers, "group_website") else
+                _("Privacy notice: settings filled in, draft ready to read in Privacy notices.")))
+        agree = st.checkbox(_('I ({who}) have read these results and confirm them.').format(who=accounts.who(db, user)),
                             key="wiz_agree")
         back, create = st.columns([1, 2])
-        if back.button("Change my answers", icon=":material/edit:", key="wiz_change"):
+        if back.button(_("Change my answers"), icon=":material/edit:", key="wiz_change"):
             go(1)
-        if create.button("Create my drafts" if not confirmed else "Confirm again and add "
-                         "what is missing", type="primary", icon=":material/check:",
+        if create.button(_("Create my drafts") if not confirmed else _("Confirm again and add "
+                         "what is missing"), type="primary", icon=":material/check:",
                          key="wiz_create", disabled=not agree):
             try:
                 created = wa.apply(db, org_id, user, answers)
             except ValueError as error:
-                st.error(f"Not done: {error}", icon=":material/error:")
+                st.error(_('Not done: {error}').format(error=error), icon=":material/error:")
             else:
                 st.session_state["wiz_created"] = created
                 st.rerun()
         created = st.session_state.get("wiz_created")
         if created:
-            st.success(f"Done: {len(created['activities'])} draft activit"
-                       f"{'y' if len(created['activities']) == 1 else 'ies'} and "
-                       f"{len(created['processors'])} data processor(s) added.",
+            st.success(_('Done: {activities} draft activity(ies) and {processors} data processor(s) added.').format(activities=len(created['activities']), processors=len(created['processors'])),
                        icon=":material/task_alt:")
-            st.page_link("modules/dashboard.py", label="See your dashboard and your next steps",
+            st.page_link("modules/dashboard.py", label=_("See your dashboard and your next steps"),
                          icon=":material/arrow_forward:")

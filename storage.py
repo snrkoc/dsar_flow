@@ -14,6 +14,7 @@ import consent_forms as cf
 import incidents as inc
 import dpia
 import dpia_catalogue
+import i18n
 import localities
 import processors as pr
 import registre_check as rc
@@ -23,6 +24,7 @@ import support
 import wizard_flow
 import wizard_rules
 from deadlines import due_date, latest_extension
+from i18n import N_
 
 STATUSES = ("new", "in_review", "approved", "sent", "closed")
 STAGES = ("Enregistrer", "Identifier", "Traiter", "Répondre", "Clôturer")  # the 5-stage procedure
@@ -182,8 +184,8 @@ def list_events(conn, case_id: int) -> list:
 
 
 # How the request reached us. Any form is valid for the right of access (art. 25 LPD).
-CHANNELS = {"email": "E-mail", "phone": "Phone call", "post": "Letter (post)",
-            "in_person": "In person", "web_form": "Web form", "other": "Other"}
+CHANNELS = {"email": N_("E-mail"), "phone": N_("Phone call"), "post": N_("Letter (post)"),
+            "in_person": N_("In person"), "web_form": N_("Web form"), "other": N_("Other")}
 
 
 def add_case(conn, requester: str, received: date, law: str,
@@ -331,15 +333,15 @@ def stats(conn, today: date = None, org_id: str = None) -> dict:
 DECISIONS = ("full", "partial", "refused", "deferred")
 # Grounds for refusing, restricting or deferring (art. 26 LPD): (key, English, French)
 GROUNDS = (
-    ("formal_law", "A law provides it, e.g. professional secrecy (art. 26 al. 1 let. a)",
-     "une loi au sens formel le prévoit (art. 26 al. 1 let. a LPD)"),
-    ("third_party", "Overriding interest of a third party (art. 26 al. 1 let. b)",
-     "les intérêts prépondérants d'un tiers l'exigent (art. 26 al. 1 let. b LPD)"),
-    ("unfounded", "Request manifestly unfounded or abusive (art. 26 al. 1 let. c)",
-     "la demande est manifestement infondée (art. 26 al. 1 let. c LPD)"),
-    ("own_interest", "Our overriding interest, and no data is passed to third parties (art. 26 al. 2)",
+    ("formal_law", N_("A law provides it, e.g. professional secrecy (FADP art. 26 para. 1 let. a)"),
+     "une loi au sens formel le prévoit (art. 26, al. 1, let. a, LPD)"),
+    ("third_party", N_("Overriding interest of a third party (FADP art. 26 para. 1 let. b)"),
+     "les intérêts prépondérants d'un tiers l'exigent (art. 26, al. 1, let. b, LPD)"),
+    ("unfounded", N_("Request manifestly unfounded or abusive (FADP art. 26 para. 1 let. c)"),
+     "la demande est manifestement infondée (art. 26, al. 1, let. c, LPD)"),
+    ("own_interest", N_("Our overriding interest, and no data is passed to third parties (FADP art. 26 para. 2)"),
      "nos intérêts prépondérants l'exigent et les données ne sont pas communiquées à des tiers "
-     "(art. 26 al. 2 LPD)"),
+     "(art. 26, al. 2, LPD)"),
 )
 
 
@@ -389,15 +391,15 @@ def record_decision(conn, case_id: int, decision: str, ground: str, note: str, a
 
 # How the answer reaches the person: key -> (label, advice)
 DELIVERY = {
-    "encrypted_email": ("Encrypted file by email",
-                        "Send the PDF encrypted. The password goes through another channel, "
-                        "never in the same email."),
-    "registered_post": ("Registered post with acknowledgement of receipt",
-                        "Note the tracking reference of the letter."),
-    "usb_in_person": ("Encrypted USB key handed over in person",
-                      "Encrypt the key. Note who received it and when."),
+    "encrypted_email": (N_("Encrypted file by email"),
+                        N_("Send the PDF encrypted. The password goes through another channel, "
+                        "never in the same email.")),
+    "registered_post": (N_("Registered post with acknowledgement of receipt"),
+                        N_("Note the tracking reference of the letter.")),
+    "usb_in_person": (N_("Encrypted USB key handed over in person"),
+                      N_("Encrypt the key. Note who received it and when.")),
 }
-PASSWORD_CHANNELS = ("SMS to the registered phone number", "phone call", "separate letter")
+PASSWORD_CHANNELS = (N_("SMS to the registered phone number"), N_("phone call"), N_("separate letter"))
 
 
 def record_delivery(conn, case_id: int, method: str, detail: str, actor: str) -> None:
@@ -422,9 +424,9 @@ def record_delivery(conn, case_id: int, method: str, detail: str, actor: str) ->
         _log(conn, case_id, actor, f"delivery recorded: {DELIVERY[method][0]} ({detail})")
 
 
-METHODS = ("reply from the registered email address", "customer portal login",
-           "code sent to the registered phone or email", "other check",
-           "identity document seen (no copy kept, weakest option)")
+METHODS = (N_("reply from the registered email address"), N_("customer portal login"),
+           N_("code sent to the registered phone or email"), N_("other check"),
+           N_("identity document seen (no copy kept, weakest option)"))
 
 
 def verify_identity(conn, case_id: int, method: str, actor: str) -> None:
@@ -519,7 +521,8 @@ CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ORG_FIELDS = ("name", "legal_form", "uid_number", "address", "postcode", "town", "canton",
               "country", "contact_email", "contact_phone", "responsible_name", "adviser_name",
-              "adviser_email", "adviser_company", "role", "gdpr_applies", "eu_representative")
+              "adviser_email", "adviser_company", "role", "gdpr_applies", "eu_representative",
+              "document_language")
 # Activity fields stored as JSON lists (or list of dicts for data_categories and transfers)
 ACTIVITY_LIST_FIELDS = ("sub_purposes", "data_subjects", "data_categories", "sensitive",
                         "recipients", "security", "transfers", "joint_controllers",
@@ -544,7 +547,8 @@ def _create_registre_tables(conn) -> None:
                created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"""
     )
     org_columns = [row["name"] for row in conn.execute("PRAGMA table_info(organisations)")]
-    for column in ("responsible_name", "adviser_company", "owner"):  # added later
+    for column in ("responsible_name", "adviser_company", "owner",
+                   "document_language"):  # added later
         if column not in org_columns:
             conn.execute(f"ALTER TABLE organisations ADD COLUMN {column} TEXT")
     # Each organisation belongs to one user; data made before users existed is the demo's.
@@ -670,6 +674,8 @@ def _check_org_fields(fields: dict) -> dict:
         raise ValueError("Unknown role")
     if "gdpr_applies" in clean and clean["gdpr_applies"] not in (rc.YES, rc.NO, rc.UNSURE):
         raise ValueError("GDPR answer must be yes, no or unsure")
+    if clean.get("document_language") and clean["document_language"] not in i18n.LANGUAGES:
+        raise ValueError("Unknown language of documents")
     return clean
 
 
@@ -919,6 +925,14 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
         _registre_log(conn, org_id, actor, f"organisation deleted: {org['name']} ({summary})",
                       need=None)
     return removed
+
+
+def document_language(org) -> str:
+    """Default language of the documents an organisation sends out (notices, consent forms,
+    letters, reports): its own choice, else French for a French-speaking canton, else English.
+    Each document can still have its own language."""
+    org = dict(org or {})
+    return org.get("document_language") or i18n.document_default(org.get("canton"))
 
 
 def get_organisation(conn, org_id: str):

@@ -26,6 +26,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
 import audit
+import i18n
 
 MIN_PASSWORD = 12
 MAX_PASSWORD = 200
@@ -81,6 +82,9 @@ def create_tables(conn) -> None:
                platform_admin INTEGER NOT NULL DEFAULT 0, castrum_dpo INTEGER NOT NULL DEFAULT 0,
                active INTEGER NOT NULL DEFAULT 1, failed_count INTEGER NOT NULL DEFAULT 0,
                locked_until TEXT, created_at TEXT NOT NULL, last_login_at TEXT)""")
+    user_columns = [row["name"] for row in conn.execute("PRAGMA table_info(users)")]
+    if "language" not in user_columns:  # language of the screens and of e-mails to the user
+        conn.execute("ALTER TABLE users ADD COLUMN language TEXT")
     conn.execute(
         """CREATE TABLE IF NOT EXISTS sessions (
                token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL,
@@ -244,6 +248,14 @@ def rename(conn, user_id: str, name: str) -> None:
     with conn:
         conn.execute("UPDATE users SET name = ? WHERE id = ?", (name, user_id))
         audit.record(conn, "name changed", user_id=user_id, obj=f"user {user_id}")
+
+
+def set_language(conn, user_id: str, lang: str) -> None:
+    """Language of the screens and of the e-mails sent to this user ("en" or "fr")."""
+    if lang not in i18n.LANGUAGES:
+        raise ValueError("Unknown language")
+    with conn:
+        conn.execute("UPDATE users SET language = ? WHERE id = ?", (lang, user_id))
 
 
 def change_password(conn, user_id: str, current: str, new: str) -> None:

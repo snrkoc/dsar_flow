@@ -20,14 +20,15 @@ FADP art. 9 para. 1 let. a (the processor acts only as the controller may).
 from datetime import datetime, timedelta
 
 import audit
+from i18n import N_
 
-ROLES = {"admin": "Org Admin", "editor": "DPO / Editor", "reporter": "Reporter",
-         "viewer": "Viewer"}
+ROLES = {"admin": N_("Org Admin"), "editor": N_("DPO / Editor"), "reporter": N_("Reporter"),
+         "viewer": N_("Viewer")}
 ROLE_HELP = {
-    "admin": "Manages members and organisation settings, and can do everything an editor can.",
-    "editor": "Fills in and approves all modules, exports PDFs, handles requests and incidents.",
-    "reporter": "Can only report an incident or pass on a request received from a person.",
-    "viewer": "Can read everything but change nothing.",
+    "admin": N_("Manages members and organisation settings, and can do everything an editor can."),
+    "editor": N_("Fills in and approves all modules, exports PDFs, handles requests and incidents."),
+    "reporter": N_("Can only report an incident or pass on a request received from a person."),
+    "viewer": N_("Can read everything but change nothing."),
 }
 
 # What each kind of write needs. storage.py passes one of these with each journal entry.
@@ -50,10 +51,10 @@ PAGES = {
     "reporter": {"incidents", "report-request", "account"},
 }
 
-LICENCE_STATUS = {"trial": "Trial", "active": "Active", "suspended": "Suspended (read only)",
-                  "closed": "Closed (no access)"}
-SUPPORT_MODES = {"read": "Read only", "edit": "Read and edit"}
-SUPPORT_HOURS = {1: "1 hour", 24: "24 hours", 168: "7 days"}
+LICENCE_STATUS = {"trial": N_("Trial"), "active": N_("Active"), "suspended": N_("Suspended (read only)"),
+                  "closed": N_("Closed (no access)")}
+SUPPORT_MODES = {"read": N_("Read only"), "edit": N_("Read and edit")}
+SUPPORT_HOURS = {1: N_("1 hour"), 24: N_("24 hours"), 168: N_("7 days")}
 SYSTEM = "system"  # actor of automatic steps (mail intake, reminders)
 
 

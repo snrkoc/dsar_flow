@@ -1,0 +1,5984 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 03:06+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid " (FADP art. 8)"
+msgstr ""
+
+msgid " and "
+msgstr ""
+
+msgid "**1. The service**"
+msgstr ""
+
+msgid "**2. Where the data is**"
+msgstr ""
+
+msgid "**3. Contract and checks**"
+msgstr ""
+
+msgid "**4. Before the measures**"
+msgstr ""
+
+msgid "**4. Link to the RoPA**"
+msgstr ""
+
+msgid "**5. Measures**"
+msgstr ""
+
+msgid "**6. After the measures**"
+msgstr ""
+
+msgid "**Approve**"
+msgstr ""
+
+msgid "**Approved reports**"
+msgstr ""
+
+msgid "**Cancel a deletion**"
+msgstr ""
+
+msgid "**Change a member**"
+msgstr ""
+
+msgid "**Closing**"
+msgstr ""
+
+msgid "**Complete these parts before approval:**  \n"
+msgstr ""
+
+#, python-brace-format
+msgid "**Confirmed:** {value} by {plain}: {plain2}"
+msgstr ""
+
+msgid "**Cookies and tools of the website**"
+msgstr ""
+
+msgid "**Data found (register of processing activities)**"
+msgstr ""
+
+msgid ""
+"**Data processors of this activity** :gray[(FADP art. 9, details in "
+"Processors and transfers)]"
+msgstr ""
+
+msgid "**Data protection principles**"
+msgstr ""
+
+msgid "**Decision of the DPO**"
+msgstr ""
+
+msgid "**Delete an account**"
+msgstr ""
+
+msgid "**Delivery of the answer**"
+msgstr ""
+
+msgid ""
+"**Do we have to keep a record?** Associations with fewer than 250 "
+"collaborators on 1 January are, as a rule, not required to keep a record "
+"of processing activities. Count every person who works for the "
+"association, whatever their working time: full-time or part-time "
+"employees, apprentices and volunteers. Members who only pay a membership "
+"fee do not count.\n"
+"\n"
+"**Exception:** even with fewer than 250 collaborators, the association "
+"must keep a record if it regularly processes sensitive data about many "
+"people (for example health or social aid data of its beneficiaries), or "
+"if it carries out high-risk profiling. In that case, the record must "
+"cover at least those processing activities.\n"
+"\n"
+"**Tip:** even without a duty, a record helps you know which data you "
+"hold, where it is and who has access to it. Castrum DPO also uses it to "
+"answer access requests and to draft your privacy notice."
+msgstr ""
+
+msgid ""
+"**Do we have to keep a record?** Companies and other private-law bodies "
+"with fewer than 250 collaborators on 1 January are, as a rule, not "
+"required to keep a record of processing activities. Count every person "
+"who works for the company, whatever their activity rate: full-time or "
+"part-time employees and apprentices. Customers and suppliers do not "
+"count.\n"
+"\n"
+"**Exception:** even with fewer than 250 collaborators, the company must "
+"keep a record if it regularly processes sensitive data about many people "
+"(for example health data of its customers or patients), or if it carries "
+"out high-risk profiling. In that case, the record must cover at least "
+"those processing activities.\n"
+"\n"
+"**Tip:** even without a duty, a record helps you know which data you "
+"hold, where it is and who has access to it. Castrum DPO also uses it to "
+"answer access requests and to draft your privacy notice."
+msgstr ""
+
+msgid "**Drafts to create**"
+msgstr ""
+
+msgid "**Exemptions** :gray[(private organisations only)]"
+msgstr ""
+
+msgid "**Invite a person**"
+msgstr ""
+
+msgid "**Legal basis of each activity (GDPR art. 6 para. 1)**"
+msgstr ""
+
+msgid "**Licence and first Org Admin**"
+msgstr ""
+
+msgid "**Link a Castrum DPO to a customer** (the customer bought DPO support)"
+msgstr ""
+
+msgid "**Message received**"
+msgstr ""
+
+msgid "**New Castrum DPO account**"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"**New request(s) found by the daily inbox check:**\n"
+"\n"
+"{lines}\n"
+"\n"
+"Open them in the list and confirm type and law."
+msgstr ""
+
+msgid "**Next step**"
+msgstr ""
+
+#, python-brace-format
+msgid "**Next step:** {text}"
+msgstr ""
+
+msgid ""
+"**One entry per activity.** An activity is a set of operations that serve"
+" one purpose, for example \"Member management\", \"Staff payroll\" or "
+"\"Newsletter\". For each entry, give at least: the purpose, the "
+"categories of people and of data, the recipients, the retention period, "
+"the security measures and, if data goes abroad, the country and the "
+"safeguard (FADP art. 12 para. 2). Update the entry when the activity "
+"changes, and review it at least once a year."
+msgstr ""
+
+msgid ""
+"**Opt-out or opt-in?** In Switzerland, opt-out is the general rule: tell "
+"visitors which cookies you use and why, and let them refuse the non-"
+"essential ones (LTC art. 45c let. b). Opt-in, asking for **express "
+"consent before** setting them, is needed when the cookies are linked to "
+"sensitive data (health, religion, politics, trade unions, social aid) or "
+"build profiles across websites (FADP art. 6 para. 7; FDPIC cookie guide "
+"v1.1, ch. 3.10). **Where the GDPR applies** (visitors in the EU), opt-in "
+"is the rule for every cookie that is not strictly necessary for the "
+"service the visitor asked for (Directive 2002/58/EC art. 5 para. 3); "
+"consent is a clear positive act (GDPR art. 4 point 11), so a box ticked "
+"in advance is not consent (CJEU C-673/17 Planet49, 2019). The box that "
+"asks visitors is the **cookie banner** (French: bandeau cookies); the "
+"tool that runs it and records the choices is a **CMP** (consent "
+"management platform). Essential cookies need no choice."
+msgstr ""
+
+msgid "**Other information**"
+msgstr ""
+
+msgid "**PDF report**"
+msgstr ""
+
+#, python-brace-format
+msgid "**Questions to answer** :gray[· {open_count} open · {value} answered]"
+msgstr ""
+
+msgid "**Questions you answered \"I don't know\"**"
+msgstr ""
+
+msgid "**Register a request by hand**"
+msgstr ""
+
+msgid "**Requests you passed on**"
+msgstr ""
+
+#, python-brace-format
+msgid "**Result:** {value}"
+msgstr ""
+
+msgid "**Scope of the notice**"
+msgstr ""
+
+msgid ""
+"**Security measures of this activity** :gray[(FADP art. 8, kept in "
+"Security)]"
+msgstr ""
+
+msgid "**Step 1. Factors that always mean a high risk**"
+msgstr ""
+
+msgid "**Step 2. Notable risk factors**"
+msgstr ""
+
+msgid "**Step 3. Overall view**"
+msgstr ""
+
+#, python-brace-format
+msgid "**Suggested by the rules:** {value}"
+msgstr ""
+
+msgid "**Support access by Castrum**"
+msgstr ""
+
+msgid "**The seven areas** :gray[· click an area to see its measures]"
+msgstr ""
+
+msgid "**Two-step verification**"
+msgstr ""
+
+msgid "**Type and law**"
+msgstr ""
+
+msgid "**Used in the RoPA**"
+msgstr ""
+
+#, python-brace-format
+msgid "**Version {version}** :gray[· approved by {plain} on {value}]"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"**What happens**\n"
+"\n"
+"- At once: you can no longer sign in and you leave every organisation.\n"
+"- After {grace_days} days: your password, two-step verification and sign-"
+"in history are deleted, and your e-mail address is freed. Until then you "
+"can keep your account by writing to info@alpinelegalcyber.ch.\n"
+"- Your name is kept {value} more years, only to show who did what in the "
+"logs (proof and security), then deleted. After that the logs show "
+"\"Former user\".\n"
+"- Approvals you signed for an organisation (DPIA, notices, consent forms)"
+" keep your name: they belong to that organisation's records."
+msgstr ""
+
+msgid ""
+"**When your organisation is the data processor**\n"
+"- Handle the data only as the data controller instructs, as agreed in the"
+" contract (FADP art. 9 para. 1).\n"
+"- Use other data processors (your cloud, your IT support) for its data "
+"only with the data controller's prior authorisation; with a general "
+"authorisation, tell it before adding or replacing one (art. 9 para. 3, "
+"OPDo art. 7).\n"
+"- Keep the data secure (art. 8) and tell the data controller of any data "
+"breach as soon as possible (art. 24 para. 3).\n"
+"- Keep your own record: who you are, each data controller, what you do "
+"for it, your security measures and any disclosure abroad (art. 12 para. "
+"3). Record each service in the RoPA as an activity with the role \"Data "
+"processor\" and the data controller's name.\n"
+msgstr ""
+
+msgid "**Where your activities stand** :gray[· click a box to see its activities]"
+msgstr ""
+
+msgid "**Will cover**"
+msgstr ""
+
+msgid "**Your modules**"
+msgstr ""
+
+msgid "**Your next steps**"
+msgstr ""
+
+msgid "**Your reports**"
+msgstr ""
+
+#, python-brace-format
+msgid "**{inviter}** invites you to **{value}** as **{get}**."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"**{number}** · {period_start} to {period_end}  \n"
+":gray[Approved by {escape} on {value} · SHA-256 {value2}...]"
+msgstr ""
+
+#, python-brace-format
+msgid "**{plain}** :orange-badge[not in Processors and transfers yet]"
+msgstr ""
+
+msgid ""
+"- **Providers that decide for themselves** how they use the data are data"
+" controllers of their own: a bank making a payment for you, a lawyer, an "
+"insurer, a social network.\n"
+"- **Providers whose service is not data processing** are neither: a "
+"translator who sees names in a document, a cleaning company that could "
+"see papers on a desk.\n"
+"- **Your own staff, volunteers and branches** are not data processors: "
+"they belong to the same organisation."
+msgstr ""
+
+msgid ""
+"- **Servers in Switzerland, Swiss provider, no access from abroad:** no. "
+"It is the use of a data processor (FADP art. 9).\n"
+"- **Servers abroad, or staff abroad who can see the data** (support, "
+"maintenance): yes. The country must offer adequate protection (OPDo annex"
+" 1) or you need a safeguard (FADP art. 16 para. 2), and you name the "
+"country in your privacy notice (art. 19 para. 4). The FDPIC counts "
+"storage on foreign systems (cloud) as a disclosure abroad.\n"
+"- **Servers in Switzerland, but a foreign provider or parent company** "
+"(for example a US group): to check. The FDPIC took the view in 2022 that "
+"the risk of access by foreign authorities is enough to apply these rules;"
+" some lawyers disagree."
+msgstr ""
+
+msgid "1 hour"
+msgstr ""
+
+msgid "1. Collaborators"
+msgstr ""
+
+msgid "1. Complete what is missing"
+msgstr ""
+
+msgid "1. What happened"
+msgstr ""
+
+msgid "2. Personal data and people affected"
+msgstr ""
+
+msgid "2. Read the draft"
+msgstr ""
+
+msgid "2. Sensitive data on a large scale?"
+msgstr ""
+
+msgid "24 hours"
+msgstr ""
+
+msgid "3. High-risk profiling?"
+msgstr ""
+
+msgid "3. Risk for the people"
+msgstr ""
+
+msgid "4 to 6. Risks, measures and residual risks"
+msgstr ""
+
+msgid "4. GDPR"
+msgstr ""
+
+msgid "4. Risks"
+msgstr ""
+
+msgid "4. Who must be told, and by when"
+msgstr ""
+
+msgid "5. Measures, lessons and closing"
+msgstr ""
+
+msgid "6-digit code from the app"
+msgstr ""
+
+msgid "7 days"
+msgstr ""
+
+msgid ":blue-badge[Essential]"
+msgstr ""
+
+msgid ""
+":blue-badge[GDPR applies] Opt-in is preselected. You can still choose "
+"opt-out, with a reason that is kept in the journal."
+msgstr ""
+
+msgid ":blue-badge[Good to know]"
+msgstr ""
+
+msgid ":blue-badge[Note]"
+msgstr ""
+
+msgid ":blue-badge[Optional]"
+msgstr ""
+
+msgid ":blue-badge[info]"
+msgstr ""
+
+msgid ":gray-badge[No longer used]"
+msgstr ""
+
+msgid ":gray-badge[Not applicable]"
+msgstr ""
+
+msgid ":gray-badge[Not approved yet]"
+msgstr ""
+
+msgid ":gray-badge[Not checked yet]"
+msgstr ""
+
+msgid ":gray-badge[Not needed]"
+msgstr ""
+
+msgid ":gray-badge[Not relevant]"
+msgstr ""
+
+msgid ":gray-badge[Note]"
+msgstr ""
+
+msgid ":gray-badge[Optional]"
+msgstr ""
+
+msgid ":gray-badge[Out of scope]"
+msgstr ""
+
+msgid ":gray-badge[Recommended]"
+msgstr ""
+
+msgid ":gray-badge[Residual risk not assessed yet]"
+msgstr ""
+
+msgid ":gray[-]"
+msgstr ""
+
+msgid ":gray[:material/arrow_downward:]"
+msgstr ""
+
+msgid ":gray[Notes]"
+msgstr ""
+
+msgid ":gray[none yet]"
+msgstr ""
+
+msgid ":gray[not approved]"
+msgstr ""
+
+#, python-brace-format
+msgid ":green-badge[:material/verified: Approved, v{version}]"
+msgstr ""
+
+msgid ":green-badge[Approved]"
+msgstr ""
+
+msgid ":green-badge[Available]"
+msgstr ""
+
+msgid ":green-badge[DPIA approved]"
+msgstr ""
+
+msgid ":green-badge[Exempt]"
+msgstr ""
+
+msgid ":green-badge[In order] No typed text seems to be in another language."
+msgstr ""
+
+msgid ""
+":green-badge[In order] Nothing missing according to the rules of this "
+"tool."
+msgstr ""
+
+msgid ":green-badge[In place]"
+msgstr ""
+
+msgid ":green-badge[Low]"
+msgstr ""
+
+msgid ":green-badge[No DPIA needed]"
+msgstr ""
+
+msgid ":green-badge[No risk]"
+msgstr ""
+
+msgid ":green-badge[Not needed]"
+msgstr ""
+
+msgid ":green-badge[Ready to use]"
+msgstr ""
+
+msgid ":green-badge[Residual risk reduced]"
+msgstr ""
+
+msgid ":green-badge[Sent to your DPO]"
+msgstr ""
+
+msgid ":green-badge[Sent]"
+msgstr ""
+
+msgid ":green-badge[approved]"
+msgstr ""
+
+msgid ":green[:material/check: Answered]"
+msgstr ""
+
+msgid ""
+":green[:material/check_circle:] Everything is filled in. Approve it in "
+"section 7."
+msgstr ""
+
+msgid ""
+":green[:material/check_circle:] Nothing open. Check again when an "
+"activity changes or a review date comes."
+msgstr ""
+
+msgid ""
+":green[:material/check_circle:] Nothing open. Check the measures again at"
+" their review date."
+msgstr ""
+
+msgid ""
+":green[:material/check_circle:] Nothing open. Print the forms from the "
+"Forms tab and keep the signed copies where the RoPA says."
+msgstr ""
+
+msgid ":green[:material/check_circle:] Nothing to check."
+msgstr ""
+
+msgid ":material/add_business: New customer"
+msgstr ""
+
+msgid ":material/apartment: My organisations"
+msgstr ""
+
+msgid ":material/apartment: Organisation"
+msgstr ""
+
+msgid ":material/apartment: Organisations"
+msgstr ""
+
+msgid ":material/assignment: Assessments"
+msgstr ""
+
+msgid ":material/badge: Name"
+msgstr ""
+
+msgid ":material/call: Phone"
+msgstr ""
+
+msgid ":material/chat: Message"
+msgstr ""
+
+msgid ":material/checklist: Checklist"
+msgstr ""
+
+msgid ":material/cookie: Cookie notice"
+msgstr ""
+
+msgid ":material/dashboard: Overview"
+msgstr ""
+
+msgid ":material/description: Forms"
+msgstr ""
+
+msgid ":material/dns: Data processors"
+msgstr ""
+
+msgid ":material/edit_note: This text was edited by hand."
+msgstr ""
+
+msgid ":material/fact_check: Obligation check"
+msgstr ""
+
+msgid ":material/group: People"
+msgstr ""
+
+msgid ":material/handshake: Data controllers we work for"
+msgstr ""
+
+msgid ":material/history: Activity log"
+msgstr ""
+
+msgid ":material/history: Approved versions"
+msgstr ""
+
+msgid ":material/history: Journal"
+msgstr ""
+
+msgid ":material/history: Platform log"
+msgstr ""
+
+msgid ":material/inbox: Reports"
+msgstr ""
+
+msgid ":material/list_alt: Activities"
+msgstr ""
+
+msgid ":material/mail: E-mail"
+msgstr ""
+
+msgid ":material/mail: Invitations"
+msgstr ""
+
+msgid ":material/menu_book: Register"
+msgstr ""
+
+msgid ":material/password: Password"
+msgstr ""
+
+msgid ":material/person: Accounts"
+msgstr ""
+
+msgid ":material/person_remove: Delete my account"
+msgstr ""
+
+msgid ":material/policy: Privacy notice"
+msgstr ""
+
+msgid ":material/public: Disclosures abroad"
+msgstr ""
+
+msgid ":material/quiz: Questions and answers"
+msgstr ""
+
+msgid ":material/report: Incidents"
+msgstr ""
+
+msgid ":material/rule: Check: is a DPIA needed?"
+msgstr ""
+
+msgid ":material/shield_lock: Sign-in and support"
+msgstr ""
+
+msgid ":material/shield_person: Protection needs"
+msgstr ""
+
+msgid ":material/support_agent: Castrum DPO staff"
+msgstr ""
+
+msgid ":material/verified_user: Two-step verification"
+msgstr ""
+
+msgid ":orange-badge[Ask your DPO]"
+msgstr ""
+
+#, python-brace-format
+msgid ":orange-badge[Changed since v{version}]"
+msgstr ""
+
+msgid ":orange-badge[DPIA in progress]"
+msgstr ""
+
+msgid ":orange-badge[DPIA to start]"
+msgstr ""
+
+msgid ":orange-badge[Draft]"
+msgstr ""
+
+msgid ":orange-badge[Form in draft]"
+msgstr ""
+
+msgid ":orange-badge[Maybe required]"
+msgstr ""
+
+msgid ":orange-badge[Medium]"
+msgstr ""
+
+msgid ":orange-badge[Open]"
+msgstr ""
+
+msgid ":orange-badge[Partly]"
+msgstr ""
+
+msgid ":orange-badge[Planned, not built yet]"
+msgstr ""
+
+msgid ":orange-badge[Planned]"
+msgstr ""
+
+msgid ":orange-badge[Recommended]"
+msgstr ""
+
+msgid ":orange-badge[Review due]"
+msgstr ""
+
+msgid ":orange-badge[Risk]"
+msgstr ""
+
+msgid ":orange-badge[To check]"
+msgstr ""
+
+msgid ":orange-badge[To confirm]"
+msgstr ""
+
+msgid ":orange-badge[To do]"
+msgstr ""
+
+msgid ":orange-badge[To review]"
+msgstr ""
+
+msgid ":orange-badge[soon]"
+msgstr ""
+
+msgid ":orange-badge[to do]"
+msgstr ""
+
+msgid ":red-badge[Action needed]"
+msgstr ""
+
+msgid ":red-badge[DRAFT, not approved]"
+msgstr ""
+
+msgid ":red-badge[High risk]"
+msgstr ""
+
+msgid ":red-badge[High]"
+msgstr ""
+
+msgid ":red-badge[Needs update]"
+msgstr ""
+
+msgid ":red-badge[No form yet]"
+msgstr ""
+
+msgid ":red-badge[Open]"
+msgstr ""
+
+msgid ":red-badge[Overdue]"
+msgstr ""
+
+msgid ":red-badge[Record required]"
+msgstr ""
+
+msgid ":red-badge[Required by law]"
+msgstr ""
+
+msgid ":red-badge[Required]"
+msgstr ""
+
+msgid ":red-badge[Residual risk high]"
+msgstr ""
+
+msgid ":red-badge[Review due]"
+msgstr ""
+
+msgid ":red-badge[Review needed]"
+msgstr ""
+
+msgid ":red-badge[To do]"
+msgstr ""
+
+msgid ":red-badge[Very high]"
+msgstr ""
+
+msgid ":red-badge[overdue]"
+msgstr ""
+
+msgid ":red-badge[today]"
+msgstr ""
+
+#, python-brace-format, python-format
+msgid ""
+":{colour}[**{countdown}**]  \n"
+":gray[by {due:%d.%m.%Y %H:%M}]"
+msgstr ""
+
+#, python-brace-format
+msgid ":{value}-badge[{value2}]"
+msgstr ""
+
+#, python-brace-format
+msgid "<div class=\"casebar\">Case {case_id}: {requester}</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Consent forms</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">DPIA</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">DPO inbox</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Get started</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Incidents</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Members</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Pass on a request</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Platform</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Privacy notices</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Processors and transfers</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Recent activity</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Record of Processing Activities (RoPA)</div>"
+msgstr ""
+
+#, python-brace-format
+msgid "<div class=\"casebar\">Reminders ({alerts})</div>"
+msgstr ""
+
+#, python-brace-format
+msgid "<div class=\"casebar\">Requests ({cases})</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Security</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Setup wizard</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Today</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Urgent</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Welcome to Castrum DPO</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">What the rules found</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Where you stand</div>"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"<div class=\"casebar\">Your first steps<span class=\"casebar-"
+"note\">{done} of {total} steps done</span></div>"
+msgstr ""
+
+msgid ""
+"<div class=\"nt-bar\">Draft<span class=\"nt-bar-note\">check and adapt "
+"before you publish it</span></div>"
+msgstr ""
+
+#, python-brace-format, python-format
+msgid ""
+"<div class=\"ring\"><svg viewBox=\"0 0 100 100\" width=\"112\" "
+"height=\"112\" role=\"img\" aria-label=\"{percent}% in order\"><circle "
+"cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" stroke=\"#e5e7eb\" stroke-"
+"width=\"10\"/><circle cx=\"50\" cy=\"50\" r=\"42\" fill=\"none\" "
+"stroke=\"{colour}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-"
+"dasharray=\"{value:.1f} {length:.1f}\" transform=\"rotate(-90 50 "
+"50)\"/><text x=\"50\" y=\"49\" text-anchor=\"middle\" font-size=\"20\" "
+"font-weight=\"700\" fill=\"#111827\">{percent}%</text><text x=\"50\" "
+"y=\"64\" text-anchor=\"middle\" font-size=\"9\" fill=\"#6b7280\">in "
+"order</text></svg><div class=\"ring-caption\">{escape}</div></div>"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"<table class=\"inc-matrix\"><tr><th>What the level "
+"means</th>{head}</tr>{body}</table>"
+msgstr ""
+
+msgid ""
+"A **data processor** is an outside company or person that handles "
+"personal data **for you and on your instructions**, such as cloud "
+"storage, e-mail, accounting or IT support (FADP art. 9). :gray[More in "
+"the tab Questions and answers: who is or is not a data processor, the "
+"cloud and disclosure abroad.]\n"
+msgstr ""
+
+msgid ""
+"A **data security breach** is any incident where personal data is lost, "
+"deleted, changed, seen by the wrong people or made unavailable, by "
+"accident or on purpose (FADP art. 5 let. h). Record every incident here, "
+"even small ones: the law asks you to document all of them (OPDo art. 15 "
+"para. 4). The tool shows who must be told and by when; a person decides "
+"and sends.\n"
+msgstr ""
+
+msgid ""
+"A PDF that shows where your organisation stands: for your board, an "
+"auditor, a donor or the FDPIC. Requests and incidents appear as numbers "
+"only, without names."
+msgstr ""
+
+msgid ""
+"A Swiss data centre run by a foreign group may still allow access from "
+"abroad."
+msgstr ""
+
+msgid ""
+"A code from an app on your phone, on top of the password, protects the "
+"organisation's data if your password is stolen."
+msgstr ""
+
+msgid ""
+"A data protection impact assessment (DPIA) is needed before a processing "
+"that is likely to carry a high risk for the people concerned. Check each "
+"activity first; if a DPIA is needed, describe the processing, rate the "
+"risks, link the measures and decide whether what remains is acceptable "
+"(FADP art. 22 and 23)."
+msgstr ""
+
+msgid "A device, file or paper was lost or stolen"
+msgstr ""
+
+msgid "A fictional example to adapt, as in the CNIL template (tab 4)."
+msgstr ""
+
+msgid "A law provides it, e.g. professional secrecy (FADP art. 26 para. 1 let. a)"
+msgstr ""
+
+msgid "A legal deadline runs."
+msgstr ""
+
+msgid ""
+"A notice to the FDPIC may be used in criminal proceedings against the "
+"person who reported only with that person's consent. Not reporting is not"
+" a criminal offence, but the FDPIC can order it, and ignoring the order "
+"can be fined."
+msgstr ""
+
+msgid "A planned processing that is not in the RoPA yet"
+msgstr ""
+
+msgid ""
+"A question-and-answer form that finds the organisation's most important "
+"compliance gaps."
+msgstr ""
+
+msgid ""
+"A real data protection officer (DPO) answers your questions. Choose how "
+"you want to reach them."
+msgstr ""
+
+msgid "A rule could not decide this on its own."
+msgstr ""
+
+msgid ""
+"A short entry in Processors and transfers. Add the contract and the other"
+" details there later."
+msgstr ""
+
+msgid "About how many people are concerned?"
+msgstr ""
+
+msgid "About how many people?"
+msgstr ""
+
+msgid "About how many people? (if known)"
+msgstr ""
+
+msgid "About how many records or files?"
+msgstr ""
+
+msgid "Accept the invitation"
+msgstr ""
+
+msgid "Access"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Account is"
+msgstr ""
+
+msgid "Accounting, payroll or fiduciary"
+msgstr ""
+
+msgid "Acknowledgement of receipt"
+msgstr ""
+
+msgid "Action needed"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Activities"
+msgstr ""
+
+msgid "Activities based on consent with an approved, up-to-date form."
+msgstr ""
+
+msgid "Activities checked with no DPIA needed, or with an approved DPIA."
+msgstr ""
+
+msgid "Activities covered"
+msgstr ""
+
+msgid "Activities on this form (based on consent in the RoPA)"
+msgstr ""
+
+msgid ""
+"Activities to check (several only if they are similar, FADP art. 22 para."
+" 1)"
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
+msgid "Activity and purpose"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add a processing activity"
+msgstr ""
+
+msgid "Add a risk"
+msgstr ""
+
+msgid "Add activity"
+msgstr ""
+
+msgid "Add an example"
+msgstr ""
+
+msgid "Add as draft RoPA activity"
+msgstr ""
+
+msgid "Add selected as draft entries"
+msgstr ""
+
+msgid "Add the full RoPA record as an appendix"
+msgstr ""
+
+msgid "Add to Security as planned"
+msgstr ""
+
+msgid "Add to an incident"
+msgstr ""
+
+msgid "Add your own measure"
+msgstr ""
+
+msgid "Added to an incident"
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Adequate"
+msgstr ""
+
+msgid "Adequate country (OPDo annex 1)"
+msgstr ""
+
+msgid "Adequate under conditions"
+msgstr ""
+
+msgid "Adviser consulted on"
+msgstr ""
+
+msgid "Adviser's company (if external)"
+msgstr ""
+
+msgid "Adviser's e-mail"
+msgstr ""
+
+msgid ""
+"After an incident, mark a measure in Security for review (OPDo art. 1 "
+"para. 5)."
+msgstr ""
+
+msgid "All activities based on consent"
+msgstr ""
+
+msgid "All activities of the RoPA"
+msgstr ""
+
+msgid ""
+"All incidents of the organisation, including those not notified, with the"
+" reason. Show it to the FDPIC or an EU authority if they ask (OPDo art. "
+"15 para. 4; GDPR art. 33 para. 5)."
+msgstr ""
+
+msgid "Allemagne"
+msgstr ""
+
+#, python-brace-format
+msgid "Already there, left as they are: {names}"
+msgstr ""
+
+msgid "An account was hacked, or a suspicious e-mail or link was opened"
+msgstr ""
+
+msgid "And under EU law (GDPR)?"
+msgstr ""
+
+msgid "Andorra"
+msgstr ""
+
+msgid "Andorre"
+msgstr ""
+
+msgid "Answer"
+msgstr ""
+
+msgid "Answer in Form settings below"
+msgstr ""
+
+msgid "Answer in plain language, with the legal source."
+msgstr ""
+
+msgid "Answer or change"
+msgstr ""
+
+msgid "Answer received (summary)"
+msgstr ""
+
+msgid ""
+"Answer simple questions about your organisation, about one hour in total."
+" The tool then drafts your **record of processing activities**, your list"
+" of **data processors** and your **privacy notice**. You read and confirm"
+" everything at the end; nothing is created before.\n"
+"\n"
+"- Your answers are saved at every step: you can stop and come back later."
+"\n"
+"- Not sure? Choose **I don't know**. Your DPO will help with these "
+"points.\n"
+"- Questions at any time: the **Ask your DPO** button, bottom right."
+msgstr ""
+
+msgid "Answer the questions in the Obligation check tab."
+msgstr ""
+
+msgid "Answer the setup wizard"
+msgstr ""
+
+msgid "Answer the setup wizard (about one hour)."
+msgstr ""
+
+msgid "Answer the setup wizard and confirm the results."
+msgstr ""
+
+msgid ""
+"Answer what you know; “Not sure” counts as yes. Answers marked “from step"
+" 2” were filled in from the data and people you listed."
+msgstr ""
+
+msgid "Answers saved. See the risk level at the top."
+msgstr ""
+
+msgid "Applicable law"
+msgstr ""
+
+msgid "Applicable law and place of jurisdiction (optional)"
+msgstr ""
+
+msgid "Applies to"
+msgstr ""
+
+#, python-brace-format
+msgid "Applies to: {activities}"
+msgstr ""
+
+msgid "Apprentices"
+msgstr ""
+
+msgid "Approve"
+msgstr ""
+
+msgid "Approve and save"
+msgstr ""
+
+#, python-brace-format
+msgid "Approve as {who}"
+msgstr ""
+
+msgid "Approve the report (Next step) to record how it is delivered."
+msgstr ""
+
+msgid "Approve this version"
+msgstr ""
+
+msgid "Approve your privacy notice"
+msgstr ""
+
+msgid "Approved"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Approved by {approved_by} on {value} ({lower}). Next review "
+"{review_date}. This version is locked."
+msgstr ""
+
+msgid "Approved versions"
+msgstr ""
+
+msgid "Archiving or destruction of documents"
+msgstr ""
+
+msgid ""
+"Are vulnerable people affected, for example children, patients or people "
+"who receive social help?"
+msgstr ""
+
+msgid "Area"
+msgstr ""
+
+msgid "Argentina"
+msgstr ""
+
+msgid "Argentine"
+msgstr ""
+
+msgid ""
+"As platform administrator you do not join customer organisations. Create "
+"a customer and invite its Org Admin in Platform, tab New customer. Its "
+"content opens only when its Org Admin grants support access."
+msgstr ""
+
+msgid "Ask the requester to verify. Copy this text; the tool sends nothing."
+msgstr ""
+
+msgid "Ask your DPO"
+msgstr ""
+
+msgid "Asking the local model…"
+msgstr ""
+
+msgid "Assessment"
+msgstr ""
+
+msgid "Association (CC art. 60 ff.)"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"At least {min_password} characters. A few words you remember make a good "
+"password."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"At least {min_password} characters. After the change, you sign in again "
+"everywhere."
+msgstr ""
+
+msgid "Audit log"
+msgstr ""
+
+msgid "Australia"
+msgstr ""
+
+msgid "Austria"
+msgstr ""
+
+msgid "Authority's online portal"
+msgstr ""
+
+msgid "Autriche"
+msgstr ""
+
+msgid "Available after the decision is recorded (stage 3)."
+msgstr ""
+
+msgid "Available for confirmed access requests with a verified identity."
+msgstr ""
+
+msgid ""
+"Available once the case is confirmed and the identity is verified (stage "
+"1)."
+msgstr ""
+
+msgid "Avg. days"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Back to sign in"
+msgstr ""
+
+msgid "Back to the generated text"
+msgstr ""
+
+msgid "Backups"
+msgstr ""
+
+msgid ""
+"Based on the suggested risk level until a person confirms it (button at "
+"the top)."
+msgstr ""
+
+msgid ""
+"Be careful. The secrecy (for example of a doctor, psychologist or social "
+"worker) must not forbid it, and helpers abroad are hard to hold to Swiss "
+"secrecy rules. A Swiss provider, or encryption with keys kept only by you"
+" in Switzerland, reduces the risk."
+msgstr ""
+
+msgid "Being handled"
+msgstr ""
+
+msgid "Being prepared"
+msgstr ""
+
+msgid "Belgique"
+msgstr ""
+
+msgid "Belgium"
+msgstr ""
+
+msgid "Beneficiaries"
+msgstr ""
+
+msgid "Binding corporate rules (art. 16 para. 2 let. e)"
+msgstr ""
+
+msgid "Biometric data that uniquely identify a person"
+msgstr ""
+
+msgid "Board members who work for the association"
+msgstr ""
+
+msgid "Both data controller and data processor"
+msgstr ""
+
+msgid "Brazil"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Breach readiness is not complete in Security: {questions} (OPDo art. 3 "
+"para. 3 let. c)."
+msgstr ""
+
+msgid "Bulgaria"
+msgstr ""
+
+msgid "Bulgarie"
+msgstr ""
+
+#, python-brace-format
+msgid "Call **{phone_display}**"
+msgstr ""
+
+msgid "Call now"
+msgstr ""
+
+msgid "Can a notice be used against us?"
+msgstr ""
+
+msgid "Can only report an incident or pass on a request received from a person."
+msgstr ""
+
+msgid "Can our provider use other providers?"
+msgstr ""
+
+msgid "Can people say no and still take part or use your service?"
+msgstr ""
+
+msgid "Can read everything but change nothing."
+msgstr ""
+
+msgid ""
+"Can the people be identified easily from the data (names, e-mail, photos,"
+" numbers that point to a person)?"
+msgstr ""
+
+msgid ""
+"Can the people do something to protect themselves if they know (change a "
+"password, block a card, watch out for fake e-mails)?"
+msgstr ""
+
+msgid "Can the same provider be both?"
+msgstr ""
+
+msgid "Canada"
+msgstr ""
+
+msgid "Cannot scan? Enter this key in the app by hand:"
+msgstr ""
+
+msgid "Canton"
+msgstr ""
+
+#, python-brace-format
+msgid "Case {pop} registered."
+msgstr ""
+
+msgid "Castrum DPO"
+msgstr ""
+
+msgid ""
+"Castrum DPO is an **AI-assisted** tool that helps associations, NGOs and "
+"companies in Switzerland meet their duties under the Swiss data "
+"protection law (FADP) and, where it applies, the GDPR. Each duty has its "
+"own module."
+msgstr ""
+
+msgid ""
+"Castrum staff see your data only if you allow it here, for a limited "
+"time. Every action they take is logged (FADP art. 9 para. 1 let. a)."
+msgstr ""
+
+msgid "Categories of people"
+msgstr ""
+
+msgid ""
+"Categories of personal data and how long they are kept. Click the empty "
+"row to add one."
+msgstr ""
+
+msgid "Cause"
+msgstr ""
+
+msgid "Change"
+msgstr ""
+
+msgid "Change my answers"
+msgstr ""
+
+msgid "Change the password"
+msgstr ""
+
+msgid "Change the protection need of"
+msgstr ""
+
+msgid ""
+"Change the text as you like. Keep the marks: # title, ## section, ### "
+"subtitle, - list item. Your text is used for the preview, the downloads "
+"and the approval. If your RoPA or the settings change later, the page "
+"tells you."
+msgstr ""
+
+msgid "Change whether the GDPR applies"
+msgstr ""
+
+msgid ""
+"Changed in the RoPA or in Processors and transfers since the last "
+"approved version: "
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Changed in the RoPA since approval: {activities}. Review the DPIA (GDPR "
+"art. 35 para. 11)."
+msgstr ""
+
+msgid "Changed or corrupted without permission"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Changed since the approval: {items}. Read the text and approve a new "
+"version."
+msgstr ""
+
+#, python-brace-format
+msgid "Changes are recorded in the journal as **{plain}**."
+msgstr ""
+
+msgid "Channel used for the password"
+msgstr ""
+
+msgid "Check confirmed and kept as evidence."
+msgstr ""
+
+msgid "Check confirmed. The DPIA is started: fill in the sections below."
+msgstr ""
+
+msgid "Check inbox"
+msgstr ""
+
+msgid "Check your data processors"
+msgstr ""
+
+msgid "China"
+msgstr ""
+
+msgid "Choose a new password"
+msgstr ""
+
+#, python-brace-format
+msgid "Choose a password: at least {min_password} characters."
+msgstr ""
+
+msgid "Choose activities"
+msgstr ""
+
+msgid "Choose an organisation first."
+msgstr ""
+
+msgid ""
+"Choose an organisation in the top bar, then open a module below or from "
+"the menu."
+msgstr ""
+
+msgid "Choose one or more RoPA activities"
+msgstr ""
+
+msgid "Choose or type a country"
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Chypre"
+msgstr ""
+
+msgid "Click a row to open the case below."
+msgstr ""
+
+msgid "Close access"
+msgstr ""
+
+msgid "Close incident"
+msgstr ""
+
+msgid "Closed"
+msgstr ""
+
+msgid "Closed (no access)"
+msgstr ""
+
+msgid ""
+"Closing access keeps the person's name in the journals. An organisation "
+"always keeps at least one Org Admin."
+msgstr ""
+
+msgid ""
+"Closing makes the incident read-only. It is kept for at least two years "
+"from the last notice (OPDo art. 15 para. 4)."
+msgstr ""
+
+msgid "Cloud storage and file sharing"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Code from your authenticator app"
+msgstr ""
+
+msgid "Collects the files the other modules produce."
+msgstr ""
+
+msgid "Coming soon"
+msgstr ""
+
+msgid "Committee or board members"
+msgstr ""
+
+msgid "Company limited by shares (SA / AG)"
+msgstr ""
+
+msgid "Complete the security checklist."
+msgstr ""
+
+msgid "Compliance report"
+msgstr ""
+
+msgid "Compliance report (PDF)"
+msgstr ""
+
+#, python-brace-format
+msgid "Computed by the rules: {get}"
+msgstr ""
+
+#, python-brace-format
+msgid "Computed: **{value}** :gray[({plain})]"
+msgstr ""
+
+msgid "Confirm again and add what is missing"
+msgstr ""
+
+msgid "Confirm and save"
+msgstr ""
+
+#, python-brace-format
+msgid "Confirm as {who}"
+msgstr ""
+
+msgid "Confirm case"
+msgstr ""
+
+msgid "Confirm risk level"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Confirmed by {confirmed_by} on {value}. Your drafts are in the RoPA, "
+"Processors and transfers and Privacy notices."
+msgstr ""
+
+#, python-brace-format
+msgid "Confirmed: **{request_type}**, law {law_label}, due {due}."
+msgstr ""
+
+msgid ""
+"Confirms the date, the deadline and that the answer is free. Copy this "
+"text; the tool sends nothing."
+msgstr ""
+
+msgid "Connection data (IP address, logs)"
+msgstr ""
+
+msgid "Consent"
+msgstr ""
+
+msgid "Consent (GDPR art. 6 para. 1 let. a)"
+msgstr ""
+
+msgid "Consent forms"
+msgstr ""
+
+msgid "Consultation saved."
+msgstr ""
+
+msgid "Contact (optional)"
+msgstr ""
+
+msgid "Contact e-mail"
+msgstr ""
+
+msgid "Contact for data protection requests"
+msgstr ""
+
+msgid "Contact phone"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Contract clauses notified to the FDPIC (art. 16 para. 2 let. b)"
+msgstr ""
+
+msgid "Contract or steps before a contract (GDPR art. 6 para. 1 let. b)"
+msgstr ""
+
+msgid "Control of data processors"
+msgstr ""
+
+#, python-brace-format
+msgid "Conversation of **{name}**. {storage_note}"
+msgstr ""
+
+msgid "Cookie notice"
+msgstr ""
+
+msgid ""
+"Cookies without which the website does not work or is not secure, for "
+"example: the shopping cart, text typed in a form, the login, the language"
+" chosen, the cookie that stores the visitor's choice, load balancing, "
+"protection against login attacks and captcha. There is no binding list. "
+"They need no choice, but the cookie notice still lists them."
+msgstr ""
+
+msgid "Cooperative"
+msgstr ""
+
+msgid "Copied from the RoPA. Check and correct below."
+msgstr ""
+
+msgid "Copy data and people from the linked RoPA activities"
+msgstr ""
+
+msgid ""
+"Could people suffer harm: fraud, identity theft, financial loss, "
+"discrimination, damage to reputation, pressure or distress?"
+msgstr ""
+
+msgid ""
+"Count the people who work for the organisation on 1 January of the "
+"reference year."
+msgstr ""
+
+msgid "Countries from which staff can access the data"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Countries with adequate protection (OPDo annex 1, state 1 December 2025):"
+" {countries}. United States: only organisations certified under the "
+"Swiss-US Data Privacy Framework."
+msgstr ""
+
+msgid "Country"
+msgstr ""
+
+msgid "Country of the provider or its parent company"
+msgstr ""
+
+msgid "Country where the data is stored"
+msgstr ""
+
+msgid "Course notes module 9; FF 2017 6652"
+msgstr ""
+
+msgid "Course notes module 9; module 5.3"
+msgstr ""
+
+msgid "Cover letter for the PDF. Copy it; the tool sends nothing. "
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Create and invite"
+msgstr ""
+
+msgid "Create draft"
+msgstr ""
+
+msgid "Create incident"
+msgstr ""
+
+msgid "Create my drafts"
+msgstr ""
+
+msgid ""
+"Create your organisation first; then you can write to your DPO here. "
+"Until then, use e-mail or phone."
+msgstr ""
+
+msgid "Creates the data processor, linked to this activity, and opens it."
+msgstr ""
+
+msgid "Criminal or administrative prosecution or sanctions"
+msgstr ""
+
+msgid "Croatia"
+msgstr ""
+
+msgid "Croatie"
+msgstr ""
+
+msgid "Current password"
+msgstr ""
+
+msgid "Customer"
+msgstr ""
+
+msgid "Customer record"
+msgstr ""
+
+msgid "Customers"
+msgstr ""
+
+msgid "Cyprus"
+msgstr ""
+
+msgid "Czechia"
+msgstr ""
+
+msgid "DPIA"
+msgstr ""
+
+msgid "DPIA approved"
+msgstr ""
+
+msgid "DPIA approved and locked."
+msgstr ""
+
+msgid "DPIA in progress"
+msgstr ""
+
+msgid "DPIA to do"
+msgstr ""
+
+msgid "DPIA to start"
+msgstr ""
+
+msgid "DPO / Editor"
+msgstr ""
+
+msgid "DPO inbox"
+msgstr ""
+
+msgid "Daily automatic check"
+msgstr ""
+
+msgid "Danemark"
+msgstr ""
+
+msgid "Dashboard"
+msgstr ""
+
+msgid "Data"
+msgstr ""
+
+msgid "Data abroad"
+msgstr ""
+
+msgid "Data controller"
+msgstr ""
+
+msgid "Data controller (only for a data processor entry, art. 12 para. 3)"
+msgstr ""
+
+msgid "Data controller to inform (if we are its data processor)"
+msgstr ""
+
+#, python-brace-format
+msgid "Data controller: **{plain}**"
+msgstr ""
+
+#, python-brace-format
+msgid "Data controller: **{plain}** · GDPR applies: **{get}**"
+msgstr ""
+
+msgid "Data processing agreement"
+msgstr ""
+
+msgid "Data processor"
+msgstr ""
+
+msgid "Data processor involved (if any)"
+msgstr ""
+
+msgid "Data processors"
+msgstr ""
+
+msgid ""
+"Data processors (outside services that handle data for you, such as the "
+"cloud), their contracts, and data sent to other countries with the "
+"safeguards used."
+msgstr ""
+
+msgid "Data processors (service providers)"
+msgstr ""
+
+#, python-brace-format
+msgid "Data processors used for {ref} · {name}"
+msgstr ""
+
+#, python-brace-format
+msgid "Data processors: {names}"
+msgstr ""
+
+msgid "Data protection adviser (optional, FADP art. 10)"
+msgstr ""
+
+msgid ""
+"Data protection authority of the federal state (Land) concerned: check "
+"which one"
+msgstr ""
+
+msgid ""
+"Data protection impact assessment: check whether one is needed, then rate"
+" the risks, link the measures and approve."
+msgstr ""
+
+msgid ""
+"Data security breaches: register, risk assessment, and who must be told "
+"by when: the FDPIC, EU authorities, the people affected or your data "
+"controller."
+msgstr ""
+
+msgid "Data was deleted, changed or cannot be reached"
+msgstr ""
+
+msgid "Data we handle for another organisation (we are its data processor)"
+msgstr ""
+
+msgid "Date of the agreement"
+msgstr ""
+
+msgid "Date the request arrived"
+msgstr ""
+
+msgid "Decision"
+msgstr ""
+
+msgid ""
+"Default language of the privacy notice, consent forms, letters and "
+"reports. Each document can still be made in another language."
+msgstr ""
+
+msgid "Delay in our contract with it, in hours (empty if none)"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Delete **{plain}** from the list? The journal keeps a line that it was "
+"deleted."
+msgstr ""
+
+msgid "Delete for good"
+msgstr ""
+
+msgid "Delete my account"
+msgstr ""
+
+msgid "Delete organisation"
+msgstr ""
+
+msgid "Delete the account"
+msgstr ""
+
+msgid "Delete this custom measure"
+msgstr ""
+
+msgid "Delete this draft"
+msgstr ""
+
+msgid "Deletion cancelled."
+msgstr ""
+
+msgid "Deletion pending"
+msgstr ""
+
+#, python-brace-format
+msgid "Deletion started; the account closes on {closes}."
+msgstr ""
+
+msgid "Denmark"
+msgstr ""
+
+msgid "Derogation (art. 17), e.g. explicit consent"
+msgstr ""
+
+msgid "Describe the organisation first."
+msgstr ""
+
+msgid ""
+"Describe the organisation in a few sentences. The local AI and fixed "
+"keyword rules suggest typical activities from the Castrum DPO catalogue; "
+"you tick the ones that apply. Ticked activities become draft entries with"
+" prefilled fields to adapt."
+msgstr ""
+
+msgid "Describe the risk"
+msgstr ""
+
+msgid "Describe your question in a few sentences."
+msgstr ""
+
+msgid "Details on the people"
+msgstr ""
+
+msgid "Diagnostic"
+msgstr ""
+
+msgid ""
+"Directive 2002/58/EC art. 5 para. 3; GDPR art. 4 point 11, art. 7; CJEU "
+"C-673/17 Planet49, 1 October 2019"
+msgstr ""
+
+msgid "Disclosed abroad"
+msgstr ""
+
+msgid "Disclosure abroad"
+msgstr ""
+
+msgid "Discovered on"
+msgstr ""
+
+msgid "Dismiss notice"
+msgstr ""
+
+msgid ""
+"Do cookies of other providers follow visitors across websites "
+"(advertising profiles)?"
+msgstr ""
+
+msgid "Do cookies send data abroad?"
+msgstr ""
+
+msgid ""
+"Do not answer the person yourself and do not send them any data: the data"
+" protection contact first checks who they are."
+msgstr ""
+
+msgid "Do we need a banner for visitor statistics?"
+msgstr ""
+
+msgid "Do we need a written contract?"
+msgstr ""
+
+msgid ""
+"Do you also receive data about people from others (a partner, an "
+"authority, a public source)?"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid ""
+"Documents such as privacy notices and consent forms have their own "
+"language, chosen in each document."
+msgstr ""
+
+msgid "Does the GDPR apply (people in the EU, offers to them, monitoring)?"
+msgstr ""
+
+msgid "Does the GDPR apply to your organisation?"
+msgstr ""
+
+msgid "Does the GDPR apply?"
+msgstr ""
+
+msgid ""
+"Does the organisation combine data to assess essential aspects of "
+"people's personality automatically (high-risk profiling, FADP art. 5 let."
+" g)?"
+msgstr ""
+
+msgid "Does the organisation process sensitive data on a large scale?"
+msgstr ""
+
+msgid ""
+"Does the website deal with health, religion, politics, trade unions or "
+"social aid?"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Done: {activities} draft activity(ies) and {processors} data processor(s)"
+" added."
+msgstr ""
+
+msgid "Donors"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download as text"
+msgstr ""
+
+msgid "Download draft"
+msgstr ""
+
+msgid "Download draft PDF"
+msgstr ""
+
+msgid "Download the checklist (CSV)"
+msgstr ""
+
+msgid "Download the register (CSV)"
+msgstr ""
+
+msgid "Download this DPIA (Markdown)"
+msgstr ""
+
+msgid "Draft"
+msgstr ""
+
+msgid "Draft (edit it, then send it yourself)"
+msgstr ""
+
+msgid "Draft activity added to the RoPA. Complete it there later."
+msgstr ""
+
+msgid "Draft deleted."
+msgstr ""
+
+msgid "Draft notice for the requester (copy it; the tool sends nothing):"
+msgstr ""
+
+msgid "Draft the record from a description :violet-badge[:material/info: Uses AI]"
+msgstr ""
+
+msgid "Drafts become your record once you set them to Active."
+msgstr ""
+
+msgid "Drops your edits."
+msgstr ""
+
+msgid "Drops your edits. The approved versions stay in the history."
+msgstr ""
+
+msgid "Due"
+msgstr ""
+
+msgid "E-mail"
+msgstr ""
+
+msgid "E-mail and office software"
+msgstr ""
+
+msgid "E-mail of its first Org Admin"
+msgstr ""
+
+msgid "E-mails leave the tool: they go through your own mail provider."
+msgstr ""
+
+msgid "EU representative (only if the GDPR applies and there is no EU office)"
+msgstr ""
+
+msgid ""
+"Each approved version is kept with its date and the person who approved "
+"it, so you can show what people were told and when. Versions are never "
+"changed or deleted; a new approval adds a version."
+msgstr ""
+
+msgid "Each gap linked to the module that closes it"
+msgstr ""
+
+msgid "Each sub-processor authorised one by one (OPDo art. 7 para. 1)"
+msgstr ""
+
+msgid "Earlier support access"
+msgstr ""
+
+msgid "Economic and financial information (fees, donations, bank details)"
+msgstr ""
+
+msgid "Edit details"
+msgstr ""
+
+msgid "Edit the text"
+msgstr ""
+
+msgid "Empty fields filled."
+msgstr ""
+
+msgid "Empty: 12 months from today for Yes and Partly (OPDo art. 1 para. 5)."
+msgstr ""
+
+msgid "Empty: in 12 months."
+msgstr ""
+
+msgid "Empty: the e-mail of the organisation is used."
+msgstr ""
+
+msgid "Empty: today's date."
+msgstr ""
+
+msgid "Encrypt the key. Note who received it and when."
+msgstr ""
+
+msgid "Encrypted USB key handed over in person"
+msgstr ""
+
+msgid "Encrypted file by email"
+msgstr ""
+
+msgid "Encryption"
+msgstr ""
+
+msgid "End date"
+msgstr ""
+
+msgid "End date saved: the DPIA is kept two more years (OPDo art. 14)."
+msgstr ""
+
+msgid "End support access now"
+msgstr ""
+
+msgid "Ended on (if known)"
+msgstr ""
+
+msgid "English"
+msgstr ""
+
+msgid ""
+"Enter the 6-digit code from your authenticator app, or one of your "
+"recovery codes."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Enter the e-mail of your account. If it exists, we send a link to choose "
+"a new password. The link works for {reset_minutes} minutes."
+msgstr ""
+
+msgid "Enter your organisation's details"
+msgstr ""
+
+msgid "Entries with sensitive data: "
+msgstr ""
+
+msgid "Entry into force (date from which this version applies)"
+msgstr ""
+
+msgid "Espagne"
+msgstr ""
+
+msgid "Essential"
+msgstr ""
+
+msgid "Essential (needed for the website to work)"
+msgstr ""
+
+msgid "Estonia"
+msgstr ""
+
+msgid "Estonie"
+msgstr ""
+
+msgid ""
+"Every country outside Switzerland where your personal data goes, from "
+"this list and from the RoPA (section Disclosure abroad). Name these "
+"countries in your privacy notice (FADP art. 19 para. 4)."
+msgstr ""
+
+msgid "Everything in order for now. Check again when something changes."
+msgstr ""
+
+msgid "Evidence"
+msgstr ""
+
+msgid "Evidence (what shows it is done)"
+msgstr ""
+
+msgid "Evidence link"
+msgstr ""
+
+msgid "Example added. Adapt it to your organisation."
+msgstr ""
+
+#, python-brace-format
+msgid "Example: {example}"
+msgstr ""
+
+msgid "Exceptions that apply (optional)"
+msgstr ""
+
+msgid "Exceptions to informing the people, FDPIC request"
+msgstr ""
+
+msgid "Exempt"
+msgstr ""
+
+msgid ""
+"Existing data from before sign-in: run python -m tools.migrate_users "
+"instead."
+msgstr ""
+
+msgid "Export Excel"
+msgstr ""
+
+msgid "Export PDF"
+msgstr ""
+
+msgid "Exports of the record and other modules"
+msgstr ""
+
+msgid ""
+"Exports, templates and other data protection documents of the "
+"organisation in one place."
+msgstr ""
+
+msgid "Extend the deadline"
+msgstr ""
+
+msgid "FADP"
+msgstr ""
+
+msgid "FADP and GDPR"
+msgstr ""
+
+msgid "FADP art. 12 para. 2 let. b"
+msgstr ""
+
+msgid "FADP art. 12 para. 2 let. c and e"
+msgstr ""
+
+msgid "FADP art. 12 para. 2 let. d"
+msgstr ""
+
+msgid "FADP art. 12 para. 2 let. f"
+msgstr ""
+
+msgid "FADP art. 12 para. 2 let. g"
+msgstr ""
+
+msgid "FADP art. 16 para. 2 and art. 17."
+msgstr ""
+
+msgid "FADP art. 19 para. 1 and 2"
+msgstr ""
+
+msgid "FADP art. 19 para. 3 and 5."
+msgstr ""
+
+msgid "FADP art. 21."
+msgstr ""
+
+msgid "FADP art. 22 para. 1"
+msgstr ""
+
+msgid "FADP art. 24 para. 1 and 3"
+msgstr ""
+
+msgid "FADP art. 24 para. 1; OPDo art. 15 para. 4"
+msgstr ""
+
+msgid ""
+"FADP art. 24 para. 3 and GDPR art. 33 para. 2 say “as soon as possible”; "
+"many contracts fix a number of hours."
+msgstr ""
+
+msgid "FADP art. 24 para. 3; GDPR art. 33 para. 2, art. 28 para. 3 let. f"
+msgstr ""
+
+msgid "FADP art. 24 para. 4 and 5; GDPR art. 34"
+msgstr ""
+
+msgid "FADP art. 24 para. 5 let. a"
+msgstr ""
+
+msgid "FADP art. 24 para. 5 let. b and c; GDPR art. 34 para. 3 let. c"
+msgstr ""
+
+msgid "FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63"
+msgstr ""
+
+msgid "FADP art. 5 let. c."
+msgstr ""
+
+msgid "FADP art. 5 let. h; GDPR art. 4 para. 12"
+msgstr ""
+
+msgid "FADP art. 5 let. j and k"
+msgstr ""
+
+msgid "FADP art. 6 para. 6 and 7"
+msgstr ""
+
+msgid "FADP art. 61 let. a and b"
+msgstr ""
+
+msgid ""
+"FADP art. 9 para. 1 let. b: no secrecy duty may forbid the use of a data "
+"processor."
+msgstr ""
+
+msgid "FADP art. 9 para. 1 let. b; course notes module 9"
+msgstr ""
+
+msgid "FADP art. 9 para. 1: a contract or a law."
+msgstr ""
+
+msgid "FADP art. 9 para. 1; course notes module 9; GDPR art. 28"
+msgstr ""
+
+msgid "FADP art. 9 para. 2."
+msgstr ""
+
+msgid "FADP art. 9 para. 2; course notes module 9"
+msgstr ""
+
+msgid "FADP art. 9 para. 3, OPDo art. 7."
+msgstr ""
+
+msgid "FADP art. 9 para. 3; OPDo art. 7"
+msgstr ""
+
+msgid ""
+"FADP: Federal Act on Data Protection (SR 235.1). OPDo: Ordinance on Data "
+"Protection (SR 235.11; in English also \"DPO\"). GDPR: EU General Data "
+"Protection Regulation."
+msgstr ""
+
+msgid "FDPIC cookie guide v1.1, ch. 3.5.2"
+msgstr ""
+
+msgid "FDPIC cookie guide v1.1, ch. 3.5.2 (note 32) and 3.11.1"
+msgstr ""
+
+msgid "FDPIC cookie guide v1.1, ch. 3.8.2; LTC art. 45c let. b"
+msgstr ""
+
+msgid "FDPIC cookie guide v1.1, ch. 3.9"
+msgstr ""
+
+msgid "FDPIC: volunteers included"
+msgstr ""
+
+msgid "FF 2017 6652; FDPIC guide 2022, p. 5; FADP art. 16, 19"
+msgstr ""
+
+msgid "Faroe Islands"
+msgstr ""
+
+msgid "Federal body"
+msgstr ""
+
+msgid "Files are locked or a ransom message appeared"
+msgstr ""
+
+msgid "Fill empty fields from the RoPA and Processors"
+msgstr ""
+
+msgid "Fill in the security checklist"
+msgstr ""
+
+msgid "Fill in what is missing"
+msgstr ""
+
+msgid ""
+"Fills in and approves all modules, exports PDFs, handles requests and "
+"incidents."
+msgstr ""
+
+msgid "Finish the setup wizard and confirm the results."
+msgstr ""
+
+msgid "Finland"
+msgstr ""
+
+msgid "Finlande"
+msgstr ""
+
+msgid "Fix"
+msgstr ""
+
+msgid "Fix the points marked \"To do\" first."
+msgstr ""
+
+msgid "For"
+msgstr ""
+
+msgid "For personal data, our organisation is a…"
+msgstr ""
+
+msgid ""
+"For visitors in the EU, a website may store or read cookies only with the"
+" visitor's consent, given after clear and complete information on the "
+"purposes. The only exception is what is strictly necessary to send a "
+"communication or to provide the service the visitor asked for. Consent "
+"must be a clear positive act: a box ticked in advance, which the visitor "
+"must untick, is not consent, whether or not the cookie holds personal "
+"data. The information must also say how long cookies last and whether "
+"third parties can access them. So, if the GDPR applies, choose opt-in."
+msgstr ""
+
+msgid "For which purposes?"
+msgstr ""
+
+msgid "Forgot your password?"
+msgstr ""
+
+msgid "Form"
+msgstr ""
+
+msgid "Form created from the RoPA."
+msgstr ""
+
+msgid ""
+"Form created from the RoPA. Answer the open points, read it and approve "
+"it."
+msgstr ""
+
+msgid "Form in draft"
+msgstr ""
+
+msgid "Form saved."
+msgstr ""
+
+msgid "Form settings"
+msgstr ""
+
+msgid "Found in your RoPA"
+msgstr ""
+
+msgid "Foundation"
+msgstr ""
+
+msgid "France"
+msgstr ""
+
+msgid "French"
+msgstr ""
+
+msgid ""
+"French report with purpose, retention, origin, data processor, recipients"
+" and a lexicon of the terms used."
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid ""
+"From Processors and transfers. Its contract should say how fast it must "
+"tell you."
+msgstr ""
+
+msgid ""
+"From the RoPA: activities with the role “Data processor”. Sub-processors "
+"are the data processors of this list linked to the activity."
+msgstr ""
+
+msgid "Full answer"
+msgstr ""
+
+msgid "Full-time staff"
+msgstr ""
+
+msgid "GDPR"
+msgstr ""
+
+msgid ""
+"GDPR art. 3 para. 2, art. 33 para. 1, art. 56 para. 1; EDPB Guidelines "
+"9/2022 para. 73"
+msgstr ""
+
+msgid "GDPR art. 34 para. 3 let. a"
+msgstr ""
+
+msgid "GDPR art. 34 para. 3 let. b"
+msgstr ""
+
+msgid "GDPR art. 7 para. 1 and 3; FADP art. 6 para. 6 and 7"
+msgstr ""
+
+msgid ""
+"GDPR rows hidden: no people in the EU/EEA recorded, or the GDPR does not "
+"apply to your organisation (RoPA, tab Organisation)."
+msgstr ""
+
+msgid "Gap analysis"
+msgstr ""
+
+msgid ""
+"General authorisation, the provider tells us of changes (OPDo art. 7 "
+"para. 2)"
+msgstr ""
+
+msgid "General note on recipients (optional)"
+msgstr ""
+
+msgid "Genetic data"
+msgstr ""
+
+msgid "Germany"
+msgstr ""
+
+msgid "Gibraltar"
+msgstr ""
+
+msgid "Go to sign in"
+msgstr ""
+
+#, python-brace-format
+msgid "Go to step {value}"
+msgstr ""
+
+msgid "Grant support access"
+msgstr ""
+
+msgid "Greece"
+msgstr ""
+
+msgid "Guernesey"
+msgstr ""
+
+msgid "Guernsey"
+msgstr ""
+
+msgid "HTML (for the website)"
+msgstr ""
+
+msgid "Hacking, phishing or a stolen password"
+msgstr ""
+
+msgid ""
+"Handing data to a data processor without meeting FADP art. 9 para. 1 and "
+"2, or sending data abroad without a safeguard or exception, can be "
+"punished with a fine of up to CHF 250,000 for the responsible person, on "
+"complaint, if done intentionally."
+msgstr ""
+
+msgid "Has the FDPIC asked you to inform them?"
+msgstr ""
+
+msgid ""
+"Has the data been recovered, or has a trusted recipient confirmed that it"
+" was deleted without being used?"
+msgstr ""
+
+msgid "Have you checked that it keeps the data secure?"
+msgstr ""
+
+msgid ""
+"Health or social aid data processed regularly: probably large scale (the "
+"FDPIC names health and social action associations)."
+msgstr ""
+
+msgid "Health, intimate sphere, racial or ethnic origin"
+msgstr ""
+
+msgid "Help me decide"
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "High risk"
+msgstr ""
+
+msgid "High risk, open"
+msgstr ""
+
+msgid ""
+"High when at least one risk stays high or very high after the measures "
+"(FADP art. 23 para. 1)."
+msgstr ""
+
+msgid "High-risk profiling, FADP art. 5 let. g."
+msgstr ""
+
+#, python-brace-format
+msgid "Hint: {value}"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Hong Kong"
+msgstr ""
+
+msgid "Hongrie"
+msgstr ""
+
+msgid "Hosting of a website or an application"
+msgstr ""
+
+msgid "How"
+msgstr ""
+
+msgid "How can people withdraw their consent?"
+msgstr ""
+
+msgid "How can visitors refuse non-essential cookies?"
+msgstr ""
+
+msgid "How can you show that a person consented?"
+msgstr ""
+
+msgid "How is the data protected?"
+msgstr ""
+
+msgid "How it came in"
+msgstr ""
+
+msgid "How long is the data kept?"
+msgstr ""
+
+msgid "How long you keep it"
+msgstr ""
+
+msgid "How long you keep the data"
+msgstr ""
+
+msgid ""
+"How much protection each processing activity of your RoPA needs. The tool"
+" computes it from the data and the people concerned; you can change it "
+"with a reason (OPDo art. 1 para. 2)."
+msgstr ""
+
+msgid "How must refusing work?"
+msgstr ""
+
+msgid "How to fill in an entry"
+msgstr ""
+
+msgid "How to reach them (e-mail, phone or address)"
+msgstr ""
+
+msgid "How visitors can refuse non-essential cookies"
+msgstr ""
+
+msgid "How was identity checked?"
+msgstr ""
+
+msgid "How will the answer be delivered?"
+msgstr ""
+
+msgid ""
+"How your organisation protects personal data: who can see what, devices, "
+"updates, backups, sending, breach readiness and rules for people. Answer "
+"each question with Yes, Partly, No, Not relevant or Don't know, and name "
+"who is responsible (FADP art. 8; OPDo art. 1 to 3)."
+msgstr ""
+
+msgid "Hungary"
+msgstr ""
+
+#, python-brace-format
+msgid "I ({who}) have read these results and confirm them."
+msgstr ""
+
+msgid ""
+"I checked that the answer is complete and correct and holds only the "
+"requester's own data (no third-party data). A knowingly false or "
+"incomplete answer is an offence (FADP art. 60 para. 1 let. a)."
+msgstr ""
+
+msgid "I don't know"
+msgstr ""
+
+msgid "I have read the draft and approve the report"
+msgstr ""
+
+msgid "I have saved them"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"I read the {held_back} internal note(s). They name no other person, so "
+"they go into the report."
+msgstr ""
+
+msgid "I understand that my account will be deleted"
+msgstr ""
+
+msgid "IT support and maintenance"
+msgstr ""
+
+msgid "Iceland"
+msgstr ""
+
+msgid "Identity NOT verified. The case cannot be approved or sent."
+msgstr ""
+
+#, python-brace-format
+msgid "Identity verified: {identity}"
+msgstr ""
+
+msgid "Identity, contact details, images"
+msgstr ""
+
+msgid "If an account exists for this e-mail, a link is on its way."
+msgstr ""
+
+msgid "If not relevant: why?"
+msgstr ""
+
+msgid ""
+"If people give their consent for this activity (e.g. newsletter, photos, "
+"non-essential cookies), you must be able to show it and they must be able"
+" to withdraw it as easily as they gave it. Record where the consents are "
+"kept, not who consented: the tool keeps no list of people."
+msgstr ""
+
+msgid "If yes, which decisions and how they work"
+msgstr ""
+
+msgid "If yes, which sources"
+msgstr ""
+
+msgid ""
+"If your website uses cookies or similar tools (statistics, maps, videos, "
+"social media buttons), visitors must be told what they do and that they "
+"can refuse them (LTC art. 45c let. b). Essential cookies need no choice."
+msgstr ""
+
+msgid "Impact assessment"
+msgstr ""
+
+msgid "Importance"
+msgstr ""
+
+msgid "Imported, to confirm"
+msgstr ""
+
+msgid "In order"
+msgstr ""
+
+msgid "In person"
+msgstr ""
+
+msgid "In place"
+msgstr ""
+
+msgid "Incident"
+msgstr ""
+
+msgid "Incident at one of our data processors"
+msgstr ""
+
+msgid "Incident created"
+msgstr ""
+
+msgid "Incidents"
+msgstr ""
+
+msgid "Independent consultants"
+msgstr ""
+
+msgid "India"
+msgstr ""
+
+msgid "Indonesia"
+msgstr ""
+
+msgid "Institutional or commercial partners"
+msgstr ""
+
+#, python-brace-format
+msgid "Internal notes ({notes_found}): review before deciding"
+msgstr ""
+
+msgid "Internal team that processes the data"
+msgstr ""
+
+msgid "International treaty (art. 16 para. 2 let. a)"
+msgstr ""
+
+msgid "Interns"
+msgstr ""
+
+msgid "Introduction (optional: leave empty for the standard text)"
+msgstr ""
+
+#, python-brace-format
+msgid "Invitation sent to {strip}. The link works for {invite_days} days."
+msgstr ""
+
+msgid "Invite an Org Admin (optional e-mail)"
+msgstr ""
+
+msgid "Invite your team"
+msgstr ""
+
+msgid "Ireland"
+msgstr ""
+
+msgid "Irlande"
+msgstr ""
+
+msgid "Is all processing only occasional? (A member list kept all year is not.)"
+msgstr ""
+
+msgid ""
+"Is any decision about a person taken solely by a computer, without a "
+"person checking it?"
+msgstr ""
+
+msgid "Is data sent abroad, and on which basis?"
+msgstr ""
+
+msgid "Is every security incident a data breach?"
+msgstr ""
+
+msgid "Is personal data affected?"
+msgstr ""
+
+msgid "Is personal data concerned (names, addresses, health...)?"
+msgstr ""
+
+msgid "Is storing data in the cloud a disclosure abroad?"
+msgstr ""
+
+msgid "Is the United States a safe country?"
+msgstr ""
+
+msgid ""
+"Is the data now in unknown hands, published on the internet or offered on"
+" the darknet?"
+msgstr ""
+
+msgid "Is the processing likely to result in a risk to people's rights?"
+msgstr ""
+
+msgid "Is the remaining risk acceptable?"
+msgstr ""
+
+msgid "Is this activity based on consent?"
+msgstr ""
+
+msgid ""
+"Is this data under a professional secrecy duty (doctor, psychologist, "
+"lawyer, social worker)?"
+msgstr ""
+
+msgid "Islande"
+msgstr ""
+
+msgid "Isle of Man"
+msgstr ""
+
+msgid "Israel"
+msgstr ""
+
+msgid "Israël"
+msgstr ""
+
+msgid "It drafts your record, processors and privacy notice."
+msgstr ""
+
+msgid "It is required for your account and cannot be turned off."
+msgstr ""
+
+msgid ""
+"It must tell you as soon as possible. You then decide whether to report "
+"it to the FDPIC and inform the people concerned. Write this duty into the"
+" contract."
+msgstr ""
+
+msgid "Italie"
+msgstr ""
+
+msgid "Italy"
+msgstr ""
+
+msgid "Japan"
+msgstr ""
+
+msgid "Jersey"
+msgstr ""
+
+msgid "Job applicants"
+msgstr ""
+
+msgid "Joint data controllers, separated by commas (if any)"
+msgstr ""
+
+msgid "Journal"
+msgstr ""
+
+msgid "Keep as it is"
+msgstr ""
+
+msgid "Keep my text"
+msgstr ""
+
+msgid ""
+"Keep these **recovery codes** in a safe place. Each works once, if you "
+"lose your phone. They are shown only now."
+msgstr ""
+
+msgid "Keep this account"
+msgstr ""
+
+msgid "Keeps the approved versions."
+msgstr ""
+
+msgid "Keeps this text as a new numbered version."
+msgstr ""
+
+msgid "Kept in the register, above all when nothing is notified."
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "Kinds of data"
+msgstr ""
+
+msgid "LTC art. 45c"
+msgstr ""
+
+msgid ""
+"LTC art. 45c let. b; FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. "
+"3.7.2, 3.10"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language of documents"
+msgstr ""
+
+msgid "Language of the notice"
+msgstr ""
+
+msgid "Language of the screens"
+msgstr ""
+
+msgid "Language of the screens and of the e-mails Castrum DPO sends you."
+msgstr ""
+
+msgid "Last change"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Last confirmed check ({reference_year}): {get}, {collaborators} "
+"collaborators, by {plain} on {value}."
+msgstr ""
+
+#, python-brace-format
+msgid "Last updated {replace} by {plain}"
+msgstr ""
+
+msgid "Latvia"
+msgstr ""
+
+msgid "Law"
+msgstr ""
+
+msgid "Leave"
+msgstr ""
+
+msgid ""
+"Leave empty to cover every activity. Choose some if you publish several "
+"notices, e.g. one for staff and one for members."
+msgstr ""
+
+msgid "Leave empty when the measure covers the whole organisation."
+msgstr ""
+
+msgid ""
+"Leave out (only if their working relationship does not make them "
+"collaborators)"
+msgstr ""
+
+msgid "Leave this organisation"
+msgstr ""
+
+#, python-brace-format
+msgid "Legal basis (GDPR) of {ref} · {name}"
+msgstr ""
+
+msgid "Legal form"
+msgstr ""
+
+msgid "Legal ground (FADP art. 26)"
+msgstr ""
+
+msgid "Legal obligation (GDPR art. 6 para. 1 let. c)"
+msgstr ""
+
+msgid "Legitimate interest (only for let. f)"
+msgstr ""
+
+msgid "Legitimate interests (GDPR art. 6 para. 1 let. f)"
+msgstr ""
+
+msgid "Lessons and follow-up actions (security, contracts, training)"
+msgstr ""
+
+msgid "Letter"
+msgstr ""
+
+msgid "Letter (post)"
+msgstr ""
+
+msgid "Lettonie"
+msgstr ""
+
+msgid "Licence"
+msgstr ""
+
+msgid "Liechtenstein"
+msgstr ""
+
+msgid "Likelihood after"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid ""
+"Link a customer record first (stage 2). Refusal or deferral need no "
+"record."
+msgstr ""
+
+msgid "Link record"
+msgstr ""
+
+msgid "Link to the evidence (optional)"
+msgstr ""
+
+msgid "Linked as DPO / Editor."
+msgstr ""
+
+msgid "List of gaps ranked by priority"
+msgstr ""
+
+msgid "Lithuania"
+msgstr ""
+
+msgid "Lituanie"
+msgstr ""
+
+msgid "Location data"
+msgstr ""
+
+msgid ""
+"Location of the servers, as stated in the contract or on the provider's "
+"website."
+msgstr ""
+
+msgid "Lost or stolen device, file or paper"
+msgstr ""
+
+msgid "Lost, deleted or unavailable"
+msgstr ""
+
+msgid "Luxembourg"
+msgstr ""
+
+msgid "Main establishment of your organisation in the EU/EEA"
+msgstr ""
+
+msgid "Main purpose (FADP art. 12 para. 2 let. b)"
+msgstr ""
+
+msgid "Malta"
+msgstr ""
+
+msgid "Malte"
+msgstr ""
+
+msgid ""
+"Manages members and organisation settings, and can do everything an "
+"editor can."
+msgstr ""
+
+msgid "Mark as sensitive"
+msgstr ""
+
+msgid "Mark as sent"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Marketing (advertising, tracking across websites, social media)"
+msgstr ""
+
+msgid "Maybe required by law: ask your DPO"
+msgstr ""
+
+msgid "Measure"
+msgstr ""
+
+msgid "Measures and closing"
+msgstr ""
+
+msgid ""
+"Measures are recorded once for the whole organisation in Security. Save "
+"this activity first; then it shows the measures that protect it."
+msgstr ""
+
+msgid "Measures taken or planned (to stop it and limit the harm)"
+msgstr ""
+
+msgid ""
+"Measures taken since then mean the high risk will not happen (for example"
+" all stolen passwords reset before anyone used them)"
+msgstr ""
+
+msgid "Member"
+msgstr ""
+
+msgid "Member, donor or client management software"
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid ""
+"Members, a new organisation and deleting this one: user menu, top right "
+"of the bar."
+msgstr ""
+
+msgid "Message in an app or member area"
+msgstr ""
+
+msgid "Message sent."
+msgstr ""
+
+msgid "Mexico"
+msgstr ""
+
+msgid "Minors"
+msgstr ""
+
+msgid "Mistake by staff or a volunteer (deleted, published by error)"
+msgstr ""
+
+msgid "Misuse by someone inside the organisation"
+msgstr ""
+
+#, python-brace-format
+msgid "Model suggestion: **{suggested}**. Check it: the model can be wrong."
+msgstr ""
+
+msgid "Module 5.3 (CNIL guide for processors)"
+msgstr ""
+
+msgid "Monaco"
+msgstr ""
+
+msgid "Morocco"
+msgstr ""
+
+msgid "Move the case to in_review (Next step) before deciding."
+msgstr ""
+
+#, python-brace-format
+msgid "Move to {target}"
+msgstr ""
+
+msgid "Must we tell the people affected?"
+msgstr ""
+
+msgid "My account"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid ""
+"Name each data processor in the description. After saving, they appear "
+"under “Data processors of this activity” at the end of this entry, linked"
+" to Processors and transfers."
+msgstr ""
+
+msgid "Name of the activity"
+msgstr ""
+
+msgid "Name of the data processor"
+msgstr ""
+
+msgid "Name of the organisation"
+msgstr ""
+
+msgid "Name of the provider"
+msgstr ""
+
+msgid "Name, legal form and address, in RoPA, tab Organisation."
+msgstr ""
+
+msgid ""
+"Names given as data processors (section Recipients) or as recipients "
+"abroad (section Disclosure abroad) in your RoPA."
+msgstr ""
+
+msgid "Natural person"
+msgstr ""
+
+msgid ""
+"Needed only if the data goes to a country that is not in OPDo annex 1 "
+"(FADP art. 16 para. 2, art. 17)."
+msgstr ""
+
+msgid "Needs update"
+msgstr ""
+
+msgid "Netherlands"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "New Zealand"
+msgstr ""
+
+msgid "New activity"
+msgstr ""
+
+msgid "New draft version started."
+msgstr ""
+
+msgid "New due date"
+msgstr ""
+
+msgid "New form"
+msgstr ""
+
+msgid "New organisation"
+msgstr ""
+
+msgid "New password"
+msgstr ""
+
+msgid "New request"
+msgstr ""
+
+msgid "Newsletter and mailing"
+msgstr ""
+
+msgid "Newsletter subscribers"
+msgstr ""
+
+msgid "Next review"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No DPIA needed"
+msgstr ""
+
+msgid "No DPIA yet. Use the Check tab: when a DPIA is needed, it starts here."
+msgstr ""
+
+msgid ""
+"No account exists yet. Create the platform administrator first, in a "
+"terminal in the project folder:"
+msgstr ""
+
+msgid "No account."
+msgstr ""
+
+msgid "No activity in the RoPA is based on consent yet (RoPA, section 6)."
+msgstr ""
+
+msgid "No activity in the RoPA yet"
+msgstr ""
+
+msgid ""
+"No activity in your RoPA is based on consent yet. If you ask people for "
+"their consent (for example a newsletter for non-members, photos published"
+" online, health information for a camp), set \"Is this activity based on "
+"consent?\" to Yes in the RoPA, section 6."
+msgstr ""
+
+msgid "No activity recorded yet."
+msgstr ""
+
+msgid ""
+"No activity recorded yet. Start from a description below, add an example,"
+" or create a new entry."
+msgstr ""
+
+msgid "No approved report yet."
+msgstr ""
+
+msgid "No approved version yet."
+msgstr ""
+
+msgid "No cases yet. Add one with the button above."
+msgstr ""
+
+msgid "No contract yet"
+msgstr ""
+
+msgid "No data processor in the list yet: add one in Processors and transfers."
+msgstr ""
+
+msgid ""
+"No data processor recorded yet. Think of the services you use: cloud "
+"storage, e-mail, accounting, newsletter, member software, IT support."
+msgstr ""
+
+msgid ""
+"No data processor recorded. Most organisations use at least an e-mail or "
+"cloud service."
+msgstr ""
+
+msgid "No disclosure abroad recorded."
+msgstr ""
+
+msgid "No entries for this case."
+msgstr ""
+
+msgid "No form yet"
+msgstr ""
+
+msgid ""
+"No full record needed? Describe each activity here in a few words. It is "
+"saved in the RoPA as a draft entry, where you can complete it later. Data"
+" processors and countries abroad go in Processors and transfers."
+msgstr ""
+
+msgid ""
+"No incident recorded yet. Record every incident, even a small one: a lost"
+" phone, an e-mail sent to the wrong person, a hacked account."
+msgstr ""
+
+msgid "No longer used"
+msgstr ""
+
+msgid "No mailbox connected (inbox folder only)."
+msgstr ""
+
+msgid "No measure recorded in Security yet."
+msgstr ""
+
+msgid "No messages yet."
+msgstr ""
+
+msgid ""
+"No messages yet. When a client writes with the Ask your DPO button, the "
+"conversation appears here."
+msgstr ""
+
+msgid "No new messages."
+msgstr ""
+
+msgid "No open invitations."
+msgstr ""
+
+msgid "No open request."
+msgstr ""
+
+msgid "No personal data: no risk assessment needed."
+msgstr ""
+
+msgid "No processing activity in the RoPA yet."
+msgstr ""
+
+msgid ""
+"No processing activity in the RoPA yet. Add your activities there first, "
+"or describe a planned processing in the Check tab."
+msgstr ""
+
+msgid "No reminders."
+msgstr ""
+
+msgid ""
+"No report yet. Add people who should report incidents as members with the"
+" role Reporter (user menu, Members)."
+msgstr ""
+
+msgid "No risk"
+msgstr ""
+
+msgid "No sensitive data selected: no large-scale sensitive processing."
+msgstr ""
+
+msgid ""
+"No service for a data controller recorded yet. In the RoPA, add an "
+"activity with the role “Data processor” and the data controller's name "
+"(FADP art. 12 para. 3)."
+msgstr ""
+
+#, python-brace-format
+msgid "No suggestion available, choose the type yourself. ({error})"
+msgstr ""
+
+msgid "No support access is open."
+msgstr ""
+
+msgid "No, people must agree to take part"
+msgstr ""
+
+msgid ""
+"No. It is a data breach only when **personal data** is affected: lost, "
+"deleted, changed, seen by the wrong people or unavailable. A stolen "
+"laptop without personal data is a security incident, not a data breach. "
+"If you do not know yet, record it anyway and answer “Not known yet”."
+msgstr ""
+
+msgid ""
+"No: it is a security incident, documented only. Not known yet: the "
+"deadlines still run."
+msgstr ""
+
+msgid "Non-essential cookies"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "None (usual for a Swiss organisation)"
+msgstr ""
+
+msgid ""
+"None linked. Add a recipient of type “Data processors” in section 3 with "
+"its name, or link this activity from Processors and transfers."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Norway"
+msgstr ""
+
+msgid "Not a data breach"
+msgstr ""
+
+msgid "Not a personal data breach"
+msgstr ""
+
+msgid "Not adequate"
+msgstr ""
+
+msgid "Not answered"
+msgstr ""
+
+#, python-brace-format
+msgid "Not approved: {error}"
+msgstr ""
+
+msgid "Not assessed yet"
+msgstr ""
+
+#, python-brace-format
+msgid "Not changed: {error}"
+msgstr ""
+
+msgid "Not checked"
+msgstr ""
+
+msgid "Not checked yet"
+msgstr ""
+
+#, python-brace-format
+msgid "Not closed: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "Not created: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "Not deleted: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "Not done: {error}"
+msgstr ""
+
+msgid ""
+"Not if the GDPR applies to you. The GDPR asks for a notice for **any "
+"risk**, not only a high risk, within 72 hours. Without an establishment "
+"in the EU, you notify the authority of **each** EU/EEA country where "
+"affected people live; an EU representative does not change this."
+msgstr ""
+
+msgid ""
+"Not in the report unless you answer fully and confirm that they name no "
+"other person."
+msgstr ""
+
+msgid "Not known yet"
+msgstr ""
+
+msgid "Not needed"
+msgstr ""
+
+msgid "Not needed for you"
+msgstr ""
+
+msgid "Not relevant"
+msgstr ""
+
+msgid ""
+"Not required while the residual risk is not high (FADP art. 23 para. 1). "
+"You may still send the DPIA voluntarily."
+msgstr ""
+
+msgid "Not saved: write why the exception applies."
+msgstr ""
+
+#, python-brace-format
+msgid "Not saved: {error}"
+msgstr ""
+
+msgid "Not sensitive"
+msgstr ""
+
+#, python-brace-format
+msgid "Not sent: {error}"
+msgstr ""
+
+msgid "Not sure"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Note (optional)"
+msgstr ""
+
+msgid "Note (required if your decision differs from the suggestion)"
+msgstr ""
+
+msgid "Note the tracking reference of the letter."
+msgstr ""
+
+#, python-brace-format
+msgid "Note: {plain}"
+msgstr ""
+
+msgid "Nothing changed, so nothing was saved."
+msgstr ""
+
+msgid "Nothing is sent by itself. Send a question when you are ready."
+msgstr ""
+
+#, python-brace-format
+msgid "Notice in {language}"
+msgstr ""
+
+msgid "Notice recorded."
+msgstr ""
+
+msgid "Notice settings (advanced)"
+msgstr ""
+
+msgid "Notices overdue"
+msgstr ""
+
+msgid "OPDo annex 1; FADP art. 16 para. 2 let. d"
+msgstr ""
+
+msgid ""
+"OPDo art. 1 para. 2: the protection need depends on the type of data and "
+"on the purpose, nature, extent and circumstances of the processing."
+msgstr ""
+
+msgid "OPDo art. 24 let. a"
+msgstr ""
+
+msgid "OPDo art. 24 let. b"
+msgstr ""
+
+msgid "ORGANISATION"
+msgstr ""
+
+#, python-brace-format
+msgid "Official list of Swiss localities ({source})."
+msgstr ""
+
+msgid "On which legal basis (GDPR)?"
+msgstr ""
+
+msgid ""
+"One form can collect several consents, for example a membership form with"
+" newsletter and photos."
+msgstr ""
+
+msgid ""
+"One row per cookie or tool. Find them with your web agency, a cookie "
+"scanner or the developer tools of your browser."
+msgstr ""
+
+msgid ""
+"One view of where the organisation stands: open requests, deadlines, the "
+"record and the next step."
+msgstr ""
+
+msgid "Online forms and surveys"
+msgstr ""
+
+msgid "Online payment and donations"
+msgstr ""
+
+msgid ""
+"Only after the person has signed the confidentiality agreement (GDPR art."
+" 28 para. 3 let. b). They receive a link to choose a password; 2FA is "
+"required."
+msgstr ""
+
+msgid ""
+"Only for US companies certified under the Swiss-US Data Privacy "
+"Framework: they count as adequate (OPDo annex 1). Check the provider on "
+"the official DPF list. For other US companies you need a safeguard, "
+"usually the EU standard contractual clauses recognised by the FDPIC with "
+"the Swiss amendments."
+msgstr ""
+
+msgid "Only for access requests."
+msgstr ""
+
+msgid ""
+"Only for organisations certified under the Swiss-US Data Privacy "
+"Framework."
+msgstr ""
+
+msgid ""
+"Only if it actually handles your data, for example because it hosts the "
+"software or has access for support. A publisher that only sells a "
+"programme you run on your own computers is not. Short access for "
+"maintenance is enough to make it a data processor. The roles follow the "
+"facts: you cannot simply agree to call a provider something else."
+msgstr ""
+
+msgid ""
+"Only the activities with large-scale sensitive data or high-risk "
+"profiling must be in the record; recording the others is recommended."
+msgstr ""
+
+msgid ""
+"Only where the federal PIPEDA or an essentially similar provincial law "
+"applies."
+msgstr ""
+
+msgid ""
+"Only with an establishment in the EU does one lead authority handle the "
+"case (GDPR art. 56 para. 1)."
+msgstr ""
+
+msgid ""
+"Only with your prior authorisation, given case by case or in general. "
+"With a general authorisation, the provider must tell you before it adds "
+"or replaces one, and you can object. Most cloud providers publish a list "
+"of their sub-processors."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open Consent forms"
+msgstr ""
+
+msgid "Open DPIA"
+msgstr ""
+
+msgid "Open Platform"
+msgstr ""
+
+msgid "Open Privacy notices"
+msgstr ""
+
+msgid "Open Processors"
+msgstr ""
+
+msgid "Open Processors and transfers"
+msgstr ""
+
+msgid "Open RoPA"
+msgstr ""
+
+msgid "Open Security"
+msgstr ""
+
+msgid "Open draft"
+msgstr ""
+
+msgid "Open in RoPA"
+msgstr ""
+
+msgid "Open incidents"
+msgstr ""
+
+msgid ""
+"Open incidents first, the most urgent at the top. Tick the box at the "
+"start of a row to open it below."
+msgstr ""
+
+msgid "Open the RoPA"
+msgstr ""
+
+msgid "Open this form"
+msgstr ""
+
+#, python-brace-format
+msgid "Open until {show_time} ({lower}). Reason: {reason}"
+msgstr ""
+
+#, python-brace-format
+msgid "Open {where} instead"
+msgstr ""
+
+msgid "Opt-in or opt-out?"
+msgstr ""
+
+msgid "Opt-in: non-essential cookies run only after the visitor agrees"
+msgstr ""
+
+msgid ""
+"Opt-out: non-essential cookies may run, and visitors can refuse them at "
+"any time. Opt-in: they run only after the visitor clicks to agree. Swiss "
+"law requires at least opt-out for non-essential cookies; opt-in is needed"
+" for cookies linked to sensitive data or high-risk profiling."
+msgstr ""
+
+msgid "Opt-out: non-essential cookies run until the visitor refuses them"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Optional for members."
+msgstr ""
+
+msgid ""
+"Optional section. Have a lawyer check any place of jurisdiction: it may "
+"not bind consumers or employees."
+msgstr ""
+
+msgid "Optional: colleagues who help with data protection."
+msgstr ""
+
+msgid "Ordinance on Data Protection, OPDo art. 24"
+msgstr ""
+
+msgid "Org Admin"
+msgstr ""
+
+msgid "Organisation"
+msgstr ""
+
+msgid "Organisation details"
+msgstr ""
+
+msgid "Organisation details saved."
+msgstr ""
+
+msgid "Organisation profile"
+msgstr ""
+
+msgid "Organisation saved."
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Other (describe)"
+msgstr ""
+
+msgid "Other (specify)"
+msgstr ""
+
+msgid "Other country"
+msgstr ""
+
+msgid "Other kind of data (describe, if you chose Other)"
+msgstr ""
+
+msgid "Other measures (legal, organisational)"
+msgstr ""
+
+msgid "Other measures (specify)"
+msgstr ""
+
+msgid "Other people (describe, if you chose Other)"
+msgstr ""
+
+msgid "Other risk (describe it)"
+msgstr ""
+
+msgid ""
+"Other: sources, automated decisions, cookies, law and forum, entry into "
+"force"
+msgstr ""
+
+msgid ""
+"Our overriding interest, and no data is passed to third parties (FADP "
+"art. 26 para. 2)"
+msgstr ""
+
+msgid "Our own data (we are the data controller)"
+msgstr ""
+
+msgid "Out of scope"
+msgstr ""
+
+msgid "Outside our control"
+msgstr ""
+
+msgid "Overdue"
+msgstr ""
+
+msgid "Overriding interest of a third party (FADP art. 26 para. 1 let. b)"
+msgstr ""
+
+msgid "Overriding interests of a third party or a legal duty of secrecy forbid it"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Owner in the organisation"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "Part-time staff (any rate, also 20 %)"
+msgstr ""
+
+msgid "Partial answer (restriction)"
+msgstr ""
+
+msgid "Partly"
+msgstr ""
+
+msgid "Pass it on"
+msgstr ""
+
+msgid "Pass on a request"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Password saved. Sign in with it now."
+msgstr ""
+
+msgid "Patients"
+msgstr ""
+
+msgid "Pays-Bas"
+msgstr ""
+
+msgid "People (about)"
+msgstr ""
+
+msgid "People and data"
+msgstr ""
+
+msgid "People concerned"
+msgstr ""
+
+msgid "Period or criteria, if possible (let. e)"
+msgstr ""
+
+msgid "Personal data and people"
+msgstr ""
+
+msgid "Personal data it handles"
+msgstr ""
+
+msgid "Personal life (family situation, habits)"
+msgstr ""
+
+msgid "Philippines"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Phone call"
+msgstr ""
+
+msgid ""
+"Plain yes/no questions, about one hour: drafts your record, your data "
+"processors and your privacy notice, for you to check and confirm."
+msgstr ""
+
+msgid "Plan a new security measure for this risk"
+msgstr ""
+
+msgid "Platform"
+msgstr ""
+
+#, python-brace-format
+msgid "Please answer: {questions} (\"I don't know\" is a valid answer)."
+msgstr ""
+
+msgid "Poland"
+msgstr ""
+
+msgid "Pologne"
+msgstr ""
+
+msgid "Portugal"
+msgstr ""
+
+msgid "Possible consequences for the people"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Possible sensitive data not yet reviewed in {entries}. Open the entry in "
+"Activities to decide."
+msgstr ""
+
+msgid "Possibly abroad (foreign provider)"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Possibly abroad, to check with the provider: {names}. The data is stored "
+"in Switzerland but the provider is foreign (FDPIC 2022 view on foreign "
+"authority access)."
+msgstr ""
+
+msgid "Postcode"
+msgstr ""
+
+msgid "Postcode and town"
+msgstr ""
+
+msgid "Preferences (remember your choices)"
+msgstr ""
+
+msgid "Prefilled from the sensitive data ticked in the entries."
+msgstr ""
+
+msgid "Preview of the form"
+msgstr ""
+
+msgid "Privacy notice"
+msgstr ""
+
+msgid ""
+"Privacy notice and cookie notice: settings filled in, drafts ready to "
+"read in Privacy notices."
+msgstr ""
+
+msgid ""
+"Privacy notice and website cookie notice drafted from the RoPA and the "
+"data processors, so what you tell people matches what you do."
+msgstr ""
+
+msgid ""
+"Privacy notice: settings filled in, draft ready to read in Privacy "
+"notices."
+msgstr ""
+
+msgid "Privacy notices"
+msgstr ""
+
+msgid "Processing activities that use this data processor"
+msgstr ""
+
+msgid "Processing ended"
+msgstr ""
+
+msgid "Processors and transfers"
+msgstr ""
+
+msgid "Prospects"
+msgstr ""
+
+msgid "Protection need"
+msgstr ""
+
+msgid "Protection need saved."
+msgstr ""
+
+#, python-brace-format
+msgid "Protection need: **{value}** :gray[({plain})]"
+msgstr ""
+
+msgid "Provider's standard terms accepted online (DPA in the terms)"
+msgstr ""
+
+msgid "Public announcement (website, media)"
+msgstr ""
+
+msgid "Purpose"
+msgstr ""
+
+msgid "Purpose (why you use the data)"
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
+msgid "Question for my DPO (Castrum DPO)"
+msgstr ""
+
+msgid "Questions and answers on cookies"
+msgstr ""
+
+msgid "Questions? A real data protection officer answers."
+msgstr ""
+
+msgid "Ransomware or other malware"
+msgstr ""
+
+msgid "Rate and add measures"
+msgstr ""
+
+msgid ""
+"Rate each risk before and after the measures. The level comes from a "
+"fixed 4 x 4 matrix (likelihood x severity)."
+msgstr ""
+
+msgid "Read and approve your cookie notice."
+msgstr ""
+
+msgid "Read and approve your privacy notice."
+msgstr ""
+
+msgid "Read and edit"
+msgstr ""
+
+msgid "Read only"
+msgstr ""
+
+msgid ""
+"Read the draft first. Approving saves this report with your name and a "
+"SHA-256 fingerprint; it can no longer be changed."
+msgstr ""
+
+msgid "Reading the mailbox and the inbox folder..."
+msgstr ""
+
+msgid "Ready to use"
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Reason (not relevant)"
+msgstr ""
+
+msgid "Reason (required if you do not do a recommended DPIA)"
+msgstr ""
+
+msgid "Reason for opt-out"
+msgstr ""
+
+msgid "Reason for your decision"
+msgstr ""
+
+msgid "Reason, in a few words (shown to the requester)"
+msgstr ""
+
+msgid "Reasons for the delay (needed after 72 hours for an EU authority)"
+msgstr ""
+
+msgid "Received on"
+msgstr ""
+
+msgid "Received through"
+msgstr ""
+
+msgid "Recipients"
+msgstr ""
+
+msgid "Recipients abroad or international organisations"
+msgstr ""
+
+msgid "Recommended"
+msgstr ""
+
+msgid ""
+"Recommended for everyone who can see requests and incidents. Members "
+"without it are asked to set it up at their next sign-in."
+msgstr ""
+
+msgid "Recommended or good to know"
+msgstr ""
+
+msgid "Record a new incident"
+msgstr ""
+
+msgid "Record as sent"
+msgstr ""
+
+msgid "Record decision"
+msgstr ""
+
+msgid "Record delivery"
+msgstr ""
+
+msgid "Record duty"
+msgstr ""
+
+msgid "Record incident"
+msgstr ""
+
+msgid ""
+"Record it as soon as you know. The time of discovery starts the "
+"deadlines. You can complete the rest later."
+msgstr ""
+
+msgid "Record of processing activities"
+msgstr ""
+
+msgid ""
+"Record of processing activities: check whether a record is required, then"
+" describe each activity, its data, recipients and transfers abroad."
+msgstr ""
+
+msgid "Record required"
+msgstr ""
+
+msgid ""
+"Record the delivery method to add the sentence about how the answer "
+"arrives."
+msgstr ""
+
+msgid "Record verification"
+msgstr ""
+
+#, python-brace-format
+msgid "Recorded in {year}"
+msgstr ""
+
+msgid ""
+"Recorded once for the whole organisation in Security, not here. Use the "
+"button Open Security below the form to change them."
+msgstr ""
+
+msgid "Records (open to review)"
+msgstr ""
+
+msgid "Recovery codes"
+msgstr ""
+
+msgid "Reduced"
+msgstr ""
+
+msgid "Reference"
+msgstr ""
+
+msgid "Reference (tracking number, receipt)"
+msgstr ""
+
+msgid "Reference or receipt number (optional)"
+msgstr ""
+
+msgid "Reference year"
+msgstr ""
+
+msgid "Register request"
+msgstr ""
+
+msgid "Registered post with acknowledgement of receipt"
+msgstr ""
+
+msgid "Regularly and continuously (not only in isolated cases)"
+msgstr ""
+
+msgid "Religious, philosophical, political or trade union views or activities"
+msgstr ""
+
+msgid "Remove this risk"
+msgstr ""
+
+#, python-brace-format
+msgid "Removed activity {number}"
+msgstr ""
+
+msgid "Reopen access"
+msgstr ""
+
+msgid "Repeat the new password"
+msgstr ""
+
+msgid "Repeat the password"
+msgstr ""
+
+msgid "Reply letter (draft)"
+msgstr ""
+
+msgid "Report an incident"
+msgstr ""
+
+msgid "Report an incident (staff form)"
+msgstr ""
+
+#, python-brace-format
+msgid "Report {number} approved and saved."
+msgstr ""
+
+msgid "Reporter"
+msgstr ""
+
+msgid ""
+"Reports sent by staff with the form below, or by people with the role "
+"Reporter. Decide for each new one: create an incident, add it to an "
+"existing incident, or record why it is not a personal data breach."
+msgstr ""
+
+msgid "Request manifestly unfounded or abusive (FADP art. 26 para. 1 let. c)"
+msgstr ""
+
+msgid "Request text (optional, saved with the case)"
+msgstr ""
+
+msgid "Request type (you decide)"
+msgstr ""
+
+msgid "Requester name"
+msgstr ""
+
+msgid "Requests"
+msgstr ""
+
+msgid "Requests from people"
+msgstr ""
+
+msgid ""
+"Requests from people about their data, above all the right of access: "
+"deadline, identity check, decision, answer and journal."
+msgstr ""
+
+msgid "Require two-step verification for all members"
+msgstr ""
+
+msgid "Required"
+msgstr ""
+
+msgid "Required by law"
+msgstr ""
+
+msgid "Required for all members."
+msgstr ""
+
+msgid "Responsible person (e.g. president, director)"
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Retired"
+msgstr ""
+
+msgid "Review a security measure"
+msgstr ""
+
+msgid "Review date"
+msgstr ""
+
+msgid "Review due"
+msgstr ""
+
+msgid "Review needed"
+msgstr ""
+
+msgid "Review your record (RoPA)"
+msgstr ""
+
+msgid "Risk"
+msgstr ""
+
+msgid "Risk added."
+msgstr ""
+
+msgid "Risk level confirmed."
+msgstr ""
+
+msgid "Risk level you confirm"
+msgstr ""
+
+msgid "Risk removed."
+msgstr ""
+
+msgid "Risk saved."
+msgstr ""
+
+msgid "RoPA"
+msgstr ""
+
+msgid "RoPA activities concerned"
+msgstr ""
+
+msgid "RoPA, or this page, Add a processing activity"
+msgstr ""
+
+msgid "RoPA, tab Activities"
+msgstr ""
+
+msgid "RoPA, tab Organisation"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Role in this activity"
+msgstr ""
+
+msgid "Romania"
+msgstr ""
+
+msgid "Root cause"
+msgstr ""
+
+msgid "Roumanie"
+msgstr ""
+
+msgid "Royaume-Uni"
+msgstr ""
+
+msgid "Russia"
+msgstr ""
+
+msgid "SMS to the registered phone number"
+msgstr ""
+
+msgid "SWITCH ORGANISATION"
+msgstr ""
+
+msgid "Safeguard for countries without adequate protection"
+msgstr ""
+
+msgid "Same as the generated text: no edits kept."
+msgstr ""
+
+#, python-brace-format
+msgid "Same text as version {version}, approved by {approved_by} on {value}."
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save activity"
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "Save and stop here"
+msgstr ""
+
+msgid "Save answers"
+msgstr ""
+
+msgid "Save data processor"
+msgstr ""
+
+msgid "Save decision"
+msgstr ""
+
+msgid "Save end date"
+msgstr ""
+
+msgid "Save extension"
+msgstr ""
+
+msgid "Save my text"
+msgstr ""
+
+msgid "Save organisation"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Save step 5"
+msgstr ""
+
+msgid "Save texts"
+msgstr ""
+
+msgid "Save the password"
+msgstr ""
+
+msgid "Save time"
+msgstr ""
+
+msgid "Saved in the RoPA as a draft entry, where you can complete it later."
+msgstr ""
+
+msgid ""
+"Saved in the RoPA, section 6 (consent). Record where the consents are, "
+"not who consented."
+msgstr ""
+
+msgid "Saved in the RoPA. The form is updated."
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Saved. The notice and the tables are updated."
+msgstr ""
+
+#, python-brace-format
+msgid "Saved: {check_time_saved}"
+msgstr ""
+
+msgid "Section saved."
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Security measure"
+msgstr ""
+
+msgid "Security measures"
+msgstr ""
+
+msgid "Security measures that reduce this risk"
+msgstr ""
+
+msgid "See your dashboard and your next steps"
+msgstr ""
+
+msgid "Seen, copied or sent to people who should not have it"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Send report"
+msgstr ""
+
+msgid ""
+"Send the PDF encrypted. The password goes through another channel, never "
+"in the same email."
+msgstr ""
+
+msgid "Send the invitation"
+msgstr ""
+
+msgid "Send the link"
+msgstr ""
+
+msgid "Sensitive data"
+msgstr ""
+
+msgid "Sensitive data (FADP art. 5 let. c)"
+msgstr ""
+
+msgid "Sensitive data first."
+msgstr ""
+
+msgid "Sensitive data only in isolated cases: usually not large scale."
+msgstr ""
+
+msgid ""
+"Sensitive data processed regularly: look at the number of people and the "
+"volume."
+msgstr ""
+
+msgid "Sensitive data, FADP art. 5 let. c."
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Sent on"
+msgstr ""
+
+msgid "Sent to the EU authority on"
+msgstr ""
+
+msgid "Sent to the FDPIC on"
+msgstr ""
+
+msgid "Sent to the wrong person (e-mail, letter)"
+msgstr ""
+
+msgid "Serbia"
+msgstr ""
+
+msgid "Service"
+msgstr ""
+
+msgid "Set for review"
+msgstr ""
+
+msgid "Set up two-step verification"
+msgstr ""
+
+msgid "Settings saved. The draft below is updated."
+msgstr ""
+
+msgid "Setup wizard"
+msgstr ""
+
+msgid "Severity after"
+msgstr ""
+
+msgid "Severity for the people concerned"
+msgstr ""
+
+msgid ""
+"Short answers for people who look after data protection in an association"
+" or a small company. They explain the law; they are not legal advice for "
+"your case."
+msgstr ""
+
+msgid "Short questionnaire, plain language"
+msgstr ""
+
+msgid "Short title"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Show all typed texts, not only the flagged ones"
+msgstr ""
+
+msgid "Shown on every form under \"Who is asking\"."
+msgstr ""
+
+msgid "Sign in"
+msgstr ""
+
+msgid "Sign in to Castrum DPO"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Sign-in stops at once and the person leaves every organisation. After "
+"{grace_days} days the sign-in data is deleted; the name is kept {value} "
+"years for the logs, then deleted. Only for a request of the person or a "
+"closed contract. You can cancel during the first {grace_days} days."
+msgstr ""
+
+msgid ""
+"Sign-ins, accounts and licences. Actions inside an organisation are in "
+"that organisation's Members page."
+msgstr ""
+
+msgid "Signed data processing agreement"
+msgstr ""
+
+#, python-brace-format
+msgid "Signed in as **{name}**"
+msgstr ""
+
+#, python-brace-format
+msgid "Signed in as {name}"
+msgstr ""
+
+msgid "Simple yes/no questions; it drafts your record, processors and notice."
+msgstr ""
+
+msgid "Singapore"
+msgstr ""
+
+msgid "Slovakia"
+msgstr ""
+
+msgid "Slovaquie"
+msgstr ""
+
+msgid "Slovenia"
+msgstr ""
+
+msgid "Social assistance measures"
+msgstr ""
+
+msgid "Social security number (AVS/AHV)"
+msgstr ""
+
+msgid "Software protection (updates, antivirus)"
+msgstr ""
+
+msgid "Sole trader"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Someone asked **{name}** about their personal data: what you hold on "
+"them, to correct it, to delete it, or to stop using it? Pass it on here "
+"the same day. The law gives 30 days to answer, counted from the day the "
+"request arrived."
+msgstr ""
+
+msgid ""
+"Someone outside your organisation who handles personal data **for you and"
+" on your instructions**, as a service. You decide why the data is used "
+"and how: you are the data controller. Typical examples: an IT company "
+"that hosts or analyses your data, a cloud storage service, a newsletter "
+"tool, a company that anonymises or destroys your files."
+msgstr ""
+
+msgid "Something else"
+msgstr ""
+
+msgid "Something was sent to the wrong person"
+msgstr ""
+
+#, python-brace-format
+msgid "Source: {source}"
+msgstr ""
+
+msgid "South Africa"
+msgstr ""
+
+msgid "South Korea"
+msgstr ""
+
+msgid "Spain"
+msgstr ""
+
+msgid "Special categories (GDPR art. 9) or criminal data (art. 10)?"
+msgstr ""
+
+msgid "Staff"
+msgstr ""
+
+msgid ""
+"Standard clauses approved or recognised by the FDPIC (art. 16 para. 2 "
+"let. d)"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start a new version"
+msgstr ""
+
+msgid "Started on (if known)"
+msgstr ""
+
+msgid "Statistics (count visits and measure use)"
+msgstr ""
+
+msgid ""
+"Statistics are easier to justify when the data is anonymised at once, for"
+" example with a tool that keeps no full IP address. Visitors must still "
+"be told and be able to refuse."
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Sub-purposes, one per line"
+msgstr ""
+
+msgid "Suggest activities"
+msgstr ""
+
+msgid "Suggest type"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Suggested for this risk: {measures}. A measure counts fully only when "
+"Security shows it as In place."
+msgstr ""
+
+#, python-brace-format
+msgid "Suggested from: {source}"
+msgstr ""
+
+#, python-brace-format
+msgid "Suggested type: **{request_type}**. Read the message, then confirm."
+msgstr ""
+
+#, python-brace-format
+msgid "Suggestion, GDPR: {value}"
+msgstr ""
+
+#, python-brace-format
+msgid "Suggestion, Swiss law (FADP art. 12, OPDo art. 24): {value}"
+msgstr ""
+
+msgid ""
+"Suggestions from fixed rules, not legal advice. Confirm or change the "
+"level with the button under the coloured box at the top."
+msgstr ""
+
+msgid "Suggestions from fixed rules, not legal advice. You decide."
+msgstr ""
+
+msgid "Suppliers and their contacts"
+msgstr ""
+
+msgid ""
+"Support, maintenance or sub-processors abroad. Leave empty if access is "
+"only from Switzerland."
+msgstr ""
+
+msgid "Suspended (read only)"
+msgstr ""
+
+msgid "Sweden"
+msgstr ""
+
+msgid ""
+"Swiss law asks for a contract (or a law) but does not fix its form or "
+"content. In practice accept or sign the provider's data processing "
+"agreement (DPA) and keep a dated copy. If the GDPR applies to you, the "
+"contract must contain the points of GDPR art. 28 para. 3 (instructions, "
+"confidentiality, security, help with requests, deletion at the end, "
+"audits)."
+msgstr ""
+
+msgid ""
+"Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the "
+"FADP, as explained in the FDPIC guide on cookies, version 1.1 of 6 "
+"October 2025."
+msgstr ""
+
+msgid "Switzerland"
+msgstr ""
+
+msgid "Switzerland only"
+msgstr ""
+
+msgid "Taiwan"
+msgstr ""
+
+msgid ""
+"Taken over from your RoPA tick boxes as \"Partly\". Check the answer and "
+"save it to confirm."
+msgstr ""
+
+msgid "Task in the public interest (GDPR art. 6 para. 1 let. e)"
+msgstr ""
+
+msgid ""
+"Technical and organisational measures that protect personal data, with "
+"owners and review dates."
+msgstr ""
+
+msgid ""
+"Tell the data controller about **every** breach, as soon as possible, "
+"whatever the risk. The data controller decides on the notices to the "
+"authority and the people; you help it with the facts."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Tell the data protection contact of **{plain}** about a security "
+"incident: something lost, stolen, sent to the wrong person, hacked, "
+"deleted or blocked."
+msgstr ""
+
+msgid ""
+"Telling each person is impossible or would take disproportionate effort: "
+"a public announcement is made instead"
+msgstr ""
+
+msgid "Templates (processing agreement, notices, letters)"
+msgstr ""
+
+msgid "Templates and records"
+msgstr ""
+
+msgid "Temporary agency staff"
+msgstr ""
+
+#, python-brace-format
+msgid "Test mode (no e-mail provider yet): invitation link {url}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Test mode (no e-mail provider yet): the mail is in the outbox folder. "
+"Invitation link: {url}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Test mode (no e-mail provider yet): the mail is in the outbox folder. "
+"[Open the link]({url})"
+msgstr ""
+
+#, python-brace-format
+msgid "Test mode: invitation link {url}"
+msgstr ""
+
+#, python-brace-format
+msgid "Test mode: link to choose a password {url}"
+msgstr ""
+
+msgid "Text of the notice"
+msgstr ""
+
+msgid "Texts in the notice language"
+msgstr ""
+
+#, python-brace-format
+msgid "Thank you. Request {case_id} was passed on to the data protection contact."
+msgstr ""
+
+msgid ""
+"That it can keep the data secure: ask for its security information "
+"(certification such as ISO 27001, location of data and backups, who has "
+"access). Give it clear instructions and keep an eye on it. You stay "
+"responsible for the data."
+msgstr ""
+
+msgid ""
+"The AI suggests and drafts; a person checks and decides at every step. "
+"The tool never sends anything by itself."
+msgstr ""
+
+msgid "The EU authority extended by six weeks"
+msgstr ""
+
+msgid ""
+"The FDPIC can ask for the record during an investigation (FADP art. 49 "
+"para. 3, art. 50); these exports give a copy to send. There is no duty to"
+" send it otherwise (only federal bodies declare theirs, art. 12 para. 4)."
+msgstr ""
+
+msgid "The FDPIC extended its deadline by one month"
+msgstr ""
+
+msgid ""
+"The GDPR asks the notice to give the legal basis of each activity (art. "
+"13 para. 1 let. c). The Swiss law does not."
+msgstr ""
+
+#, python-brace-format
+msgid "The activity log has been altered (entry {broken}). Contact Castrum."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"The adviser must be {conditions} (FADP art. 23 para. 4; FADP art. 10 "
+"para. 3 let. a to d). Enter the adviser in the organisation details "
+"first."
+msgstr ""
+
+#, python-brace-format
+msgid "The automatic inbox check failed: {error}"
+msgstr ""
+
+msgid "The case can be closed after the answer was sent (stage 4)."
+msgstr ""
+
+msgid "The code is not correct."
+msgstr ""
+
+msgid ""
+"The confirmed level differs from the current suggestion. Check whether it"
+" still fits (button at the top)."
+msgstr ""
+
+msgid ""
+"The cookie banner is the box a website shows on the first visit to tell "
+"visitors about cookies and let them choose. A CMP (consent management "
+"platform) is the tool that shows the banner, records each visitor's "
+"choice and blocks cookies until the choice allows them. Many website "
+"builders include one."
+msgstr ""
+
+msgid ""
+"The data cannot be read by anyone else (for example strong encryption, "
+"key not stolen)"
+msgstr ""
+
+msgid ""
+"The deadlines start when the reporter noticed the incident: staff knowing"
+" means the organisation knows."
+msgstr ""
+
+msgid ""
+"The draft differs from the last approved version. Review it and approve a"
+" new version."
+msgstr ""
+
+msgid "The draft is generated again from your data. Your edits are dropped."
+msgstr ""
+
+msgid "The draft still has parts to complete."
+msgstr ""
+
+msgid "The form is set to no longer used."
+msgstr ""
+
+msgid "The licence of this organisation is suspended: you can read, not change."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"The notice is in {value}. Texts typed in the RoPA, in Processors and "
+"transfers or on this page are used as typed. Write here how each one "
+"should read in the notice; the RoPA keeps its own text. The tool flags "
+"texts that seem to be in another language; it does not translate."
+msgstr ""
+
+msgid "The organisation's data protection documents in one place."
+msgstr ""
+
+msgid ""
+"The period applies to requests, incidents and the activity log; the other"
+" sections show the state of today."
+msgstr ""
+
+msgid "The provider uses no sub-processors"
+msgstr ""
+
+msgid "The register is empty."
+msgstr ""
+
+msgid "The requester has been informed"
+msgstr ""
+
+msgid ""
+"The screens keep the language you chose. The fixed wording and the choice"
+" lists of the notice are written in the notice language. Texts you typed "
+"are used as typed: give their wording under Texts in the notice language."
+msgstr ""
+
+msgid "The security column is internal and never appears in the report."
+msgstr ""
+
+msgid "The two new passwords are not the same."
+msgstr ""
+
+msgid "The two passwords are not the same."
+msgstr ""
+
+msgid ""
+"The way to refuse must be easy to see on the first visit and on later "
+"visits, and take only a few clicks, for example a button in the banner "
+"and a link “Cookie settings” at the bottom of every page."
+msgstr ""
+
+msgid ""
+"There is no number in the law. Answer these questions; the tool gives a "
+"hint, you decide."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"These fields are not explained in data/lexicon.csv, so the report would "
+"show them without explanation: {fields}"
+msgstr ""
+
+msgid ""
+"This activity is based on consent. Say where the consents are recorded "
+"(e.g. newsletter tool, cookie banner tool, signed forms in a folder), not"
+" who consented: the tool keeps no list of people."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"This activity is based on consent. Still to record: {fields} (section 6, "
+"{reference})."
+msgstr ""
+
+#, python-brace-format
+msgid "This case is at stage {number}: {value}."
+msgstr ""
+
+msgid ""
+"This case is closed. The audit log keeps the proof of what was done and "
+"when."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"This deletes **{name}** and everything recorded for it: record of "
+"processing activities, data processors, requests, privacy notices, "
+"incidents and the list of people with access. It cannot be undone. The "
+"journal keeps one line about the deletion. Not possible while incidents "
+"must still be kept (OPDo art. 15 para. 4: two years)."
+msgstr ""
+
+msgid ""
+"This entry probably contains sensitive data (FADP art. 5 let. c). You "
+"decide; the choice is recorded in the journal.\n"
+"\n"
+msgstr ""
+
+msgid ""
+"This feature uses AI. The AI only suggests activities; you decide which "
+"ones to keep and check every draft entry before you save it."
+msgstr ""
+
+msgid "This form is no longer handed out. Its approved versions stay below."
+msgstr ""
+
+msgid ""
+"This incident is closed and read-only (OPDo art. 15 para. 4: kept for at "
+"least two years)."
+msgstr ""
+
+msgid ""
+"This invitation has expired or was already used. Ask the person who "
+"invited you for a new one."
+msgstr ""
+
+msgid "This is a follow-up with new facts"
+msgstr ""
+
+msgid ""
+"This list holds the data processors your organisation uses. For the data "
+"you handle for clients, they are sub-processors: each data controller "
+"must authorise them (FADP art. 9 para. 3)."
+msgstr ""
+
+msgid ""
+"This page is for the DPO team. To ask your DPO a question, use the **Ask "
+"your DPO** button at the bottom of the page."
+msgstr ""
+
+msgid "This page is for the Org Admin and the DPO / Editor."
+msgstr ""
+
+msgid "This page is for the platform administrator."
+msgstr ""
+
+msgid "This page, Notice settings"
+msgstr ""
+
+msgid "This page, Texts in the notice language"
+msgstr ""
+
+msgid ""
+"This point is answered in Processors and transfers, one data processor at"
+" a time (question \"Have you checked that it keeps the data secure?\")."
+msgstr ""
+
+msgid ""
+"Three steps from the FDPIC fact sheet: factors that always mean a high "
+"risk, notable factors, and an overall view. Answers are suggested from "
+"your RoPA, processors and setup wizard; check and change them."
+msgstr ""
+
+msgid "Tick the box at the start of a row to open that activity below."
+msgstr ""
+
+msgid "Tick the box at the start of a row to open that data processor below."
+msgstr ""
+
+msgid "Tick the box to confirm."
+msgstr ""
+
+msgid "Ticket number in your own system (optional)"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Title of the form"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "To check"
+msgstr ""
+
+msgid "To check with your DPO"
+msgstr ""
+
+msgid "To do"
+msgstr ""
+
+msgid "To do or to check"
+msgstr ""
+
+msgid ""
+"To get started, enter your organisation's details. You can add the "
+"address, contacts and adviser later in RoPA, tab Organisation."
+msgstr ""
+
+msgid "To review"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Total counted: **{total}** collaborators (threshold {threshold}; members "
+"who only pay a fee are not counted)."
+msgstr ""
+
+msgid "Town"
+msgstr ""
+
+msgid "Traceability (logs)"
+msgstr ""
+
+msgid "Trial"
+msgstr ""
+
+msgid "Tunisia"
+msgstr ""
+
+msgid "Turkey"
+msgstr ""
+
+msgid "Turn off"
+msgstr ""
+
+msgid "Turn on"
+msgstr ""
+
+msgid "Two-step verification"
+msgstr ""
+
+msgid "Two-step verification is on."
+msgstr ""
+
+#, python-brace-format
+msgid "Two-step verification is on. Recovery codes left: {recovery_codes_left}."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Type DELETE to confirm"
+msgstr ""
+
+msgid "Type DELETE to confirm."
+msgstr ""
+
+msgid "Type a postcode or a town"
+msgstr ""
+
+msgid "Type of service"
+msgstr ""
+
+#, python-brace-format
+msgid "Type “{name}” to confirm"
+msgstr ""
+
+msgid "UID number (CHE-…)"
+msgstr ""
+
+msgid "Ukraine"
+msgstr ""
+
+msgid ""
+"Under Swiss law, when it is **necessary to protect them** (for example so"
+" they can change a password) or when the FDPIC asks. Under the GDPR, when"
+" the risk is **high**. There are exceptions, for example strong "
+"encryption, or a public announcement when individual messages are "
+"impossible."
+msgstr ""
+
+msgid "United Arab Emirates"
+msgstr ""
+
+msgid "United Kingdom"
+msgstr ""
+
+msgid "United States"
+msgstr ""
+
+msgid "Urgent"
+msgstr ""
+
+msgid "Uruguay"
+msgstr ""
+
+msgid "Use of other data processors (sub-processors)"
+msgstr ""
+
+msgid "Use only after the requester has been told the new date and why."
+msgstr ""
+
+msgid "Use the new generated text"
+msgstr ""
+
+msgid "Used for"
+msgstr ""
+
+msgid "Used for every data category of this activity that has no period yet."
+msgstr ""
+
+msgid "User access control"
+msgstr ""
+
+msgid "Users of a website or app"
+msgstr ""
+
+msgid "Uses the RoPA answers where they exist."
+msgstr ""
+
+msgid ""
+"Usually yes if the organisation is established in the EU, offers its "
+"services to people in the EU or monitors their behaviour (GDPR art. 3). A"
+" person decides."
+msgstr ""
+
+msgid "Vaud LPrD"
+msgstr ""
+
+msgid "Verify identity"
+msgstr ""
+
+msgid "Verify the identity (card on the left) to continue."
+msgstr ""
+
+msgid "Version date shown in the notice"
+msgstr ""
+
+#, python-brace-format
+msgid "Version {version}: approved by {plain} on {value}, residual risk {lower}"
+msgstr ""
+
+msgid "Versions with dates"
+msgstr ""
+
+msgid "Very high"
+msgstr ""
+
+msgid "Vietnam"
+msgstr ""
+
+msgid "Viewer"
+msgstr ""
+
+msgid "Vital interests (GDPR art. 6 para. 1 let. d)"
+msgstr ""
+
+msgid "Volunteers"
+msgstr ""
+
+msgid "Was all of this data already public anyway?"
+msgstr ""
+
+msgid "Was it done on purpose by someone (theft, hacking, ransomware)?"
+msgstr ""
+
+msgid "Was the data encrypted, with the key kept safe?"
+msgstr ""
+
+msgid "We are the data processor. What must we do?"
+msgstr ""
+
+msgid "We cannot influence this risk (e.g. access by a foreign authority)"
+msgstr ""
+
+msgid ""
+"We consulted our data protection adviser instead of the FDPIC, and the "
+"adviser meets the conditions of FADP art. 10 para. 3"
+msgstr ""
+
+msgid "We handle data under professional secrecy. Can we use the cloud?"
+msgstr ""
+
+msgid "We have members in France. Is a notice to the FDPIC enough?"
+msgstr ""
+
+msgid "We only bought software. Is the seller a data processor?"
+msgstr ""
+
+msgid "Web form"
+msgstr ""
+
+msgid "Website"
+msgstr ""
+
+msgid "Website (optional)"
+msgstr ""
+
+msgid "Website and cookies"
+msgstr ""
+
+msgid "Welcome! Sign in with your e-mail and password."
+msgstr ""
+
+msgid "What does your organisation do?"
+msgstr ""
+
+msgid "What happened"
+msgstr ""
+
+msgid "What happened to the data?"
+msgstr ""
+
+msgid "What happened?"
+msgstr ""
+
+msgid "What happens if we ignore these rules?"
+msgstr ""
+
+msgid "What has been done so far?"
+msgstr ""
+
+msgid "What if our provider has a data breach?"
+msgstr ""
+
+msgid "What is a cookie banner, and what is a CMP?"
+msgstr ""
+
+msgid "What is missing"
+msgstr ""
+
+msgid "What is the difference between opt-out and opt-in?"
+msgstr ""
+
+msgid "What is the scope and purpose of the notice?"
+msgstr ""
+
+msgid "What it does for you"
+msgstr ""
+
+msgid "What kind of incident is it?"
+msgstr ""
+
+msgid "What must we check before choosing a provider?"
+msgstr ""
+
+msgid "What they ask for, in their own words"
+msgstr ""
+
+msgid "What to check before you approve"
+msgstr ""
+
+msgid "When did it start? (if known)"
+msgstr ""
+
+msgid "When did you discover it?"
+msgstr ""
+
+msgid "When did you notice it?"
+msgstr ""
+
+msgid "When is a record required?"
+msgstr ""
+
+msgid "When must we notify the FDPIC?"
+msgstr ""
+
+msgid ""
+"When the breach **likely leads to a high risk** for the people, as soon "
+"as possible. Below that, there is no duty, but you must still document "
+"the incident. This tool sets an internal target of 24 hours."
+msgstr ""
+
+msgid ""
+"When you ask people for their consent, give them a clear form: one box "
+"per purpose, nothing ticked in advance, and an express box for sensitive "
+"data. The forms are built from your RoPA; you approve them and print "
+"them. Keep the signed forms where the RoPA says (FADP art. 6 para. 6 and "
+"7)."
+msgstr ""
+
+msgid ""
+"When you collect personal data, you must tell people who you are, why you"
+" use the data, who receives it and to which countries it goes (FADP art. "
+"19). The drafts are filled from your RoPA and your data processors: "
+"answer the open questions, read the draft, approve it, then publish it "
+"yourself."
+msgstr ""
+
+msgid "Where are the consents kept?"
+msgstr ""
+
+msgid "Where are the signed forms kept?"
+msgstr ""
+
+msgid "Where can people read your privacy notice? (optional)"
+msgstr ""
+
+msgid "Where do the people affected live?"
+msgstr ""
+
+msgid "Which cookies and tools does it use, why and for how long?"
+msgstr ""
+
+msgid "Which cookies are essential?"
+msgstr ""
+
+msgid "Which data and which people?"
+msgstr ""
+
+msgid "Which data processors and other recipients?"
+msgstr ""
+
+msgid "Which data, files or systems are concerned?"
+msgstr ""
+
+msgid "Which law applies (FADP, GDPR)?"
+msgstr ""
+
+msgid "Which rights do people have and where do they write?"
+msgstr ""
+
+msgid "Which sensitive data do you process?"
+msgstr ""
+
+msgid "Which website does the notice cover?"
+msgstr ""
+
+msgid "Who asked (name)"
+msgstr ""
+
+msgid ""
+"Who did what, newest first. The log cannot be changed: each line is "
+"chained to the one before. Kept at least one year."
+msgstr ""
+
+msgid "Who exactly, e.g. the committee, a newsletter provider in Switzerland"
+msgstr ""
+
+msgid "Who is a data processor?"
+msgstr ""
+
+msgid "Who is not a data processor?"
+msgstr ""
+
+msgid "Who is responsible?"
+msgstr ""
+
+msgid "Who is this notice for?"
+msgstr ""
+
+msgid "Who must be told"
+msgstr ""
+
+msgid "Who processes the data?"
+msgstr ""
+
+msgid "Who receives the data"
+msgstr ""
+
+msgid "Whole organisation"
+msgstr ""
+
+msgid "Whose data is it?"
+msgstr ""
+
+msgid "Why (required when you change it)"
+msgstr ""
+
+msgid "Why do these laws apply?"
+msgstr ""
+
+msgid "Why is it not a personal data breach?"
+msgstr ""
+
+msgid "Why support needs access"
+msgstr ""
+
+msgid "Why the exception applies"
+msgstr ""
+
+msgid "Why this level?"
+msgstr ""
+
+msgid "Why?"
+msgstr ""
+
+msgid "With sensitive data"
+msgstr ""
+
+msgid "Withdraw"
+msgstr ""
+
+msgid "Withdraw an invitation"
+msgstr ""
+
+msgid "Without contract"
+msgstr ""
+
+#, python-brace-format
+msgid "Working on: {name}. Click to switch."
+msgstr ""
+
+msgid "Write an e-mail"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Write to **{support_email}**. Your own e-mail program opens with the "
+"address and a subject filled in."
+msgstr ""
+
+msgid ""
+"Written consent forms built from the RoPA: one box per purpose, an "
+"express box for sensitive data, a parent block for children; approve, "
+"then print and sign."
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "Yes, at least in part"
+msgstr ""
+
+msgid ""
+"Yes, it depends on the task. A fiduciary that keeps your accounts and "
+"does secretarial work is your data processor; an auditor that checks your"
+" accounts as the law requires is a data controller. A call centre that "
+"answers for your brand on your instructions is a data processor; one that"
+" answers under its own name for several brands is a data controller. A "
+"provider that also uses your data for its own purposes (its own client "
+"management or accounting) is a data controller for that part."
+msgstr ""
+
+msgid "Yes, people can say no and still take part"
+msgstr ""
+
+msgid "You already have an account: confirm with your password."
+msgstr ""
+
+msgid "You are not a member of any organisation yet."
+msgstr ""
+
+msgid ""
+"You are not a member of any organisation yet. Ask your organisation's "
+"administrator to invite you, or contact Castrum DPO."
+msgstr ""
+
+msgid "You are not a member of any organisation."
+msgstr ""
+
+msgid "You are the only member."
+msgstr ""
+
+msgid "You checked your text: hide this warning."
+msgstr ""
+
+msgid ""
+"You confirm that you have read this draft and that it matches what your "
+"organisation does. The text is kept as a numbered version; earlier "
+"versions stay in the history."
+msgstr ""
+
+msgid "You have read-only access to this organisation."
+msgstr ""
+
+msgid ""
+"You manage customers and licences here. You do not see their data: a "
+"customer's Org Admin can open time-limited support access in Members."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"You will no longer see **{name}**. Your name stays in its journals. An "
+"Org Admin can invite you again."
+msgstr ""
+
+msgid ""
+"Your RoPA, your data processors or the notice settings changed after the "
+"text was edited by hand. Your text does not show these changes."
+msgstr ""
+
+msgid ""
+"Your account needs two-step verification. Install an authenticator app "
+"(for example on your phone), scan the code below, then enter the 6-digit "
+"code it shows."
+msgstr ""
+
+msgid "Your answer"
+msgstr ""
+
+msgid "Your decision"
+msgstr ""
+
+msgid "Your decision (Swiss law)"
+msgstr ""
+
+msgid "Your edits are dropped. The draft is generated again from your data."
+msgstr ""
+
+msgid "Your forms"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Your message seems to contain {items}. Remove it if the DPO does not need"
+" it. To send the message as it is, press Send again."
+msgstr ""
+
+msgid "Your name"
+msgstr ""
+
+msgid "Your organisation has a data protection adviser: consult them first."
+msgstr ""
+
+msgid "Your password"
+msgstr ""
+
+msgid "Your password, to turn it off"
+msgstr ""
+
+msgid "Your question"
+msgstr ""
+
+#, python-brace-format
+msgid "Your role: {value}"
+msgstr ""
+
+msgid "Your session has ended. Please sign in again."
+msgstr ""
+
+msgid "Your text is kept."
+msgstr ""
+
+msgid ""
+"Your text is saved. It is used for the preview, the downloads and the "
+"approval."
+msgstr ""
+
+msgid "Your website needs a cookie notice."
+msgstr ""
+
+msgid "a bank account number (IBAN)"
+msgstr ""
+
+msgid "a date of birth"
+msgstr ""
+
+msgid "a payment card number"
+msgstr ""
+
+msgid "address, e-mail or web page"
+msgstr ""
+
+msgid "an e-mail address"
+msgstr ""
+
+msgid "art. 30 para. 5"
+msgstr ""
+
+msgid "assumption: depends on role and working relationship"
+msgstr ""
+
+msgid "assumption: depends on the working relationship"
+msgstr ""
+
+msgid "assumption: usually not"
+msgstr ""
+
+msgid "code sent to the registered phone or email"
+msgstr ""
+
+msgid "customer portal login"
+msgstr ""
+
+msgid "e-mail or postal address"
+msgstr ""
+
+msgid "e.g. Anna Muster, treasurer"
+msgstr ""
+
+msgid ""
+"e.g. Association in Lausanne giving social aid to migrants, with 40 "
+"volunteers. We receive donations and send a newsletter."
+msgstr ""
+
+msgid "e.g. Infomaniak, Microsoft 365"
+msgstr ""
+
+msgid "e.g. Infomaniak, Microsoft, Bexio"
+msgstr ""
+
+msgid "e.g. Laptop stolen from the office car"
+msgstr ""
+
+msgid "e.g. Member management"
+msgstr ""
+
+msgid "e.g. Membership form"
+msgstr ""
+
+msgid "e.g. My laptop with the member list was stolen from the car this morning."
+msgstr ""
+
+msgid "e.g. This notice is governed by Swiss law."
+msgstr ""
+
+msgid "e.g. Video cameras at the entrance"
+msgstr ""
+
+msgid "e.g. alarm system in the office"
+msgstr ""
+
+msgid ""
+"e.g. data processing agreement with standard contractual clauses; staff "
+"instruction"
+msgstr ""
+
+msgid "e.g. encrypt the beneficiary folder"
+msgstr ""
+
+msgid "e.g. improve our services"
+msgstr ""
+
+msgid "e.g. improve our services, defend our rights"
+msgstr ""
+
+msgid ""
+"e.g. in the newsletter tool, the cookie banner tool, signed forms in a "
+"folder"
+msgstr ""
+
+msgid "e.g. link in every newsletter, e-mail to info@..."
+msgstr ""
+
+msgid "e.g. manage memberships and fees"
+msgstr ""
+
+msgid "e.g. member list, shared drive, e-mail account"
+msgstr ""
+
+msgid "e.g. members, donors, volunteers and visitors of our website"
+msgstr ""
+
+msgid "e.g. membership, then 2 years"
+msgstr ""
+
+msgid "e.g. password changed, IT provider called"
+msgstr ""
+
+msgid "e.g. photos of events, membership cards"
+msgstr ""
+
+msgid "e.g. protect the building"
+msgstr ""
+
+msgid "e.g. published on the website on ..."
+msgstr ""
+
+msgid ""
+"e.g. setting screenshot in the IT folder, signed forms in the office "
+"binder"
+msgstr ""
+
+msgid "e.g. stores the member files"
+msgstr ""
+
+msgid "e.g. support team abroad"
+msgstr ""
+
+msgid "e.g. the social services of the commune"
+msgstr ""
+
+msgid "e.g. the tool keeps date and time of each sign-up"
+msgstr ""
+
+msgid "e.g. the website does not address visitors in the EU"
+msgstr ""
+
+msgid "e.g. we keep no paper files"
+msgstr ""
+
+msgid "e.g. www.association.ch"
+msgstr ""
+
+msgid "e.g. www.example.ch/privacy, or: on request at the office"
+msgstr ""
+
+msgid "everything the RoPA does not hold, in one form"
+msgstr ""
+
+msgid "explanatory report: regardless of activity rate"
+msgstr ""
+
+msgid "how people withdraw their consent"
+msgstr ""
+
+msgid "how you show that a person consented"
+msgstr ""
+
+msgid "https://..."
+msgstr ""
+
+msgid "identity document seen (no copy kept, weakest option)"
+msgstr ""
+
+msgid "in order"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "on the right, in the language of the notice"
+msgstr ""
+
+msgid "only what the notice needs"
+msgstr ""
+
+msgid "other check"
+msgstr ""
+
+msgid "phone call"
+msgstr ""
+
+msgid "reply from the registered email address"
+msgstr ""
+
+msgid "separate letter"
+msgstr ""
+
+msgid "the cookie banner shown on your first visit"
+msgstr ""
+
+msgid "the link “Cookie settings” at the bottom of every page"
+msgstr ""
+
+msgid "the list of cookies and the visitors' choice"
+msgstr ""
+
+msgid "the list on the left, or the pop-ups"
+msgstr ""
+
+msgid "the settings of your browser (block or delete cookies)"
+msgstr ""
+
+msgid "where the consents are kept"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} open"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} to check"
+msgstr ""
+
+#, python-brace-format
+msgid "{days} d left"
+msgstr ""
+
+#, python-brace-format
+msgid "{done} of {total} areas"
+msgstr ""
+
+#, python-brace-format
+msgid "{done} of {total} done"
+msgstr ""
+
+#, python-brace-format
+msgid "{done} of {total} essential"
+msgstr ""
+
+#, python-brace-format
+msgid "{done} of {total} in order"
+msgstr ""
+
+#, python-brace-format
+msgid "{done} of {total} ready"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{held_back} internal note(s) are left out of the report. Full answer: "
+"confirm they name no one else. If they do, choose a partial answer."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{inbox} organisation(s) have written; {waiting} wait for an answer. "
+"Answer in plain language and give the legal source."
+msgstr ""
+
+#, python-brace-format
+msgid "{missing} question(s) still open, in step(s) {join}."
+msgstr ""
+
+#, python-brace-format
+msgid "{new_reports} new incident report(s) from staff to look at: tab Reports."
+msgstr ""
+
+#, python-brace-format
+msgid "{open} open · {partly} partly · {review} review due · {confirm} to confirm"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{people} people concerned. Also consider the volume per person, how long "
+"and how widely the data are processed."
+msgstr ""
+
+#, python-brace-format
+msgid "{ref} · not approved yet"
+msgstr ""
+
+#, python-brace-format
+msgid "{ref} · version {version} approved by {approved_by} on {value}"
+msgstr ""
+
+#, python-brace-format
+msgid "{section} · :red[{count} missing]"
+msgstr ""
+
+#, python-brace-format
+msgid "{strip} created; invitation sent to {strip2}."
+msgstr ""
+
+#, python-brace-format
+msgid "{value} {get} :gray[version {version} · {plain}]"
+msgstr ""
+
+#, python-brace-format
+msgid "{value}: **{plain}** :gray[(change in RoPA, tab Organisation)]"
+msgstr ""
+
+msgid "· as it will be printed"
+msgstr ""
+
+msgid "· from activities based on consent"
+msgstr ""
+
+msgid "· title, activities, questions"
+msgstr ""
+
+msgid "← Back to cases"
+msgstr ""
+
+msgid "⏰ Check time"
+msgstr ""
+
+msgid "＋ New activity"
+msgstr ""
+
+msgid "＋ New data processor"
+msgstr ""
+
+msgid "＋ New request"
+msgstr ""
+
+msgid "＋ Record a new incident"
+msgstr ""
+

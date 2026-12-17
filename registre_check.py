@@ -13,6 +13,7 @@ Legal basis, read on Fedlex and EUR-Lex on 10 December 2026:
 Not legal advice. Rows marked "assumption" in HEADCOUNT_TYPES have no official source yet.
 """
 from dataclasses import dataclass, field
+from i18n import N_
 
 RULE_VERSION = "2026-12-10"
 THRESHOLD = 250
@@ -23,46 +24,46 @@ REQUIRED, EXEMPT, TO_REVIEW, OUT_OF_SCOPE, NOT_APPLICABLE = (
 
 # Person types for the head count on 1 January: (key, label, counted by default, basis)
 HEADCOUNT_TYPES = [
-    ("full_time", "Full-time staff", True, "explanatory report: regardless of activity rate"),
-    ("part_time", "Part-time staff (any rate, also 20 %)", True,
-     "explanatory report: regardless of activity rate"),
-    ("volunteers", "Volunteers", True, "FDPIC: volunteers included"),
-    ("apprentices", "Apprentices", True, "assumption"),
-    ("temporary", "Temporary agency staff", True,
-     "assumption: depends on the working relationship"),
-    ("interns", "Interns", True, "assumption: depends on the working relationship"),
-    ("board_working", "Board members who work for the association", True,
-     "assumption: depends on role and working relationship"),
-    ("consultants", "Independent consultants", False, "assumption: usually not"),
+    ("full_time", N_("Full-time staff"), True, N_("explanatory report: regardless of activity rate")),
+    ("part_time", N_("Part-time staff (any rate, also 20 %)"), True,
+     N_("explanatory report: regardless of activity rate")),
+    ("volunteers", N_("Volunteers"), True, N_("FDPIC: volunteers included")),
+    ("apprentices", N_("Apprentices"), True, "assumption"),
+    ("temporary", N_("Temporary agency staff"), True,
+     N_("assumption: depends on the working relationship")),
+    ("interns", N_("Interns"), True, N_("assumption: depends on the working relationship")),
+    ("board_working", N_("Board members who work for the association"), True,
+     N_("assumption: depends on role and working relationship")),
+    ("consultants", N_("Independent consultants"), False, N_("assumption: usually not")),
 ]
 DEPENDS = {"temporary", "interns", "board_working"}
 
 # Legal forms (key -> label); federal bodies follow their own rules (FADP art. 12 para. 4).
 LEGAL_FORMS = {
-    "association": "Association (CC art. 60 ff.)",
-    "foundation": "Foundation",
-    "cooperative": "Cooperative",
+    "association": N_("Association (CC art. 60 ff.)"),
+    "foundation": N_("Foundation"),
+    "cooperative": N_("Cooperative"),
     "sarl": "Limited liability company (Sàrl / GmbH)",
-    "sa": "Company limited by shares (SA / AG)",
-    "sole_trader": "Sole trader",
-    "natural_person": "Natural person",
-    "federal_body": "Federal body",
+    "sa": N_("Company limited by shares (SA / AG)"),
+    "sole_trader": N_("Sole trader"),
+    "natural_person": N_("Natural person"),
+    "federal_body": N_("Federal body"),
 }
 
 # The 6 sensitive data categories of FADP art. 5 let. c.
 SENSITIVE_CATEGORIES = {
-    "beliefs": "Religious, philosophical, political or trade union views or activities",
-    "health": "Health, intimate sphere, racial or ethnic origin",
-    "genetic": "Genetic data",
-    "biometric": "Biometric data that uniquely identify a person",
-    "prosecution": "Criminal or administrative prosecution or sanctions",
-    "social_aid": "Social assistance measures",
+    "beliefs": N_("Religious, philosophical, political or trade union views or activities"),
+    "health": N_("Health, intimate sphere, racial or ethnic origin"),
+    "genetic": N_("Genetic data"),
+    "biometric": N_("Biometric data that uniquely identify a person"),
+    "prosecution": N_("Criminal or administrative prosecution or sanctions"),
+    "social_aid": N_("Social assistance measures"),
 }
 
 # The laws behind the short references used in the page and in the exports.
 # What to do when the country is not on the adequacy list (checked on the FADP text,
 # SR 235.1, art. 16 para. 2, art. 17 and art. 19 para. 4).
-NOT_ADEQUATE_HELP = (
+NOT_ADEQUATE_HELP = N_((
     "**Country not on this list?** Disclose the data only with one of these safeguards "
     "(FADP art. 16 para. 2):\n"
     "- standard data protection clauses approved, issued or recognised by the FDPIC (let. d);\n"
@@ -75,11 +76,11 @@ NOT_ADEQUATE_HELP = (
     "express consent, a contract with the person, or the defence of a right before a court. "
     "Some of these must be reported to the FDPIC on request (art. 17 para. 2).\n\n"
     "In every case, tell the people concerned the country and the safeguard or exception used "
-    "(FADP art. 19 para. 4).")
+    "(FADP art. 19 para. 4)."))
 
-LEGAL_REFERENCES = ("FADP: Federal Act on Data Protection (LPD, SR 235.1). "
-                    "OPDo: Ordinance on Data Protection (SR 235.11; in English also \"DPO\"). "
-                    "GDPR: EU General Data Protection Regulation.")
+LEGAL_REFERENCES = N_("FADP: Federal Act on Data Protection (SR 235.1). "
+                      "OPDo: Ordinance on Data Protection (SR 235.11; in English also \"DPO\"). "
+                      "GDPR: EU General Data Protection Regulation.")
 
 
 def help_text(legal_form: str) -> str:
@@ -89,7 +90,7 @@ def help_text(legal_form: str) -> str:
 
 # English versions of the help texts Koc approved in French (10 December 2026). The French
 # texts below are kept for the French version of the app.
-HELP_EN = """**Do we have to keep a record?** Associations with fewer than 250 collaborators on \
+HELP_EN = N_("""**Do we have to keep a record?** Associations with fewer than 250 collaborators on \
 1 January are, as a rule, not required to keep a record of processing activities. Count every \
 person who works for the association, whatever their working time: full-time or part-time \
 employees, apprentices and volunteers. Members who only pay a membership fee do not count.
@@ -101,9 +102,9 @@ at least those processing activities.
 
 **Tip:** even without a duty, a record helps you know which data you hold, where it is and who \
 has access to it. Castrum DPO also uses it to answer access requests and to draft your privacy \
-notice."""
+notice.""")
 
-HELP_EN_COMPANY = """**Do we have to keep a record?** Companies and other private-law bodies with \
+HELP_EN_COMPANY = N_("""**Do we have to keep a record?** Companies and other private-law bodies with \
 fewer than 250 collaborators on 1 January are, as a rule, not required to keep a record of \
 processing activities. Count every person who works for the company, whatever their activity \
 rate: full-time or part-time employees and apprentices. Customers and suppliers do not count.
@@ -115,13 +116,13 @@ least those processing activities.
 
 **Tip:** even without a duty, a record helps you know which data you hold, where it is and who \
 has access to it. Castrum DPO also uses it to answer access requests and to draft your privacy \
-notice."""
+notice.""")
 
-FICHE_HELP_EN = """**One entry per activity.** An activity is a set of operations that serve one \
+FICHE_HELP_EN = N_("""**One entry per activity.** An activity is a set of operations that serve one \
 purpose, for example "Member management", "Staff payroll" or "Newsletter". For each entry, give \
 at least: the purpose, the categories of people and of data, the recipients, the retention \
 period, the security measures and, if data goes abroad, the country and the safeguard (FADP \
-art. 12 para. 2). Update the entry when the activity changes, and review it at least once a year."""
+art. 12 para. 2). Update the entry when the activity changes, and review it at least once a year.""")
 
 
 HELP_FR = """**Faut-il tenir un registre ?** Les associations de moins de 250 collaborateurs au 1er janvier \
@@ -136,7 +137,7 @@ registre doit couvrir au moins ces traitements-là.
 
 **Conseil :** même sans obligation, un registre vous aide à savoir quelles données vous avez, où elles \
 se trouvent et qui y a accès. Castrum DPO l'utilise aussi pour répondre aux demandes d'accès et rédiger \
-votre déclaration de protection des données."""
+votre politique de confidentialité."""
 
 HELP_FR_COMPANY = """**Faut-il tenir un registre ?** Les entreprises et autres organismes de droit privé de \
 moins de 250 collaborateurs au 1er janvier n'ont en principe pas l'obligation de tenir un registre. \
@@ -150,13 +151,13 @@ registre doit couvrir au moins ces traitements-là.
 
 **Conseil :** même sans obligation, un registre vous aide à savoir quelles données vous avez, où elles \
 se trouvent et qui y a accès. Castrum DPO l'utilise aussi pour répondre aux demandes d'accès et rédiger \
-votre déclaration de protection des données."""
+votre politique de confidentialité."""
 
 FICHE_HELP_FR = """**Une fiche par activité.** Une activité est un ensemble d'opérations qui servent un même but, \
 par exemple « Gestion des membres », « Paie du personnel » ou « Newsletter ». Pour chaque fiche, indiquez \
 au minimum : le but, les catégories de personnes et de données, les destinataires, la durée de \
 conservation, les mesures de sécurité et, si les données vont à l'étranger, le pays et la garantie \
-(LPD art. 12 al. 2). Mettez la fiche à jour quand l'activité change, et relisez-la au moins une fois par an."""
+(art. 12, al. 2, LPD). Mettez la fiche à jour quand l'activité change, et relisez-la au moins une fois par an."""
 
 
 @dataclass
@@ -280,23 +281,23 @@ def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_on
 
 # Choice lists for the register fiche, adapted from the CNIL basic register template (tab 5) to
 # Swiss associations. Free text is always allowed next to them.
-ROLES = {"controller": "Data controller", "processor": "Data processor",
-         "both": "Both data controller and data processor"}
-ROLE_QUESTION = "For personal data, our organisation is a…"
-ROLE_HELP = ("Data controller: you decide why and how the data is used, for example your members, "
+ROLES = {"controller": N_("Data controller"), "processor": N_("Data processor"),
+         "both": N_("Both data controller and data processor")}
+ROLE_QUESTION = N_("For personal data, our organisation is a…")
+ROLE_HELP = N_(("Data controller: you decide why and how the data is used, for example your members, "
              "staff or donors (FADP art. 5 let. j). Data processor: you handle data for another "
              "organisation, on its instructions, as a service, for example IT support, "
              "bookkeeping or hosting for clients (art. 5 let. k). Most service providers are both: "
              "controller for their own staff and clients' contact details, processor for the data "
-             "they handle for clients.")
-ACTIVITY_STATUSES = {"draft": "Draft", "active": "Active", "retired": "Retired"}
+             "they handle for clients."))
+ACTIVITY_STATUSES = {"draft": N_("Draft"), "active": N_("Active"), "retired": N_("Retired")}
 DATA_SUBJECTS = {
-    "members": "Members", "committee": "Committee or board members", "volunteers": "Volunteers",
-    "donors": "Donors", "beneficiaries": "Beneficiaries", "staff": "Staff",
-    "applicants": "Job applicants", "customers": "Customers", "prospects": "Prospects",
-    "suppliers": "Suppliers and their contacts", "patients": "Patients",
-    "users": "Users of a website or app", "subscribers": "Newsletter subscribers",
-    "minors": "Minors", "other": "Other (specify)",
+    "members": N_("Members"), "committee": N_("Committee or board members"), "volunteers": N_("Volunteers"),
+    "donors": N_("Donors"), "beneficiaries": N_("Beneficiaries"), "staff": N_("Staff"),
+    "applicants": N_("Job applicants"), "customers": N_("Customers"), "prospects": N_("Prospects"),
+    "suppliers": N_("Suppliers and their contacts"), "patients": N_("Patients"),
+    "users": N_("Users of a website or app"), "subscribers": N_("Newsletter subscribers"),
+    "minors": N_("Minors"), "other": N_("Other (specify)"),
 }
 # Non-profit legal forms see the association wording and examples first; companies see theirs.
 NONPROFIT_FORMS = ("association", "foundation", "cooperative")
@@ -316,30 +317,30 @@ def subject_order(legal_form: str) -> list:
     """Categories of people, the usual ones for this kind of organisation first."""
     return list(NONPROFIT_SUBJECTS if is_nonprofit(legal_form) else COMPANY_SUBJECTS)
 DATA_CATEGORIES = {
-    "identity": "Identity, contact details, images",
-    "personal_life": "Personal life (family situation, habits)",
-    "financial": "Economic and financial information (fees, donations, bank details)",
-    "connection": "Connection data (IP address, logs)",
-    "location": "Location data",
-    "avs": "Social security number (AVS/AHV)",
-    "other": "Other (specify)",
+    "identity": N_("Identity, contact details, images"),
+    "personal_life": N_("Personal life (family situation, habits)"),
+    "financial": N_("Economic and financial information (fees, donations, bank details)"),
+    "connection": N_("Connection data (IP address, logs)"),
+    "location": N_("Location data"),
+    "avs": N_("Social security number (AVS/AHV)"),
+    "other": N_("Other (specify)"),
 }
 RECIPIENTS = {
-    "internal": "Internal team that processes the data",
-    "processors": "Data processors (service providers)",
-    "abroad": "Recipients abroad or international organisations",
-    "partners": "Institutional or commercial partners",
-    "other": "Other (specify)",
+    "internal": N_("Internal team that processes the data"),
+    "processors": N_("Data processors (service providers)"),
+    "abroad": N_("Recipients abroad or international organisations"),
+    "partners": N_("Institutional or commercial partners"),
+    "other": N_("Other (specify)"),
 }
 # Consent: the tool keeps where the consents are recorded, not the list of people.
 # GDPR art. 7 para. 1 (the controller must be able to show consent) and para. 3 (withdrawal at
 # any time, as easy as giving it); FADP art. 6 para. 6 and 7 (valid, and express for sensitive
 # data or high-risk profiling).
-CONSENT_CHOICES = {"": "Not answered", "no": "No", "yes": "Yes, at least in part"}
-CONSENT_FIELDS = {"consent_where": "where the consents are kept",
-                  "consent_withdraw": "how people withdraw their consent",
-                  "consent_proof": "how you show that a person consented"}
-CONSENT_REFERENCE = "GDPR art. 7 para. 1 and 3; FADP art. 6 para. 6 and 7"
+CONSENT_CHOICES = {"": N_("Not answered"), "no": N_("No"), "yes": N_("Yes, at least in part")}
+CONSENT_FIELDS = {"consent_where": N_("where the consents are kept"),
+                  "consent_withdraw": N_("how people withdraw their consent"),
+                  "consent_proof": N_("how you show that a person consented")}
+CONSENT_REFERENCE = N_("GDPR art. 7 para. 1 and 3; FADP art. 6 para. 6 and 7")
 
 
 def consent_gaps(activity: dict, based_on_consent: bool = False) -> list:
@@ -351,48 +352,48 @@ def consent_gaps(activity: dict, based_on_consent: bool = False) -> list:
 
 
 SECURITY_MEASURES = {
-    "traceability": "Traceability (logs)", "software": "Software protection (updates, antivirus)",
-    "backup": "Backups", "encryption": "Encryption", "access_control": "User access control",
-    "processor_control": "Control of data processors", "other": "Other measures (specify)",
+    "traceability": N_("Traceability (logs)"), "software": N_("Software protection (updates, antivirus)"),
+    "backup": N_("Backups"), "encryption": N_("Encryption"), "access_control": N_("User access control"),
+    "processor_control": N_("Control of data processors"), "other": N_("Other measures (specify)"),
 }
 # Safeguards for disclosure abroad: FADP art. 16 para. 1 and 2, art. 17 (CNIL list replaced:
 # Privacy Shield is invalid since 2020).
 SAFEGUARDS = {
-    "adequacy": "Adequate country (OPDo annex 1)",
-    "treaty": "International treaty (art. 16 para. 2 let. a)",
-    "contract_clauses": "Contract clauses notified to the FDPIC (art. 16 para. 2 let. b)",
-    "standard_clauses": "Standard clauses approved or recognised by the FDPIC (art. 16 para. 2 let. d)",
-    "bcr": "Binding corporate rules (art. 16 para. 2 let. e)",
-    "derogation": "Derogation (art. 17), e.g. explicit consent",
+    "adequacy": N_("Adequate country (OPDo annex 1)"),
+    "treaty": N_("International treaty (art. 16 para. 2 let. a)"),
+    "contract_clauses": N_("Contract clauses notified to the FDPIC (art. 16 para. 2 let. b)"),
+    "standard_clauses": N_("Standard clauses approved or recognised by the FDPIC (art. 16 para. 2 let. d)"),
+    "bcr": N_("Binding corporate rules (art. 16 para. 2 let. e)"),
+    "derogation": N_("Derogation (art. 17), e.g. explicit consent"),
 }
 # OPDo annex 1, state 1 December 2025 (read on Fedlex on 10 December 2026).
 ADEQUATE_COUNTRIES = [
-    "Allemagne", "Andorre", "Argentine", "Autriche", "Belgique", "Bulgarie", "Canada", "Chypre",
-    "Croatie", "Danemark", "Espagne", "Estonie", "Finlande", "France", "Gibraltar", "Grèce",
-    "Guernesey", "Hongrie", "Île de Man", "Îles Féroé", "Irlande", "Islande", "Israël", "Italie",
-    "Jersey", "Lettonie", "Liechtenstein", "Lituanie", "Luxembourg", "Malte", "Monaco", "Norvège",
-    "Nouvelle-Zélande", "Pays-Bas", "Pologne", "Portugal", "Tchéquie", "Roumanie",
-    "Royaume-Uni", "Slovaquie", "Slovénie", "Suède", "Uruguay", "États-Unis",
+    N_("Allemagne"), N_("Andorre"), N_("Argentine"), N_("Autriche"), N_("Belgique"), N_("Bulgarie"), N_("Canada"), N_("Chypre"),
+    N_("Croatie"), N_("Danemark"), N_("Espagne"), N_("Estonie"), N_("Finlande"), N_("France"), N_("Gibraltar"), "Grèce",
+    N_("Guernesey"), N_("Hongrie"), "Île de Man", "Îles Féroé", N_("Irlande"), N_("Islande"), N_("Israël"), N_("Italie"),
+    N_("Jersey"), N_("Lettonie"), N_("Liechtenstein"), N_("Lituanie"), N_("Luxembourg"), N_("Malte"), N_("Monaco"), "Norvège",
+    "Nouvelle-Zélande", N_("Pays-Bas"), N_("Pologne"), N_("Portugal"), "Tchéquie", N_("Roumanie"),
+    N_("Royaume-Uni"), N_("Slovaquie"), "Slovénie", "Suède", N_("Uruguay"), "États-Unis",
 ]
 # English names of the annex 1 countries, for display and input.
 COUNTRY_NAMES_EN = {
-    "Allemagne": "Germany", "Andorre": "Andorra", "Argentine": "Argentina", "Autriche": "Austria",
-    "Belgique": "Belgium", "Bulgarie": "Bulgaria", "Canada": "Canada", "Chypre": "Cyprus",
-    "Croatie": "Croatia", "Danemark": "Denmark", "Espagne": "Spain", "Estonie": "Estonia",
-    "Finlande": "Finland", "France": "France", "Gibraltar": "Gibraltar", "Grèce": "Greece",
-    "Guernesey": "Guernsey", "Hongrie": "Hungary", "Île de Man": "Isle of Man",
-    "Îles Féroé": "Faroe Islands", "Irlande": "Ireland", "Islande": "Iceland", "Israël": "Israel",
-    "Italie": "Italy", "Jersey": "Jersey", "Lettonie": "Latvia", "Liechtenstein": "Liechtenstein",
-    "Lituanie": "Lithuania", "Luxembourg": "Luxembourg", "Malte": "Malta", "Monaco": "Monaco",
-    "Norvège": "Norway", "Nouvelle-Zélande": "New Zealand", "Pays-Bas": "Netherlands",
-    "Pologne": "Poland", "Portugal": "Portugal", "Tchéquie": "Czechia", "Roumanie": "Romania",
-    "Royaume-Uni": "United Kingdom", "Slovaquie": "Slovakia", "Slovénie": "Slovenia",
-    "Suède": "Sweden", "Uruguay": "Uruguay", "États-Unis": "United States",
+    "Allemagne": N_("Germany"), "Andorre": N_("Andorra"), "Argentine": N_("Argentina"), "Autriche": N_("Austria"),
+    "Belgique": N_("Belgium"), "Bulgarie": N_("Bulgaria"), "Canada": N_("Canada"), "Chypre": N_("Cyprus"),
+    "Croatie": N_("Croatia"), "Danemark": N_("Denmark"), "Espagne": N_("Spain"), "Estonie": N_("Estonia"),
+    "Finlande": N_("Finland"), "France": N_("France"), "Gibraltar": N_("Gibraltar"), "Grèce": N_("Greece"),
+    "Guernesey": N_("Guernsey"), "Hongrie": N_("Hungary"), "Île de Man": N_("Isle of Man"),
+    "Îles Féroé": N_("Faroe Islands"), "Irlande": N_("Ireland"), "Islande": N_("Iceland"), "Israël": N_("Israel"),
+    "Italie": N_("Italy"), "Jersey": N_("Jersey"), "Lettonie": N_("Latvia"), "Liechtenstein": N_("Liechtenstein"),
+    "Lituanie": N_("Lithuania"), "Luxembourg": N_("Luxembourg"), "Malte": N_("Malta"), "Monaco": N_("Monaco"),
+    "Norvège": N_("Norway"), "Nouvelle-Zélande": N_("New Zealand"), "Pays-Bas": N_("Netherlands"),
+    "Pologne": N_("Poland"), "Portugal": N_("Portugal"), "Tchéquie": N_("Czechia"), "Roumanie": N_("Romania"),
+    "Royaume-Uni": N_("United Kingdom"), "Slovaquie": N_("Slovakia"), "Slovénie": N_("Slovenia"),
+    "Suède": N_("Sweden"), "Uruguay": N_("Uruguay"), "États-Unis": N_("United States"),
 }
 ADEQUATE_COUNTRIES_EN = sorted(COUNTRY_NAMES_EN[name] for name in ADEQUATE_COUNTRIES)
 ADEQUACY_NOTES = {
-    "États-Unis": "Only for organisations certified under the Swiss-US Data Privacy Framework.",
-    "Canada": "Only where the federal PIPEDA or an essentially similar provincial law applies.",
+    "États-Unis": N_("Only for organisations certified under the Swiss-US Data Privacy Framework."),
+    "Canada": N_("Only where the federal PIPEDA or an essentially similar provincial law applies."),
 }
 
 COUNTRY_ALIASES = {
@@ -430,8 +431,8 @@ def adequacy(country: str) -> tuple:
                          "(art. 17) is needed."
 
 
-ADEQUACY_LABELS = {"switzerland": "Switzerland", "adequate": "Adequate",
-                   "conditional": "Adequate under conditions", "not_listed": "Not adequate"}
+ADEQUACY_LABELS = {"switzerland": N_("Switzerland"), "adequate": N_("Adequate"),
+                   "conditional": N_("Adequate under conditions"), "not_listed": N_("Not adequate")}
 
 
 def example_activity(legal_form: str) -> dict:

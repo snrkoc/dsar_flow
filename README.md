@@ -138,6 +138,26 @@ Design (approved 13 December 2026): https://claude.ai/artifact/UCdTBWAwb8RxbUUVa
 - Leaving: My account, "My organisations", Leave. Closing someone's access (Members) records when, by whom and why
 - Tests: `test_accounts.py`, plus account screens in `test_app_auth.py`
 
+## Languages (English and French)
+
+Design (approved 17 December 2026): https://claude.ai/artifact/TLCpucEYch6rZ8J1cEt4V2
+
+- Screens: English is the source language and the fallback. French texts live in `locale/fr/LC_MESSAGES/messages.po` (gettext, read with Babel at start-up; no compile step). Screens write `from ui_lang import _` and `_("English text")`; labels defined in backend modules are marked `N_("...")` and translated where they are shown. Placeholders are named (`{name}`)
+- `i18n.py` (no Streamlit): languages, `gettext` / `ngettext` with an explicit language, `legal_ref` (English "FADP art. 19 para. 1 let. a", French "art. 19, al. 1, let. a, LPD", "art. 6, par. 1, point a), RGPD"; never "nLPD"), Swiss dates (17.12.2026, long "17 décembre 2026") and numbers, French spacing before : ; ? !
+- `ui_lang.py`: the language of this browser session. Before sign-in it comes from the browser or the EN / FR switch on the sign-in box; after sign-in from the account (`users.language`). The EN / FR switch in the top bar and My account, tab Language, saves it on the account. Never `gettext.install`: one Streamlit process serves many users
+- Documents have their own language: the organisation's "Language of documents" (`organisations.document_language`; empty means French for VD, GE, NE, JU, FR and VS, else English; `storage.document_language`) is the default, each document can differ
+- `glossary.py`: the fixed English-French glossary (approved 17 December 2026). French names chosen by Koc: Registre; Sous-traitants et communication à l'étranger; Politique de confidentialité (also the title of the French notice); Droit d'accès; AIPD
+- Legal references stay readable in the English texts; `i18n.find_refs` reads them back in both styles, and the tests check that every French text (screen catalogue and `notice_texts.py`) keeps the same articles, paragraphs, letters and laws, uses the French style with commas (as Fedlex: "art. 26, al. 1, let. a, LPD") and the glossary terms. Screen files must use English law names (FADP, GDPR, FDPIC); the stored request key "nLPD" is an old internal code and is never shown
+- What is French so far (step 3): every screen of the app (menus, tabs, buttons, fields, badges, messages, help texts) and the labels of the backend modules (about 1,600 texts). Choice lists show their stored value through `format_func=_` or `ui_lang.labels(mapping)`. Page files (`modules/*.py`) run again on each rerun, so their own constants may use `_()` directly; modules imported once (`ui.py`, backend) use `N_()` and translate where the text is shown. Texts with values use one template with named placeholders, never pieces joined with `+`
+- Still English (next steps): the catalogues and rule texts (RoPA activity catalogue, security measures, DPIA questions, wizard questions and results, questions and answers), some table columns, and the generated documents (PDF report, letters, e-mails)
+- After changing screen texts, update the catalogue, then translate the new empty entries:
+
+  ```bash
+  pybabel extract -F babel.cfg --no-location --sort-output -o locale/messages.pot .
+  pybabel update -i locale/messages.pot -d locale -l fr --no-fuzzy-matching --ignore-obsolete
+  ```
+- Tests: `test_i18n.py` fails when a marked text has no French, a placeholder differs, "nLPD" appears, an English law name (FADP, GDPR, FDPIC) is in a French text or a French one in a screen file, a French text drops or changes a legal reference or a glossary term, or the EN / FR switch leaks between sessions
+
 ## How it was built
 
 Built with the help of an AI assistant (Claude) as a learning project.

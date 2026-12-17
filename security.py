@@ -16,6 +16,7 @@ from datetime import date, timedelta
 
 import registre_check as rc
 import security_catalogue as sc
+from i18n import N_
 
 VERSION = sc.VERSION
 YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
@@ -23,23 +24,23 @@ YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
 # Status of a measure for this organisation
 DONE, PARTLY, OPEN, REVIEW, CONFIRM, NOT_RELEVANT, NOT_NEEDED = (
     "done", "partly", "open", "review_due", "to_confirm", "not_relevant", "not_needed")
-STATUS_LABELS = {DONE: "In place", PARTLY: "Partly", OPEN: "Open", REVIEW: "Review due",
-                 CONFIRM: "Imported, to confirm", NOT_RELEVANT: "Not relevant",
-                 NOT_NEEDED: "Not needed for you"}
+STATUS_LABELS = {DONE: N_("In place"), PARTLY: N_("Partly"), OPEN: N_("Open"), REVIEW: N_("Review due"),
+                 CONFIRM: N_("Imported, to confirm"), NOT_RELEVANT: N_("Not relevant"),
+                 NOT_NEEDED: N_("Not needed for you")}
 STATUS_ORDER = {OPEN: 0, REVIEW: 1, CONFIRM: 2, PARTLY: 3, DONE: 4, NOT_RELEVANT: 5,
                 NOT_NEEDED: 6}
 OPEN_STATUSES = (OPEN, REVIEW, CONFIRM, PARTLY)
 
 # Effective importance for this organisation
 REQUIRED, LAW_CHECK = "required", "law_check"
-EFFECTIVE_LABELS = {sc.ESSENTIAL: "Essential", REQUIRED: "Required by law",
-                    LAW_CHECK: "Maybe required by law: ask your DPO",
-                    sc.RECOMMENDED: "Recommended"}
+EFFECTIVE_LABELS = {sc.ESSENTIAL: N_("Essential"), REQUIRED: N_("Required by law"),
+                    LAW_CHECK: N_("Maybe required by law: ask your DPO"),
+                    sc.RECOMMENDED: N_("Recommended")}
 COUNTED = (sc.ESSENTIAL, REQUIRED, LAW_CHECK)  # what the progress box counts
 
 # Protection need per activity (OPDo art. 1 para. 2)
 NORMAL, HIGH, VERY_HIGH = "normal", "high", "very_high"
-NEED_LABELS = {NORMAL: "Normal", HIGH: "High", VERY_HIGH: "Very high"}
+NEED_LABELS = {NORMAL: N_("Normal"), HIGH: N_("High"), VERY_HIGH: N_("Very high")}
 NEED_ORDER = (NORMAL, HIGH, VERY_HIGH)
 VULNERABLE_SUBJECTS = ("minors", "patients", "beneficiaries")
 CUSTOM_PREFIX = "X"
@@ -390,9 +391,9 @@ def import_plan(activities: list) -> tuple:
 
 # --- CSV export ----------------------------------------------------------------------------------
 
-CSV_HEADER = ("Key", "Area", "Measure", "Importance", "Answer", "Status", "Owner",
-              "Review date", "Evidence", "Evidence link", "Applies to", "Reason (not relevant)",
-              "Note", "Reference", "Last change")
+CSV_HEADER = (N_("Key"), N_("Area"), N_("Measure"), N_("Importance"), N_("Answer"), N_("Status"), N_("Owner"),
+              N_("Review date"), N_("Evidence"), N_("Evidence link"), N_("Applies to"), N_("Reason (not relevant)"),
+              N_("Note"), N_("Reference"), N_("Last change"))
 
 
 def csv_rows(row_list: list, activities: list) -> list:

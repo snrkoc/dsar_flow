@@ -352,11 +352,11 @@ class NoticeLanguageTest(unittest.TestCase):
         notice = self.french()
         md = nt.to_markdown(notice)
         self.assertEqual(notice["lang"], "fr")
-        self.assertIn("# Déclaration de protection des données d'Asso Lac", md)
+        self.assertIn("# Politique de confidentialité d'Asso Lac", md)
         for term in ("Le responsable du traitement est :", "(sous-traitants)", "(art. 25 LPD)",
                      "PFPDT", "RGPD", "Allemagne (Provider 1) : un État dont la législation",
                      "Identité, coordonnées, images", "Membres", "votre consentement",
-                     "de retirer votre consentement", "Cette déclaration s'applique dès le "
+                     "de retirer votre consentement", "Cette politique s'applique dès le "
                      "11.12.2026."):
             self.assertIn(term, md)
         for english in ("FADP", "data controller", "To complete", "Purpose:"):

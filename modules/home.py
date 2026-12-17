@@ -6,65 +6,67 @@ import progress
 import registre_check
 import storage
 import ui
+from ui_lang import _
+from i18n import N_
 
 # (page file, title, what it does, built yet?) in the order of the top menu
 MODULES = [
-    ("modules/dashboard.py", "Dashboard",
-     "One view of where the organisation stands: open requests, deadlines, the record and "
-     "the next step.", True),
-    ("modules/wizard.py", "Setup wizard",
-     "Plain yes/no questions, about one hour: drafts your record, your data processors and "
-     "your privacy notice, for you to check and confirm.", True),
-    ("modules/ropa.py", "RoPA",
-     "Record of processing activities: check whether a record is required, then describe "
-     "each activity, its data, recipients and transfers abroad.", True),
-    ("modules/processors.py", "Processors and transfers",
-     "Data processors (outside services that handle data for you, such as the cloud), their "
-     "contracts, and data sent to other countries with the safeguards used.", True),
-    ("modules/privacy_notices.py", "Privacy notices",
-     "Privacy notice and website cookie notice drafted from the RoPA and the data processors, "
-     "so what you tell people matches what you do.", True),
-    ("modules/requests.py", "Requests",
-     "Requests from people about their data, above all the right of access: deadline, "
-     "identity check, decision, answer and journal.", True),
-    ("modules/incidents.py", "Incidents",
-     "Data security breaches: register, risk assessment, and who must be told by when: the "
-     "FDPIC, EU authorities, the people affected or your data controller.", True),
-    ("modules/security.py", "Security",
-     "Technical and organisational measures that protect personal data, with owners and "
-     "review dates.", True),
-    ("modules/dpia.py", "DPIA",
-     "Data protection impact assessment: check whether one is needed, then rate the risks, "
-     "link the measures and approve.", True),
-    ("modules/consent_forms.py", "Consent forms",
-     "Written consent forms built from the RoPA: one box per purpose, an express box for "
-     "sensitive data, a parent block for children; approve, then print and sign.", True),
-    ("modules/documents.py", "Documents",
-     "Exports, templates and other data protection documents of the organisation in one "
-     "place.", False),
+    ("modules/dashboard.py", N_("Dashboard"),
+     N_("One view of where the organisation stands: open requests, deadlines, the record and "
+     "the next step."), True),
+    ("modules/wizard.py", N_("Setup wizard"),
+     N_("Plain yes/no questions, about one hour: drafts your record, your data processors and "
+     "your privacy notice, for you to check and confirm."), True),
+    ("modules/ropa.py", N_("RoPA"),
+     N_("Record of processing activities: check whether a record is required, then describe "
+     "each activity, its data, recipients and transfers abroad."), True),
+    ("modules/processors.py", N_("Processors and transfers"),
+     N_("Data processors (outside services that handle data for you, such as the cloud), their "
+     "contracts, and data sent to other countries with the safeguards used."), True),
+    ("modules/privacy_notices.py", N_("Privacy notices"),
+     N_("Privacy notice and website cookie notice drafted from the RoPA and the data processors, "
+     "so what you tell people matches what you do."), True),
+    ("modules/requests.py", N_("Requests"),
+     N_("Requests from people about their data, above all the right of access: deadline, "
+     "identity check, decision, answer and journal."), True),
+    ("modules/incidents.py", N_("Incidents"),
+     N_("Data security breaches: register, risk assessment, and who must be told by when: the "
+     "FDPIC, EU authorities, the people affected or your data controller."), True),
+    ("modules/security.py", N_("Security"),
+     N_("Technical and organisational measures that protect personal data, with owners and "
+     "review dates."), True),
+    ("modules/dpia.py", N_("DPIA"),
+     N_("Data protection impact assessment: check whether one is needed, then rate the risks, "
+     "link the measures and approve."), True),
+    ("modules/consent_forms.py", N_("Consent forms"),
+     N_("Written consent forms built from the RoPA: one box per purpose, an express box for "
+     "sensitive data, a parent block for children; approve, then print and sign."), True),
+    ("modules/documents.py", N_("Documents"),
+     N_("Exports, templates and other data protection documents of the organisation in one "
+     "place."), False),
 ]
 
 with st.container(border=True, key="home_box"):
-    st.markdown('<div class="casebar">Welcome to Castrum DPO</div>', unsafe_allow_html=True)
-    st.markdown("Castrum DPO is an **AI-assisted** tool that helps associations, NGOs and "
+    st.markdown(_('<div class="casebar">Welcome to Castrum DPO</div>'), unsafe_allow_html=True)
+    st.markdown(_("Castrum DPO is an **AI-assisted** tool that helps associations, NGOs and "
                 "companies in Switzerland meet their duties under the Swiss data protection "
-                "law (LPD) and, where it applies, the GDPR. Each duty has its own module.")
-    st.caption("The AI suggests and drafts; a person checks and decides at every step. The "
-               "tool never sends anything by itself.")
+                "law (FADP) and, where it applies, the GDPR. Each duty has its own module."))
+    st.caption(_("The AI suggests and drafts; a person checks and decides at every step. The "
+               "tool never sends anything by itself."))
 
 db = storage.connect()
 if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     steps = progress.onboarding_steps(dashboard.collect(db, ui.current_org()))
     if not progress.onboarding_complete(steps):  # step by step until the basics are done
         ui.onboarding_box(steps, progress, "home_start")
-    st.caption("Choose an organisation in the top bar, then open a module below or from the "
-               "menu.")
+    st.caption(_("Choose an organisation in the top bar, then open a module below or from the "
+               "menu."))
 
 MODULES = [module for module in MODULES if ui.can_open(module[0])]  # pages of the role only
 for number, (page, title, text, built) in enumerate(MODULES):
     if number % 5 == 0:  # one row of five cards, so the rows line up
         columns = st.columns(5)
     with columns[number % 5].container(border=True, key=f"home_card_{number}", height="stretch"):
-        st.page_link(page, label=title, icon=":material/arrow_forward:")
-        st.caption(text)
-        st.markdown(":green-badge[Available]" if built else ":orange-badge[Planned]")
+        st.page_link(page, label=_(title), icon=":material/arrow_forward:")
+        st.caption(_(text))
+        st.markdown(_(":green-badge[Available]") if built else _(":orange-badge[Planned]"))
