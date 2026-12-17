@@ -142,23 +142,23 @@ def overview_tab() -> None:
         st.caption(_("Activities based on consent with an approved, up-to-date form."))
     with right.container(key="cf_next_box"):
         st.markdown(_("**Your next steps**"))
-        steps = cf.next_steps(rows)
+        steps = ui_lang.tr(cf.next_steps(rows))
         if not steps:
             st.markdown(_(":green[:material/check_circle:] Nothing open. Print the forms from "
                         "the Forms tab and keep the signed copies where the RoPA says."))
         for number, row in enumerate(steps, 1):
-            sentence, action = cf.explain(row)
+            sentence, action = ui_lang.tr(cf.explain(row))
             with st.container(key=f"cf_next_{row['activity']['id']}"):
                 text_col, button_col = st.columns([6, 1.3], vertical_alignment="center")
                 text_col.markdown(f"**{number}. {plain(row['activity']['name'])}** "
                                   f"{STATE_BADGES[row['state']]}  \n:gray[{plain(sentence)}]")
                 row_button(button_col, row, action, f"next_{row['activity']['id']}", True)
-    gap = cf.serious_gap(rows)
+    gap = ui_lang.tr(cf.serious_gap(rows))
     if gap:
         st.error(_(gap), icon=":material/error:")
     st.markdown(_("**Where your activities stand** :gray[· click a box to see its activities]"))
     picked = st.session_state.get(wkey("cf_tile"))
-    tile_list = cf.tiles(states)
+    tile_list = ui_lang.tr(cf.tiles(states))
     for column, tile in zip(st.columns(4), tile_list):
         with column.container(key=f"cf_tile_{tile['state']}_{tile['key']}"):
             st.markdown(f"<div class='cf-tile-title'>{tile['title']}</div>"
@@ -315,17 +315,17 @@ def settings_box(form: dict, found: list) -> None:
 
 
 def form_detail(form: dict) -> None:
-    state = cf.form_state(form, org, context["activities"], context["processors"],
-                          context["notice_settings"])
-    found = cf.findings(form, org, context["activities"], context["processors"],
-                        context["notice_settings"])
+    state = ui_lang.tr(cf.form_state(form, org, context["activities"], context["processors"],
+                          context["notice_settings"]))
+    found = ui_lang.tr(cf.findings(form, org, context["activities"], context["processors"],
+                        context["notice_settings"]))
     st.markdown(f"#### {plain(form['title'])} {STATE_BADGES[state]}")
     if form["version"]:
         st.caption(_('{ref} · version {version} approved by {approved_by} on {value}').format(ref=form['ref'], version=form['version'], approved_by=form['approved_by'], value=form['approved_at'][:10]))
     else:
         st.caption(_('{ref} · not approved yet').format(ref=form['ref']))
     if state == cf.UPDATE:
-        changed = cf.changed_since(form, org, context["activities"], context["processors"])
+        changed = ui_lang.tr(cf.changed_since(form, org, context["activities"], context["processors"]))
         if changed:
             st.warning(_("Changed since the approval: {items}. Read the text and approve a new version.").format(
                        items=", ".join(_(c) for c in changed)), icon=":material/update:")
@@ -461,8 +461,8 @@ with st.container(border=True, key="reg_box"):
     org = context["org"]
     consent_acts = cf.consent_activities(context["activities"], context["notice_settings"])
     forms = storage.list_consent_forms(db, org_id)
-    rows = cf.overview(org, context["activities"], context["processors"], forms,
-                       context["notice_settings"])
+    rows = ui_lang.tr(cf.overview(org, context["activities"], context["processors"], forms,
+                       context["notice_settings"]))
 
     st.markdown(_('Data controller: **{plain}**').format(plain=plain(org['name'])))
     st.markdown(_("When you ask people for their consent, give them a clear form: one box per "
@@ -486,7 +486,7 @@ with st.container(border=True, key="reg_box"):
         st.markdown(_("Short answers for people who look after data protection in an "
                     "association or a small company. They explain the law; they are not "
                     "legal advice for your case."))
-        for question, answer, source in ct.FAQ:
+        for question, answer, source in ui_lang.tr(ct.FAQ):
             with st.expander(_(question)):
                 st.markdown(_(answer))
                 st.caption(_('Source: {source}').format(source=source))

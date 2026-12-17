@@ -86,8 +86,8 @@ CONSENT_MODELS = {
     "opt_out": N_("Opt-out: non-essential cookies run until the visitor refuses them"),
     "opt_in": N_("Opt-in: non-essential cookies run only after the visitor agrees"),
 }
-EU_COOKIE_REFS = N_(("Directive 2002/58/EC (ePrivacy) art. 5 para. 3; GDPR art. 4 point 11; "
-                  "CJEU C-673/17 Planet49"))
+EU_COOKIE_REFS = N_("Directive 2002/58/EC (ePrivacy) art. 5 para. 3; GDPR art. 4 point 11; "
+                  "CJEU C-673/17 Planet49")
 CONSENT_HELP = N_("""\
 **Opt-out or opt-in?** In Switzerland, opt-out is the general rule: tell visitors which cookies \
 you use and why, and let them refuse the non-essential ones (LTC art. 45c let. b). Opt-in, \

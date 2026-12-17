@@ -23,11 +23,11 @@ DPO_STAFF = {"dpo"}
 
 MAX_LENGTH = 4000  # characters in one message
 
-PRIVACY_NOTE = N_(("Please do not share more personal data than needed. Describe the situation "
+PRIVACY_NOTE = N_("Please do not share more personal data than needed. Describe the situation "
                 "without names, dates of birth, AVS numbers, health details or bank details. "
-                "If the DPO needs them, they will ask."))
-STORAGE_NOTE = N_(("Messages are stored in Castrum DPO, hosted in Switzerland, and only your "
-                "organisation and the DPO team can read them."))
+                "If the DPO needs them, they will ask.")
+STORAGE_NOTE = N_("Messages are stored in Castrum DPO, hosted in Switzerland, and only your "
+                "organisation and the DPO team can read them.")
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")  # keeps tab and line breaks
 

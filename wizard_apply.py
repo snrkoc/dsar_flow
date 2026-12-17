@@ -13,9 +13,11 @@ import storage
 import support
 import wizard_flow as wf
 import wizard_rules as wr
+import i18n
+from i18n import N_
 
-ADVISER_NAME = "Castrum DPO"
-PROCESSOR_NOTE = ("Added by the setup wizard. Check where the data is stored (hosting country), "
+ADVISER_NAME = N_("Castrum DPO")
+PROCESSOR_NOTE = N_("Added by the setup wizard. Check where the data is stored (hosting country), "
                   "the contract and the activities linked.")
 
 
@@ -41,16 +43,22 @@ def org_fields(answers: dict, findings: dict, org: dict) -> dict:
     return {k: v for k, v in fields.items() if v}
 
 
-def plan(answers: dict, activities: list, processors: list) -> dict:
+def _known(draft: dict, known: set) -> bool:
+    """An entry already exists under the English name or the name in the documents' language."""
+    return draft["name"].casefold() in known or draft["english_name"].casefold() in known
+
+
+def plan(answers: dict, activities: list, processors: list, lang: str = i18n.DEFAULT) -> dict:
     """What "Create my drafts" will add: new activities and new data processors, and the
-    ones skipped because they already exist."""
+    ones skipped because they already exist. Draft texts are in `lang`, the language of the
+    organisation's documents (storage.document_language); the catalogue keys stay as they are."""
     known_activities, known_processors = _names(activities), _names(processors)
-    drafts = wr.activity_drafts(answers)
+    drafts = [dict(i18n.translated(draft, lang), catalogue_key=draft["catalogue_key"],
+                   english_name=draft["name"]) for draft in wr.activity_drafts(answers)]
     tools = wr.chosen_tools(answers)
     return {
-        "activities": [d for d in drafts if d["name"].casefold() not in known_activities],
-        "existing_activities": [d["name"] for d in drafts
-                                if d["name"].casefold() in known_activities],
+        "activities": [d for d in drafts if not _known(d, known_activities)],
+        "existing_activities": [d["name"] for d in drafts if _known(d, known_activities)],
         "processors": [t for t in tools if t["name"].casefold() not in known_processors],
         "existing_processors": [t["name"] for t in tools
                                 if t["name"].casefold() in known_processors],
@@ -80,7 +88,7 @@ def apply(conn, org_id: str, actor: str, answers: dict, today: date = None) -> d
     answers = wf.clean_answers(answers)
     missing = wf.missing(answers)
     if missing:
-        raise ValueError(f"{len(missing)} question(s) are not answered yet")
+        raise ValueError(i18n.fmt(N_('{missing} question(s) are not answered yet'), missing=len(missing)))
     findings = wr.evaluate(answers)
     found = wr.by_key(findings)
     org = dict(storage.get_organisation(conn, org_id))
@@ -93,20 +101,23 @@ def apply(conn, org_id: str, actor: str, answers: dict, today: date = None) -> d
         gdpr_art9_art10=art9, gdpr_occasional_only=occasional, gdpr_likely_risk=risk,
         note="Answers from the setup wizard")
 
+    lang = storage.document_language(storage.get_organisation(conn, org_id))
     todo = plan(answers, storage.list_activities(conn, org_id),
-                storage.list_processors(conn, org_id))
+                storage.list_processors(conn, org_id), lang)
     for fiche in todo["activities"]:
-        fields = {k: v for k, v in fiche.items() if k != "catalogue_key"}
+        fields = {k: v for k, v in fiche.items() if k not in ("catalogue_key", "english_name")}
         storage.add_activity(conn, org_id, actor, **fields)
     ids = {a["name"].casefold(): a["id"] for a in storage.list_activities(conn, org_id)}
-    key_to_id = {d["catalogue_key"]: ids.get(d["name"].casefold())
-                 for d in wr.activity_drafts(answers)}
+    key_to_id = {}
+    for draft in plan(answers, [], [], lang)["activities"]:
+        key_to_id[draft["catalogue_key"]] = (ids.get(draft["name"].casefold())
+                                             or ids.get(draft["english_name"].casefold()))
     for tool in todo["processors"]:
         storage.add_processor(
             conn, org_id, actor, tool["name"], service_type=tool["service_type"],
             provider_country=tool["provider_country"], contract_status="missing",
             activity_ids=[key_to_id[k] for k in tool["activities"] if key_to_id.get(k)],
-            note=PROCESSOR_NOTE)
+            note=i18n.gettext(PROCESSOR_NOTE, lang))
 
     storage.save_notice_settings(conn, org_id, notices.PRIVACY, actor,
                                  _notice_settings(conn, org_id, notices.PRIVACY, answers),

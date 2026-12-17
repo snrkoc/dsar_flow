@@ -94,7 +94,7 @@ def risk_dialog(dpia_id: int, risk_id: int) -> None:
     """Rate one risk before and after the measures and link the measures (sections 4 to 6)."""
     local = storage.connect()  # the pop-up reruns on its own, in another thread than the page
     risk = next(r for r in storage.dpia_risk_rows(local, org_id, dpia_id) if r["id"] == risk_id)
-    catalogue = dc.RISK_BY_KEY.get(risk["risk_key"])
+    catalogue = ui_lang.tr(dc.RISK_BY_KEY).get(risk["risk_key"])
     rows = storage.security_rows(local, org_id)
     labels = {r["key"]: f"{r['key']} · {r['question']} ({r['status_label']})" for r in rows}
     st.markdown(f"**{plain(risk['title'])}**")
@@ -106,11 +106,11 @@ def risk_dialog(dpia_id: int, risk_id: int) -> None:
         st.markdown(_("**4. Before the measures**"))
         left, right = st.columns(2)
         with left:
-            likelihood = rating("Likelihood", dc.LIKELIHOOD, risk["likelihood"],
+            likelihood = rating("Likelihood", ui_lang.tr(dc.LIKELIHOOD), risk["likelihood"],
                                 f"dpia_l_{risk_id}")
         with right:
-            severity = rating(_("Severity for the people concerned"), dc.SEVERITY,
-                              risk["severity"], f"dpia_s_{risk_id}", dc.SEVERITY_HELP)
+            severity = rating(_("Severity for the people concerned"), ui_lang.tr(dc.SEVERITY),
+                              risk["severity"], f"dpia_s_{risk_id}", ui_lang.tr(dc.SEVERITY_HELP))
         st.markdown(_("**5. Measures**"))
         measures = st.multiselect(
             _("Security measures that reduce this risk"), list(labels),
@@ -123,11 +123,11 @@ def risk_dialog(dpia_id: int, risk_id: int) -> None:
         st.markdown(_("**6. After the measures**"))
         left, right = st.columns(2)
         with left:
-            res_likelihood = rating(_("Likelihood after"), dc.LIKELIHOOD, risk["res_likelihood"],
+            res_likelihood = rating(_("Likelihood after"), ui_lang.tr(dc.LIKELIHOOD), risk["res_likelihood"],
                                     f"dpia_rl_{risk_id}")
         with right:
-            res_severity = rating(_("Severity after"), dc.SEVERITY, risk["res_severity"],
-                                  f"dpia_rs_{risk_id}", dc.SEVERITY_HELP)
+            res_severity = rating(_("Severity after"), ui_lang.tr(dc.SEVERITY), risk["res_severity"],
+                                  f"dpia_rs_{risk_id}", ui_lang.tr(dc.SEVERITY_HELP))
         cannot = st.checkbox(_("We cannot influence this risk (e.g. access by a foreign "
                              "authority)"), bool(risk["cannot_influence"]))
         note = st.text_area(_("Note (optional)"), risk["note"], height=60)
@@ -147,7 +147,7 @@ def risk_dialog(dpia_id: int, risk_id: int) -> None:
         with st.form(f"dpia_plan_{risk_id}", border=False):
             text = st.text_input(_("Measure"), placeholder=_("e.g. encrypt the beneficiary folder"))
             left, mid, right = st.columns(3)
-            area = left.selectbox(_("Area"), list(sc.AREAS), format_func=ui_lang.labels(sc.AREAS))
+            area = left.selectbox(_("Area"), list(ui_lang.tr(sc.AREAS)), format_func=ui_lang.labels(sc.AREAS))
             owner = mid.text_input(_("Who is responsible?"))
             due = right.date_input(_("Due"), None, format="DD.MM.YYYY")
             planned = st.form_submit_button(_("Add to Security as planned"), icon=":material/add:")
@@ -171,7 +171,7 @@ def text_section(item: dict, section: str, locked: bool) -> None:
     values = item["sections"].get(section, {})
     with st.form(wkey(f"dpia_sec_{item['id']}_{section}_{item['version']}"), border=False):
         new = {}
-        for key, label, required in dc.FIELDS[section]:
+        for key, label, required in ui_lang.tr(dc.FIELDS)[section]:
             new[key] = st.text_area(label + (" *" if required else ""), values.get(key, ""),
                                     height=68, disabled=locked,
                                     key=wkey(f"dpia_f_{item['id']}_{section}_{key}"))
@@ -179,9 +179,9 @@ def text_section(item: dict, section: str, locked: bool) -> None:
         if section == "processing":
             st.markdown(_("**Data protection principles**"))
             current = item["sections"].get("principles", {})
-            for key, text, ref in dc.PRINCIPLES:
+            for key, text, ref in ui_lang.tr(dc.PRINCIPLES):
                 principles[key] = st.segmented_control(
-                    f"{text} ({ref})", list(dc.PRINCIPLE_ANSWERS),
+                    f"{text} ({ref})", list(ui_lang.tr(dc.PRINCIPLE_ANSWERS)),
                     format_func=ui_lang.labels(dc.PRINCIPLE_ANSWERS), default=current.get(key) or None,
                     key=wkey(f"dpia_pr_{item['id']}_{key}_{item['version']}"), disabled=locked)
         saved = st.form_submit_button(_("Save"), icon=":material/save:", disabled=locked)
@@ -222,14 +222,14 @@ def check_tab() -> None:
         return
     picked = [a for a in activities if a["id"] in chosen]
     suggested = dp.prefill(picked, context["processors"], context)
-    asked = dp.questions(context["gdpr"])
+    asked = ui_lang.tr(dp.questions(context["gdpr"]))
     tag = "-".join(str(i) for i in sorted(chosen))
     answers = {}
 
     def ask(question) -> None:
         default, source = suggested.get(question.key, (None, ""))
         answers[question.key] = st.segmented_control(
-            _(question.text), list(dc.ANSWERS), format_func=ui_lang.labels(dc.ANSWERS), default=default,
+            _(question.text), list(ui_lang.tr(dc.ANSWERS)), format_func=ui_lang.labels(dc.ANSWERS), default=default,
             key=wkey(f"dpia_q_{question.key}_{tag}"), help=f"{question.help} ({question.ref})")
         if source:
             st.caption(_('Suggested from: {source}').format(source=source))
@@ -243,7 +243,7 @@ def check_tab() -> None:
     st.markdown(_("**Step 3. Overall view**"))
     for hint in dp.hints(picked, context["needs"]):
         st.caption(_(hint))
-    ask(dc.OVERALL)
+    ask(ui_lang.tr(dc.OVERALL))
     if dp.evaluate(answers, context["gdpr"]).result == dp.REQUIRED:
         st.markdown(_("**Exemptions** :gray[(private organisations only)]"))
         for question in asked["exemptions"]:
@@ -294,10 +294,10 @@ def matrix_svg(cells: dict, title: str) -> str:
     for severity in range(1, 5):
         y = top + (4 - severity) * size
         parts.append(f'<text x="{left - 6}" y="{y + size / 2 + 4}" text-anchor="end" '
-                     f'font-size="11" fill="#4b5563">{dc.SEVERITY[severity]}</text>')
+                     f'font-size="11" fill="#4b5563">{ui_lang.tr(dc.SEVERITY)[severity]}</text>')
         for likelihood in range(1, 5):
             x = left + (likelihood - 1) * size
-            colour = LEVEL_COLOURS[dc.MATRIX[severity][likelihood]]
+            colour = LEVEL_COLOURS[ui_lang.tr(dc.MATRIX)[severity][likelihood]]
             parts.append(f'<rect x="{x}" y="{y}" width="{size}" height="{size}" '
                          f'fill="{colour}" stroke="#fff" stroke-width="2"/>')
             for index, number in enumerate(cells.get((severity, likelihood), [])[:6]):
@@ -309,7 +309,7 @@ def matrix_svg(cells: dict, title: str) -> str:
     for likelihood in range(1, 5):
         x = left + (likelihood - 0.5) * size
         parts.append(f'<text x="{x}" y="{top + 4 * size + 16}" text-anchor="middle" '
-                     f'font-size="10" fill="#4b5563">{dc.LIKELIHOOD[likelihood]}</text>')
+                     f'font-size="10" fill="#4b5563">{ui_lang.tr(dc.LIKELIHOOD)[likelihood]}</text>')
     parts.append(f'<text x="{left + 2 * size}" y="{top + 4 * size + 40}" text-anchor="middle" '
                  f'font-size="11" fill="#6b7280">Likelihood →</text>')
     parts.append(f'<text x="14" y="{top + 2 * size}" font-size="11" fill="#6b7280" '
@@ -354,7 +354,7 @@ def result_at_a_glance(item: dict, risks: list, result: str) -> None:
     """Top of an assessment: the two heat maps and, next to them, what the result means and
     whom to consult."""
     st.markdown(_(RESULT_STYLE), unsafe_allow_html=True)
-    advice = dp.result_advice(result, org)
+    advice = ui_lang.tr(dp.result_advice(result, org))
     before, after, verdict = st.columns([1, 1, 1.15], vertical_alignment="center")
     before.markdown(_(matrix_svg(dp.matrix_cells(risks), _("Before the measures"))),
                     unsafe_allow_html=True)
@@ -366,7 +366,7 @@ def result_at_a_glance(item: dict, risks: list, result: str) -> None:
         ring_col.markdown(_(progress_svg(done["percent"], done["done"], done["total"])),
                           unsafe_allow_html=True)
         if done["percent"] < 100:
-            sections = dict(dc.SECTIONS)
+            sections = dict(ui_lang.tr(dc.SECTIONS))
             sections["risks"] = _("4. Risks")
             text_col.markdown(_("**Complete these parts before approval:**  \n") + "  \n".join(
                 _("{section} · :red[{count} missing]").format(section=_(sections[key]), count=count)
@@ -414,11 +414,11 @@ def risks_box(dpia_id: int, risks: list, locked: bool) -> None:
     if locked:
         return
     chosen_keys = {r["risk_key"] for r in risks}
-    options = [r.key for r in dc.RISKS if r.key not in chosen_keys] + ["custom"]
+    options = [r.key for r in ui_lang.tr(dc.RISKS) if r.key not in chosen_keys] + ["custom"]
     left, right = st.columns([3, 1], vertical_alignment="bottom")
     pick = left.selectbox(_("Add a risk"), options, key=wkey(f"dpia_addrisk_{dpia_id}"),
-                          format_func=lambda k: _(dc.RISK_BY_KEY[k].title)
-                          if k in dc.RISK_BY_KEY else _("Other risk (describe it)"))
+                          format_func=lambda k: _(ui_lang.tr(dc.RISK_BY_KEY)[k].title)
+                          if k in ui_lang.tr(dc.RISK_BY_KEY) else _("Other risk (describe it)"))
     custom = ""
     if pick == "custom":
         custom = left.text_input(_("Describe the risk"), key=wkey(f"dpia_customrisk_{dpia_id}"))
@@ -434,7 +434,7 @@ def risks_box(dpia_id: int, risks: list, locked: bool) -> None:
 
 def consultation_box(item: dict, result: str, locked: bool) -> None:
     data = item["consultation"]
-    duties = dp.consultation(result, org, data)
+    duties = ui_lang.tr(dp.consultation(result, org, data))
     if result != dp.RESIDUAL_HIGH:
         st.markdown(_("Not required while the residual risk is not high (FADP art. 23 para. 1). "
                     "You may still send the DPIA voluntarily."))
@@ -500,7 +500,7 @@ def assessments_tab() -> None:
     dpia_id = st.selectbox(_("Assessment"), ids, format_func=ui_lang.labels(labels), key=wkey("dpia_pick"))
     item = storage.get_dpia(db, org_id, dpia_id)
     risks = storage.dpia_risk_rows(db, org_id, dpia_id)
-    state = dp.status(_(item), context["activities"], today)
+    state = ui_lang.tr(dp.status(_(item), context["activities"], today))
     locked = item["status"] == dp.APPROVED
     result = item["result"] if locked else dp.residual(risks)
     covered = ", ".join(names.get(i, str(i)) for i in item["activity_ids"])
@@ -508,7 +508,7 @@ def assessments_tab() -> None:
     result_at_a_glance(item, risks, result)
     if locked:
         st.info(_('Approved by {approved_by} on {value} ({lower}). Next review {review_date}. This version is locked.').format(approved_by=item['approved_by'], value=item['approved_at'][:10], lower=dc.RESULT_ACCEPTABLE.get(item['acceptable'], '').lower(), review_date=item['review_date']), icon=":material/lock:")
-        changed = dp.changed_activities(item, context["activities"])
+        changed = ui_lang.tr(dp.changed_activities(item, context["activities"]))
         if changed:
             st.warning(_("Changed in the RoPA since approval: {activities}. Review the DPIA (GDPR art. 35 para. "
                 "11).").format(activities=", ".join(a["name"] for a in changed)),
@@ -532,11 +532,11 @@ def assessments_tab() -> None:
         count = sum(open_parts.get(k, 0) for k in keys)
         return f"· {count} missing" if count else ""
 
-    with card("responsible", dc.SECTIONS[0][1], note("responsible")):
+    with card("responsible", ui_lang.tr(dc.SECTIONS)[0][1], note("responsible")):
         text_section(item, "responsible", locked)
-    with card("context", dc.SECTIONS[1][1], note("context")):
+    with card("context", ui_lang.tr(dc.SECTIONS)[1][1], note("context")):
         text_section(item, "context", locked)
-    with card("processing", dc.SECTIONS[2][1], note("processing")):
+    with card("processing", ui_lang.tr(dc.SECTIONS)[2][1], note("processing")):
         if not locked and st.button(_("Fill empty fields from the RoPA and Processors"),
                                     icon=":material/sync:", key=wkey("dpia_refill")):
             storage.refresh_dpia_prefill(db, org_id, dpia_id, actor)
@@ -548,7 +548,7 @@ def assessments_tab() -> None:
               expanded=True):
         risks_box(dpia_id, risks, locked)
         text_section(item, "residual", locked)
-    with card("result", dc.SECTIONS[6][1], expanded=not locked):
+    with card("result", ui_lang.tr(dc.SECTIONS)[6][1], expanded=not locked):
         st.markdown(_('Computed by the rules: {get}').format(get=RESIDUAL_BADGES.get(result, '')))
         st.caption(_("High when at least one risk stays high or very high after the measures "
                    "(FADP art. 23 para. 1)."))
@@ -570,7 +570,7 @@ def assessments_tab() -> None:
                     st.rerun()
                 except ValueError as error:
                     st.error(_('Not approved: {error}').format(error=error), icon=":material/error:")
-    with card("consultation", dc.SECTIONS[7][1], note("consultation")):
+    with card("consultation", ui_lang.tr(dc.SECTIONS)[7][1], note("consultation")):
         consultation_box(item, result, locked)
     versions = storage.list_dpia_versions(db, org_id, dpia_id)
     if versions:
@@ -674,7 +674,7 @@ def overview_tab() -> None:
         st.caption(_("Activities checked with no DPIA needed, or with an approved DPIA."))
     with right.container(key="dpia_next_box"):
         st.markdown(_("**Your next steps**"))
-        steps = dp.next_steps(lines)
+        steps = ui_lang.tr(dp.next_steps(lines))
         if not steps:
             st.markdown(_(":green[:material/check_circle:] Nothing open. Check again when an "
                         "activity changes or a review date comes."))
@@ -685,7 +685,7 @@ def overview_tab() -> None:
                                   f"{STATE_BADGES[state]}  \n:gray[{plain(sentence)}]")
                 go_button(button_col, row, action, target, f"next_{row['activity']['id']}",
                           True)
-    gap = dp.serious_gap(lines)
+    gap = ui_lang.tr(dp.serious_gap(lines))
     if gap:
         st.error(_(gap), icon=":material/error:")
     st.markdown(_("**Where your activities stand** :gray[· click a box to see its activities]"))
@@ -761,7 +761,7 @@ with st.container(border=True, key="reg_box"):
         st.markdown(_("Short answers for people who look after data protection in an association "
                     "or a small company. They explain the law; they are not legal advice for "
                     "your case."))
-        for question, answer, source in dc.FAQ:
+        for question, answer, source in ui_lang.tr(dc.FAQ):
             with st.expander(_(question)):
                 st.markdown(_(answer))
                 st.caption(_('Source: {source}').format(source=source))

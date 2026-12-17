@@ -131,7 +131,7 @@ def edit_dialog(key: str) -> None:
                    "save it to confirm."), icon=":material/move_down:")
     names = {a["id"]: f"{a['ref']} · {a['name']}" for a in activities}
     with st.form(wkey(f"sec_form_{key}"), border=False):
-        options = list(sc.ANSWERS)
+        options = list(ui_lang.tr(sc.ANSWERS))
         answer = st.segmented_control(_("Answer"), options, format_func=ui_lang.labels(sc.ANSWERS),
                                       default=row["answer"] or None, key=wkey(f"sec_a_{key}"))
         left, right = st.columns(2)
@@ -245,9 +245,9 @@ with st.container(border=True, key="reg_box"):
     activities = context["activities"]
     activity_names = {a["id"]: f"{a['ref']} · {a['name']}" for a in activities}
     custom = storage.list_security_custom(db, org_id)
-    rows = sec.rows(context, storage.security_answers(db, org_id), custom)
+    rows = ui_lang.tr(sec.rows(context, storage.security_answers(db, org_id), custom))
     counts = sec.progress(rows)
-    found = sec.warnings(context, rows)
+    found = ui_lang.tr(sec.warnings(context, rows))
 
     st.markdown(_('Data controller: **{plain}**').format(plain=plain(org['name'])))
     st.markdown(_("How your organisation protects personal data: who can see what, devices, "
@@ -269,7 +269,7 @@ with st.container(border=True, key="reg_box"):
             st.caption(_('{open} open · {partly} partly · {review} review due · {confirm} to confirm').format(open=counts['open'], partly=counts['partly'], review=counts['review'], confirm=counts['confirm']))
         with right.container(key="sec_next_box"):
             st.markdown(_("**Your next steps**"))
-            actions = sec.next_actions(rows)
+            actions = ui_lang.tr(sec.next_actions(rows))
             if not actions:
                 st.markdown(_(":green[:material/check_circle:] Nothing open. Check the measures "
                             "again at their review date."))
@@ -290,7 +290,7 @@ with st.container(border=True, key="reg_box"):
             if button_col.button(_("Fix"), key=wkey(f"sec_warn_{number}"), icon=":material/edit:"):
                 edit_dialog(key)
         st.markdown(_("**The seven areas** :gray[· click an area to see its measures]"))
-        tiles = sec.area_summary(rows)
+        tiles = ui_lang.tr(sec.area_summary(rows))
         picked = st.session_state.get(wkey("sec_area"))
         for line in (tiles[:4], tiles[4:]):
             for column, tile in zip(st.columns(4), line):
@@ -313,7 +313,7 @@ with st.container(border=True, key="reg_box"):
                             None if picked == tile["area"] else tile["area"])
                         st.rerun()
         if picked:
-            with card(f"ov_{picked}", f"{picked}. {sc.AREAS[picked]}"):
+            with card(f"ov_{picked}", f"{picked}. {ui_lang.tr(sc.AREAS)[picked]}"):
                 measure_rows(picked, rows, "ov")
 
     with tab_list:
@@ -324,7 +324,7 @@ with st.container(border=True, key="reg_box"):
             text_col.warning(_(text), icon=WARNING_ICONS[level])
             if button_col.button(_("Fix"), key=wkey(f"sec_chk_{number}"), icon=":material/edit:"):
                 edit_dialog(key)
-        for area, title in sc.AREAS.items():
+        for area, title in ui_lang.tr(sc.AREAS).items():
             in_area = [r for r in rows if r["area"] == area]
             open_count = sum(r["status"] in sec.OPEN_STATUSES for r in in_area)
             with card(f"list_{area}", f"{area}. {title}",
@@ -334,7 +334,7 @@ with st.container(border=True, key="reg_box"):
             with st.form(wkey("sec_custom"), border=False, clear_on_submit=True):
                 left, right = st.columns([3, 1])
                 title = left.text_input(_("Measure"), placeholder=_("e.g. alarm system in the office"))
-                area = right.selectbox(_("Area"), list(sc.AREAS), format_func=ui_lang.labels(sc.AREAS))
+                area = right.selectbox(_("Area"), list(ui_lang.tr(sc.AREAS)), format_func=ui_lang.labels(sc.AREAS))
                 added = st.form_submit_button(_("Add"), icon=":material/add:")
             if added:
                 try:
@@ -356,7 +356,7 @@ with st.container(border=True, key="reg_box"):
         st.markdown(_("How much protection each processing activity of your RoPA needs. The tool "
                     "computes it from the data and the people concerned; you can change it "
                     "with a reason (OPDo art. 1 para. 2)."))
-        lines = sec.needs(context, storage.protection_overrides(db, org_id))
+        lines = ui_lang.tr(sec.needs(context, storage.protection_overrides(db, org_id)))
         if not lines:
             st.info(_("No processing activity in the RoPA yet."), icon=":material/info:")
         else:
@@ -379,7 +379,7 @@ with st.container(border=True, key="reg_box"):
         st.markdown(_("Short answers for people who look after data protection in an association "
                     "or a small company. They explain the law; they are not legal advice for "
                     "your case."))
-        for question, answer, source in sc.FAQ:
+        for question, answer, source in ui_lang.tr(sc.FAQ):
             with st.expander(_(question)):
                 st.markdown(_(answer))
                 st.caption(_('Source: {source}').format(source=source))

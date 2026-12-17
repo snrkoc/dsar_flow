@@ -292,7 +292,7 @@ def progress_steps(kind: str, rows: list, generated: dict, settings: dict) -> No
     st.markdown(_(STEP_STYLE), unsafe_allow_html=True)
     with st.container(key=f"nt_progress_{kind}"):
         st.progress(answered / len(rows),
-                    text=f"**Ready: {answered} of {len(rows)} questions answered**")
+                    text=_('**Ready: {answered} of {rows} questions answered**').format(answered=answered, rows=len(rows)))
         steps = [(_("1. Complete what is missing"), _("the list on the left, or the pop-ups"),
                   "done" if complete else "current"),
                  (_("2. Read the draft"), _("on the right, in the language of the notice"),
@@ -685,7 +685,7 @@ def where_link(column, where: str, fixes: list, title: str, kind: str, key: str)
     label = ("This page, Website and cookies" if kind == nt.COOKIES and where == nt.WHERE_HERE
              else where)
     if column.button("", key=wkey(key), type="tertiary", icon=":material/edit:",
-                     help=f"Fill in here · {label}" if fixes else f"Open {label}"):
+                     help=_('Fill in here · {label}').format(label=label) if fixes else _('Open {label}').format(label=label)):
         if fixes:
             fix_dialog(title, fixes, where, kind)
         else:
@@ -810,7 +810,7 @@ with st.container(border=True, key="reg_box"):
         nt.PRIVACY, storage.get_notice_settings(db, org_id, nt.PRIVACY))
     cookie_settings = nt.cookie_settings_for(
         org, storage.get_notice_settings(db, org_id, nt.COOKIES))
-    security_areas = sec.notice_areas(storage.security_rows(db, org_id))  # FADP art. 8
+    security_areas = ui_lang.tr(sec.notice_areas(storage.security_rows(db, org_id)))  # FADP art. 8
     privacy = nt.privacy_notice(org, activities, processors, privacy_settings,
                                 security_areas=security_areas)
     cookie = nt.cookie_notice(org, cookie_settings)

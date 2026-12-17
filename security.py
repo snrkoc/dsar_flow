@@ -16,6 +16,7 @@ from datetime import date, timedelta
 
 import registre_check as rc
 import security_catalogue as sc
+import i18n
 from i18n import N_
 
 VERSION = sc.VERSION
@@ -106,24 +107,24 @@ def clean_answer(key: str, fields: dict, sit: Situation, known_activities=None) 
     """Check one answer before it is saved (rules S10 and the length limits)."""
     measure = sc.BY_KEY.get(key)
     if measure is None and not key.startswith(CUSTOM_PREFIX):
-        raise ValueError("Unknown measure")
+        raise ValueError(N_("Unknown measure"))
     if measure is not None and measure.computed:
-        raise ValueError("This measure is answered in Processors and transfers")
+        raise ValueError(N_("This measure is answered in Processors and transfers"))
     answer = fields.get("answer")
     if answer not in sc.ANSWERS:
-        raise ValueError("Choose an answer")
+        raise ValueError(N_("Choose an answer"))
     clean = {"answer": answer}
     for name, limit in (("owner", MAX_TEXT), ("evidence", MAX_NOTE), ("evidence_link", MAX_TEXT),
                         ("note", MAX_NOTE), ("reason", MAX_NOTE)):
         value = (fields.get(name) or "").strip()
         if len(value) > limit:
-            raise ValueError(f"{name.replace('_', ' ').capitalize()} is too long")
+            raise ValueError(i18n.fmt(N_('{capitalize} is too long'), capitalize=name.replace('_', ' ').capitalize()))
         clean[name] = value
     if clean["evidence_link"] and not clean["evidence_link"].startswith(("https://", "http://")):
-        raise ValueError("The evidence link must start with https://")
+        raise ValueError(N_("The evidence link must start with https://"))
     if answer == sc.NOT_RELEVANT:
         if not clean["reason"]:
-            raise ValueError("Say in a few words why this measure is not relevant")
+            raise ValueError(N_("Say in a few words why this measure is not relevant"))
         if measure is not None and effective_level(measure, sit) == REQUIRED:
             raise ValueError("Required by law for your organisation (" + measure.ref +
                              "): it cannot be marked as not relevant")
@@ -132,11 +133,11 @@ def clean_answer(key: str, fields: dict, sit: Situation, known_activities=None) 
         try:
             date.fromisoformat(review)
         except ValueError:
-            raise ValueError("Review date must be a date (YYYY-MM-DD)") from None
+            raise ValueError(N_("Review date must be a date (YYYY-MM-DD)")) from None
     clean["review_date"] = review
     ids = [int(i) for i in fields.get("activity_ids") or []]
     if known_activities is not None and set(ids) - set(known_activities):
-        raise ValueError("Unknown activity")
+        raise ValueError(N_("Unknown activity"))
     clean["activity_ids"] = sorted(set(ids))
     return clean
 
@@ -167,8 +168,8 @@ def measure_status(measure, answer: dict | None, sit: Situation, today: date) ->
 
 
 def _custom_measure(custom: dict) -> sc.Measure:
-    return sc.Measure(custom["key"], custom["area"], custom["title"], "Added by your "
-                      "organisation.", (), sc.RECOMMENDED, "", "FADP art. 8 para. 1")
+    return sc.Measure(custom["key"], custom["area"], custom["title"], N_("Added by your "
+                      "organisation."), (), sc.RECOMMENDED, "", N_("FADP art. 8 para. 1"))
 
 
 def rows(context: dict, answers: dict, custom: list | None = None,
@@ -227,7 +228,7 @@ def warnings(context: dict, row_list: list) -> list:
         return by_key[key]["status"] not in (DONE, NOT_RELEVANT)
 
     if sit.law_applies == YES:
-        for key, what in (("F4", "access logging"), ("G4", "a processing regulation")):
+        for key, what in (("F4", N_("access logging")), ("G4", N_("a processing regulation"))):
             if missing(key):
                 found.append(("action", f"You process sensitive data on a large scale or do "
                               f"high-risk profiling: {what} is required by law "
@@ -239,11 +240,11 @@ def warnings(context: dict, row_list: list) -> list:
     risky = sit.sensitive or sit.vulnerable
     if risky:
         names = _names(list({a["id"]: a for a in sit.sensitive + sit.vulnerable}.values()))
-        what = "sensitive data" if sit.sensitive else "data about vulnerable people"
+        what = N_("sensitive data") if sit.sensitive else N_("data about vulnerable people")
         gaps = [(key, f"{text} ({STATUS_LABELS[by_key[key]['status']].lower()})")
-                for key, text in (("B3", "encrypted laptops and phones"),
-                                  ("E1", "encrypted sending"),
-                                  ("A6", "access limited to a named group"))
+                for key, text in (("B3", N_("encrypted laptops and phones")),
+                                  ("E1", N_("encrypted sending")),
+                                  ("A6", N_("access limited to a named group")))
                 if missing(key)]
         if gaps:  # one line per situation, not one per measure
             found.append(("action", f"You keep {what} in {names}. Still needed: "
@@ -280,7 +281,7 @@ def protection_need(activity: dict, context: dict) -> tuple:
         level = VERY_HIGH
         reasons.append("sensitive data on a large scale or high-risk profiling "
                        "(OPDo art. 4 and 5)")
-    return level, reasons or ["no sensitive data and no vulnerable people recorded"]
+    return level, reasons or [N_("no sensitive data and no vulnerable people recorded")]
 
 
 def needs(context: dict, overrides: dict) -> list:
@@ -298,12 +299,12 @@ def needs(context: dict, overrides: dict) -> list:
 
 def clean_override(level: str, reason: str) -> tuple:
     if level not in NEED_LABELS:
-        raise ValueError("Unknown protection level")
+        raise ValueError(N_("Unknown protection level"))
     reason = (reason or "").strip()
     if not reason:
-        raise ValueError("Say why you change the protection level")
+        raise ValueError(N_("Say why you change the protection level"))
     if len(reason) > MAX_NOTE:
-        raise ValueError("Reason is too long")
+        raise ValueError(N_("Reason is too long"))
     return level, reason
 
 
@@ -334,15 +335,16 @@ def encryption_hint(row_list: list) -> str:
     """Incidents: what Security says about encryption. Never answers the incident question."""
     by_key = {r["key"]: r for r in row_list}
     parts = []
-    for key, what in (("B3", "laptops and phones are encrypted"),
-                      ("E1", "sensitive data is sent encrypted")):
+    for key, what in (("B3", N_("laptops and phones are encrypted")),
+                      ("E1", N_("sensitive data is sent encrypted"))):
         row = by_key.get(key)
         if row and row["answer"]:
-            parts.append(f"{what}: {sc.ANSWERS[row['answer']].lower()}")
+            parts.append(i18n.fmt(N_("{what}: {answer}"), what=what,
+                                  answer=sc.ANSWER_WORDS[row['answer']]))
     if not parts:
         return ""
-    return ("Security records say " + "; ".join(parts) + ". Check that this was true for the "
-            "data in this incident before you answer.")
+    return i18n.fmt(N_("Security records say {parts}. Check that this was true for the data in "
+                       "this incident before you answer."), parts=i18n.Joined("; ", parts))
 
 
 def readiness(row_list: list) -> list:
@@ -355,14 +357,12 @@ def dashboard_status(row_list: list) -> tuple:
     """(status, detail) for the dashboard: "todo", "check" or "done"."""
     counts = progress(row_list)
     if not any(r["answer"] for r in row_list if not r["computed"]):
-        return "todo", "Answer the security checklist (34 short questions)."
+        return "todo", N_("Answer the security checklist (34 short questions).")
     if counts["open"]:
-        return "todo", (f"{counts['done']} of {counts['total']} essential measures in place, "
-                        f"{counts['open']} open.")
+        return "todo", i18n.fmt(N_('{done} of {total} essential measures in place, {open} open.'), done=counts['done'], total=counts['total'], open=counts['open'])
     if counts["partly"] or counts["review"] or counts["confirm"]:
-        return "check", (f"{counts['done']} of {counts['total']} essential measures in place; "
-                         "some are partly done, imported or due for review.")
-    return "done", f"All {counts['total']} essential measures in place."
+        return "check", i18n.fmt(N_('{done} of {total} essential measures in place; some are partly done, imported or due for review.'), done=counts['done'], total=counts['total'])
+    return "done", i18n.fmt(N_('All {total} essential measures in place.'), total=counts['total'])
 
 
 # --- One-time import of the old RoPA tick boxes ------------------------------------------------
@@ -385,7 +385,7 @@ def import_plan(activities: list) -> tuple:
     for entry in planned.values():  # every activity ticked it: organisation-wide
         ids = entry["activity_ids"]
         entry["activity_ids"] = [] if ids == all_ids else sorted(ids)
-        entry["note"] = "Taken over from the RoPA tick boxes."
+        entry["note"] = N_("Taken over from the RoPA tick boxes.")
     return planned, custom
 
 

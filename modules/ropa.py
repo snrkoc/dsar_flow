@@ -163,14 +163,14 @@ def security_summary(activity: dict) -> None:
         return
     org_id = activity["org_id"]
     context = storage.security_context(db, org_id)
-    rows = sec.rows(context, storage.security_answers(db, org_id),
-                    storage.list_security_custom(db, org_id))
+    rows = ui_lang.tr(sec.rows(context, storage.security_answers(db, org_id),
+                    storage.list_security_custom(db, org_id)))
     line = next((n for n in sec.needs(context, storage.protection_overrides(db, org_id))
                  if n["activity"]["id"] == activity["id"]), None)
     if line:
         why = line["override"]["reason"] if line["override"] else "; ".join(line["reasons"])
         st.markdown(_('Protection need: **{value}** :gray[({plain})]').format(value=sec.NEED_LABELS[line['level']], plain=plain(why)))
-    measures = sec.activity_measures(rows, activity["id"])
+    measures = ui_lang.tr(sec.activity_measures(rows, activity["id"]))
     if measures:
         for row in measures:
             badge = ":orange-badge[to confirm]" if row["imported"] else (
@@ -296,7 +296,7 @@ def draft_register(org, activities, actor) -> None:
     selected = []
     columns = st.columns(2)
     for position, key in enumerate(catalogue.entries_for(org["legal_form"])):
-        entry = catalogue.CATALOGUE[key]
+        entry = ui_lang.tr(catalogue.CATALOGUE)[key]
         sources = [label for label, keys in (("AI", draft["ai"] if draft else []),
                                              ("keywords", draft["rules"] if draft else []))
                    if key in keys]
@@ -319,12 +319,13 @@ def draft_register(org, activities, actor) -> None:
                  disabled=not selected):
         try:
             for key in selected:
-                fiche = catalogue.draft_fiche(key)
+                fiche = i18n.translated(catalogue.draft_fiche(key),  # in the documents' language
+                                        storage.document_language(org))
                 storage.add_activity(db, org["id"], actor, fiche.pop("name"), fiche.pop("purpose"),
                                      **fiche)
             st.session_state.pop("reg_draft", None)
-            flash("activities", f"{len(selected)} draft entr{'y' if len(selected) == 1 else 'ies'} "
-                                "added. Open each one to adapt it.")
+            flash("activities", _("{count} draft entry(ies) added. Open each one to adapt it.")
+                  .format(count=len(selected)))
             st.rerun()
         except ValueError as error:
             st.error(str(error))
@@ -365,7 +366,7 @@ def summary(org_id: str, activities: list) -> None:
     duty = _(DECISION_LABELS.get(last["decision"], last["decision"])) if last else _("Not checked")
     cards = st.columns(5)
     cards[0].metric(_("Record duty"), duty,
-                    help=f"Last confirmed check: {last['confirmed_at'][:10]}" if last else
+                    help=_('Last confirmed check: {value}').format(value=last['confirmed_at'][:10]) if last else
                     _("Answer the questions in the Obligation check tab."))
     cards[1].metric(_("Activities"), len(activities))
     cards[2].metric(_("Active"), sum(a["status"] == "active" for a in activities))
@@ -432,7 +433,7 @@ with st.container(border=True, key="reg_box"):
                 for position, (key, label, counted, basis) in enumerate(rc.HEADCOUNT_TYPES):
                     counts[key] = columns[position % 4].number_input(
                         _(label), 0, 100000, int(previous.get(key, 0)), key=wkey(f"reg_count_{key}"),
-                        help=("Counted. " if counted else "Not counted. ") + f"Basis: {basis}.")
+                        help=(_("Counted. ") if counted else _("Not counted. ")) + _('Basis: {basis}.').format(basis=basis))
                 depends = [key for key, *_ in rc.HEADCOUNT_TYPES if key in rc.DEPENDS]
                 type_labels = {key: label for key, label, *_ in rc.HEADCOUNT_TYPES}
                 excluded = st.multiselect(
@@ -494,9 +495,9 @@ with st.container(border=True, key="reg_box"):
                         list(ANSWERS), format_func=ui_lang.labels(ANSWERS), horizontal=True,
                         key=wkey("reg_gdpr_risk"))
 
-        nlpd = rc.check_nlpd(org["legal_form"], total, sensitive, profiling)
-        gdpr = rc.check_gdpr(org["gdpr_applies"], total, gdpr_answers["art9"],
-                             gdpr_answers["occasional"], gdpr_answers["risk"])
+        nlpd = ui_lang.tr(rc.check_nlpd(org["legal_form"], total, sensitive, profiling))
+        gdpr = ui_lang.tr(rc.check_gdpr(org["gdpr_applies"], total, gdpr_answers["art9"],
+                             gdpr_answers["occasional"], gdpr_answers["risk"]))
         with result:
             with card("reg_card_result", _("Result")):
                 st.markdown(_('Suggestion, Swiss law (FADP art. 12, OPDo art. 24): {value}').format(value=STATUS_TEXT[nlpd.status]))
@@ -575,7 +576,8 @@ with st.container(border=True, key="reg_box"):
                            icon=":material/lightbulb:",
                            help=_("A fictional example to adapt, as in the CNIL template (tab 4).")):
             try:
-                example = rc.example_activity(org["legal_form"])
+                example = i18n.translated(rc.example_activity(org["legal_form"]),
+                                          storage.document_language(org))
                 st.session_state["reg_activity_next"] = storage.add_activity(
                     db, org_id, actor, example.pop("name"), example.pop("purpose"), **example)
                 flash("activity", _("Example added. Adapt it to your organisation."))
@@ -612,7 +614,7 @@ with st.container(border=True, key="reg_box"):
             show_flash("activity")
             if chosen != "new":
                 sensitive_flags(current, actor)
-                gaps = rc.consent_gaps(current)
+                gaps = ui_lang.tr(rc.consent_gaps(current))
                 if gaps:
                     st.warning(_("This activity is based on consent. Still to record: {fields} (section 6, {reference})."
                                ).format(fields=", ".join(_(rc.CONSENT_FIELDS[g]) for g in gaps),
@@ -706,7 +708,7 @@ with st.container(border=True, key="reg_box"):
                         column_config={"Safeguard": st.column_config.SelectboxColumn(
                             options=list(rc.SAFEGUARDS.values()), required=True)})
                     for row in current["transfers"]:
-                        status_key, adequacy_note = rc.adequacy(row["country"])
+                        status_key, adequacy_note = ui_lang.tr(rc.adequacy(row["country"]))
                         st.caption(f"{plain(row['country'])}: {rc.ADEQUACY_LABELS[status_key]}. "
                                    f"{adequacy_note}")
 

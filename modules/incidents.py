@@ -239,7 +239,7 @@ table.inc-matrix .law {color:#6b7280; font-size:.78rem;}
 
 
 def chip_state(duty: dict, sent: list) -> str:
-    state = inc.duty_state(duty, sent, now)
+    state = ui_lang.tr(inc.duty_state(duty, sent, now))
     if state in ("done", "overdue"):
         return state
     return {inc.REQUIRED: "open", inc.OPTIONAL: "optional", inc.CHECK: "check",
@@ -335,7 +335,7 @@ def progress_box(chosen: int, states: list) -> None:
              "todo": ":material/radio_button_unchecked:"}
     with st.container(key=f"inc_progress_{chosen}"):
         done = states.count("done")
-        st.progress(done / len(states), text=f"**{done} of {len(states)} steps done**")
+        st.progress(done / len(states), text=_('**{done} of {states} steps done**').format(done=done, states=len(states)))
         for number, (column, state) in enumerate(zip(st.columns(len(states)), states)):
             with column.container(key=f"inc_step_{state}_{chosen}_{number}"):
                 st.markdown(f"{icons[state]} **{number + 1}. {inc.STEPS[number]}**")
@@ -344,7 +344,7 @@ def progress_box(chosen: int, states: list) -> None:
 def duty_card(chosen: int, number: int, duty: dict, current: dict, sent: list,
               closed: bool) -> None:
     """One notice: who, by when, status, the draft and the record that it was sent."""
-    state = inc.duty_state(duty, sent, now)
+    state = ui_lang.tr(inc.duty_state(duty, sent, now))
     with st.container(key=f"inc_duty_{state}_{chosen}_{number}"):
         left, right = st.columns([3, 1], vertical_alignment="top")
         left.markdown(f"**{plain(duty['title'])}** {REQUIREMENT_BADGES[duty['requirement']]} "
@@ -401,7 +401,7 @@ def show_incident(chosen: int) -> None:
     sent = notices[chosen]
     closed = current["status"] == "closed"
     level = inc.risk_level(current)
-    suggested, reasons = inc.suggest_risk(current)
+    suggested, reasons = ui_lang.tr(inc.suggest_risk(current))
     st.caption(f"Recorded by {plain(accounts.who(db, current['reported_by']) or '-')} · "
                f"last updated {show_time(current['updated_at'])} by "
                f"{plain(accounts.who(db, current['updated_by']))}"
@@ -409,8 +409,8 @@ def show_incident(chosen: int) -> None:
     if closed:
         st.info(_("This incident is closed and read-only (OPDo art. 15 para. 4: kept for at "
                 "least two years)."), icon=":material/lock:")
-    rows = inc.duties(current, org, now)
-    states = inc.step_states(current, org, sent, now)
+    rows = ui_lang.tr(inc.duties(current, org, now))
+    states = ui_lang.tr(inc.step_states(current, org, sent, now))
     st.markdown(_(STEP_STYLE), unsafe_allow_html=True)
     risk_banner(current, level, rows, sent)
     if not closed and current["personal_data"] != inc.NO:
@@ -524,7 +524,7 @@ def show_incident(chosen: int) -> None:
                                  encrypt_keys, horizontal=True,
                                  index=encrypt_keys.index(current["encrypted"]),
                                  format_func=ui_lang.labels(inc.ANSWERS))
-            hint = sec.encryption_hint(security_rows)  # from Security; never answers for you
+            hint = ui_lang.tr(sec.encryption_hint(security_rows))  # from Security; never answers for you
             if hint:
                 st.caption(_(hint))
             establishments = [""] + inc.EU_EEA
@@ -716,7 +716,7 @@ with st.container(border=True, key="reg_box"):
     new_reports = [r for r in reports if r["status"] == "new"]
     if new_reports:
         st.warning(_('{new_reports} new incident report(s) from staff to look at: tab Reports.').format(new_reports=len(new_reports)), icon=":material/inbox:")
-    not_ready = sec.readiness(security_rows)
+    not_ready = ui_lang.tr(sec.readiness(security_rows))
     if not_ready:
         st.info(_("Breach readiness is not complete in Security: {questions} (OPDo art. 3 para. 3 let. "
                 "c).").format(questions="; ".join(plain(_(r["question"])) for r in not_ready)),

@@ -17,6 +17,8 @@ import registre_catalogue as cat
 import registre_check as rc
 import tools_catalogue as tc
 import wizard_flow as wf
+import i18n
+from i18n import N_
 
 RULE_VERSION = "2026-12-12"
 YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
@@ -24,9 +26,9 @@ YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
 # Result statuses
 REQUIRED, RECOMMENDED, NOT_REQUIRED = "required", "recommended", "not_required"
 APPLIES, NOT_APPLICABLE, TO_REVIEW = "applies", "not_applicable", "to_review"
-STATUS_LABELS = {REQUIRED: "Required", RECOMMENDED: "Recommended", NOT_REQUIRED: "Not required",
-                 APPLIES: "Applies", NOT_APPLICABLE: "Does not apply", TO_REVIEW: "To check",
-                 rc.EXEMPT: "Exempt", rc.OUT_OF_SCOPE: "Out of scope"}
+STATUS_LABELS = {REQUIRED: N_("Required"), RECOMMENDED: N_("Recommended"), NOT_REQUIRED: N_("Not required"),
+                 APPLIES: N_("Applies"), NOT_APPLICABLE: N_("Does not apply"), TO_REVIEW: N_("To check"),
+                 rc.EXEMPT: N_("Exempt"), rc.OUT_OF_SCOPE: N_("Out of scope")}
 
 
 @dataclass
@@ -94,10 +96,10 @@ def gdpr_inputs(answers: dict) -> tuple:
 # --- The rules ----------------------------------------------------------------------------------
 
 def r1_fadp(answers: dict) -> Finding:
-    return Finding("fadp", "Swiss data protection law (FADP)", APPLIES, [
-        ("The FADP applies to private persons and organisations that process personal data.",
-         "FADP art. 2 para. 1 let. a"),
-        ("It applies to what has an effect in Switzerland.", "FADP art. 3 para. 1")])
+    return Finding("fadp", N_("Swiss data protection law (FADP)"), APPLIES, [
+        (N_("The FADP applies to private persons and organisations that process personal data."),
+         N_("FADP art. 2 para. 1 let. a")),
+        (N_("It applies to what has an effect in Switzerland."), N_("FADP art. 3 para. 1"))])
 
 
 def r3_gdpr(answers: dict) -> Finding:
@@ -113,16 +115,16 @@ def r3_gdpr(answers: dict) -> Finding:
         reasons.append(("You monitor the behaviour of people in the EU.",
                         "GDPR art. 3 para. 2 let. b"))
     if reasons:
-        return Finding("gdpr", "EU data protection law (GDPR)", APPLIES, reasons,
+        return Finding("gdpr", N_("EU data protection law (GDPR)"), APPLIES, reasons,
                        {"via_art3_2": office != YES and YES in (target, tracking)})
     if UNSURE in (office, target, tracking) or None in (office, target, tracking):
-        return Finding("gdpr", "EU data protection law (GDPR)", TO_REVIEW, [
-            ("At least one question about the EU is answered \"I don't know\".",
-             "GDPR art. 3 para. 1 and para. 2")])
-    return Finding("gdpr", "EU data protection law (GDPR)", NOT_APPLICABLE, [
-        ("No establishment in the EU, no offer aimed at people in the EU and no monitoring of "
-         "their behaviour. A website that can be reached from the EU is not enough.",
-         "GDPR art. 3 para. 1 and para. 2; GDPR recital 23")])
+        return Finding("gdpr", N_("EU data protection law (GDPR)"), TO_REVIEW, [
+            (N_("At least one question about the EU is answered \"I don't know\"."),
+             N_("GDPR art. 3 para. 1 and para. 2"))])
+    return Finding("gdpr", N_("EU data protection law (GDPR)"), NOT_APPLICABLE, [
+        (N_("No establishment in the EU, no offer aimed at people in the EU and no monitoring of "
+         "their behaviour. A website that can be reached from the EU is not enough."),
+         N_("GDPR art. 3 para. 1 and para. 2; GDPR recital 23"))])
 
 
 def gdpr_answer(gdpr: Finding) -> str:
@@ -134,7 +136,7 @@ def r2_ropa_fadp(answers: dict) -> Finding:
     result = rc.check_nlpd(legal_form, collaborators(answers), sensitive_large_scale(answers),
                            answers.get("profiling") or UNSURE)
     status = TO_REVIEW if result.status == rc.TO_REVIEW else result.status
-    return Finding("ropa_fadp", "Record of processing activities (FADP)", status,
+    return Finding("ropa_fadp", N_("Record of processing activities (FADP)"), status,
                    list(result.reasons), {"scope": result.scope})
 
 
@@ -142,30 +144,30 @@ def r4_ropa_gdpr(answers: dict, gdpr: Finding) -> Finding:
     result = rc.check_gdpr(gdpr_answer(gdpr), collaborators(answers), *gdpr_inputs(answers))
     status = {rc.NOT_APPLICABLE: NOT_APPLICABLE, rc.TO_REVIEW: TO_REVIEW}.get(result.status,
                                                                              result.status)
-    return Finding("ropa_gdpr", "Record of processing activities (GDPR)", status,
+    return Finding("ropa_gdpr", N_("Record of processing activities (GDPR)"), status,
                    list(result.reasons))
 
 
 def r5_eu_representative(answers: dict, gdpr: Finding) -> Finding:
-    title = "Representative in the EU"
+    title = N_("Representative in the EU")
     if gdpr.status == NOT_APPLICABLE or answers.get("eu_office") == YES:
         return Finding("eu_rep", title, NOT_APPLICABLE, [
-            ("Only needed when the GDPR applies without an establishment in the EU.",
-             "GDPR art. 27 para. 1")])
+            (N_("Only needed when the GDPR applies without an establishment in the EU."),
+             N_("GDPR art. 27 para. 1"))])
     if gdpr.status == TO_REVIEW:
         return Finding("eu_rep", title, TO_REVIEW, [
-            ("Depends on whether the GDPR applies.", "GDPR art. 27 para. 1")])
+            (N_("Depends on whether the GDPR applies."), N_("GDPR art. 27 para. 1"))])
     return Finding("eu_rep", title, TO_REVIEW, [
-        ("The GDPR applies without an establishment in the EU: a representative in the EU is "
-         "required, in writing.", "GDPR art. 27 para. 1"),
-        ("Exception only if the processing is occasional, has no large-scale special "
-         "categories or criminal data, and is unlikely to be a risk. Your DPO checks this.",
-         "GDPR art. 27 para. 2 let. a")])
+        (N_("The GDPR applies without an establishment in the EU: a representative in the EU is "
+         "required, in writing."), N_("GDPR art. 27 para. 1")),
+        (N_("Exception only if the processing is occasional, has no large-scale special "
+         "categories or criminal data, and is unlikely to be a risk. Your DPO checks this."),
+         N_("GDPR art. 27 para. 2 let. a"))])
 
 
 def r6_dpo(answers: dict, gdpr: Finding) -> Finding:
-    reasons = [("A data protection officer is optional for private organisations under Swiss "
-                "law, and recommended.", "FADP art. 10 para. 1")]
+    reasons = [(N_("A data protection officer is optional for private organisations under Swiss "
+                "law, and recommended."), N_("FADP art. 10 para. 1"))]
     if wf.is_yes(answers, "castrum_adviser"):
         reasons.append(("To use the exception of FADP art. 23 para. 4, publish the officer's "
                         "contact details and notify the FDPIC.", "FADP art. 10 para. 3 let. d"))
@@ -175,8 +177,8 @@ def r6_dpo(answers: dict, gdpr: Finding) -> Finding:
                         "large-scale processing of special categories or large-scale regular "
                         "monitoring. Your DPO checks whether this is your core activity.",
                         "GDPR art. 37 para. 1 let. b and c"))
-        return Finding("dpo", "Data protection officer", TO_REVIEW, reasons)
-    return Finding("dpo", "Data protection officer", RECOMMENDED, reasons)
+        return Finding("dpo", N_("Data protection officer"), TO_REVIEW, reasons)
+    return Finding("dpo", N_("Data protection officer"), RECOMMENDED, reasons)
 
 
 def r7_sensitive(answers: dict) -> Finding:
@@ -184,34 +186,33 @@ def r7_sensitive(answers: dict) -> Finding:
     found = sensitive_categories(answers)
     if not found:
         unsure = sensitive_large_scale(answers) == UNSURE and not wf.any_sensitive(answers)
-        return Finding("sensitive", "Sensitive personal data", TO_REVIEW if unsure else
-                       NOT_APPLICABLE, [("No sensitive data reported." if not unsure else
-                                         "At least one question is answered \"I don't know\".",
-                                         "FADP art. 5 let. c")], {"by_group": {}})
+        return Finding("sensitive", N_("Sensitive personal data"), TO_REVIEW if unsure else
+                       NOT_APPLICABLE, [(N_("No sensitive data reported.") if not unsure else
+                                         N_("At least one question is answered \"I don't know\"."),
+                                         N_("FADP art. 5 let. c"))], {"by_group": {}})
     labels = ", ".join(rc.SENSITIVE_CATEGORIES[c].lower() for c in sorted(found))
-    reasons = [(f"You process sensitive data: {labels}. Protect it with stricter access and "
-                "security.", "FADP art. 5 let. c; FADP art. 8 para. 1")]
+    reasons = [(i18n.fmt(N_('You process sensitive data: {labels}. Protect it with stricter access and security.'), labels=labels), N_("FADP art. 5 let. c; FADP art. 8 para. 1"))]
     if "biometric" in found:
         reasons.append(("Biometric or genetic data are rare in associations: your DPO checks "
                         "the use.", "FADP art. 5 let. c no. 3 and 4"))
     status = TO_REVIEW if "biometric" in found else APPLIES
-    return Finding("sensitive", "Sensitive personal data", status, reasons,
+    return Finding("sensitive", N_("Sensitive personal data"), status, reasons,
                    {"by_group": by_group})
 
 
 def r8_dpia(answers: dict) -> Finding:
     large, profiling = sensitive_large_scale(answers), answers.get("profiling") or UNSURE
-    title = "Data protection impact assessment"
+    title = N_("Data protection impact assessment")
     if large == YES:
         return Finding("dpia", title, REQUIRED, [
-            ("Sensitive data on a large scale is a high risk: assess it before the processing.",
-             "FADP art. 22 para. 1 and para. 2 let. a")])
+            (N_("Sensitive data on a large scale is a high risk: assess it before the processing."),
+             N_("FADP art. 22 para. 1 and para. 2 let. a"))])
     if UNSURE in (large, profiling) or profiling == YES:
         return Finding("dpia", title, TO_REVIEW, [
-            ("Large-scale sensitive data or profiling may be a high risk.",
-             "FADP art. 22 para. 1 and para. 2")])
+            (N_("Large-scale sensitive data or profiling may be a high risk."),
+             N_("FADP art. 22 para. 1 and para. 2"))])
     return Finding("dpia", title, NOT_REQUIRED, [
-        ("No sign of a high-risk processing in your answers.", "FADP art. 22 para. 1")])
+        (N_("No sign of a high-risk processing in your answers."), N_("FADP art. 22 para. 1"))])
 
 
 def chosen_tools(answers: dict) -> list:
@@ -245,13 +246,12 @@ def chosen_tools(answers: dict) -> list:
 
 def r9_r10_processors(answers: dict) -> Finding:
     tools = chosen_tools(answers)
-    title = "Data processors and disclosure abroad"
+    title = N_("Data processors and disclosure abroad")
     if not tools:
         return Finding("processors", title, NOT_APPLICABLE if answers.get("it_support") == NO
-                       else TO_REVIEW, [("No outside service named.", "FADP art. 9 para. 1")],
+                       else TO_REVIEW, [(N_("No outside service named."), N_("FADP art. 9 para. 1"))],
                        {"tools": []})
-    reasons = [(f"{len(tools)} outside service(s) handle data for you: each needs a data "
-                "processing agreement.", "FADP art. 9 para. 1")]
+    reasons = [(i18n.fmt(N_('{tools} outside service(s) handle data for you: each needs a data processing agreement.'), tools=len(tools)), N_("FADP art. 9 para. 1"))]
     foreign = [t["name"] for t in tools if t["provider_country"]
                and t["provider_country"] != pr.SWITZERLAND]
     unknown = [t["name"] for t in tools if not t["provider_country"]]
@@ -269,39 +269,39 @@ def r9_r10_processors(answers: dict) -> Finding:
 
 
 def r11_privacy_notice(answers: dict, gdpr: Finding) -> Finding:
-    reasons = [("Tell people who you are, why you use their data and to whom you give it, "
-                "when you collect it.", "FADP art. 19 para. 1 and 2")]
+    reasons = [(N_("Tell people who you are, why you use their data and to whom you give it, "
+                "when you collect it."), N_("FADP art. 19 para. 1 and 2"))]
     if gdpr.status == APPLIES:
         reasons.append(("The GDPR asks for more information in the notice.",
                         "GDPR art. 13 and 14"))
-    return Finding("privacy_notice", "Privacy notice", REQUIRED, reasons)
+    return Finding("privacy_notice", N_("Privacy notice"), REQUIRED, reasons)
 
 
 def r12_cookie_notice(answers: dict) -> Finding:
-    title = "Website cookie notice"
+    title = N_("Website cookie notice")
     if not wf.is_yes(answers, "group_website"):
         return Finding("cookie_notice", title, NOT_APPLICABLE, [
-            ("No website.", "LTC art. 45c")])
+            (N_("No website."), N_("LTC art. 45c"))])
     features = set(answers.get("site_features") or [])
     if "unsure" in features or not features:
         return Finding("cookie_notice", title, TO_REVIEW, [
-            ("Not known yet whether your website stores or reads data on visitors' devices.",
-             "LTC art. 45c")])
+            (N_("Not known yet whether your website stores or reads data on visitors' devices."),
+             N_("LTC art. 45c"))])
     if features <= {"none"}:
         return Finding("cookie_notice", title, RECOMMENDED, [
-            ("No statistics, embedded content or tracking named: a short notice is still "
-             "recommended.", "LTC art. 45c")])
+            (N_("No statistics, embedded content or tracking named: a short notice is still "
+             "recommended."), N_("LTC art. 45c"))])
     return Finding("cookie_notice", title, REQUIRED, [
-        ("Your website stores or reads data on visitors' devices: say so and explain how to "
-         "refuse.", "LTC art. 45c")])
+        (N_("Your website stores or reads data on visitors' devices: say so and explain how to "
+         "refuse."), N_("LTC art. 45c"))])
 
 
 def r13_children(answers: dict, gdpr: Finding) -> Finding:
-    title = "Data about children"
+    title = N_("Data about children")
     if "youth_activities" not in wf.groups(answers):
-        return Finding("children", title, NOT_APPLICABLE, [("No activity with children.", "")])
-    reasons = [("Explain in words that children and parents understand; ask the parents for "
-                "consent where you rely on consent.", "FADP art. 6 para. 6; FADP art. 19")]
+        return Finding("children", title, NOT_APPLICABLE, [(N_("No activity with children."), "")])
+    reasons = [(N_("Explain in words that children and parents understand; ask the parents for "
+                "consent where you rely on consent."), N_("FADP art. 6 para. 6; FADP art. 19"))]
     if gdpr.status == APPLIES:
         reasons.append(("For online services offered to children on the basis of consent, a "
                         "parent consents for children under 16 (13 to 16 depending on the "
@@ -310,15 +310,15 @@ def r13_children(answers: dict, gdpr: Finding) -> Finding:
 
 
 def r14_vaud(answers: dict) -> Finding:
-    title = "Vaud data protection law (LPrD)"
+    title = N_("Vaud data protection law (LPrD)")
     answer = answers.get("public_task")
     if answer == NO:
         return Finding("vaud", title, NOT_APPLICABLE, [
-            ("The Vaud law applies to private bodies only for public tasks given to them by the "
-             "canton or a commune.", "LPrD (VD) art. 3 para. 2 let. e")])
+            (N_("The Vaud law applies to private bodies only for public tasks given to them by the "
+             "canton or a commune."), N_("LPrD (VD) art. 3 para. 2 let. e"))])
     return Finding("vaud", title, TO_REVIEW, [
-        ("For the public task given by the canton or a commune, the Vaud law may apply as well. "
-         "Your DPO checks which law covers which part.", "LPrD (VD) art. 3 para. 2 let. e")])
+        (N_("For the public task given by the canton or a commune, the Vaud law may apply as well. "
+         "Your DPO checks which law covers which part."), N_("LPrD (VD) art. 3 para. 2 let. e"))])
 
 
 def evaluate(answers: dict) -> list:

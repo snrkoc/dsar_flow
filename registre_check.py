@@ -63,8 +63,7 @@ SENSITIVE_CATEGORIES = {
 # The laws behind the short references used in the page and in the exports.
 # What to do when the country is not on the adequacy list (checked on the FADP text,
 # SR 235.1, art. 16 para. 2, art. 17 and art. 19 para. 4).
-NOT_ADEQUATE_HELP = N_((
-    "**Country not on this list?** Disclose the data only with one of these safeguards "
+NOT_ADEQUATE_HELP = N_("**Country not on this list?** Disclose the data only with one of these safeguards "
     "(FADP art. 16 para. 2):\n"
     "- standard data protection clauses approved, issued or recognised by the FDPIC (let. d);\n"
     "- binding corporate rules approved by the FDPIC or by the data protection authority of a "
@@ -76,7 +75,7 @@ NOT_ADEQUATE_HELP = N_((
     "express consent, a contract with the person, or the defence of a right before a court. "
     "Some of these must be reported to the FDPIC on request (art. 17 para. 2).\n\n"
     "In every case, tell the people concerned the country and the safeguard or exception used "
-    "(FADP art. 19 para. 4)."))
+    "(FADP art. 19 para. 4).")
 
 LEGAL_REFERENCES = N_("FADP: Federal Act on Data Protection (SR 235.1). "
                       "OPDo: Ordinance on Data Protection (SR 235.11; in English also \"DPO\"). "
@@ -284,12 +283,12 @@ def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_on
 ROLES = {"controller": N_("Data controller"), "processor": N_("Data processor"),
          "both": N_("Both data controller and data processor")}
 ROLE_QUESTION = N_("For personal data, our organisation is a…")
-ROLE_HELP = N_(("Data controller: you decide why and how the data is used, for example your members, "
+ROLE_HELP = N_("Data controller: you decide why and how the data is used, for example your members, "
              "staff or donors (FADP art. 5 let. j). Data processor: you handle data for another "
              "organisation, on its instructions, as a service, for example IT support, "
              "bookkeeping or hosting for clients (art. 5 let. k). Most service providers are both: "
              "controller for their own staff and clients' contact details, processor for the data "
-             "they handle for clients."))
+             "they handle for clients.")
 ACTIVITY_STATUSES = {"draft": N_("Draft"), "active": N_("Active"), "retired": N_("Retired")}
 DATA_SUBJECTS = {
     "members": N_("Members"), "committee": N_("Committee or board members"), "volunteers": N_("Volunteers"),

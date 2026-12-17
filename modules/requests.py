@@ -257,9 +257,7 @@ with right:
                        + _("Click a row to open the case below."))
         button_check, button_new, button_time, button_note = st.columns([1, 1, 1, 2.2])
         if button_check.button(_("Check inbox"), width="stretch", disabled=not is_demo,
-                               help=None if is_demo else "The prototype mailbox belongs to "
-                               f"{storage.DEMO_ORG}. No mailbox is connected for this "
-                               "organisation yet."):
+                               help=None if is_demo else _('The prototype mailbox belongs to {demo_org}. No mailbox is connected for this organisation yet.').format(demo_org=storage.DEMO_ORG)):
             with st.spinner(_("Reading the mailbox and the inbox folder...")):
                 st.session_state["manual_check"] = mailfetch.collect_and_process(db)
             st.rerun()  # refresh the table, reminders and numbers with the new cases
