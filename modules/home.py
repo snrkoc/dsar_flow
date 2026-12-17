@@ -6,6 +6,7 @@ import progress
 import registre_check
 import storage
 import ui
+import ui_lang
 from ui_lang import _
 from i18n import N_
 
@@ -56,7 +57,7 @@ with st.container(border=True, key="home_box"):
 
 db = storage.connect()
 if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
-    steps = progress.onboarding_steps(dashboard.collect(db, ui.current_org()))
+    steps = ui_lang.tr(progress.onboarding_steps(dashboard.collect(db, ui.current_org())))
     if not progress.onboarding_complete(steps):  # step by step until the basics are done
         ui.onboarding_box(steps, progress, "home_start")
     st.caption(_("Choose an organisation in the top bar, then open a module below or from the "

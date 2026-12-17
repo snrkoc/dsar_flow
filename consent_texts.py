@@ -6,6 +6,7 @@ Processors and transfers. No AI. English only for now; a French version ("fr") c
 French interface. The forms speak to the person who signs, in plain words, without legal
 references: the references are shown to the organisation in the tab (consent_forms.py).
 """
+from i18n import N_
 
 TEXTS = {
     "en": {
@@ -75,47 +76,47 @@ SENSITIVE_WORDS = {
 
 # Questions and answers shown in the tab (for the organisation, not on the form).
 FAQ = [
-    ("When do we need consent?",
-     "Only when no other ground applies. Much of what an association does needs no consent: "
+    (N_("When do we need consent?"),
+     N_("Only when no other ground applies. Much of what an association does needs no consent: "
      "managing memberships or a contract, keeping accounts, meeting legal duties. Consent is "
      "typical for a newsletter to non-members, photos published online, health information "
      "for a camp, or sharing data with partners. Consent is one ground of justification "
      "among others: an overriding private or public interest or the law can also justify a "
-     "processing.",
-     "FADP art. 31 para. 1 and 2"),
-    ("What makes a consent valid?",
-     "It must be given freely, for one or more specific purposes, after clear information. "
+     "processing."),
+     N_("FADP art. 31 para. 1 and 2")),
+    (N_("What makes a consent valid?"),
+     N_("It must be given freely, for one or more specific purposes, after clear information. "
      "That is why the form has one box per purpose, the boxes are empty, and people can tick "
      "some and leave others. If people must agree to take part, the consent is not free: use "
-     "another ground (for example the membership contract) for what is really needed.",
-     "FADP art. 6 para. 6; GDPR art. 7 para. 2 and 4"),
-    ("What changes for sensitive data?",
-     "For sensitive data (for example health, religious or political views, social "
+     "another ground (for example the membership contract) for what is really needed."),
+     N_("FADP art. 6 para. 6; GDPR art. 7 para. 2 and 4")),
+    (N_("What changes for sensitive data?"),
+     N_("For sensitive data (for example health, religious or political views, social "
      "assistance) the consent must be express. The form adds a separate box that names these "
-     "data. A signed paper form or a ticked box that names the data are both express.",
-     "FADP art. 5 let. c and art. 6 para. 7 let. a; GDPR art. 9 para. 2 let. a"),
-    ("Who signs for a child?",
-     "Swiss law sets no fixed age. A child who is able to understand what the form means "
+     "data. A signed paper form or a ticked box that names the data are both express."),
+     N_("FADP art. 5 let. c and art. 6 para. 7 let. a; GDPR art. 9 para. 2 let. a")),
+    (N_("Who signs for a child?"),
+     N_("Swiss law sets no fixed age. A child who is able to understand what the form means "
      "(capacity of judgement) decides on their own personal data; for a younger child, a "
      "parent or legal representative decides. The form therefore has lines for both. For "
      "online services offered directly to children in the EU, the GDPR sets 16 years (or a "
-     "lower age set by the EU country, never below 13).",
-     "Swiss Civil Code art. 16 and art. 19c para. 1; GDPR art. 8 para. 1"),
-    ("Do we keep a list of who signed?",
-     "Not in Castrum DPO. Keep the signed forms where you record it in the RoPA (for example "
+     "lower age set by the EU country, never below 13)."),
+     N_("Swiss Civil Code art. 16 and art. 19c para. 1; GDPR art. 8 para. 1")),
+    (N_("Do we keep a list of who signed?"),
+     N_("Not in Castrum DPO. Keep the signed forms where you record it in the RoPA (for example "
      "a binder in the office or a folder on your Swiss server), and note there how you can "
      "show that a person consented and how people withdraw. You must be able to show the "
-     "consent if someone asks.",
-     "GDPR art. 7 para. 1; FADP art. 6 para. 6"),
-    ("What happens when someone withdraws?",
-     "Stop the processing based on that consent from then on, and note the withdrawal where "
+     "consent if someone asks."),
+     N_("GDPR art. 7 para. 1; FADP art. 6 para. 6")),
+    (N_("What happens when someone withdraws?"),
+     N_("Stop the processing based on that consent from then on, and note the withdrawal where "
      "the signed form is kept. What was done before stays lawful. Withdrawing must be as "
-     "easy as giving consent: an e-mail or a note to the office is enough.",
-     "GDPR art. 7 para. 3"),
-    ("Why does the form say “Needs update”?",
-     "Something the form shows changed after its approval: an activity in the RoPA, a data "
+     "easy as giving consent: an e-mail or a note to the office is enough."),
+     N_("GDPR art. 7 para. 3")),
+    (N_("Why does the form say “Needs update”?"),
+     N_("Something the form shows changed after its approval: an activity in the RoPA, a data "
      "processor or the organisation's details. Read the new text and approve a new version. "
      "Forms already signed stay valid for what they described; earlier versions are kept so "
-     "you can show what people agreed to.",
-     "FADP art. 6 para. 6"),
+     "you can show what people agreed to."),
+     N_("FADP art. 6 para. 6")),
 ]

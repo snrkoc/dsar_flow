@@ -23,6 +23,12 @@ def _(text: str) -> str:
     return i18n.gettext(text, lang())
 
 
+def tr(value):
+    """Catalogue data (rows, steps, questions, findings) in the session's language, for showing
+    it: see i18n.translated. Never save the result: records keep their own language."""
+    return i18n.translated(value, lang())
+
+
 def labels(mapping: dict):
     """A format_func for a choice list: the label of each key, in the session's language.
     The labels are marked N_() where the mapping is defined."""

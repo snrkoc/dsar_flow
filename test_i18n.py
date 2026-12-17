@@ -97,6 +97,23 @@ class LanguageRulesTest(unittest.TestCase):
         self.assertEqual(i18n.ngettext("1 request", "{n} requests", 3, "en"), "{n} requests")
         self.assertEqual(i18n.ngettext("1 request", "{n} requests", 1, "fr"), "1 request")
 
+    def test_catalogue_data_in_french(self):
+        """translated() changes only marked texts; keys and typed texts stay as they are."""
+        data = {"title": "Recruitment", "key": "recruitment", "items": ["Low", "my own text"],
+                "pair": ("Medium", 3)}
+        self.assertEqual(i18n.translated(data, "fr"),
+                         {"title": "Recrutement", "key": "recruitment",
+                          "items": ["Faible", "my own text"], "pair": ("Moyen", 3)})
+        self.assertIs(i18n.translated(data, "en"), data)
+
+    def test_texts_with_values_translate_later(self):
+        text = i18n.fmt(i18n.N_("Data processors: {names}"), names="Mailchimp")
+        self.assertEqual(text, "Data processors: Mailchimp")  # a normal English str
+        self.assertEqual(i18n.gettext(text, "fr"), "Sous-traitants\u00a0: Mailchimp")
+        joined = i18n.Joined("; ", ["Low", "Medium"])
+        self.assertEqual(joined, "Low; Medium")
+        self.assertEqual(i18n.gettext(joined, "fr"), "Faible; Moyen")
+
     def test_french_spacing(self):
         self.assertEqual(i18n.punctuate("Contact : x ?", "fr"), "Contact\u00a0: x\u00a0?")
         self.assertEqual(i18n.punctuate("Contact : x", "en"), "Contact : x")
@@ -154,7 +171,7 @@ def same_refs(english: str, french: str) -> bool:
     """True when the French text holds the same legal references as the English one: same
     articles, paragraphs and letters, and every law the English names."""
     en, fr = i18n.find_refs(english, "en"), i18n.find_refs(french, "fr")
-    parts = lambda refs: sorted(ref[1:] for ref in refs)  # noqa: E731
+    parts = lambda refs: sorted(tuple(x or "" for x in ref[1:]) for ref in refs)  # noqa: E731
     laws = lambda refs: sorted({ref[0] for ref in refs if ref[0]})  # noqa: E731
     # French may name the law where English leaves it to the context, never the reverse
     return parts(en) == parts(fr) and set(laws(en)) <= set(laws(fr))

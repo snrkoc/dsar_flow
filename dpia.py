@@ -20,6 +20,7 @@ from datetime import date, timedelta
 import dpia_catalogue as dc
 import registre_check as rc
 import security as sec
+import i18n
 from i18n import N_
 
 VERSION = dc.VERSION
@@ -77,8 +78,8 @@ def evaluate(answers: dict, gdpr: bool) -> Check:
     filled = {q.key: answers.get(q.key) or UNSURE for q in absolute + asked["notable"]
               + asked["overall"]}
     reasons = []
-    gdpr_note = ("The GDPR applies: also check the list of the competent EU authority "
-                 "(GDPR art. 35 para. 4). Ask your DPO.") if gdpr else ""
+    gdpr_note = N_("The GDPR applies: also check the list of the competent EU authority "
+                 "(GDPR art. 35 para. 4). Check this with your DPO.") if gdpr else ""
     hits = [q for q in absolute if filled[q.key] == YES]
     overall = filled[dc.OVERALL.key]
     if hits or overall == YES:  # D1, D3
@@ -89,13 +90,12 @@ def evaluate(answers: dict, gdpr: bool) -> Check:
                             "concerned.", dc.OVERALL.ref))
         claimed = [q for q in dc.EXEMPTIONS if _is(answers, q.key, YES)]
         if claimed:  # exemption claimed: the DPO checks it
-            reasons += [(f"Possible exemption: {q.text[:-1].lower()}. Your DPO checks whether "
-                         "it applies.", q.ref) for q in claimed]
+            reasons += [(i18n.fmt(N_('Possible exemption: {lower}. Your DPO checks whether it applies.'), lower=q.text[:-1].lower()), q.ref) for q in claimed]
             return Check(TO_REVIEW, reasons, gdpr_note)
         return Check(REQUIRED, reasons, gdpr_note)
     unsure = [q for q in absolute + [dc.OVERALL] if filled[q.key] == UNSURE]
     if unsure:  # D5
-        reasons += [(f"Not answered or \"don't know\": {q.text}", q.ref) for q in unsure]
+        reasons += [(i18n.fmt(N_('Not answered or "don\'t know": {text}'), text=q.text), q.ref) for q in unsure]
         return Check(TO_REVIEW, reasons, gdpr_note)
     notable = [q for q in asked["notable"] if filled[q.key] == YES]
     if notable:  # D2
@@ -107,8 +107,8 @@ def evaluate(answers: dict, gdpr: bool) -> Check:
     if doubtful:
         reasons += [(f"\"Don't know\": {q.text}", q.ref) for q in doubtful]
         return Check(TO_REVIEW, reasons, gdpr_note)
-    return Check(NOT_NEEDED, [("No sign of a high risk in your answers. The check is kept as "
-                               "evidence.", "FADP art. 22 para. 1")])  # D4
+    return Check(NOT_NEEDED, [(N_("No sign of a high risk in your answers. The check is kept as "
+                               "evidence."), N_("FADP art. 22 para. 1"))])  # D4
 
 
 def clean_decision(check: Check, decision: str, reason: str) -> tuple:
@@ -116,14 +116,14 @@ def clean_decision(check: Check, decision: str, reason: str) -> tuple:
     recommended one needs a written reason."""
     reason = (reason or "").strip()
     if decision not in (DO, DONT):
-        raise ValueError("Choose whether you will do a DPIA")
+        raise ValueError(N_("Choose whether you will do a DPIA"))
     if len(reason) > MAX_NOTE:
-        raise ValueError("The reason is too long")
+        raise ValueError(N_("The reason is too long"))
     if decision == DONT and check.result == REQUIRED:
         raise ValueError("A DPIA is required for this processing (" +
                          "; ".join(ref for _, ref in check.reasons[:2]) + ")")
     if decision == DONT and check.result in (RECOMMENDED, TO_REVIEW) and not reason:
-        raise ValueError("Say in a few words why you do not do a DPIA")
+        raise ValueError(N_("Say in a few words why you do not do a DPIA"))
     return decision, reason
 
 
@@ -133,20 +133,20 @@ def prefill(activities: list, processors: list, context: dict) -> dict:
     found = {}
     if any(a.get("sensitive") for a in activities):
         large = context.get("large_scale") or UNSURE
-        found["sens_large"] = (large, "RoPA: sensitive data; your answer on the scale "
-                               "(register check or setup wizard)")
+        found["sens_large"] = (large, N_("RoPA: sensitive data; your answer on the scale "
+                               "(register check or setup wizard)"))
     elif activities:
-        found["sens_large"] = (NO, "RoPA: no sensitive data recorded")
+        found["sens_large"] = (NO, N_("RoPA: no sensitive data recorded"))
     profiling = context.get("profiling")
     if profiling in (YES, NO):
-        found["profiling"] = (profiling, "Register check or setup wizard")
+        found["profiling"] = (profiling, N_("Register check or setup wizard"))
     types = {r.get("type") for a in activities for r in a.get("recipients", [])}
     if types & {"partners", "abroad"}:
         found["third_parties"] = (YES, "RoPA: recipients")
     ids = {a["id"] for a in activities}
     linked = [p for p in processors if ids & set(p.get("activity_ids") or [])]
     if any(_abroad(p) for p in linked) or any(a.get("transfers") for a in activities):
-        found["long_or_wide"] = (YES, "Data stored or accessed abroad")
+        found["long_or_wide"] = (YES, N_("Data stored or accessed abroad"))
     return found
 
 
@@ -242,19 +242,19 @@ def clean_sections(sections: dict) -> dict:
     clean = {}
     for section, values in (sections or {}).items():
         if section not in dict(dc.SECTIONS) and section != "principles":
-            raise ValueError("Unknown section")
+            raise ValueError(N_("Unknown section"))
         allowed = {k for k, _, _ in dc.FIELDS.get(section, [])}
         if section == "principles":
             allowed = {k for k, _, _ in dc.PRINCIPLES}
         clean[section] = {}
         for key, value in (values or {}).items():
             if key not in allowed:
-                raise ValueError(f"Unknown field {key}")
+                raise ValueError(i18n.fmt(N_('Unknown field {key}'), key=key))
             value = (value or "").strip()
             if len(value) > MAX_NOTE:
-                raise ValueError(f"{key} is too long")
+                raise ValueError(i18n.fmt(N_('{key} is too long'), key=key))
             if section == "principles" and value and value not in dc.PRINCIPLE_ANSWERS:
-                raise ValueError("Answer Yes, Partly or No")
+                raise ValueError(N_("Answer Yes, Partly or No"))
             clean[section][key] = value
     return clean
 
@@ -301,18 +301,18 @@ def clean_risk(fields: dict) -> dict:
             continue
         value = int(value)
         if value not in dc.LIKELIHOOD:
-            raise ValueError("Ratings go from 1 to 4")
+            raise ValueError(N_("Ratings go from 1 to 4"))
         clean[name] = value
     title = (fields.get("title") or "").strip()
     if not title:
-        raise ValueError("Describe the risk")
+        raise ValueError(N_("Describe the risk"))
     if len(title) > MAX_TEXT:
-        raise ValueError("Risk text is too long")
+        raise ValueError(N_("Risk text is too long"))
     clean["title"] = title
     for name in ("note", "other_measures"):
         value = (fields.get(name) or "").strip()
         if len(value) > MAX_NOTE:
-            raise ValueError(f"{name.replace('_', ' ').capitalize()} is too long")
+            raise ValueError(i18n.fmt(N_('{capitalize} is too long'), capitalize=name.replace('_', ' ').capitalize()))
         clean[name] = value
     keys = [str(k) for k in fields.get("measures") or []]
     clean["measures"] = sorted(set(keys))
@@ -379,10 +379,10 @@ def add_months(day: date, months: int) -> date:
     return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
 
 
-ADVISER_CONDITIONS = N_(("independent from your organisation and takes no instructions from it, "
+ADVISER_CONDITIONS = N_("independent from your organisation and takes no instructions from it, "
                       "has no tasks that conflict with the role, has the needed expertise, and "
                       "your organisation has published the adviser's contact details and "
-                      "notified them to the FDPIC"))
+                      "notified them to the FDPIC")
 
 
 def consultation(result: str, org: dict, consultation_data: dict) -> list:
@@ -471,14 +471,14 @@ def clean_approval(dpia: dict, risk_list: list, org: dict, acceptable: str,
                    reason: str) -> tuple:
     gaps = missing(dpia, risk_list, org)
     if gaps:
-        raise ValueError(f"{len(gaps)} item(s) still missing, e.g. {gaps[0][1]}")
+        raise ValueError(i18n.fmt(N_('{gaps} item(s) still missing, e.g. {value}'), gaps=len(gaps), value=gaps[0][1]))
     if acceptable not in dc.RESULT_ACCEPTABLE:
-        raise ValueError("Say whether the remaining risk is acceptable")
+        raise ValueError(N_("Say whether the remaining risk is acceptable"))
     reason = (reason or "").strip()
     if not reason:
-        raise ValueError("Give the reason for your decision")
+        raise ValueError(N_("Give the reason for your decision"))
     if len(reason) > MAX_NOTE:
-        raise ValueError("The reason is too long")
+        raise ValueError(N_("The reason is too long"))
     return acceptable, reason
 
 
@@ -522,10 +522,10 @@ def can_delete(dpia: dict, today: date) -> tuple:
         return True, ""
     until = retain_until(dpia)
     if not until:
-        return False, ("An approved DPIA is kept while the processing lasts and two years "
+        return False, N_("An approved DPIA is kept while the processing lasts and two years "
                        "after it ends (OPDo art. 14).")
     if until > today.isoformat():
-        return False, f"Keep it until {until} (OPDo art. 14)."
+        return False, i18n.fmt(N_('Keep it until {until} (OPDo art. 14).'), until=until)
     return True, ""
 
 
@@ -549,11 +549,11 @@ def overview(activities: list, checks: list, dpias: list, today: date) -> list:
             else:
                 step, open_ = "", False
         elif not check:
-            step, open_ = "Check whether a DPIA is needed", True
+            step, open_ = N_("Check whether a DPIA is needed"), True
         elif check["decision"] == DO:
-            step, open_ = "Start the DPIA", True
+            step, open_ = N_("Start the DPIA"), True
         elif check["result"] == TO_REVIEW and check["decision"] != DONT:
-            step, open_ = "Ask your DPO", True
+            step, open_ = N_("Ask your DPO"), True
         else:
             step, open_ = "", False
         rows.append({"activity": activity, "check": check, "dpia": dpia, "status": state,
@@ -564,16 +564,14 @@ def overview(activities: list, checks: list, dpias: list, today: date) -> list:
 def dashboard_status(rows: list) -> tuple:
     """(status, detail): "todo", "check" or "done"."""
     if not rows:
-        return "check", "No RoPA activity to check yet."
+        return "check", N_("No RoPA activity to check yet.")
     unchecked = [r for r in rows if not r["check"] and not r["dpia"]]
     todo = [r for r in rows if r["open"] and (r["check"] or r["dpia"])]
     if todo:
-        return "todo", f"{len(todo)} DPIA step(s) open: {todo[0]['step'].lower()} for " \
-                       f"\"{todo[0]['activity']['name']}\"."
+        return "todo", i18n.fmt(N_('{todo} DPIA step(s) open: {lower} for "{name}".'), todo=len(todo), lower=todo[0]['step'].lower(), name=todo[0]['activity']['name'])
     if unchecked:
-        return "check", f"{len(unchecked)} activit{'y' if len(unchecked) == 1 else 'ies'} " \
-                        "not checked yet."
-    return "done", "Every activity is checked; approved DPIAs are up to date."
+        return "check", i18n.fmt(N_('{unchecked} activity(ies) not checked yet.'), unchecked=len(unchecked))
+    return "done", N_("Every activity is checked; approved DPIAs are up to date.")
 
 
 # --- Plain-language overview -----------------------------------------------------------------------
@@ -590,30 +588,23 @@ def explain(row: dict, missing_count: int = 0) -> tuple:
     check, item = row["check"], row["dpia"]
     if item:
         if row["status"] == DRAFT:
-            left = (f"{missing_count} item(s) still missing before approval." if missing_count
-                    else "Everything is filled in: it can be approved.")
-            return (IN_PROGRESS, f"{item['ref']} (version {item['version']}) is being "
-                    f"prepared. {left}", "Continue", "dpia")
+            left = (i18n.fmt(N_('{missing_count} item(s) still missing before approval.'), missing_count=missing_count) if missing_count
+                    else N_("Everything is filled in: it can be approved."))
+            return (IN_PROGRESS, i18n.fmt(N_('{ref} (version {version}) is being prepared. {left}'), ref=item['ref'], version=item['version'], left=left), "Continue", "dpia")
         if row["status"] == REVIEW_DUE:
-            return (REVIEW_STATE, f"{item['ref']} must be reviewed: its review date has passed "
-                    "or the activity changed in the RoPA since approval.", "Review", "dpia")
-        return (DONE_STATE, f"{item['ref']} approved by {item['approved_by']} on "
-                f"{item['approved_at'][:10]}. Remaining risk "
-                f"{RESIDUAL_LABELS.get(item['result'], '').lower()}; next review "
-                f"{item['review_date']}.", "Open", "dpia")
+            return (REVIEW_STATE, i18n.fmt(N_('{ref} must be reviewed: its review date has passed or the activity changed in the RoPA since approval.'), ref=item['ref']), "Review", "dpia")
+        return (DONE_STATE, i18n.fmt(N_('{ref} approved by {approved_by} on {value}. Remaining risk {lower}; next review {review_date}.'), ref=item['ref'], approved_by=item['approved_by'], value=item['approved_at'][:10], lower=RESIDUAL_LABELS.get(item['result'], '').lower(), review_date=item['review_date']), "Open", "dpia")
     if not check:
-        return (NOT_CHECKED, "We do not know yet whether this activity needs a DPIA. The "
-                "check takes a few minutes.", "Check now", "check")
+        return (NOT_CHECKED, N_("We do not know yet whether this activity needs a DPIA. The "
+                "check takes a few minutes."), N_("Check now"), "check")
     who = f"{check['confirmed_by']} on {check['confirmed_at'][:10]}"
     if check["decision"] == DO:
-        return (TO_START, f"Checked by {who}: a DPIA is {RESULT_LABELS[check['result']].lower()}"
-                ". It has not been started yet.", "Check again", "check")
+        return (TO_START, i18n.fmt(N_('Checked by {who}: a DPIA is {lower}. It has not been started yet.'), who=who, lower=RESULT_LABELS[check['result']].lower()), N_("Check again"), "check")
     if check["result"] == NOT_NEEDED:
-        return (NO_DPIA, f"Checked by {who}: no sign of a high risk, no DPIA needed.",
-                "Check again", "check")
+        return (NO_DPIA, i18n.fmt(N_('Checked by {who}: no sign of a high risk, no DPIA needed.'), who=who),
+                N_("Check again"), "check")
     reason = f" Reason: {check['decision_reason']}" if check["decision_reason"] else ""
-    return (NO_DPIA, f"Checked by {who}: result \"{RESULT_LABELS[check['result']]}\", decided "
-            f"not to do a DPIA.{reason}", "Check again", "check")
+    return (NO_DPIA, i18n.fmt(N_('Checked by {who}: result "{value}", decided not to do a DPIA.{reason}'), who=who, value=RESULT_LABELS[check['result']], reason=reason), N_("Check again"), "check")
 
 
 def summary(rows: list, states: list) -> dict:
@@ -657,8 +648,7 @@ def serious_gap(lines: list) -> str:
         return ""
     shown = ", ".join(f"\"{n}\"" for n in names[:3]) + (
         f" and {len(names) - 3} more" if len(names) > 3 else "")
-    return (f"A DPIA is required but not approved, or must be reviewed, for {shown}. Finish it "
-            "before the processing starts or continues (FADP art. 22 para. 1).")
+    return i18n.fmt(N_('A DPIA is required but not approved, or must be reviewed, for {shown}. Finish it before the processing starts or continues (FADP art. 22 para. 1).'), shown=shown)
 
 
 def tiles(states: list) -> list:
@@ -680,8 +670,8 @@ def matrix_cells(risk_list: list, after: bool = False) -> dict:
 
 
 # --- Result at a glance (top of an assessment) -------------------------------------------------
-APPOINT_TEXT = N_(("To appoint a data protection adviser (DPO), contact Alpine Legal Cyber: "
-                "{email}."))
+APPOINT_TEXT = N_("To appoint a data protection adviser (DPO), contact Alpine Legal Cyber: "
+                "{email}.")
 
 
 def result_advice(result: str, org: dict) -> dict:
@@ -692,37 +682,37 @@ def result_advice(result: str, org: dict) -> dict:
     adviser = (org.get("adviser_name") or "").strip()
     gdpr = (org.get("gdpr_applies") or "") == YES
     if result == INCOMPLETE:
-        return {"level": "info", "title": "Not assessed yet",
-                "text": "Rate every risk before and after the measures to see the result.",
-                "ref": "FADP art. 22 para. 3", "appoint": False}
+        return {"level": "info", "title": N_("Not assessed yet"),
+                "text": N_("Rate every risk before and after the measures to see the result."),
+                "ref": N_("FADP art. 22 para. 3"), "appoint": False}
     if result == RESIDUAL_REDUCED:
-        return {"level": "done", "title": "Remaining risk reduced",
-                "text": "No authority needs to be consulted. Approve the DPIA and review it "
-                        "when the processing changes.",
-                "ref": "FADP art. 23 para. 1" + ("; GDPR art. 36 para. 1" if gdpr else ""),
+        return {"level": "done", "title": N_("Remaining risk reduced"),
+                "text": N_("No authority needs to be consulted. Approve the DPIA and review it "
+                        "when the processing changes."),
+                "ref": N_("FADP art. 23 para. 1; GDPR art. 36 para. 1") if gdpr
+                else N_("FADP art. 23 para. 1"),
                 "appoint": False}
     if gdpr:
-        text = ("The GDPR applies: consult the competent EU supervisory authority before you "
-                "start; under the GDPR, consulting your own DPO does not replace it. "
-                + ("For the Swiss side, consulting your data protection adviser "
-                   f"({adviser}) replaces the FDPIC." if adviser else
-                   "For the Swiss side, consult the FDPIC, or a data protection adviser "
-                   "you appoint."))
-        return {"level": "high", "title": "Remaining risk high: consult the authority",
-                "text": text, "ref": "GDPR art. 36 para. 1; FADP art. 23 para. 1 and 4",
+        swiss = (i18n.fmt(N_("For the Swiss side, consulting your data protection adviser "
+                             "({adviser}) replaces the FDPIC."), adviser=adviser) if adviser else
+                 N_("For the Swiss side, consult the FDPIC, or a data protection adviser you "
+                    "appoint."))
+        text = i18n.fmt(N_("The GDPR applies: consult the competent EU supervisory authority before "
+                           "you start; under the GDPR, consulting your own DPO does not replace it. "
+                           "{swiss}"), swiss=swiss)
+        return {"level": "high", "title": N_("Remaining risk high: consult the authority"),
+                "text": text, "ref": N_("GDPR art. 36 para. 1; FADP art. 23 para. 1 and 4"),
                 "appoint": not adviser}
     if adviser:
-        text = (f"Consult your data protection adviser ({adviser}) before you start. Under "
-                "Swiss law this is enough: you do not need to consult the FDPIC, provided the "
-                "adviser is " + ADVISER_CONDITIONS + ".")
-        return {"level": "high", "title": "Remaining risk high: consult your DPO",
-                "text": text, "ref": "FADP art. 23 para. 4; FADP art. 10 para. 3 let. a to d",
+        text = i18n.fmt(N_('Consult your data protection adviser ({adviser}) before you start. Under Swiss law this is enough: you do not need to consult the FDPIC, provided the adviser is {conditions}.'), adviser=adviser, conditions=ADVISER_CONDITIONS)
+        return {"level": "high", "title": N_("Remaining risk high: consult your DPO"),
+                "text": text, "ref": N_("FADP art. 23 para. 4; FADP art. 10 para. 3 let. a to d"),
                 "appoint": False}
-    return {"level": "high", "title": "Remaining risk high: consult the FDPIC or a DPO",
-            "text": "Consult the FDPIC before you start (answer within 2 months, with a fee). "
+    return {"level": "high", "title": N_("Remaining risk high: consult the FDPIC or a DPO"),
+            "text": N_("Consult the FDPIC before you start (answer within 2 months, with a fee). "
                     "Under Swiss law, consulting a data protection adviser you have appointed "
-                    "is enough instead.",
-            "ref": "FADP art. 23 para. 1, 2 and 4; FADP art. 10 para. 3", "appoint": True}
+                    "is enough instead."),
+            "ref": N_("FADP art. 23 para. 1, 2 and 4; FADP art. 10 para. 3"), "appoint": True}
 
 
 def progress(item: dict, risk_list: list, org: dict) -> dict:

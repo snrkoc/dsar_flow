@@ -15,6 +15,7 @@ import progress
 import registre_check
 import storage
 import ui
+import ui_lang
 from ui_lang import _
 
 BADGES = {dashboard.TODO: "red", dashboard.CHECK: "orange", dashboard.DONE: "green",
@@ -30,12 +31,12 @@ if not ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     st.stop()
 org_id = ui.current_org()
 data = dashboard.collect(db, org_id)
-areas = dashboard.areas(data)
-step = dashboard.next_step(data)
-urgent = progress.urgent_items(data)
+areas = ui_lang.tr(dashboard.areas(data))
+step = ui_lang.tr(dashboard.next_step(data))
+urgent = ui_lang.tr(progress.urgent_items(data))
 counts = progress.status_counts(areas)
 in_order, counted = dashboard.score(areas)
-steps = progress.onboarding_steps(data)
+steps = ui_lang.tr(progress.onboarding_steps(data))
 
 # 1. Status: how far, the next step, counts
 with st.container(border=True, key="dash_status"):
@@ -89,7 +90,7 @@ for number, area in enumerate(areas):
             st.markdown(_(area.detail))
 
 # 5. Recent activity, from the audit log
-recent = progress.recent_activity(db, org_id, accounts.who)
+recent = ui_lang.tr(progress.recent_activity(db, org_id, accounts.who))
 if recent:
     with st.container(border=True, key="dash_recent"):
         st.markdown(_('<div class="casebar">Recent activity</div>'), unsafe_allow_html=True)

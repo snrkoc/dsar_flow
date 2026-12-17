@@ -150,9 +150,9 @@ REPORT_KINDS = {
 }
 REPORT_STATUSES = {"new": N_("New"), "incident": N_("Incident created"), "merged": N_("Added to an incident"),
                    "not_breach": N_("Not a personal data breach")}
-REPORT_WARNING = N_(("Do not wait until you are sure: report now. Do not delete anything, and do "
+REPORT_WARNING = N_("Do not wait until you are sure: report now. Do not delete anything, and do "
                   "not try to investigate on your own. The data protection contact will "
-                  "follow up."))
+                  "follow up.")
 
 INTRO = N_("""\
 A **data security breach** is any incident where personal data is lost, deleted, changed, \

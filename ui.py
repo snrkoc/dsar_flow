@@ -258,7 +258,7 @@ def dpo_help(db, storage, role: str = None) -> None:
         if storage.is_dpo_staff(db, user):
             waiting = sum(line["unseen"] for line in storage.support_inbox(db, user))
             st.page_link("modules/dpo_inbox.py", icon=":material/inbox:",
-                         label=f"DPO inbox ({waiting} new)" if waiting else "DPO inbox")
+                         label=_('DPO inbox ({waiting} new)').format(waiting=waiting) if waiting else _("DPO inbox"))
             return
         org_id = current_org()
         unseen = storage.unseen_support_count(db, org_id, by_dpo=False) if org_id else 0

@@ -13,6 +13,7 @@ Update the catalogue after changing texts (see README, "Languages"):
     pybabel extract -F babel.cfg -o locale/messages.pot .
     pybabel update -i locale/messages.pot -d locale -l fr --no-fuzzy-matching
 """
+import dataclasses
 import gettext as _stdlib_gettext
 import re
 from datetime import datetime
@@ -95,13 +96,73 @@ def catalogue(lang: str) -> _Catalogue:
     return _Catalogue(normalise(lang))
 
 
+class LazyText(str):
+    """A text with values, written in English by the rules, that can be shown in another
+    language later: it keeps its template (marked N_) and its values. It is a normal str
+    (the English text), so the rules and the tests use it as before."""
+
+    def __new__(cls, template: str, values: dict):
+        text = super().__new__(cls, template.format(**values))
+        text.template, text.values = template, values
+        return text
+
+    def __reduce__(self):  # copies and pickles keep the template
+        return (LazyText, (self.template, self.values))
+
+
+class Joined(str):
+    """Texts joined with a separator, each translatable later: Joined("; ", parts)."""
+
+    def __new__(cls, separator: str, parts: list):
+        text = super().__new__(cls, separator.join(parts))
+        text.separator, text.parts = separator, list(parts)
+        return text
+
+    def __reduce__(self):
+        return (Joined, (self.separator, self.parts))
+
+
+def fmt(template: str, **values) -> "LazyText":
+    """English text from a marked template and its values, translatable later:
+    fmt(N_("{count} outside service(s)"), count=3)."""
+    return LazyText(template, values)
+
+
 def gettext(text: str, lang: str) -> str:
     """The text in the language, or the English text when there is no translation."""
     lang = normalise(lang)
     if lang == DEFAULT or not text or not isinstance(text, str):
         return text  # numbers, tables and other values pass through unchanged
+    if isinstance(text, Joined):
+        return text.separator.join(gettext(part, lang) for part in text.parts)
+    if isinstance(text, LazyText):
+        values = {key: translated(value, lang) for key, value in text.values.items()}
+        return gettext(text.template, lang).format(**values)
     found = catalogue(lang).messages.get(text)
     return punctuate(found, lang) if found else text
+
+
+def translated(value, lang: str):
+    """A copy of catalogue data with every marked text in the language: texts, and the texts
+    inside tuples, lists, dict values and dataclasses. Keys, codes, numbers and texts that are
+    not in the catalogue (typed by users) stay as they are, so the copy can still be compared
+    by key. English returns the value itself."""
+    if normalise(lang) == DEFAULT:
+        return value
+    if isinstance(value, str):
+        return gettext(value, lang)
+    if isinstance(value, tuple):
+        items = [translated(item, lang) for item in value]
+        return type(value)(*items) if hasattr(value, "_fields") else tuple(items)
+    if isinstance(value, list):
+        return [translated(item, lang) for item in value]
+    if isinstance(value, dict):
+        return {key: translated(item, lang) for key, item in value.items()}
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        changes = {field.name: translated(getattr(value, field.name), lang)
+                   for field in dataclasses.fields(value) if field.init}
+        return dataclasses.replace(value, **changes)
+    return value
 
 
 def ngettext(singular: str, plural: str, count: int, lang: str) -> str:
@@ -154,11 +215,14 @@ def legal_ref(law: str, art, para=None, let=None, lang: str = DEFAULT) -> str:
 _ART = r"art\. (?P<art>\d+[a-z]?)"
 _EN_ALIASES = {"LTC": "TCA"}  # English texts sometimes use the French abbreviation
 _EN_REF = re.compile(r"(?:\b(?P<law>" + "|".join([*LAWS, *_EN_ALIASES]) + r") )?" + _ART
-                     + r"(?: para\. (?P<para>\d+))?(?: let\. (?P<let>[a-z])\b)?")
+                     + r"(?: para\. (?P<para>\d+)(?:(?:,| and| to) (?:para\. )?\d+)*)?"
+                     + r"(?:, second sentence)?(?: let\. (?P<let>[a-z])\b)?")
 _FR_NAMES = {names["fr"]: law for law, names in LAWS.items()}
 _FR_REF = re.compile(r"(?i:art)\. (?P<art>\d+[a-z]?)"
-                     r"(?:,? (?:al|par)\. (?P<para>\d+)(?: et \d+)?)?"
-                     r"(?:,? (?:let\. (?P<let>[a-z])\b|point (?P<point>[a-z])\)|point \d+))?"
+                     r"(?:,? (?:al|par)\. (?P<para>\d+)(?:(?:,| et| à) (?:(?:al|par)\. )?\d+(?!e))*)?"
+                     r"(?:, 2e phrase)?"
+                     r"(?:,? (?:let\. (?P<let>[a-z])\b(?: (?:et|à) [a-z]\b)*"
+                     r"|points? (?P<point>[a-z])\)(?: (?:et|à) [a-z]\))*|point \d+))?"
                      r"(?:(?:,? et|,? à| ou) (?:\d+[a-z]?|[a-z]\b\)?))*"  # "art. 22 et 23 LPD", "let. b et c"
                      r"(?:,? (?P<law>" + "|".join(_FR_NAMES) + r")\b)?")
 # French references must use commas between the parts: "art. 26, al. 1, let. a, LPD".

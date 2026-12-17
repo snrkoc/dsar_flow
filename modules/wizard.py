@@ -65,8 +65,8 @@ def ask(question: wf.Question, work: dict):
     """One widget; returns the answer (None while unanswered)."""
     value = work.get(question.id)
     if value is None:
-        value = wf.suggested(question, work)
-    options = wf.options_for(question, work)
+        value = ui_lang.tr(wf.suggested(question, work))
+    options = ui_lang.tr(wf.options_for(question, work))
     label, helptext = question.text, question.help or None
     if question.kind in ("yn", "choice"):
         keys = list(options)
@@ -97,8 +97,8 @@ with st.container(border=True, key="wiz_box"):
     st.markdown(_('<div class="casebar">Setup wizard</div>'), unsafe_allow_html=True)
     done, total = wf.progress(answers)
     st.progress(done / total if total else 0.0,
-                text=f"{done} of {total} questions answered" + (
-                    f" · Step {step} of {len(wf.STEPS)}: {wf.STEPS[step]}" if step else ""))
+                text=_('{done} of {total} questions answered').format(done=done, total=total) + (
+                    _(' · Step {step} of {len}: {value}').format(step=step, len=len(ui_lang.tr(wf.STEPS)), value=ui_lang.tr(wf.STEPS)[step]) if step else ""))
 
     if step == 0:  # welcome
         st.markdown(
@@ -114,7 +114,7 @@ with st.container(border=True, key="wiz_box"):
 
     elif step <= wf.LAST_QUESTION_STEP:
         work = dict(answers)
-        for question in wf.QUESTIONS:
+        for question in ui_lang.tr(wf.QUESTIONS):
             if question.step != step or not question.shown(work):
                 continue
             answer = ask(question, work)
@@ -123,11 +123,11 @@ with st.container(border=True, key="wiz_box"):
             else:
                 work[question.id] = answer
         # drop answers to questions of this step that are now hidden
-        for question in wf.QUESTIONS:
+        for question in ui_lang.tr(wf.QUESTIONS):
             if question.step == step and not question.shown(work):
                 work.pop(question.id, None)
         st.session_state["wiz_answers"] = work
-        missing = wf.missing(work, step)
+        missing = ui_lang.tr(wf.missing(work, step))
         back, stop, forward = st.columns([1, 1, 2])
         if back.button(_("Back"), icon=":material/arrow_back:", key="wiz_back"):
             save(step - 1)
@@ -142,7 +142,7 @@ with st.container(border=True, key="wiz_box"):
                 save(step + 1)
 
     else:  # check and confirm
-        missing = wf.missing(answers)
+        missing = ui_lang.tr(wf.missing(answers))
         if missing:
             steps = sorted({q.step for q in missing})
             st.warning(_('{missing} question(s) still open, in step(s) {join}.').format(missing=len(missing), join=', '.join(map(str, steps))), icon=":material/info:")
@@ -154,7 +154,7 @@ with st.container(border=True, key="wiz_box"):
         if confirmed:
             st.success(_('Confirmed by {confirmed_by} on {value}. Your drafts are in the RoPA, Processors and transfers and Privacy notices.').format(confirmed_by=session['confirmed_by'], value=session['confirmed_at'][:10]),
                        icon=":material/check_circle:")
-        rows = progress.result_rows(findings)
+        rows = ui_lang.tr(progress.result_rows(findings))
         counts = {group: len(items) for group, items in rows.items()}
         with st.container(border=True, key="wiz_summary"):
             st.markdown(_('<div class="casebar">What the rules found</div>'),
@@ -166,7 +166,7 @@ with st.container(border=True, key="wiz_box"):
                            (counts[progress.NOT_NEEDED], "Not needed", "gray")])
             st.markdown("**Laws** " + " ".join(
                 f":{LAW_BADGES.get(status, 'gray')}-badge[{name}: "
-                f"{wr.STATUS_LABELS.get(status, status)}]"
+                f"{ui_lang.tr(wr.STATUS_LABELS).get(status, status)}]"
                 for name, status in progress.law_badges(findings)))
             with st.expander(_("Why do these laws apply?")):
                 for finding in findings:
@@ -186,13 +186,13 @@ with st.container(border=True, key="wiz_box"):
                 for row in rows[group]:
                     text, action = st.columns([5, 1.6], vertical_alignment="center")
                     badge = (f":{BADGES.get(row.status, 'gray')}-badge["
-                             f"{wr.STATUS_LABELS.get(row.status, row.status)}]")
+                             f"{ui_lang.tr(wr.STATUS_LABELS).get(row.status, row.status)}]")
                     muted = group == progress.NOT_NEEDED
                     text.markdown((f":gray[{_(row.title)}]" if muted else f"**{_(row.title)}**")
                                   + f" {badge}")
                     text.caption(_(row.sentence))
                     if row.ask_dpo:
-                        question = progress.dpo_question(row)
+                        question = ui_lang.tr(progress.dpo_question(row))
                         if question in sent:
                             action.markdown(_(":green-badge[Sent to your DPO]"))
                         elif action.button(_("Ask your DPO"), key=f"wiz_ask_{row.key}",
@@ -211,7 +211,7 @@ with st.container(border=True, key="wiz_box"):
                         with text.expander(_("Why?")):
                             st.markdown(_(reasons_md(row.reasons)))
 
-        questions = progress.unsure_questions(answers, findings)
+        questions = ui_lang.tr(progress.unsure_questions(answers, findings))
         if questions:
             with st.container(border=True, key="wiz_dpo"):
                 st.markdown(_("**Questions you answered \"I don't know\"**"))
@@ -232,7 +232,8 @@ with st.container(border=True, key="wiz_box"):
                             st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
 
         todo = wa.plan(answers, storage.list_activities(db, org_id),
-                       storage.list_processors(db, org_id))
+                       storage.list_processors(db, org_id),
+                       storage.document_language(storage.get_organisation(db, org_id)))
         with st.container(border=True, key="wiz_plan"):
             st.markdown(_("**Drafts to create**"))
             if todo["activities"]:

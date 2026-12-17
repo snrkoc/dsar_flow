@@ -6,15 +6,17 @@ until the organisation checks its contract, because many providers offer Swiss o
 as an option. A foreign provider with Swiss servers is still flagged "possible disclosure
 abroad, check" by processors.assess(). Countries as known on CHECKED; to be re-checked.
 """
+from i18n import N_
+
 CHECKED = "2026-12-12"
 
 # Groups of tools, in the order of the wizard questions: key -> question text
 GROUPS = {
-    "office": "E-mail, documents and file sharing",
-    "newsletter": "Newsletter and mailing",
-    "payment": "Donations and online payments",
-    "admin": "Members, accounting or payroll",
-    "online": "Online forms, surveys, video calls and chat",
+    "office": N_("E-mail, documents and file sharing"),
+    "newsletter": N_("Newsletter and mailing"),
+    "payment": N_("Donations and online payments"),
+    "admin": N_("Members, accounting or payroll"),
+    "online": N_("Online forms, surveys, video calls and chat"),
 }
 
 # key -> (name, group, service type in processors.SERVICE_TYPES, provider's country)

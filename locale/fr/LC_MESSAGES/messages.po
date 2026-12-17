@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 03:06+0000\n"
+"POT-Creation-Date: 2026-12-17 06:37+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -24,6 +24,10 @@ msgstr " (art. 8 LPD)"
 
 msgid " and "
 msgstr " et "
+
+#, python-brace-format
+msgid " · Step {step} of {len}: {value}"
+msgstr " · Étape {step} sur {len} : {value}"
 
 msgid "**1. The service**"
 msgstr "**1. Le service**"
@@ -70,6 +74,40 @@ msgstr "**Confirmé :** {value} par {plain} : {plain2}"
 
 msgid "**Cookies and tools of the website**"
 msgstr "**Cookies et outils du site web**"
+
+msgid ""
+"**Country not on this list?** Disclose the data only with one of these safeguards (FADP art. 16 "
+"para. 2):\n"
+"- standard data protection clauses approved, issued or recognised by the FDPIC (let. d);\n"
+"- binding corporate rules approved by the FDPIC or by the data protection authority of a country "
+"with adequate protection (let. e);\n"
+"- data protection clauses in your contract with the recipient, sent to the FDPIC beforehand (let."
+" b);\n"
+"- an international treaty (let. a).\n"
+"\n"
+"Without a safeguard, only the exceptions of FADP art. 17 apply, for example the person's express "
+"consent, a contract with the person, or the defence of a right before a court. Some of these must"
+" be reported to the FDPIC on request (art. 17 para. 2).\n"
+"\n"
+"In every case, tell the people concerned the country and the safeguard or exception used (FADP "
+"art. 19 para. 4)."
+msgstr ""
+"**Pays absent de cette liste ?** Ne communiquez les données qu'avec l'une de ces garanties (art. "
+"16, al. 2, LPD) :\n"
+"- clauses types de protection des données approuvées, établies ou reconnues par le PFPDT (let. d)"
+" ;\n"
+"- règles d'entreprise contraignantes approuvées par le PFPDT ou par l'autorité de protection des "
+"données d'un pays offrant une protection adéquate (let. e) ;\n"
+"- clauses de protection des données dans votre contrat avec le destinataire, communiquées au "
+"préalable au PFPDT (let. b) ;\n"
+"- un traité international (let. a).\n"
+"\n"
+"Sans garantie, seules les exceptions de l'art. 17 LPD s'appliquent, par exemple le consentement "
+"exprès de la personne, un contrat avec la personne, ou la défense d'un droit devant un tribunal. "
+"Certaines doivent être annoncées au PFPDT sur demande (art. 17, al. 2).\n"
+"\n"
+"Dans tous les cas, indiquez aux personnes concernées le pays et la garantie ou l'exception "
+"utilisée (art. 19, al. 4, LPD)."
 
 msgid "**Data found (register of processing activities)**"
 msgstr "**Données trouvées (registre des activités de traitement)**"
@@ -249,6 +287,10 @@ msgstr "**Questions à traiter** :gray[· {open_count} ouvertes · {value} répo
 msgid "**Questions you answered \"I don't know\"**"
 msgstr "**Questions auxquelles vous avez répondu « Je ne sais pas »**"
 
+#, python-brace-format
+msgid "**Ready: {answered} of {rows} questions answered**"
+msgstr "**Prêt : {answered} question(s) sur {rows} répondue(s)**"
+
 msgid "**Register a request by hand**"
 msgstr "**Enregistrer une demande à la main**"
 
@@ -365,6 +407,10 @@ msgid "**Your reports**"
 msgstr "**Vos rapports**"
 
 #, python-brace-format
+msgid "**{done} of {states} steps done**"
+msgstr "**{done} étapes sur {states} faites**"
+
+#, python-brace-format
 msgid "**{inviter}** invites you to **{value}** as **{get}**."
 msgstr "**{inviter}** vous invite dans **{value}** en tant que **{get}**."
 
@@ -431,6 +477,12 @@ msgstr "1. Compléter ce qui manque"
 msgid "1. What happened"
 msgstr "1. Ce qui s'est passé"
 
+msgid "1. Who is responsible"
+msgstr "1. Qui est responsable"
+
+msgid "2. Context"
+msgstr "2. Contexte"
+
 msgid "2. Personal data and people affected"
 msgstr "2. Données personnelles et personnes touchées"
 
@@ -449,6 +501,9 @@ msgstr "3. Profilage à risque élevé ?"
 msgid "3. Risk for the people"
 msgstr "3. Risque pour les personnes"
 
+msgid "3. The processing"
+msgstr "3. Le traitement"
+
 msgid "4 to 6. Risks, measures and residual risks"
 msgstr "4 à 6. Risques, mesures et risques résiduels"
 
@@ -458,8 +513,14 @@ msgstr "4. RGPD"
 msgid "4. Risks"
 msgstr "4. Risques"
 
+msgid "4. Risks before measures"
+msgstr "4. Risques avant les mesures"
+
 msgid "4. Who must be told, and by when"
 msgstr "4. Qui doit être informé, et dans quel délai"
+
+msgid "5. Measures"
+msgstr "5. Mesures"
 
 msgid "5. Measures, lessons and closing"
 msgstr "5. Mesures, enseignements et clôture"
@@ -467,8 +528,17 @@ msgstr "5. Mesures, enseignements et clôture"
 msgid "6-digit code from the app"
 msgstr "Code à 6 chiffres de l'application"
 
+msgid "6. Residual risks"
+msgstr "6. Risques résiduels"
+
 msgid "7 days"
 msgstr "7 jours"
+
+msgid "7. Result"
+msgstr "7. Résultat"
+
+msgid "8. Consultation of the authority"
+msgstr "8. Consultation de l'autorité"
 
 msgid ":blue-badge[Essential]"
 msgstr ":blue-badge[Essentiel]"
@@ -996,6 +1066,17 @@ msgstr ""
 " : la loi vous demande de tous les documenter (art. 15, al. 4, OPDo). L'outil indique qui doit "
 "être informé et dans quel délai ; une personne décide et envoie.\n"
 
+msgid "A 30-minute session per year: phishing, passwords, how to report."
+msgstr "Une séance de 30 minutes par an : hameçonnage, mots de passe, comment signaler."
+
+#, python-brace-format
+msgid ""
+"A DPIA is required but not approved, or must be reviewed, for {shown}. Finish it before the "
+"processing starts or continues (FADP art. 22 para. 1)."
+msgstr ""
+"Une AIPD est nécessaire mais pas approuvée, ou doit être révisée, pour {shown}. Terminez-la avant"
+" que le traitement commence ou se poursuive (art. 22, al. 1, LPD)."
+
 msgid ""
 "A PDF that shows where your organisation stands: for your board, an auditor, a donor or the "
 "FDPIC. Requests and incidents appear as numbers only, without names."
@@ -1007,6 +1088,9 @@ msgid "A Swiss data centre run by a foreign group may still allow access from ab
 msgstr ""
 "Un centre de données suisse exploité par un groupe étranger peut tout de même permettre un accès "
 "depuis l'étranger."
+
+msgid "A business that sells goods or services"
+msgstr "Une entreprise qui vend des biens ou des services"
 
 msgid ""
 "A code from an app on your phone, on top of the password, protects the organisation's data if "
@@ -1026,11 +1110,42 @@ msgstr ""
 "d'abord chaque activité ; si une AIPD est nécessaire, décrivez le traitement, évaluez les "
 "risques, liez les mesures et décidez si ce qui reste est acceptable (art. 22 et 23 LPD)."
 
+msgid ""
+"A data protection impact assessment is a written analysis made before a new or changed "
+"processing: what you plan to do, what could go wrong for the people concerned, and what you do "
+"about it. It is required when the processing is likely to lead to a high risk."
+msgstr ""
+"Une analyse d'impact relative à la protection des données est une analyse écrite faite avant un "
+"traitement nouveau ou modifié : ce que vous prévoyez de faire, ce qui pourrait mal tourner pour "
+"les personnes concernées, et ce que vous faites pour l'éviter. Elle est obligatoire lorsque le "
+"traitement est susceptible d'entraîner un risque élevé."
+
+msgid "A data protection officer is optional for private organisations under Swiss law, and recommended."
+msgstr ""
+"Un conseiller à la protection des données est facultatif pour les organisations privées selon le "
+"droit suisse, et recommandé."
+
+msgid ""
+"A decision taken only by software, with legal or important effects for the person, without a "
+"human checking it."
+msgstr ""
+"Une décision prise uniquement par un logiciel, avec des effets juridiques ou importants pour la "
+"personne, sans contrôle humain."
+
 msgid "A device, file or paper was lost or stolen"
 msgstr "Un appareil, un fichier ou un document papier a été perdu ou volé"
 
+msgid "A few months"
+msgstr "Quelques mois"
+
 msgid "A fictional example to adapt, as in the CNIL template (tab 4)."
 msgstr "Un exemple fictif à adapter, comme dans le modèle de la CNIL (onglet 4)."
+
+msgid "A foreign authority or provider accesses data stored abroad"
+msgstr "Une autorité ou un prestataire étranger accède à des données stockées à l'étranger"
+
+msgid "A laptop is stolen; a file is overwritten; a provider closes."
+msgstr "Un ordinateur portable est volé ; un fichier est écrasé ; un prestataire ferme."
 
 msgid "A law provides it, e.g. professional secrecy (FADP art. 26 para. 1 let. a)"
 msgstr "Une loi le prévoit, p. ex. le secret professionnel (art. 26, al. 1, let. a, LPD)"
@@ -1061,10 +1176,35 @@ msgstr ""
 msgid "A rule could not decide this on its own."
 msgstr "Une règle n'a pas pu trancher seule."
 
+msgid "A score excludes people from a service without a human check."
+msgstr "Un score exclut des personnes d'un service sans contrôle humain."
+
+msgid "A service provider does not protect the data"
+msgstr "Un prestataire ne protège pas les données"
+
 msgid "A short entry in Processors and transfers. Add the contract and the other details there later."
 msgstr ""
 "Une courte entrée dans Sous-traitants et communication à l'étranger. Ajoutez-y plus tard le "
 "contrat et les autres détails."
+
+msgid "A stolen password alone is then not enough to get in."
+msgstr "Un mot de passe volé ne suffit alors plus pour entrer."
+
+msgid ""
+"A subsidy alone is not a public task. For that task only, the Vaud data protection law (LPrD) may"
+" apply as well."
+msgstr ""
+"Une subvention seule n'est pas une tâche publique. Pour cette tâche seulement, la loi vaudoise "
+"sur la protection des données personnelles (LPrD) peut aussi s'appliquer."
+
+msgid "A volunteer opens files they do not need; an account is hacked."
+msgstr "Un bénévole ouvre des fichiers dont il n'a pas besoin ; un compte est piraté."
+
+msgid "A whole list is sent to a partner; an e-mail goes to the wrong person."
+msgstr "Une liste entière est envoyée à un partenaire ; un e-mail part à la mauvaise personne."
+
+msgid "AVS number"
+msgstr "Numéro AVS"
 
 msgid "About how many people are concerned?"
 msgstr "Combien de personnes sont concernées, environ ?"
@@ -1078,17 +1218,32 @@ msgstr "Combien de personnes, environ ? (si connu)"
 msgid "About how many records or files?"
 msgstr "Combien d'enregistrements ou de fichiers, environ ?"
 
+msgid "About which people?"
+msgstr "Sur quelles personnes ?"
+
 msgid "Accept the invitation"
 msgstr "Accepter l'invitation"
 
+msgid "Acceptable"
+msgstr "Acceptable"
+
 msgid "Access"
 msgstr "Accès"
+
+msgid "Accompany visitors; consider an alarm for rooms with sensitive files."
+msgstr "Accompagnez les visiteurs ; envisagez une alarme pour les locaux avec des dossiers sensibles."
 
 msgid "Account"
 msgstr "Compte"
 
 msgid "Account is"
 msgstr "Le compte est"
+
+msgid "Accounting"
+msgstr "Comptabilité"
+
+msgid "Accounting records, payments"
+msgstr "Pièces comptables, paiements"
 
 msgid "Accounting, payroll or fiduciary"
 msgstr "Comptabilité, salaires ou fiduciaire"
@@ -1120,11 +1275,17 @@ msgstr "Activités de ce formulaire (fondées sur le consentement dans le regist
 msgid "Activities to check (several only if they are similar, FADP art. 22 para. 1)"
 msgstr "Activités à vérifier (plusieurs seulement si elles sont similaires, art. 22, al. 1, LPD)"
 
+msgid "Activities with children and young people"
+msgstr "Activités avec des enfants et des jeunes"
+
 msgid "Activity"
 msgstr "Activité"
 
 msgid "Activity and purpose"
 msgstr "Activité et finalité"
+
+msgid "Activity leaders"
+msgstr "Responsables d'activités"
 
 msgid "Add"
 msgstr "Ajouter"
@@ -1144,6 +1305,9 @@ msgstr "Ajouter un exemple"
 msgid "Add as draft RoPA activity"
 msgstr "Ajouter comme activité brouillon au registre"
 
+msgid "Add one paragraph to the work contract or the volunteer agreement."
+msgstr "Ajoutez un paragraphe au contrat de travail ou à la convention de bénévolat."
+
 msgid "Add selected as draft entries"
 msgstr "Ajouter la sélection comme brouillons"
 
@@ -1158,6 +1322,16 @@ msgstr "Ajouter à un incident"
 
 msgid "Add your own measure"
 msgstr "Ajouter votre propre mesure"
+
+msgid ""
+"Added by the setup wizard. Check where the data is stored (hosting country), the contract and the"
+" activities linked."
+msgstr ""
+"Ajouté par l'assistant de démarrage. Vérifiez où les données sont stockées (pays d'hébergement), "
+"le contrat et les activités liées."
+
+msgid "Added by your organisation."
+msgstr "Ajouté par votre organisation."
 
 msgid "Added to an incident"
 msgstr "Ajouté à un incident"
@@ -1174,6 +1348,9 @@ msgstr "Pays adéquat (annexe 1 OPDo)"
 msgid "Adequate under conditions"
 msgstr "Adéquat sous conditions"
 
+msgid "Advertising or tracking pixels"
+msgstr "Pixels publicitaires ou de suivi"
+
 msgid "Adviser consulted on"
 msgstr "Conseiller consulté le"
 
@@ -1185,6 +1362,14 @@ msgstr "E-mail du conseiller"
 
 msgid "After an incident, mark a measure in Security for review (OPDo art. 1 para. 5)."
 msgstr "Après un incident, marquez une mesure dans Sécurité pour révision (art. 1, al. 5, OPDo)."
+
+msgid "Agree simple rules: which private devices may hold work data, and how."
+msgstr ""
+"Convenez de règles simples : quels appareils privés peuvent contenir des données "
+"professionnelles, et comment."
+
+msgid "Aid refused because of an outdated file."
+msgstr "Aide refusée à cause d'un dossier dépassé."
 
 msgid "All activities based on consent"
 msgstr "Toutes les activités fondées sur le consentement"
@@ -1200,15 +1385,43 @@ msgstr ""
 "Montrez-le au PFPDT ou à une autorité de l'UE s'ils le demandent (art. 15, al. 4, OPDo ; art. 33,"
 " par. 5, RGPD)."
 
+#, python-brace-format
+msgid "All {total} essential measures in place."
+msgstr "Les {total} mesures essentielles sont en place."
+
 msgid "Allemagne"
 msgstr "Allemagne"
+
+msgid "Almost certain"
+msgstr "Presque certain"
 
 #, python-brace-format
 msgid "Already there, left as they are: {names}"
 msgstr "Déjà présents, laissés tels quels : {names}"
 
+msgid ""
+"Always for sensitive data on a large scale and for systematic monitoring of large public areas. "
+"Otherwise it depends on the case: the more notable factors (profiling, new technology, many "
+"people, secret collection...), the more likely. In case of doubt the FDPIC recommends doing one."
+msgstr ""
+"Toujours pour des données sensibles à grande échelle et pour la surveillance systématique de "
+"grandes parties du domaine public. Sinon, cela dépend du cas : plus il y a de facteurs notables "
+"(profilage, nouvelle technologie, nombreuses personnes, collecte à leur insu...), plus c'est "
+"probable. En cas de doute, le PFPDT recommande d'en faire une."
+
+msgid "Amounts and dates of donations, bank details"
+msgstr "Montants et dates des dons, coordonnées bancaires"
+
 msgid "An account was hacked, or a suspicious e-mail or link was opened"
 msgstr "Un compte a été piraté, ou un e-mail ou un lien suspect a été ouvert"
+
+msgid "An approved DPIA is kept while the processing lasts and two years after it ends (OPDo art. 14)."
+msgstr ""
+"Une AIPD approuvée est conservée pendant toute la durée du traitement et deux ans après sa fin "
+"(art. 14 OPDo)."
+
+msgid "An unlocked device can be used by anyone passing by."
+msgstr "Un appareil non verrouillé peut être utilisé par n'importe qui de passage."
 
 msgid "And under EU law (GDPR)?"
 msgstr "Et selon le droit de l'UE (RGPD) ?"
@@ -1219,14 +1432,23 @@ msgstr "Andorre"
 msgid "Andorre"
 msgstr "Andorre"
 
+msgid "Anonymous data can be linked back to people"
+msgstr "Des données anonymes peuvent être rattachées à des personnes"
+
 msgid "Answer"
 msgstr "Réponse"
+
+msgid "Answer Yes, Partly or No"
+msgstr "Répondez Oui, En partie ou Non"
 
 msgid "Answer in Form settings below"
 msgstr "Répondre dans les paramètres du formulaire ci-dessous"
 
 msgid "Answer in plain language, with the legal source."
 msgstr "Répondez en langage simple, avec la source juridique."
+
+msgid "Answer messages received and measure website traffic"
+msgstr "Répondre aux messages reçus et mesurer la fréquentation du site web"
 
 msgid "Answer or change"
 msgstr "Répondre ou modifier"
@@ -1252,8 +1474,17 @@ msgstr ""
 "- Pas sûr ? Choisissez **Je ne sais pas**. Votre DPO vous aidera sur ces points.\n"
 "- Des questions à tout moment : le bouton **Demander à votre DPO**, en bas à droite."
 
+msgid "Answer support requests"
+msgstr "Répondre aux demandes de support"
+
+msgid "Answer the contact form"
+msgstr "Répondre au formulaire de contact"
+
 msgid "Answer the questions in the Obligation check tab."
 msgstr "Répondez aux questions de l'onglet Vérification de l'obligation."
+
+msgid "Answer the security checklist (34 short questions)."
+msgstr "Répondez à la liste de contrôle de sécurité (34 questions courtes)."
 
 msgid "Answer the setup wizard"
 msgstr "Répondre à l'assistant de démarrage"
@@ -1271,6 +1502,12 @@ msgstr ""
 "Répondez à ce que vous savez ; « Pas sûr » compte comme oui. Les réponses marquées « de l'étape 2"
 " » ont été remplies à partir des données et des personnes que vous avez indiquées."
 
+msgid "Answered in the tab Processors and transfers, one processor at a time."
+msgstr "Répondu dans l'onglet Sous-traitants et communication à l'étranger, un sous-traitant à la fois."
+
+msgid "Answers must be a dictionary"
+msgstr "Les réponses doivent être un dictionnaire"
+
 msgid "Answers saved. See the risk level at the top."
 msgstr "Réponses enregistrées. Voir le niveau de risque en haut."
 
@@ -1280,12 +1517,18 @@ msgstr "Loi applicable"
 msgid "Applicable law and place of jurisdiction (optional)"
 msgstr "Droit applicable et for juridique (facultatif)"
 
+msgid "Applies"
+msgstr "S'applique"
+
 msgid "Applies to"
 msgstr "S'applique à"
 
 #, python-brace-format
 msgid "Applies to: {activities}"
 msgstr "S'applique à : {activities}"
+
+msgid "Apply for grants and report on their use to the funders"
+msgstr "Demander des subventions et rendre compte de leur utilisation aux bailleurs"
 
 msgid "Apprentices"
 msgstr "Apprentis"
@@ -1324,6 +1567,30 @@ msgstr "Versions approuvées"
 msgid "Archiving or destruction of documents"
 msgstr "Archivage ou destruction de documents"
 
+msgid "Are USB sticks and private devices controlled?"
+msgstr "Les clés USB et les appareils privés sont-ils contrôlés ?"
+
+msgid "Are accesses removed the day someone leaves (staff, volunteers)?"
+msgstr "Les accès sont-ils supprimés le jour où quelqu'un part (personnel, bénévoles) ?"
+
+msgid "Are laptops and phones encrypted?"
+msgstr "Les ordinateurs portables et les téléphones sont-ils chiffrés ?"
+
+msgid "Are offices and filing cabinets with personal data locked?"
+msgstr "Les bureaux et les armoires contenant des données personnelles sont-ils fermés à clé ?"
+
+msgid "Are old paper and devices destroyed safely (shredder, wipe)?"
+msgstr "Les anciens papiers et appareils sont-ils détruits de façon sûre (déchiqueteuse, effacement) ?"
+
+msgid "Are people informed (privacy notice)?"
+msgstr "Les personnes sont-elles informées (politique de confidentialité) ?"
+
+msgid "Are privacy-friendly settings the default?"
+msgstr "Les paramètres respectueux de la vie privée sont-ils activés par défaut ?"
+
+msgid "Are updates installed automatically on all devices?"
+msgstr "Les mises à jour sont-elles installées automatiquement sur tous les appareils ?"
+
 msgid "Are vulnerable people affected, for example children, patients or people who receive social help?"
 msgstr ""
 "Des personnes vulnérables sont-elles touchées, par exemple des enfants, des patients ou des "
@@ -1337,6 +1604,9 @@ msgstr "Argentine"
 
 msgid "Argentine"
 msgstr "Argentine"
+
+msgid "As long as published, removed on request"
+msgstr "Tant que publié, retiré sur demande"
 
 msgid ""
 "As platform administrator you do not join customer organisations. Create a customer and invite "
@@ -1362,6 +1632,22 @@ msgstr "Évaluation"
 msgid "Association (CC art. 60 ff.)"
 msgstr "Association (art. 60 ss CC)"
 
+msgid ""
+"At least once a year, and when something changes (new tool, new activity, after an incident). "
+"Each answer gets a review date 12 months later."
+msgstr ""
+"Au moins une fois par an, et lorsque quelque chose change (nouvel outil, nouvelle activité, après"
+" un incident). Chaque réponse reçoit une date de révision 12 mois plus tard."
+
+msgid "At least one question about the EU is answered \"I don't know\"."
+msgstr "Au moins une question sur l'UE a reçu la réponse « Je ne sais pas »."
+
+msgid "At least one question is answered \"I don't know\"."
+msgstr "Au moins une question a reçu la réponse « Je ne sais pas »."
+
+msgid "At least two years after the processing ends."
+msgstr "Au moins deux ans après la fin du traitement."
+
 #, python-brace-format
 msgid "At least {min_password} characters. A few words you remember make a good password."
 msgstr ""
@@ -1371,6 +1657,11 @@ msgstr ""
 #, python-brace-format
 msgid "At least {min_password} characters. After the change, you sign in again everywhere."
 msgstr "Au moins {min_password} caractères. Après le changement, vous vous reconnectez partout."
+
+msgid "Attendance data used to check on staff; member data used for marketing."
+msgstr ""
+"Données de présence utilisées pour contrôler le personnel ; données des membres utilisées pour le"
+" marketing."
 
 msgid "Audit log"
 msgstr "Journal d'audit"
@@ -1386,6 +1677,9 @@ msgstr "Portail en ligne de l'autorité"
 
 msgid "Autriche"
 msgstr "Autriche"
+
+msgid "Availability"
+msgstr "Disponibilité"
 
 msgid "Available after the decision is recorded (stage 3)."
 msgstr "Disponible une fois la décision enregistrée (étape 3)."
@@ -1411,8 +1705,18 @@ msgstr "Retour au texte généré"
 msgid "Backups"
 msgstr "Sauvegardes"
 
+msgid "Backups and recovery"
+msgstr "Sauvegardes et restauration"
+
+msgid "Balance of interests: why the remaining risk is justified"
+msgstr "Pesée des intérêts : pourquoi le risque restant est justifié"
+
 msgid "Based on the suggested risk level until a person confirms it (button at the top)."
 msgstr "Fondé sur le niveau de risque proposé tant qu'une personne ne l'a pas confirmé (bouton en haut)."
+
+#, python-brace-format
+msgid "Basis: {basis}."
+msgstr "Base : {basis}."
 
 msgid ""
 "Be careful. The secrecy (for example of a doctor, psychologist or social worker) must not forbid "
@@ -1438,6 +1742,9 @@ msgstr "Belgique"
 
 msgid "Beneficiaries"
 msgstr "Bénéficiaires"
+
+msgid "Beneficiary support"
+msgstr "Soutien aux bénéficiaires"
 
 msgid "Binding corporate rules (art. 16 para. 2 let. e)"
 msgstr "Règles d'entreprise contraignantes (art. 16, al. 2, let. e)"
@@ -1466,6 +1773,21 @@ msgstr "Bulgarie"
 msgid "Bulgarie"
 msgstr "Bulgarie"
 
+msgid "CA"
+msgstr "CA"
+
+msgid "CI"
+msgstr "CI"
+
+msgid "CIAT"
+msgstr "CIAT"
+
+msgid "CT"
+msgstr "CT"
+
+msgid "CV, cover letter, contact details"
+msgstr "CV, lettre de motivation, coordonnées"
+
 #, python-brace-format
 msgid "Call **{phone_display}**"
 msgstr "Appeler le **{phone_display}**"
@@ -1473,8 +1795,14 @@ msgstr "Appeler le **{phone_display}**"
 msgid "Call now"
 msgstr "Appeler maintenant"
 
+msgid "Cameras or tracking change how staff or visitors behave."
+msgstr "Des caméras ou un suivi changent le comportement du personnel ou des visiteurs."
+
 msgid "Can a notice be used against us?"
 msgstr "Une annonce peut-elle être utilisée contre nous ?"
+
+msgid "Can one DPIA cover several activities?"
+msgstr "Une AIPD peut-elle couvrir plusieurs activités ?"
 
 msgid "Can only report an incident or pass on a request received from a person."
 msgstr "Peut seulement signaler un incident ou transmettre une demande reçue d'une personne."
@@ -1484,6 +1812,9 @@ msgstr "Notre prestataire peut-il faire appel à d'autres prestataires ?"
 
 msgid "Can people say no and still take part or use your service?"
 msgstr "Les personnes peuvent-elles refuser et quand même participer ou utiliser votre service ?"
+
+msgid "Can people see only the data they need for their task?"
+msgstr "Les personnes voient-elles seulement les données dont elles ont besoin pour leur tâche ?"
 
 msgid "Can read everything but change nothing."
 msgstr "Peut tout lire mais ne rien modifier."
@@ -1505,6 +1836,9 @@ msgstr ""
 msgid "Can the same provider be both?"
 msgstr "Le même prestataire peut-il être les deux ?"
 
+msgid "Can you see who changed which data and when (history, logs)?"
+msgstr "Pouvez-vous voir qui a modifié quelles données et quand (historique, journaux) ?"
+
 msgid "Canada"
 msgstr "Canada"
 
@@ -1513,6 +1847,9 @@ msgstr "Impossible de scanner ? Saisissez cette clé à la main dans l'applicati
 
 msgid "Canton"
 msgstr "Canton"
+
+msgid "Canton, communes, foundations that fund"
+msgstr "Canton, communes, fondations qui financent"
 
 #, python-brace-format
 msgid "Case {pop} registered."
@@ -1597,6 +1934,12 @@ msgstr "Les modifications sont enregistrées dans le journal au nom de **{plain}
 msgid "Channel used for the password"
 msgstr "Canal utilisé pour le mot de passe"
 
+msgid "Check again"
+msgstr "Vérifier à nouveau"
+
+msgid "Check and confirm"
+msgstr "Vérifier et confirmer"
+
 msgid "Check confirmed and kept as evidence."
 msgstr "Vérification confirmée et conservée comme preuve."
 
@@ -1606,8 +1949,38 @@ msgstr "Vérification confirmée. L'AIPD est commencée : remplissez les section
 msgid "Check inbox"
 msgstr "Relever la boîte de réception"
 
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+msgid "Check once a year who has access to what."
+msgstr "Vérifiez une fois par an qui a accès à quoi."
+
+msgid "Check the people who supervise"
+msgstr "Vérifier les personnes qui encadrent"
+
+msgid "Check whether a DPIA is needed"
+msgstr "Vérifier si une AIPD est nécessaire"
+
 msgid "Check your data processors"
 msgstr "Vérifier vos sous-traitants"
+
+#, python-brace-format
+msgid "Checked by {who}: a DPIA is {lower}. It has not been started yet."
+msgstr "Vérifié par {who} : une AIPD est {lower}. Elle n'a pas encore été commencée."
+
+#, python-brace-format
+msgid "Checked by {who}: no sign of a high risk, no DPIA needed."
+msgstr "Vérifié par {who} : aucun signe de risque élevé, pas d'AIPD nécessaire."
+
+#, python-brace-format
+msgid "Checked by {who}: result \"{value}\", decided not to do a DPIA.{reason}"
+msgstr "Vérifié par {who} : résultat « {value} », décision de ne pas faire d'AIPD.{reason}"
+
+msgid "Child's name, age; parents' contact details"
+msgstr "Nom et âge de l'enfant ; coordonnées des parents"
+
+msgid "Children and young people"
+msgstr "Enfants et jeunes"
 
 msgid "China"
 msgstr "Chine"
@@ -1622,6 +1995,9 @@ msgstr "Choisissez un mot de passe : au moins {min_password} caractères."
 msgid "Choose activities"
 msgstr "Choisir des activités"
 
+msgid "Choose an answer"
+msgstr "Choisissez une réponse"
+
 msgid "Choose an organisation first."
 msgstr "Choisissez d'abord une organisation."
 
@@ -1635,6 +2011,9 @@ msgstr "Choisissez une ou plusieurs activités du registre"
 
 msgid "Choose or type a country"
 msgstr "Choisissez ou saisissez un pays"
+
+msgid "Choose whether you will do a DPIA"
+msgstr "Choisissez si vous ferez une AIPD"
 
 msgid "Choose…"
 msgstr "Choisir…"
@@ -1671,6 +2050,9 @@ msgstr ""
 "La clôture met l'incident en lecture seule. Il est conservé au moins deux ans à compter de la "
 "dernière annonce (art. 15, al. 4, OPDo)."
 
+msgid "Cloud provider in a country without adequate protection."
+msgstr "Prestataire cloud dans un pays sans protection adéquate."
+
 msgid "Cloud storage and file sharing"
 msgstr "Stockage en ligne et partage de fichiers"
 
@@ -1680,17 +2062,36 @@ msgstr "Code"
 msgid "Code from your authenticator app"
 msgstr "Code de votre application d'authentification"
 
+msgid "Collect membership fees"
+msgstr "Encaisser les cotisations"
+
 msgid "Collects the files the other modules produce."
 msgstr "Rassemble les fichiers que les autres modules produisent."
+
+msgid ""
+"Combining data from several sources to assess essential aspects of a person (work, money, health,"
+" behaviour, movements)."
+msgstr ""
+"Combiner des données de plusieurs sources pour évaluer des aspects essentiels d'une personne "
+"(travail, argent, santé, comportement, déplacements)."
 
 msgid "Coming soon"
 msgstr "Bientôt disponible"
 
+msgid "Committee"
+msgstr "Comité"
+
 msgid "Committee or board members"
 msgstr "Membres du comité ou du conseil"
 
+msgid "Communicate with volunteers"
+msgstr "Communiquer avec les bénévoles"
+
 msgid "Company limited by shares (SA / AG)"
 msgstr "Société anonyme (SA / AG)"
+
+msgid "Compensation funds and social insurers"
+msgstr "Caisses de compensation et assurances sociales"
 
 msgid "Complete the security checklist."
 msgstr "Complétez la liste de contrôle de sécurité."
@@ -1708,6 +2109,9 @@ msgstr "Calculé par les règles : {get}"
 #, python-brace-format
 msgid "Computed: **{value}** :gray[({plain})]"
 msgstr "Calculé : **{value}** :gray[({plain})]"
+
+msgid "Confidentiality"
+msgstr "Confidentialité"
 
 msgid "Confirm again and add what is missing"
 msgstr "Confirmer à nouveau et ajouter ce qui manque"
@@ -1756,6 +2160,26 @@ msgstr "Consentement (art. 6, par. 1, point a), RGPD)"
 msgid "Consent forms"
 msgstr "Formulaires de consentement"
 
+msgid "Considering everything, could this processing seriously harm the people concerned?"
+msgstr "Tout bien considéré, ce traitement pourrait-il nuire gravement aux personnes concernées ?"
+
+msgid ""
+"Consult the FDPIC before you start (answer within 2 months, with a fee). Under Swiss law, "
+"consulting a data protection adviser you have appointed is enough instead."
+msgstr ""
+"Consultez le PFPDT avant de commencer (réponse dans les 2 mois, avec émolument). Selon le droit "
+"suisse, consulter un conseiller à la protection des données que vous avez désigné suffit à la "
+"place."
+
+#, python-brace-format
+msgid ""
+"Consult your data protection adviser ({adviser}) before you start. Under Swiss law this is "
+"enough: you do not need to consult the FDPIC, provided the adviser is {conditions}."
+msgstr ""
+"Consultez votre conseiller à la protection des données ({adviser}) avant de commencer. Selon le "
+"droit suisse, cela suffit : vous n'avez pas besoin de consulter le PFPDT, à condition que le "
+"conseiller soit {conditions}."
+
 msgid "Consultation saved."
 msgstr "Consultation enregistrée."
 
@@ -1767,6 +2191,9 @@ msgstr "E-mail de contact"
 
 msgid "Contact for data protection requests"
 msgstr "Contact pour les demandes de protection des données"
+
+msgid "Contact parents in an emergency"
+msgstr "Contacter les parents en cas d'urgence"
 
 msgid "Contact phone"
 msgstr "Téléphone de contact"
@@ -1782,6 +2209,9 @@ msgstr "Contrat ou mesures précontractuelles (art. 6, par. 1, point b), RGPD)"
 
 msgid "Control of data processors"
 msgstr "Contrôle des sous-traitants"
+
+msgid "Convene the general assembly"
+msgstr "Convoquer l'assemblée générale"
 
 #, python-brace-format
 msgid "Conversation of **{name}**. {storage_note}"
@@ -1818,11 +2248,22 @@ msgstr ""
 "Les personnes pourraient-elles subir un dommage : fraude, usurpation d'identité, perte "
 "financière, discrimination, atteinte à la réputation, pression ou détresse ?"
 
+msgid "Could the processing stop people from using a right, a service or a contract?"
+msgstr ""
+"Le traitement pourrait-il empêcher des personnes d'exercer un droit, de bénéficier d'un service "
+"ou d'un contrat ?"
+
 msgid "Count the people who work for the organisation on 1 January of the reference year."
 msgstr "Comptez les personnes qui travaillent pour l'organisation au 1er janvier de l'année de référence."
 
+msgid "Counted. "
+msgstr "Compté. "
+
 msgid "Countries from which staff can access the data"
 msgstr "Pays depuis lesquels le personnel peut accéder aux données"
+
+msgid "Countries where data is stored or accessed"
+msgstr "Pays où les données sont stockées ou consultées"
 
 #, python-brace-format
 msgid ""
@@ -1865,6 +2306,9 @@ msgstr "Créer l'incident"
 msgid "Create my drafts"
 msgstr "Créer mes projets"
 
+msgid "Create one account per person in e-mail and cloud tools."
+msgstr "Créez un compte par personne dans les outils d'e-mail et de cloud."
+
 msgid ""
 "Create your organisation first; then you can write to your DPO here. Until then, use e-mail or "
 "phone."
@@ -1884,11 +2328,20 @@ msgstr "Croatie"
 msgid "Croatie"
 msgstr "Croatie"
 
+msgid "Culture, sport or leisure"
+msgstr "Culture, sport ou loisirs"
+
 msgid "Current password"
 msgstr "Mot de passe actuel"
 
+msgid "Current situation"
+msgstr "Situation actuelle"
+
 msgid "Customer"
 msgstr "Client"
+
+msgid "Customer management"
+msgstr "Gestion des clients"
 
 msgid "Customer record"
 msgstr "Fiche client"
@@ -1926,6 +2379,10 @@ msgstr "DPO / Éditeur"
 msgid "DPO inbox"
 msgstr "Boîte de réception DPO"
 
+#, python-brace-format
+msgid "DPO inbox ({waiting} new)"
+msgstr "Boîte DPO ({waiting} nouveaux)"
+
 msgid "Daily automatic check"
 msgstr "Contrôle automatique quotidien"
 
@@ -1937,6 +2394,9 @@ msgstr "Tableau de bord"
 
 msgid "Data"
 msgstr "Données"
+
+msgid "Data about children"
+msgstr "Données sur des enfants"
 
 msgid "Data abroad"
 msgstr "Données à l'étranger"
@@ -1957,6 +2417,32 @@ msgstr "Responsable du traitement : **{plain}**"
 #, python-brace-format
 msgid "Data controller: **{plain}** · GDPR applies: **{get}**"
 msgstr "Responsable du traitement : **{plain}** · le RGPD s'applique : **{get}**"
+
+msgid ""
+"Data controller: you decide why and how the data is used, for example your members, staff or "
+"donors (FADP art. 5 let. j). Data processor: you handle data for another organisation, on its "
+"instructions, as a service, for example IT support, bookkeeping or hosting for clients (art. 5 "
+"let. k). Most service providers are both: controller for their own staff and clients' contact "
+"details, processor for the data they handle for clients."
+msgstr ""
+"Responsable du traitement : vous décidez pourquoi et comment les données sont utilisées, par "
+"exemple vos membres, votre personnel ou vos donateurs (art. 5, let. j, LPD). Sous-traitant : vous"
+" traitez des données pour une autre organisation, selon ses instructions, comme service, par "
+"exemple support informatique, comptabilité ou hébergement pour des clients (art. 5, let. k). La "
+"plupart des prestataires sont les deux : responsable du traitement pour leur propre personnel et "
+"les coordonnées de leurs clients, sous-traitant pour les données qu'ils traitent pour leurs "
+"clients."
+
+msgid "Data is kept longer than needed"
+msgstr "Les données sont gardées plus longtemps que nécessaire"
+
+msgid "Data is shared more than needed"
+msgstr "Les données sont partagées plus que nécessaire"
+
+msgid "Data on private devices or sticks is easily lost and hard to delete later."
+msgstr ""
+"Les données sur des appareils privés ou des clés se perdent facilement et sont difficiles à "
+"supprimer ensuite."
 
 msgid "Data processing agreement"
 msgstr "Contrat de sous-traitance"
@@ -1980,6 +2466,9 @@ msgstr ""
 msgid "Data processors (service providers)"
 msgstr "Sous-traitants (prestataires de services)"
 
+msgid "Data processors and disclosure abroad"
+msgstr "Sous-traitants et communication à l'étranger"
+
 #, python-brace-format
 msgid "Data processors used for {ref} · {name}"
 msgstr "Sous-traitants utilisés pour {ref} · {name}"
@@ -1988,11 +2477,17 @@ msgstr "Sous-traitants utilisés pour {ref} · {name}"
 msgid "Data processors: {names}"
 msgstr "Sous-traitants : {names}"
 
+msgid "Data protection adviser (DPO)"
+msgstr "Conseiller à la protection des données (DPO)"
+
 msgid "Data protection adviser (optional, FADP art. 10)"
 msgstr "Conseiller à la protection des données (facultatif, art. 10 LPD)"
 
 msgid "Data protection authority of the federal state (Land) concerned: check which one"
 msgstr "Autorité de protection des données du Land concerné : vérifier laquelle"
+
+msgid "Data protection impact assessment"
+msgstr "Analyse d'impact relative à la protection des données"
 
 msgid ""
 "Data protection impact assessment: check whether one is needed, then rate the risks, link the "
@@ -2001,6 +2496,9 @@ msgstr ""
 "Analyse d'impact relative à la protection des données (AIPD) : vérifier si elle est nécessaire, "
 "puis évaluer les risques, lier les mesures et approuver."
 
+msgid "Data protection officer"
+msgstr "Conseiller à la protection des données"
+
 msgid ""
 "Data security breaches: register, risk assessment, and who must be told by when: the FDPIC, EU "
 "authorities, the people affected or your data controller."
@@ -2008,6 +2506,12 @@ msgstr ""
 "Violations de la sécurité des données : registre, évaluation des risques, et qui doit être "
 "informé dans quel délai : le PFPDT, les autorités de l'UE, les personnes touchées ou votre "
 "responsable du traitement."
+
+msgid "Data stored or accessed abroad"
+msgstr "Données stockées ou consultées à l'étranger"
+
+msgid "Data used (and sensitive data)"
+msgstr "Données utilisées (et données sensibles)"
 
 msgid "Data was deleted, changed or cannot be reached"
 msgstr "Des données ont été supprimées, modifiées ou sont inaccessibles"
@@ -2020,6 +2524,12 @@ msgstr "Date du contrat"
 
 msgid "Date the request arrived"
 msgstr "Date d'arrivée de la demande"
+
+msgid "Deadlines run from the moment you know: a quick report matters."
+msgstr "Les délais courent dès que vous savez : un signalement rapide compte."
+
+msgid "Decide which data may go to the cloud before you choose a provider."
+msgstr "Décidez quelles données peuvent aller dans le cloud avant de choisir un prestataire."
 
 msgid "Decision"
 msgstr "Décision"
@@ -2072,6 +2582,9 @@ msgstr "Suppression lancée ; le compte sera fermé le {closes}."
 msgid "Denmark"
 msgstr "Danemark"
 
+msgid "Depends on whether the GDPR applies."
+msgstr "Dépend de l'application du RGPD."
+
 msgid "Derogation (art. 17), e.g. explicit consent"
 msgstr "Exception (art. 17), p. ex. consentement explicite"
 
@@ -2090,14 +2603,35 @@ msgstr ""
 msgid "Describe the risk"
 msgstr "Décrivez le risque"
 
+msgid ""
+"Describe who does what, how data is processed and checked, and the measures; update it regularly "
+"and give it to your DPO."
+msgstr ""
+"Décrivez qui fait quoi, comment les données sont traitées et contrôlées, et les mesures ; mettez-"
+"le à jour régulièrement et remettez-le à votre DPO."
+
 msgid "Describe your question in a few sentences."
 msgstr "Décrivez votre question en quelques phrases."
 
 msgid "Details on the people"
 msgstr "Détails sur les personnes"
 
+msgid "Development or humanitarian aid abroad"
+msgstr "Aide au développement ou humanitaire à l'étranger"
+
+msgid "Devices and premises"
+msgstr "Appareils et locaux"
+
 msgid "Diagnostic"
 msgstr "Diagnostic"
+
+msgid "Diet, emergency contacts and safety information"
+msgstr "Régime alimentaire, contacts d'urgence et informations de sécurité"
+
+msgid "Directive 2002/58/EC (ePrivacy) art. 5 para. 3; GDPR art. 4 point 11; CJEU C-673/17 Planet49"
+msgstr ""
+"Directive 2002/58/CE (vie privée et communications électroniques), art. 5, par. 3 ; art. 4, point"
+" 11, RGPD ; CJUE C-673/17 Planet49"
 
 msgid ""
 "Directive 2002/58/EC art. 5 para. 3; GDPR art. 4 point 11, art. 7; CJEU C-673/17 Planet49, 1 "
@@ -2118,6 +2652,9 @@ msgstr "Découvert le"
 msgid "Dismiss notice"
 msgstr "Masquer l'avis"
 
+msgid "Do computers and phones lock automatically after a few minutes?"
+msgstr "Les ordinateurs et les téléphones se verrouillent-ils automatiquement après quelques minutes ?"
+
 msgid "Do cookies of other providers follow visitors across websites (advertising profiles)?"
 msgstr ""
 "Des cookies d'autres prestataires suivent-ils les visiteurs d'un site à l'autre (profils "
@@ -2133,16 +2670,203 @@ msgstr ""
 "Ne répondez pas vous-même à la personne et ne lui envoyez aucune donnée : le contact pour la "
 "protection des données vérifie d'abord son identité."
 
+msgid "Do not leave files on desks overnight."
+msgstr "Ne laissez pas de dossiers sur les bureaux pendant la nuit."
+
+msgid ""
+"Do not wait until you are sure: report now. Do not delete anything, and do not try to investigate"
+" on your own. The data protection contact will follow up."
+msgstr ""
+"N'attendez pas d'être sûr : signalez maintenant. Ne supprimez rien et n'essayez pas d'enquêter "
+"seul. Le contact pour la protection des données fera le suivi."
+
+msgid "Do only one or two people have administrator rights?"
+msgstr "Une ou deux personnes seulement ont-elles des droits d'administrateur ?"
+
+msgid "Do people get short data protection training each year?"
+msgstr "Les personnes reçoivent-elles chaque année une courte formation à la protection des données ?"
+
+msgid "Do people use strong passwords or a password manager?"
+msgstr "Les personnes utilisent-elles des mots de passe forts ou un gestionnaire de mots de passe ?"
+
+msgid "Do shared links have an expiry date or named recipients?"
+msgstr "Les liens partagés ont-ils une date d'expiration ou des destinataires nommés ?"
+
+msgid "Do staff and volunteers know how to report a suspected breach?"
+msgstr "Le personnel et les bénévoles savent-ils comment signaler une violation présumée ?"
+
+msgid "Do volunteers help you?"
+msgstr "Des bénévoles vous aident-ils ?"
+
+msgid "Do we keep a list of who signed?"
+msgstr "Tenons-nous une liste des signataires ?"
+
 msgid "Do we need a banner for visitor statistics?"
 msgstr "Faut-il un bandeau pour les statistiques de visite ?"
 
 msgid "Do we need a written contract?"
 msgstr "Faut-il un contrat écrit ?"
 
+msgid ""
+"Do you actively address people who live in the EU (events, services or fundraising aimed at them,"
+" prices in euros, pages written for them)?"
+msgstr ""
+"Vous adressez-vous activement à des personnes qui vivent dans l'UE (événements, services ou "
+"collectes qui leur sont destinés, prix en euros, pages écrites pour elles) ?"
+
 msgid "Do you also receive data about people from others (a partner, an authority, a public source)?"
 msgstr ""
 "Recevez-vous aussi des données sur des personnes de la part de tiers (un partenaire, une "
 "autorité, une source publique) ?"
+
+msgid ""
+"Do you apply for grants or report to the canton, a commune or a foundation with names of people "
+"in it?"
+msgstr ""
+"Demandez-vous des subventions ou rendez-vous des comptes au canton, à une commune ou à une "
+"fondation avec des noms de personnes ?"
+
+msgid ""
+"Do you ask for criminal record extracts, or note criminal proceedings (for example for volunteers"
+" who work with children)?"
+msgstr ""
+"Demandez-vous des extraits du casier judiciaire, ou notez-vous des procédures pénales (par "
+"exemple pour des bénévoles qui travaillent avec des enfants) ?"
+
+msgid "Do you collect data without the people knowing?"
+msgstr "Collectez-vous des données à l'insu des personnes ?"
+
+msgid "Do you collect only the data you need, with privacy-friendly default settings?"
+msgstr ""
+"Collectez-vous seulement les données nécessaires, avec des paramètres par défaut respectueux de "
+"la vie privée ?"
+
+msgid "Do you combine or compare different databases?"
+msgstr "Combinez-vous ou comparez-vous différentes bases de données ?"
+
+msgid "Do you do high-risk profiling?"
+msgstr "Faites-vous du profilage à risque élevé ?"
+
+msgid "Do you employ staff (paid employees)?"
+msgstr "Employez-vous du personnel (salariés) ?"
+
+msgid ""
+"Do you evaluate people automatically in a way that leads to decisions with legal or similarly "
+"important effects for them?"
+msgstr ""
+"Évaluez-vous des personnes automatiquement d'une manière qui mène à des décisions ayant pour "
+"elles des effets juridiques ou d'importance similaire ?"
+
+msgid "Do you give the data to third parties?"
+msgstr "Communiquez-vous les données à des tiers ?"
+
+msgid ""
+"Do you handle personal data for other organisations, as a service (bookkeeping, IT, hosting for "
+"them)?"
+msgstr ""
+"Traitez-vous des données personnelles pour d'autres organisations, comme service (comptabilité, "
+"informatique, hébergement pour elles) ?"
+
+msgid "Do you have a website or a contact form?"
+msgstr "Avez-vous un site web ou un formulaire de contact ?"
+
+msgid "Do you have an office, branch or legal seat in an EU country?"
+msgstr "Avez-vous un bureau, une succursale ou un siège dans un pays de l'UE ?"
+
+msgid "Do you have customers (orders, invoices, support)?"
+msgstr "Avez-vous des clients (commandes, factures, support) ?"
+
+msgid "Do you help people who receive social assistance, or note that they do?"
+msgstr "Aidez-vous des personnes qui reçoivent l'aide sociale, ou notez-vous qu'elles la reçoivent ?"
+
+msgid "Do you help, advise or care for people?"
+msgstr "Aidez-vous, conseillez-vous ou prenez-vous en charge des personnes ?"
+
+msgid "Do you keep a list of devices and who has them?"
+msgstr "Tenez-vous une liste des appareils et de qui les détient ?"
+
+msgid "Do you keep a list of members?"
+msgstr "Tenez-vous une liste des membres ?"
+
+msgid "Do you keep accounts with names in them (invoices, payments)?"
+msgstr "Tenez-vous une comptabilité contenant des noms (factures, paiements) ?"
+
+msgid ""
+"Do you keep this sensitive information about many people, regularly, and not only in a few single"
+" cases?"
+msgstr ""
+"Gardez-vous ces informations sensibles sur de nombreuses personnes, régulièrement, et pas "
+"seulement dans quelques cas isolés ?"
+
+msgid ""
+"Do you note anything about people's health? (allergies at a camp, disability, illness, medical "
+"certificates)"
+msgstr ""
+"Notez-vous quelque chose sur la santé des personnes ? (allergies lors d'un camp, handicap, "
+"maladie, certificats médicaux)"
+
+msgid "Do you organise events with registrations?"
+msgstr "Organisez-vous des événements avec inscriptions ?"
+
+msgid "Do you process sensitive data about many people?"
+msgstr "Traitez-vous des données sensibles sur de nombreuses personnes ?"
+
+msgid "Do you publish photos or videos of people (website, social media)?"
+msgstr "Publiez-vous des photos ou vidéos de personnes (site web, réseaux sociaux) ?"
+
+msgid ""
+"Do you rate or sort people automatically, using data from several sources (for example scoring "
+"donors by their wealth)?"
+msgstr ""
+"Évaluez-vous ou classez-vous des personnes automatiquement, avec des données de plusieurs sources"
+" (par exemple noter les donateurs selon leur fortune) ?"
+
+msgid "Do you receive donations from private people?"
+msgstr "Recevez-vous des dons de particuliers ?"
+
+msgid "Do you recruit staff or volunteers through applications?"
+msgstr "Recrutez-vous du personnel ou des bénévoles par candidature ?"
+
+msgid "Do you run activities with children or young people (camps, courses)?"
+msgstr "Organisez-vous des activités avec des enfants ou des jeunes (camps, cours) ?"
+
+msgid "Do you send a newsletter or mailing?"
+msgstr "Envoyez-vous une newsletter ou des envois ?"
+
+msgid "Do you send people's data to partners abroad (an international federation, project partners)?"
+msgstr ""
+"Envoyez-vous des données de personnes à des partenaires à l'étranger (une fédération "
+"internationale, des partenaires de projet) ?"
+
+msgid "Do you systematically watch large parts of a public place?"
+msgstr "Surveillez-vous systématiquement de grandes parties d'un lieu public ?"
+
+msgid ""
+"Do you use a certified system or follow a code of conduct that is based on a DPIA and was "
+"submitted to the FDPIC?"
+msgstr ""
+"Utilisez-vous un système certifié ou suivez-vous un code de conduite fondé sur une AIPD et soumis"
+" au PFPDT ?"
+
+msgid "Do you use a new technology, including artificial intelligence?"
+msgstr "Utilisez-vous une nouvelle technologie, y compris l'intelligence artificielle ?"
+
+msgid "Do you use fingerprints, face recognition or genetic (DNA) data?"
+msgstr ""
+"Utilisez-vous des empreintes digitales, la reconnaissance faciale ou des données génétiques (ADN)"
+" ?"
+
+msgid "Do you use only software that still gets security updates?"
+msgstr "Utilisez-vous seulement des logiciels qui reçoivent encore des mises à jour de sécurité ?"
+
+msgid "Do you use only the data you need? Could you do it with less?"
+msgstr "Utilisez-vous seulement les données nécessaires ? Pourriez-vous faire avec moins ?"
+
+msgid "Do you watch or monitor the people concerned?"
+msgstr "Observez-vous ou surveillez-vous les personnes concernées ?"
+
+msgid "Do you work with suppliers and keep their contact persons?"
+msgstr "Travaillez-vous avec des fournisseurs et gardez-vous leurs personnes de contact ?"
 
 msgid "Documents"
 msgstr "Documents"
@@ -2154,6 +2878,36 @@ msgstr ""
 "Les documents comme la politique de confidentialité et les formulaires de consentement ont leur "
 "propre langue, choisie dans chaque document."
 
+msgid "Does a company or a person outside your organisation look after your computers (IT support)?"
+msgstr ""
+"Une entreprise ou une personne extérieure à votre organisation s'occupe-t-elle de vos ordinateurs"
+" (support informatique) ?"
+
+msgid "Does a computer take decisions about people on its own?"
+msgstr "Un ordinateur prend-il seul des décisions sur des personnes ?"
+
+msgid "Does a law oblige you to carry out this processing?"
+msgstr "Une loi vous oblige-t-elle à effectuer ce traitement ?"
+
+msgid ""
+"Does being a member, donor or user of your organisation show a person's religion, political or "
+"union views?"
+msgstr ""
+"Le fait d'être membre, donateur ou utilisateur de votre organisation révèle-t-il la religion ou "
+"les opinions politiques ou syndicales d'une personne ?"
+
+msgid "Does each person have their own login (no shared accounts)?"
+msgstr "Chaque personne a-t-elle son propre identifiant (pas de comptes partagés) ?"
+
+msgid "Does it concern many people or a large amount of data?"
+msgstr "Cela concerne-t-il de nombreuses personnes ou une grande quantité de données ?"
+
+msgid "Does it last a long time or cover a wide area?"
+msgstr "Cela dure-t-il longtemps ou couvre-t-il une large zone ?"
+
+msgid "Does not apply"
+msgstr "Ne s'applique pas"
+
 msgid "Does the GDPR apply (people in the EU, offers to them, monitoring)?"
 msgstr ""
 "Le RGPD s'applique-t-il (personnes dans l'UE, offres qui leur sont destinées, suivi de leur "
@@ -2164,6 +2918,16 @@ msgstr "Le RGPD s'applique-t-il à votre organisation ?"
 
 msgid "Does the GDPR apply?"
 msgstr "Le RGPD s'applique-t-il ?"
+
+msgid "Does the GDPR change anything?"
+msgstr "Le RGPD change-t-il quelque chose ?"
+
+msgid ""
+"Does the canton of Vaud or a commune give you a public task to carry out for them (for example "
+"running a public service under a mandate)?"
+msgstr ""
+"Le canton de Vaud ou une commune vous confie-t-il une tâche publique à accomplir pour lui (par "
+"exemple gérer un service public sur mandat) ?"
 
 msgid ""
 "Does the organisation combine data to assess essential aspects of people's personality "
@@ -2178,9 +2942,26 @@ msgstr "L'organisation traite-t-elle des données sensibles à grande échelle ?
 msgid "Does the website deal with health, religion, politics, trade unions or social aid?"
 msgstr "Le site web traite-t-il de santé, de religion, de politique, de syndicats ou d'aide sociale ?"
 
+msgid "Does your website or app follow what visitors do (advertising pixels, profiling tools)?"
+msgstr ""
+"Votre site web ou votre application suit-il ce que font les visiteurs (pixels publicitaires, "
+"outils de profilage) ?"
+
+msgid "Does your website use any of these?"
+msgstr "Votre site web utilise-t-il l'un de ces éléments ?"
+
+msgid "Don't know"
+msgstr "Je ne sais pas"
+
+msgid "Donations and online payments"
+msgstr "Dons et paiements en ligne"
+
 #, python-brace-format
 msgid "Done: {activities} draft activity(ies) and {processors} data processor(s) added."
 msgstr "Terminé : {activities} activité(s) en brouillon et {processors} sous-traitant(s) ajoutés."
+
+msgid "Donor management"
+msgstr "Gestion des donateurs"
 
 msgid "Donors"
 msgstr "Donateurs"
@@ -2227,6 +3008,9 @@ msgstr "Préparer le registre à partir d'une description :violet-badge[:materia
 msgid "Drafts become your record once you set them to Active."
 msgstr "Les brouillons deviennent votre registre dès que vous les mettez sur Actif."
 
+msgid "Draw up contracts"
+msgstr "Établir des contrats"
+
 msgid "Drops your edits."
 msgstr "Supprime vos modifications."
 
@@ -2235,6 +3019,24 @@ msgstr "Supprime vos modifications. Les versions approuvées restent dans l'hist
 
 msgid "Due"
 msgstr "Échéance"
+
+msgid "Duration of membership, then 2 years"
+msgstr "Durée de l'adhésion, puis 2 ans"
+
+msgid "Duration of support, then to be defined"
+msgstr "Durée du soutien, puis à définir"
+
+msgid "Duration of the business relationship, then 2 years"
+msgstr "Durée de la relation commerciale, puis 2 ans"
+
+msgid "Duration of the contract, then as required by law"
+msgstr "Durée du contrat, puis selon les exigences légales"
+
+msgid "Duration of the engagement, then 2 years"
+msgstr "Durée de l'engagement, puis 2 ans"
+
+msgid "Duration of the relationship, then 2 years"
+msgstr "Durée de la relation, puis 2 ans"
 
 msgid "E-mail"
 msgstr "E-mail"
@@ -2245,8 +3047,17 @@ msgstr "E-mail et logiciels de bureau"
 msgid "E-mail of its first Org Admin"
 msgstr "E-mail de son premier Org Admin"
 
+msgid "E-mail sending service provider"
+msgstr "Prestataire d'envoi d'e-mails"
+
+msgid "E-mail, documents and file sharing"
+msgstr "E-mail, documents et partage de fichiers"
+
 msgid "E-mails leave the tool: they go through your own mail provider."
 msgstr "Les e-mails quittent l'outil : ils passent par votre propre fournisseur de messagerie."
+
+msgid "EU data protection law (GDPR)"
+msgstr "Droit de l'UE sur la protection des données (RGPD)"
 
 msgid "EU representative (only if the GDPR applies and there is no EU office)"
 msgstr ""
@@ -2267,6 +3078,9 @@ msgstr "Chaque lacune reliée au module qui la comble"
 msgid "Each sub-processor authorised one by one (OPDo art. 7 para. 1)"
 msgstr "Chaque sous-traitant ultérieur autorisé un par un (art. 7, al. 1, OPDo)"
 
+msgid "Earlier DPIAs of this processing"
+msgstr "AIPD précédentes de ce traitement"
+
 msgid "Earlier support access"
 msgstr "Accès de support antérieurs"
 
@@ -2278,6 +3092,9 @@ msgstr "Modifier les détails"
 
 msgid "Edit the text"
 msgstr "Modifier le texte"
+
+msgid "Embedded videos or maps (YouTube, Vimeo, Google Maps)"
+msgstr "Vidéos ou cartes intégrées (YouTube, Vimeo, Google Maps)"
 
 msgid "Empty fields filled."
 msgstr "Champs vides remplis."
@@ -2293,6 +3110,9 @@ msgstr "Vide : l'e-mail de l'organisation est utilisé."
 
 msgid "Empty: today's date."
 msgstr "Vide : la date du jour."
+
+msgid "Encrypt USB sticks with sensitive data, or do not use them."
+msgstr "Chiffrez les clés USB contenant des données sensibles, ou ne les utilisez pas."
 
 msgid "Encrypt the key. Note who received it and when."
 msgstr "Chiffrez la clé. Notez qui l'a reçue et quand."
@@ -2311,6 +3131,9 @@ msgstr "Date de fin"
 
 msgid "End date saved: the DPIA is kept two more years (OPDo art. 14)."
 msgstr "Date de fin enregistrée : l'AIPD est conservée encore deux ans (art. 14 OPDo)."
+
+msgid "End of the recruitment process, unless the candidate agrees"
+msgstr "Fin de la procédure de recrutement, sauf accord du candidat"
 
 msgid "End support access now"
 msgstr "Mettre fin à l'accès de support maintenant"
@@ -2343,6 +3166,9 @@ msgstr "Entrées avec des données sensibles : "
 msgid "Entry into force (date from which this version applies)"
 msgstr "Entrée en vigueur (date à partir de laquelle cette version s'applique)"
 
+msgid "Environment or animals"
+msgstr "Environnement ou animaux"
+
 msgid "Espagne"
 msgstr "Espagne"
 
@@ -2352,11 +3178,20 @@ msgstr "Essentiel"
 msgid "Essential (needed for the website to work)"
 msgstr "Essentiel (nécessaire au fonctionnement du site web)"
 
+msgid "Essential with sensitive data"
+msgstr "Essentiel avec des données sensibles"
+
 msgid "Estonia"
 msgstr "Estonie"
 
 msgid "Estonie"
 msgstr "Estonie"
+
+msgid "Event organisation"
+msgstr "Organisation d'événements"
+
+msgid "Every activity is checked; approved DPIAs are up to date."
+msgstr "Chaque activité est vérifiée ; les AIPD approuvées sont à jour."
 
 msgid ""
 "Every country outside Switzerland where your personal data goes, from this list and from the RoPA"
@@ -2368,6 +3203,9 @@ msgstr ""
 
 msgid "Everything in order for now. Check again when something changes."
 msgstr "Tout est en ordre pour l'instant. Vérifiez à nouveau quand quelque chose change."
+
+msgid "Everything is filled in: it can be approved."
+msgstr "Tout est rempli : elle peut être approuvée."
 
 msgid "Evidence"
 msgstr "Preuve"
@@ -2385,6 +3223,14 @@ msgstr "Exemple ajouté. Adaptez-le à votre organisation."
 msgid "Example: {example}"
 msgstr "Exemple : {example}"
 
+msgid ""
+"Exception only if the processing is occasional, has no large-scale special categories or criminal"
+" data, and is unlikely to be a risk. Your DPO checks this."
+msgstr ""
+"Exception seulement si le traitement est occasionnel, ne porte pas à grande échelle sur des "
+"catégories particulières ou des données pénales, et n'est pas susceptible de présenter un risque."
+" Votre DPO le vérifie."
+
 msgid "Exceptions that apply (optional)"
 msgstr "Exceptions applicables (facultatif)"
 
@@ -2396,6 +3242,13 @@ msgstr "Exempté"
 
 msgid "Existing data from before sign-in: run python -m tools.migrate_users instead."
 msgstr "Données existantes d'avant la connexion : lancez plutôt python -m tools.migrate_users."
+
+msgid ""
+"Explain in words that children and parents understand; ask the parents for consent where you rely"
+" on consent."
+msgstr ""
+"Expliquez avec des mots que les enfants et les parents comprennent ; demandez le consentement des"
+" parents lorsque vous vous fondez sur le consentement."
 
 msgid "Export Excel"
 msgstr "Exporter en Excel"
@@ -2420,6 +3273,9 @@ msgstr "LPD"
 msgid "FADP and GDPR"
 msgstr "LPD et RGPD"
 
+msgid "FADP art. 10 para. 1"
+msgstr "art. 10, al. 1, LPD"
+
 msgid "FADP art. 12 para. 2 let. b"
 msgstr "art. 12, al. 2, let. b, LPD"
 
@@ -2438,17 +3294,74 @@ msgstr "art. 12, al. 2, let. g, LPD"
 msgid "FADP art. 16 para. 2 and art. 17."
 msgstr "Art. 16, al. 2, et art. 17 LPD."
 
+msgid "FADP art. 19"
+msgstr "art. 19, LPD"
+
 msgid "FADP art. 19 para. 1 and 2"
 msgstr "Art. 19, al. 1 et 2, LPD"
 
 msgid "FADP art. 19 para. 3 and 5."
 msgstr "Art. 19, al. 3 et 5, LPD."
 
+msgid "FADP art. 2 para. 1 let. a"
+msgstr "art. 2, al. 1, let. a, LPD"
+
+msgid "FADP art. 21"
+msgstr "art. 21, LPD"
+
 msgid "FADP art. 21."
 msgstr "Art. 21 LPD."
 
 msgid "FADP art. 22 para. 1"
 msgstr "Art. 22, al. 1, LPD"
+
+msgid "FADP art. 22 para. 1 and 3"
+msgstr "art. 22, al. 1 et 3, LPD"
+
+msgid "FADP art. 22 para. 1 and para. 2"
+msgstr "art. 22, al. 1 et al. 2, LPD"
+
+msgid "FADP art. 22 para. 1 and para. 2 let. a"
+msgstr "art. 22, al. 1 et al. 2, let. a, LPD"
+
+msgid "FADP art. 22 para. 1, second sentence; GDPR art. 35 para. 1"
+msgstr "art. 22, al. 1, 2e phrase, LPD ; art. 35, par. 1, RGPD"
+
+msgid "FADP art. 22 para. 2"
+msgstr "art. 22, al. 2, LPD"
+
+msgid "FADP art. 22 para. 2 let. a"
+msgstr "art. 22, al. 2, let. a, LPD"
+
+msgid "FADP art. 22 para. 2 let. b"
+msgstr "art. 22, al. 2, let. b, LPD"
+
+msgid "FADP art. 22 para. 2; FDPIC fact sheet (August 2023), annex 1"
+msgstr "art. 22, al. 2, LPD ; fiche d'information du PFPDT (août 2023), annexe 1"
+
+msgid "FADP art. 22 para. 3"
+msgstr "art. 22, al. 3, LPD"
+
+msgid "FADP art. 22 para. 4"
+msgstr "art. 22, al. 4, LPD"
+
+msgid "FADP art. 22 para. 5 let. a to c"
+msgstr "art. 22, al. 5, let. a à c, LPD"
+
+msgid "FADP art. 23 para. 1"
+msgstr "art. 23, al. 1, LPD"
+
+msgid "FADP art. 23 para. 1, 2 and 4"
+msgstr "art. 23, al. 1, 2 et 4, LPD"
+
+msgid "FADP art. 23 para. 1, 2 and 4; FADP art. 10 para. 3"
+msgstr "art. 23, al. 1, 2 et 4, LPD ; art. 10, al. 3, LPD"
+
+msgid "FADP art. 23 para. 1; GDPR art. 36 para. 1"
+msgstr "art. 23, al. 1, LPD ; art. 36, par. 1, RGPD"
+
+msgid "FADP art. 23 para. 4; FADP art. 10 para. 3 let. a to d"
+msgstr "art. 23, al. 4, LPD ; art. 10, al. 3, let. a à d, LPD"
 
 msgid "FADP art. 24 para. 1 and 3"
 msgstr "Art. 24, al. 1 et 3, LPD"
@@ -2478,8 +3391,26 @@ msgstr "Art. 24, al. 5, let. b et c, LPD ; art. 34, par. 3, point c), RGPD"
 msgid "FADP art. 24 para. 6, art. 51 para. 3 let. f, art. 63"
 msgstr "Art. 24, al. 6, art. 51, al. 3, let. f, et art. 63 LPD"
 
+msgid "FADP art. 3 para. 1"
+msgstr "art. 3, al. 1, LPD"
+
+msgid "FADP art. 31 para. 1 and 2"
+msgstr "art. 31, al. 1 et 2, LPD"
+
+msgid "FADP art. 5 let. c"
+msgstr "art. 5, let. c, LPD"
+
+msgid "FADP art. 5 let. c and art. 6 para. 7 let. a; GDPR art. 9 para. 2 let. a"
+msgstr "art. 5, let. c et art. 6, al. 7, let. a, LPD ; art. 9, par. 2, point a), RGPD"
+
 msgid "FADP art. 5 let. c."
 msgstr "Art. 5, let. c, LPD."
+
+msgid "FADP art. 5 let. c; FADP art. 8 para. 1"
+msgstr "art. 5, let. c, LPD ; art. 8, al. 1, LPD"
+
+msgid "FADP art. 5 let. g"
+msgstr "art. 5, let. g, LPD"
 
 msgid "FADP art. 5 let. h; GDPR art. 4 para. 12"
 msgstr "Art. 5, let. h, LPD ; art. 4, par. 12, RGPD"
@@ -2487,11 +3418,65 @@ msgstr "Art. 5, let. h, LPD ; art. 4, par. 12, RGPD"
 msgid "FADP art. 5 let. j and k"
 msgstr "Art. 5, let. j et k, LPD"
 
+msgid "FADP art. 6 para. 1 and art. 31"
+msgstr "art. 6, al. 1 et art. 31, LPD"
+
+msgid "FADP art. 6 para. 2"
+msgstr "art. 6, al. 2, LPD"
+
+msgid "FADP art. 6 para. 2; GDPR art. 35 para. 7 let. b"
+msgstr "art. 6, al. 2, LPD ; art. 35, par. 7, point b), RGPD"
+
+msgid "FADP art. 6 para. 3"
+msgstr "art. 6, al. 3, LPD"
+
+msgid "FADP art. 6 para. 4"
+msgstr "art. 6, al. 4, LPD"
+
+msgid "FADP art. 6 para. 5"
+msgstr "art. 6, al. 5, LPD"
+
+msgid "FADP art. 6 para. 6"
+msgstr "art. 6, al. 6, LPD"
+
 msgid "FADP art. 6 para. 6 and 7"
 msgstr "Art. 6, al. 6 et 7, LPD"
 
+msgid "FADP art. 6 para. 6; FADP art. 19"
+msgstr "art. 6, al. 6, LPD ; art. 19, LPD"
+
+msgid "FADP art. 6 para. 6; GDPR art. 7 para. 2 and 4"
+msgstr "art. 6, al. 6, LPD ; art. 7, par. 2 et 4, RGPD"
+
 msgid "FADP art. 61 let. a and b"
 msgstr "Art. 61, let. a et b, LPD"
+
+msgid "FADP art. 61 let. c"
+msgstr "art. 61, let. c, LPD"
+
+msgid "FADP art. 7"
+msgstr "art. 7, LPD"
+
+msgid "FADP art. 7 para. 1 to 3"
+msgstr "art. 7, al. 1 à 3, LPD"
+
+msgid "FADP art. 8"
+msgstr "art. 8, LPD"
+
+msgid "FADP art. 8 para. 1"
+msgstr "art. 8, al. 1, LPD"
+
+msgid "FADP art. 8 para. 1 and 2; OPDo art. 1 para. 1 to 4"
+msgstr "art. 8, al. 1 et 2, LPD ; art. 1, al. 1 à 4, OPDo"
+
+msgid "FADP art. 8 para. 1; OPDo art. 1 para. 4 let. b (cost of implementation)"
+msgstr "art. 8, al. 1, LPD ; art. 1, al. 4, let. b, OPDo (coûts de mise en œuvre)"
+
+msgid "FADP art. 8; FADP art. 19"
+msgstr "art. 8, LPD ; art. 19, LPD"
+
+msgid "FADP art. 9 para. 1"
+msgstr "art. 9, al. 1, LPD"
 
 msgid "FADP art. 9 para. 1 let. b: no secrecy duty may forbid the use of a data processor."
 msgstr ""
@@ -2506,6 +3491,12 @@ msgstr "Art. 9, al. 1, LPD : un contrat ou une loi."
 
 msgid "FADP art. 9 para. 1; course notes module 9; GDPR art. 28"
 msgstr "Art. 9, al. 1, LPD ; notes de cours module 9 ; art. 28 RGPD"
+
+msgid "FADP art. 9 para. 2"
+msgstr "art. 9, al. 2, LPD"
+
+msgid "FADP art. 9 para. 2, art. 16"
+msgstr "art. 9, al. 2, art. 16, LPD"
 
 msgid "FADP art. 9 para. 2."
 msgstr "Art. 9, al. 2, LPD."
@@ -2538,6 +3529,9 @@ msgstr "Guide du PFPDT sur les cookies v1.1, ch. 3.8.2 ; art. 45c, let. b, LTC"
 msgid "FDPIC cookie guide v1.1, ch. 3.9"
 msgstr "Guide du PFPDT sur les cookies v1.1, ch. 3.9"
 
+msgid "FDPIC fact sheet on the DPIA (August 2023), annex 1"
+msgstr "Fiche d'information du PFPDT sur l'AIPD (août 2023), annexe 1"
+
 msgid "FDPIC: volunteers included"
 msgstr "PFPDT : bénévoles inclus"
 
@@ -2550,11 +3544,21 @@ msgstr "Îles Féroé"
 msgid "Federal body"
 msgstr "Organe fédéral"
 
+msgid "Fees paid"
+msgstr "Cotisations payées"
+
+msgid "Fiduciary, auditors"
+msgstr "Fiduciaire, organe de révision"
+
 msgid "Files are locked or a ransom message appeared"
 msgstr "Des fichiers sont verrouillés ou un message de rançon est apparu"
 
 msgid "Fill empty fields from the RoPA and Processors"
 msgstr "Remplir les champs vides depuis le registre et les sous-traitants"
+
+#, python-brace-format
+msgid "Fill in here · {label}"
+msgstr "Remplir ici · {label}"
 
 msgid "Fill in the security checklist"
 msgstr "Remplir la liste de contrôle de sécurité"
@@ -2583,8 +3587,82 @@ msgstr "Corrigez d'abord les points marqués « À faire »."
 msgid "For"
 msgstr "Pour"
 
+msgid "For a church, a party or a union, the membership itself is sensitive."
+msgstr "Pour une Église, un parti ou un syndicat, l'adhésion elle-même est sensible."
+
+msgid "For example a blacklist, a decision on who gets aid, or a check before admission."
+msgstr "Par exemple une liste noire, une décision sur qui reçoit une aide, ou un contrôle avant admission."
+
+msgid "For example all members of a large association, or many records per person."
+msgstr "Par exemple tous les membres d'une grande association, ou de nombreuses données par personne."
+
+msgid "For example automatic scoring that decides who gets a service, a loan or a job interview."
+msgstr ""
+"Par exemple une notation automatique qui décide qui obtient un service, un prêt ou un entretien "
+"d'embauche."
+
+msgid ""
+"For example cameras filming a street, a square or a public entrance, or tracking people's "
+"movements in a public area."
+msgstr ""
+"Par exemple des caméras filmant une rue, une place ou une entrée publique, ou le suivi des "
+"déplacements de personnes dans un espace public."
+
+msgid ""
+"For example checking staff e-mail, recording working times, tracking the use of devices or the "
+"location of vehicles."
+msgstr ""
+"Par exemple contrôler les e-mails du personnel, enregistrer le temps de travail, suivre "
+"l'utilisation des appareils ou la position des véhicules."
+
+msgid "For example data kept for many years, or a processing across several cantons or countries."
+msgstr ""
+"Par exemple des données gardées pendant de nombreuses années, ou un traitement dans plusieurs "
+"cantons ou pays."
+
+msgid ""
+"For example hidden cameras, reading data from devices without telling people, collecting data "
+"from third parties without informing."
+msgstr ""
+"Par exemple des caméras cachées, la lecture de données sur des appareils sans le dire aux "
+"personnes, la collecte de données auprès de tiers sans informer."
+
+msgid ""
+"For example matching your member list with a donor list or with data bought from another "
+"organisation."
+msgstr ""
+"Par exemple croiser votre liste de membres avec une liste de donateurs ou avec des données "
+"achetées à une autre organisation."
+
 msgid "For personal data, our organisation is a…"
 msgstr "Pour les données personnelles, notre organisation est…"
+
+msgid ""
+"For sensitive data (for example health, religious or political views, social assistance) the "
+"consent must be express. The form adds a separate box that names these data. A signed paper form "
+"or a ticked box that names the data are both express."
+msgstr ""
+"Pour les données sensibles (par exemple santé, opinions religieuses ou politiques, aide sociale),"
+" le consentement doit être exprès. Le formulaire ajoute une case séparée qui nomme ces données. "
+"Un formulaire papier signé ou une case cochée qui nomme les données sont tous deux exprès."
+
+msgid "For the Swiss side, consult the FDPIC, or a data protection adviser you appoint."
+msgstr ""
+"Pour le côté suisse, consultez le PFPDT, ou un conseiller à la protection des données que vous "
+"désignez."
+
+#, python-brace-format
+msgid "For the Swiss side, consulting your data protection adviser ({adviser}) replaces the FDPIC."
+msgstr ""
+"Pour le côté suisse, consulter votre conseiller à la protection des données ({adviser}) remplace "
+"le PFPDT."
+
+msgid ""
+"For the public task given by the canton or a commune, the Vaud law may apply as well. Your DPO "
+"checks which law covers which part."
+msgstr ""
+"Pour la tâche publique confiée par le canton ou une commune, la loi vaudoise peut aussi "
+"s'appliquer. Votre DPO vérifie quelle loi couvre quelle partie."
 
 msgid ""
 "For visitors in the EU, a website may store or read cookies only with the visitor's consent, "
@@ -2667,13 +3745,49 @@ msgstr "Réponse complète"
 msgid "Full-time staff"
 msgstr "Personnel à plein temps"
 
+msgid "Fundraising appeals"
+msgstr "Appels aux dons"
+
 msgid "GDPR"
 msgstr "RGPD"
+
+msgid "GDPR art. 25 para. 1 and 2"
+msgstr "art. 25, par. 1 et 2, RGPD"
+
+msgid "GDPR art. 27 para. 1"
+msgstr "art. 27, par. 1, RGPD"
+
+msgid "GDPR art. 27 para. 2 let. a"
+msgstr "art. 27, par. 2, point a), RGPD"
+
+msgid "GDPR art. 28 para. 1"
+msgstr "art. 28, par. 1, RGPD"
+
+msgid "GDPR art. 3 para. 1 and para. 2"
+msgstr "art. 3, par. 1 et par. 2, RGPD"
+
+msgid "GDPR art. 3 para. 1 and para. 2; GDPR recital 23"
+msgstr "art. 3, par. 1 et par. 2, RGPD ; considérant 23 RGPD"
 
 msgid "GDPR art. 3 para. 2, art. 33 para. 1, art. 56 para. 1; EDPB Guidelines 9/2022 para. 73"
 msgstr ""
 "Art. 3, par. 2, art. 33, par. 1, et art. 56, par. 1, RGPD ; lignes directrices 9/2022 du CEPD, "
 "par. 73"
+
+msgid "GDPR art. 32 para. 1 let. a"
+msgstr "art. 32, par. 1, point a), RGPD"
+
+msgid "GDPR art. 32 para. 1 let. c"
+msgstr "art. 32, par. 1, point c), RGPD"
+
+msgid "GDPR art. 32 para. 1 let. c and d"
+msgstr "art. 32, par. 1, points c) et d), RGPD"
+
+msgid "GDPR art. 32 para. 1 let. d"
+msgstr "art. 32, par. 1, point d), RGPD"
+
+msgid "GDPR art. 32 para. 4"
+msgstr "art. 32, par. 4, RGPD"
 
 msgid "GDPR art. 34 para. 3 let. a"
 msgstr "Art. 34, par. 3, point a), RGPD"
@@ -2681,8 +3795,23 @@ msgstr "Art. 34, par. 3, point a), RGPD"
 msgid "GDPR art. 34 para. 3 let. b"
 msgstr "Art. 34, par. 3, point b), RGPD"
 
+msgid "GDPR art. 35 para. 3 let. a"
+msgstr "art. 35, par. 3, point a), RGPD"
+
+msgid "GDPR art. 35 para. 4 and 7, art. 36 para. 1 and 2"
+msgstr "art. 35, par. 4 et 7, art. 36, par. 1 et 2, RGPD"
+
+msgid "GDPR art. 36 para. 1; FADP art. 23 para. 1 and 4"
+msgstr "art. 36, par. 1, RGPD ; art. 23, al. 1 et 4, LPD"
+
 msgid "GDPR art. 7 para. 1 and 3; FADP art. 6 para. 6 and 7"
 msgstr "Art. 7, par. 1 et 3, RGPD ; art. 6, al. 6 et 7, LPD"
+
+msgid "GDPR art. 7 para. 1; FADP art. 6 para. 6"
+msgstr "art. 7, par. 1, RGPD ; art. 6, al. 6, LPD"
+
+msgid "GDPR art. 7 para. 3"
+msgstr "art. 7, par. 3, RGPD"
 
 msgid ""
 "GDPR rows hidden: no people in the EU/EEA recorded, or the GDPR does not apply to your "
@@ -2709,6 +3838,14 @@ msgstr "Allemagne"
 msgid "Gibraltar"
 msgstr "Gibraltar"
 
+msgid "Give the password by another channel and keep it known to few people."
+msgstr ""
+"Transmettez le mot de passe par un autre canal et limitez le nombre de personnes qui le "
+"connaissent."
+
+msgid "Give the reason for your decision"
+msgstr "Indiquez la raison de votre décision"
+
 msgid "Go to sign in"
 msgstr "Aller à la connexion"
 
@@ -2718,6 +3855,9 @@ msgstr "Aller à l'étape {value}"
 
 msgid "Grant support access"
 msgstr "Accorder un accès de support"
+
+msgid "Grants and reporting to funders"
+msgstr "Subventions et rapports aux bailleurs"
 
 msgid "Greece"
 msgstr "Grèce"
@@ -2753,8 +3893,20 @@ msgstr ""
 "Les données ont-elles été récupérées, ou un destinataire de confiance a-t-il confirmé les avoir "
 "supprimées sans les utiliser ?"
 
+msgid "Have staff and volunteers signed a confidentiality undertaking?"
+msgstr "Le personnel et les bénévoles ont-ils signé un engagement de confidentialité ?"
+
 msgid "Have you checked that it keeps the data secure?"
 msgstr "Avez-vous vérifié qu'il garde les données en sécurité ?"
+
+msgid "Have you tested restoring a backup in the last 12 months?"
+msgstr "Avez-vous testé la restauration d'une sauvegarde au cours des 12 derniers mois ?"
+
+msgid "Have your processors been checked for security?"
+msgstr "La sécurité de vos sous-traitants a-t-elle été vérifiée ?"
+
+msgid "Head counts must be zero or more"
+msgstr "Les effectifs doivent être de zéro ou plus"
 
 msgid ""
 "Health or social aid data processed regularly: probably large scale (the FDPIC names health and "
@@ -2765,6 +3917,11 @@ msgstr ""
 
 msgid "Health, intimate sphere, racial or ethnic origin"
 msgstr "Santé, sphère intime, origine raciale ou ethnique"
+
+msgid "Health, social help or belief data can harm people badly if it leaks."
+msgstr ""
+"Des données sur la santé, l'aide sociale ou les convictions peuvent gravement nuire aux personnes"
+" en cas de fuite."
 
 msgid "Help me decide"
 msgstr "Aidez-moi à décider"
@@ -2821,14 +3978,23 @@ msgstr "Comment les données sont-elles protégées ?"
 msgid "How it came in"
 msgstr "Mode d'arrivée"
 
+msgid "How long do we keep the DPIA?"
+msgstr "Combien de temps gardons-nous l'AIPD ?"
+
 msgid "How long is the data kept?"
 msgstr "Combien de temps les données sont-elles conservées ?"
+
+msgid "How long the data is kept"
+msgstr "Durée de conservation des données"
 
 msgid "How long you keep it"
 msgstr "Durée de conservation"
 
 msgid "How long you keep the data"
 msgstr "Durée de conservation des données"
+
+msgid "How many people work with you"
+msgstr "Combien de personnes travaillent avec vous"
 
 msgid ""
 "How much protection each processing activity of your RoPA needs. The tool computes it from the "
@@ -2840,6 +4006,9 @@ msgstr ""
 
 msgid "How must refusing work?"
 msgstr "Comment le refus doit-il fonctionner ?"
+
+msgid "How often should we check the measures?"
+msgstr "À quelle fréquence devons-nous vérifier les mesures ?"
 
 msgid "How to fill in an entry"
 msgstr "Comment remplir une fiche"
@@ -2865,6 +4034,12 @@ msgstr ""
 "mises à jour, sauvegardes, envois, préparation aux violations et règles pour les personnes. "
 "Répondez à chaque question par Oui, En partie, Non, Pas pertinent ou Je ne sais pas, et indiquez "
 "qui est responsable (art. 8 LPD ; art. 1 à 3 OPDo)."
+
+msgid "Human resources"
+msgstr "Ressources humaines"
+
+msgid "Human resources, hiring manager"
+msgstr "Ressources humaines, responsable du recrutement"
 
 msgid "Hungary"
 msgstr "Hongrie"
@@ -2900,6 +4075,12 @@ msgstr ""
 msgid "I understand that my account will be deleted"
 msgstr "Je comprends que mon compte sera supprimé"
 
+msgid "IA"
+msgstr "IA"
+
+msgid "IP address, server logs"
+msgstr "Adresse IP, journaux du serveur"
+
 msgid "IT support and maintenance"
 msgstr "Support et maintenance informatiques"
 
@@ -2916,8 +4097,22 @@ msgstr "Identité vérifiée : {identity}"
 msgid "Identity, contact details, images"
 msgstr "Identité, coordonnées, images"
 
+msgid ""
+"If a device is lost or stolen, encrypted data cannot be read. This can also spare you from "
+"informing people after a loss."
+msgstr ""
+"Si un appareil est perdu ou volé, les données chiffrées ne peuvent pas être lues. Cela peut aussi"
+" vous éviter d'informer les personnes après une perte."
+
 msgid "If an account exists for this e-mail, a link is on its way."
 msgstr "Si un compte existe pour cet e-mail, un lien est en route."
+
+msgid ""
+"If an encrypted laptop is lost or stolen, nobody can read the data. In a breach this can mean "
+"that you do not have to inform the people concerned."
+msgstr ""
+"Si un ordinateur portable chiffré est perdu ou volé, personne ne peut lire les données. Lors "
+"d'une violation, cela peut signifier que vous n'avez pas à informer les personnes concernées."
 
 msgid "If not relevant: why?"
 msgstr "Si pas pertinent : pourquoi ?"
@@ -2931,6 +4126,15 @@ msgstr ""
 "cookies non essentiels), vous devez pouvoir le prouver et elles doivent pouvoir le retirer aussi "
 "facilement qu'elles l'ont donné. Indiquez où les consentements sont conservés, pas qui a consenti"
 " : l'outil ne garde aucune liste de personnes."
+
+msgid ""
+"If the GDPR applies to you, the EU authority's own list of processing that needs a DPIA also "
+"counts, the necessity and proportionality must be assessed, and a high residual risk means "
+"consulting the EU authority (answer within 8 weeks, +6 weeks)."
+msgstr ""
+"Si le RGPD s'applique à vous, la liste de l'autorité de l'UE des traitements qui exigent une AIPD"
+" compte aussi, la nécessité et la proportionnalité doivent être évaluées, et un risque résiduel "
+"élevé implique de consulter l'autorité de l'UE (réponse dans les 8 semaines, +6 semaines)."
 
 msgid "If yes, which decisions and how they work"
 msgstr "Si oui, quelles décisions et comment elles fonctionnent"
@@ -2956,6 +4160,9 @@ msgstr "Importance"
 msgid "Imported, to confirm"
 msgstr "Importé, à confirmer"
 
+msgid "In a breach you must decide fast who informs the FDPIC and the people concerned."
+msgstr "Lors d'une violation, vous devez décider vite qui informe le PFPDT et les personnes concernées."
+
 msgid "In order"
 msgstr "En ordre"
 
@@ -2964,6 +4171,12 @@ msgstr "En personne"
 
 msgid "In place"
 msgstr "En place"
+
+msgid "In private accounts you cannot control, find or delete the data."
+msgstr "Dans des comptes privés, vous ne pouvez pas contrôler, retrouver ni supprimer les données."
+
+msgid "In which language should your privacy notice be?"
+msgstr "Dans quelle langue doit être votre politique de confidentialité ?"
 
 msgid "Incident"
 msgstr "Incident"
@@ -2986,8 +4199,17 @@ msgstr "Inde"
 msgid "Indonesia"
 msgstr "Indonésie"
 
+msgid "Inform participants"
+msgstr "Informer les participants"
+
+msgid "Inform subscribers about activities and news"
+msgstr "Informer les abonnés des activités et nouvelles"
+
 msgid "Institutional or commercial partners"
 msgstr "Partenaires institutionnels ou commerciaux"
+
+msgid "Integrity"
+msgstr "Intégrité"
 
 #, python-brace-format
 msgid "Internal notes ({notes_found}): review before deciding"
@@ -3015,16 +4237,39 @@ msgstr "Inviter un Org Admin (e-mail facultatif)"
 msgid "Invite your team"
 msgstr "Inviter votre équipe"
 
+msgid "Invoice"
+msgstr "Facturer"
+
+msgid "Invoices and payments"
+msgstr "Factures et paiements"
+
+msgid "Invoices, bank details"
+msgstr "Factures, coordonnées bancaires"
+
 msgid "Ireland"
 msgstr "Irlande"
 
 msgid "Irlande"
 msgstr "Irlande"
 
+msgid "Is Google Drive or Microsoft 365 secure enough?"
+msgstr "Google Drive ou Microsoft 365 sont-ils assez sûrs ?"
+
+msgid "Is access to sensitive data logged, with logs kept at least one year and separately?"
+msgstr ""
+"L'accès aux données sensibles est-il journalisé, avec des journaux conservés au moins un an et "
+"séparément ?"
+
+msgid "Is access to sensitive files limited to a named group of people?"
+msgstr "L'accès aux dossiers sensibles est-il limité à un groupe de personnes nommées ?"
+
 msgid "Is all processing only occasional? (A member list kept all year is not.)"
 msgstr ""
 "Tous les traitements sont-ils seulement occasionnels ? (Une liste de membres tenue toute l'année "
 "ne l'est pas.)"
+
+msgid "Is antivirus or the built-in protection active?"
+msgstr "Un antivirus ou la protection intégrée est-il actif ?"
 
 msgid "Is any decision about a person taken solely by a computer, without a person checking it?"
 msgstr ""
@@ -3037,11 +4282,23 @@ msgstr "Des données sont-elles envoyées à l'étranger, et sur quelle base ?"
 msgid "Is every security incident a data breach?"
 msgstr "Tout incident de sécurité est-il une violation de la sécurité des données ?"
 
+msgid "Is important data backed up automatically?"
+msgstr "Les données importantes sont-elles sauvegardées automatiquement ?"
+
+msgid "Is it done in good faith (no hidden purpose)?"
+msgstr "Est-ce fait de bonne foi (sans finalité cachée) ?"
+
+msgid "Is one copy kept separately (offline or in another place)?"
+msgstr "Une copie est-elle gardée séparément (hors ligne ou dans un autre lieu) ?"
+
 msgid "Is personal data affected?"
 msgstr "Des données personnelles sont-elles touchées ?"
 
 msgid "Is personal data concerned (names, addresses, health...)?"
 msgstr "Des données personnelles sont-elles concernées (noms, adresses, santé...) ?"
+
+msgid "Is sensitive data sent only encrypted (secure link, encrypted e-mail)?"
+msgstr "Les données sensibles sont-elles envoyées uniquement chiffrées (lien sécurisé, e-mail chiffré) ?"
 
 msgid "Is storing data in the cloud a disclosure abroad?"
 msgstr "Stocker des données dans le cloud est-il une communication à l'étranger ?"
@@ -3049,16 +4306,43 @@ msgstr "Stocker des données dans le cloud est-il une communication à l'étrang
 msgid "Is the United States a safe country?"
 msgstr "Les États-Unis sont-ils un pays sûr ?"
 
+msgid "Is the Wi-Fi protected and are guests on a separate network?"
+msgstr "Le Wi-Fi est-il protégé et les invités sont-ils sur un réseau séparé ?"
+
+msgid "Is the data deleted or anonymised when no longer needed?"
+msgstr "Les données sont-elles supprimées ou anonymisées lorsqu'elles ne sont plus nécessaires ?"
+
+msgid "Is the data kept accurate and up to date?"
+msgstr "Les données sont-elles tenues exactes et à jour ?"
+
 msgid "Is the data now in unknown hands, published on the internet or offered on the darknet?"
 msgstr ""
 "Les données sont-elles maintenant entre des mains inconnues, publiées sur internet ou proposées "
 "sur le darknet ?"
 
+msgid "Is the data protected by appropriate security measures?"
+msgstr "Les données sont-elles protégées par des mesures de sécurité appropriées ?"
+
+msgid "Is the processing lawful (a legal basis or justification exists)?"
+msgstr "Le traitement est-il licite (une base légale ou un motif justificatif existe) ?"
+
 msgid "Is the processing likely to result in a risk to people's rights?"
 msgstr "Le traitement est-il susceptible d'entraîner un risque pour les droits des personnes ?"
 
+msgid "Is the purpose clear and known to the people concerned?"
+msgstr "La finalité est-elle claire et connue des personnes concernées ?"
+
 msgid "Is the remaining risk acceptable?"
 msgstr "Le risque restant est-il acceptable ?"
+
+msgid "Is there a breach procedure with named people?"
+msgstr "Existe-t-il une procédure en cas de violation avec des personnes nommées ?"
+
+msgid "Is there a processing regulation for the sensitive processing?"
+msgstr "Existe-t-il un règlement de traitement pour le traitement sensible ?"
+
+msgid "Is there a short internal security policy?"
+msgstr "Existe-t-il une courte politique interne de sécurité ?"
 
 msgid "Is this activity based on consent?"
 msgstr "Cette activité est-elle fondée sur le consentement ?"
@@ -3067,6 +4351,19 @@ msgid "Is this data under a professional secrecy duty (doctor, psychologist, law
 msgstr ""
 "Ces données sont-elles soumises à un secret professionnel (médecin, psychologue, avocat, "
 "travailleur social) ?"
+
+msgid "Is two-step login turned on for e-mail and cloud tools?"
+msgstr "La connexion en deux étapes est-elle activée pour l'e-mail et les outils cloud ?"
+
+msgid "Is work data kept out of private accounts and private chat apps?"
+msgstr ""
+"Les données professionnelles sont-elles tenues hors des comptes privés et des messageries privées"
+" ?"
+
+msgid "Is working from home secured (two-step login, firewall on home computers)?"
+msgstr ""
+"Le télétravail est-il sécurisé (connexion en deux étapes, pare-feu sur les ordinateurs à "
+"domicile) ?"
 
 msgid "Islande"
 msgstr "Islande"
@@ -3080,11 +4377,29 @@ msgstr "Israël"
 msgid "Israël"
 msgstr "Israël"
 
+msgid "It applies to what has an effect in Switzerland."
+msgstr "Elle s'applique à ce qui a un effet en Suisse."
+
 msgid "It drafts your record, processors and privacy notice."
 msgstr "Il prépare votre registre, vos sous-traitants et votre politique de confidentialité."
 
+msgid "It helps to find mistakes and to understand a breach."
+msgstr "Cela aide à trouver les erreurs et à comprendre une violation."
+
 msgid "It is required for your account and cannot be turned off."
 msgstr "Elle est obligatoire pour votre compte et ne peut pas être désactivée."
+
+msgid ""
+"It must be given freely, for one or more specific purposes, after clear information. That is why "
+"the form has one box per purpose, the boxes are empty, and people can tick some and leave others."
+" If people must agree to take part, the consent is not free: use another ground (for example the "
+"membership contract) for what is really needed."
+msgstr ""
+"Il doit être donné librement, pour une ou plusieurs finalités précises, après une information "
+"claire. C'est pourquoi le formulaire a une case par finalité, les cases sont vides, et les "
+"personnes peuvent en cocher certaines et pas d'autres. Si les personnes doivent accepter pour "
+"participer, le consentement n'est pas libre : utilisez un autre motif (par exemple le contrat "
+"d'adhésion) pour ce qui est vraiment nécessaire."
 
 msgid ""
 "It must tell you as soon as possible. You then decide whether to report it to the FDPIC and "
@@ -3092,6 +4407,9 @@ msgid ""
 msgstr ""
 "Il doit vous informer dans les meilleurs délais. Vous décidez ensuite de l'annoncer au PFPDT et "
 "d'informer les personnes concernées. Inscrivez cette obligation dans le contrat."
+
+msgid "It stops a large part of common malware."
+msgstr "Cela bloque une grande partie des logiciels malveillants courants."
 
 msgid "Italie"
 msgstr "Italie"
@@ -3108,17 +4426,54 @@ msgstr "Jersey"
 msgid "Job applicants"
 msgstr "Candidats à un emploi"
 
+msgid "Joint controllers"
+msgstr "Responsables conjoints du traitement"
+
 msgid "Joint data controllers, separated by commas (if any)"
 msgstr "Responsables conjoints du traitement, séparés par des virgules (le cas échéant)"
 
 msgid "Journal"
 msgstr "Journal"
 
+msgid "Keep a short leaver checklist: e-mail, cloud, keys, group chats."
+msgstr "Tenez une courte liste de contrôle pour les départs : e-mail, cloud, clés, groupes de discussion."
+
+msgid "Keep a simple table: device, who uses it, whether it is encrypted."
+msgstr "Tenez un tableau simple : appareil, qui l'utilise, s'il est chiffré."
+
 msgid "Keep as it is"
 msgstr "Garder tel quel"
 
+#, python-brace-format
+msgid "Keep it until {until} (OPDo art. 14)."
+msgstr "Gardez-la jusqu'au {until} (art. 14 OPDo)."
+
 msgid "Keep my text"
 msgstr "Garder mon texte"
+
+msgid "Keep one backup disk unplugged, or a copy with a separate account."
+msgstr "Gardez un disque de sauvegarde débranché, ou une copie avec un compte séparé."
+
+msgid "Keep recovery keys safe and known to few people."
+msgstr "Gardez les clés de récupération en lieu sûr et connues de peu de personnes."
+
+msgid "Keep sensitive files in a separate folder with its own permissions."
+msgstr "Rangez les dossiers sensibles dans un dossier séparé avec ses propres autorisations."
+
+msgid "Keep the accounts and the supporting documents"
+msgstr "Tenir la comptabilité et conserver les pièces justificatives"
+
+msgid "Keep the firewall and updates on for home computers that hold work data."
+msgstr ""
+"Gardez le pare-feu et les mises à jour activés sur les ordinateurs à domicile qui contiennent des"
+" données professionnelles."
+
+msgid ""
+"Keep the logs for at least one year, apart from the tool itself, readable only by the people who "
+"check them."
+msgstr ""
+"Gardez les journaux au moins un an, séparément de l'outil lui-même, lisibles seulement par les "
+"personnes qui les contrôlent."
 
 msgid ""
 "Keep these **recovery codes** in a safe place. Each works once, if you lose your phone. They are "
@@ -3129,6 +4484,9 @@ msgstr ""
 
 msgid "Keep this account"
 msgstr "Garder ce compte"
+
+msgid "Keeping systems healthy"
+msgstr "Maintenir les systèmes en bon état"
 
 msgid "Keeps the approved versions."
 msgstr "Garde les versions approuvées."
@@ -3144,6 +4502,9 @@ msgstr "Clé"
 
 msgid "Kinds of data"
 msgstr "Types de données"
+
+msgid "LPrD (VD) art. 3 para. 2 let. e"
+msgstr "art. 3, al. 2, let. e, LPrD (VD)"
 
 msgid "LTC art. 45c"
 msgstr "Art. 45c LTC"
@@ -3166,6 +4527,9 @@ msgstr "Langue des écrans"
 msgid "Language of the screens and of the e-mails Castrum DPO sends you."
 msgstr "Langue des écrans et des e-mails que Castrum DPO vous envoie."
 
+msgid "Large-scale sensitive data or profiling may be a high risk."
+msgstr "Des données sensibles à grande échelle ou un profilage peuvent présenter un risque élevé."
+
 msgid "Last change"
 msgstr "Dernière modification"
 
@@ -3176,6 +4540,10 @@ msgid ""
 msgstr ""
 "Dernier contrôle confirmé ({reference_year}) : {get}, {collaborators} collaborateurs, par {plain}"
 " le {value}."
+
+#, python-brace-format
+msgid "Last confirmed check: {value}"
+msgstr "Dernière vérification confirmée : {value}"
 
 #, python-brace-format
 msgid "Last updated {replace} by {plain}"
@@ -3210,6 +4578,9 @@ msgstr "Quitter cette organisation"
 msgid "Legal basis (GDPR) of {ref} · {name}"
 msgstr "Base juridique (RGPD) de {ref} · {name}"
 
+msgid "Legal basis or justification"
+msgstr "Base légale ou motif justificatif"
+
 msgid "Legal form"
 msgstr "Forme juridique"
 
@@ -3218,6 +4589,9 @@ msgstr "Motif légal (art. 26 LPD)"
 
 msgid "Legal obligation (GDPR art. 6 para. 1 let. c)"
 msgstr "Obligation légale (art. 6, par. 1, point c), RGPD)"
+
+msgid "Legal retention period for accounting records"
+msgstr "Durée légale de conservation des pièces comptables"
 
 msgid "Legitimate interest (only for let. f)"
 msgstr "Intérêt légitime (seulement pour la let. f)"
@@ -3246,6 +4620,12 @@ msgstr "Liechtenstein"
 msgid "Likelihood after"
 msgstr "Probabilité après"
 
+msgid "Likely"
+msgstr "Probable"
+
+msgid "Limited"
+msgstr "Limité"
+
 msgid "Link"
 msgstr "Lier"
 
@@ -3261,8 +4641,17 @@ msgstr "Lien vers la preuve (facultatif)"
 msgid "Linked as DPO / Editor."
 msgstr "Lié en tant que DPO / Éditeur."
 
+msgid "Links \"for anyone with the link\" stay open for ever."
+msgstr "Les liens « pour toute personne disposant du lien » restent ouverts pour toujours."
+
+msgid "Links with other countries"
+msgstr "Liens avec d'autres pays"
+
 msgid "List of gaps ranked by priority"
 msgstr "Liste des lacunes classées par priorité"
+
+msgid "List your devices once and replace those without updates."
+msgstr "Listez vos appareils une fois et remplacez ceux qui n'ont plus de mises à jour."
 
 msgid "Lithuania"
 msgstr "Lituanie"
@@ -3276,11 +4665,20 @@ msgstr "Données de localisation"
 msgid "Location of the servers, as stated in the contract or on the provider's website."
 msgstr "Emplacement des serveurs, tel qu'indiqué dans le contrat ou sur le site du prestataire."
 
+msgid "Lock away USB sticks with sensitive data and do not plug in unknown sticks."
+msgstr "Rangez sous clé les clés USB contenant des données sensibles et ne branchez pas de clés inconnues."
+
+msgid "Lock the office and the cabinets with member or client files."
+msgstr "Fermez à clé le bureau et les armoires contenant les dossiers des membres ou des clients."
+
 msgid "Lost or stolen device, file or paper"
 msgstr "Appareil, fichier ou document papier perdu ou volé"
 
 msgid "Lost, deleted or unavailable"
 msgstr "Perdues, supprimées ou indisponibles"
+
+msgid "Low"
+msgstr "Faible"
 
 msgid "Luxembourg"
 msgstr "Luxembourg"
@@ -3297,10 +4695,39 @@ msgstr "Malte"
 msgid "Malte"
 msgstr "Malte"
 
+msgid "Malware and mistakes do much more harm with administrator rights."
+msgstr ""
+"Les logiciels malveillants et les erreurs font beaucoup plus de dégâts avec des droits "
+"d'administrateur."
+
+msgid "Manage employment contracts, salaries and absences"
+msgstr "Gérer les contrats de travail, les salaires et les absences"
+
+msgid "Manage holidays and absences"
+msgstr "Gérer les vacances et les absences"
+
+msgid "Manage memberships, fees and communication with members"
+msgstr "Gérer les adhésions, les cotisations et la communication avec les membres"
+
+msgid "Manage orders, invoicing and after-sales service"
+msgstr "Gérer les commandes, la facturation et le service après-vente"
+
+msgid "Manage purchases and contacts with suppliers"
+msgstr "Gérer les achats et les contacts avec les fournisseurs"
+
+msgid "Manage registrations and the organisation of events"
+msgstr "Gérer les inscriptions et l'organisation des événements"
+
+msgid "Manage subscriptions and unsubscriptions"
+msgstr "Gérer les inscriptions et désinscriptions"
+
 msgid "Manages members and organisation settings, and can do everything an editor can."
 msgstr ""
 "Gère les membres et les paramètres de l'organisation, et peut faire tout ce qu'un éditeur peut "
 "faire."
+
+msgid "Many backups fail exactly when they are needed."
+msgstr "Beaucoup de sauvegardes échouent justement quand on en a besoin."
 
 msgid "Mark as sensitive"
 msgstr "Marquer comme sensible"
@@ -3340,8 +4767,14 @@ msgstr ""
 "Les mesures prises depuis font que le risque élevé ne se réalisera pas (par exemple tous les mots"
 " de passe volés réinitialisés avant que quiconque ne les utilise)"
 
+msgid "Medium"
+msgstr "Moyen"
+
 msgid "Member"
 msgstr "Membre"
+
+msgid "Member management"
+msgstr "Gestion des membres"
 
 msgid "Member, donor or client management software"
 msgstr "Logiciel de gestion des membres, donateurs ou clients"
@@ -3354,14 +4787,35 @@ msgstr ""
 "Membres, nouvelle organisation et suppression de celle-ci : menu utilisateur, en haut à droite de"
 " la barre."
 
+msgid "Members, accounting or payroll"
+msgstr "Membres, comptabilité ou salaires"
+
 msgid "Message in an app or member area"
 msgstr "Message dans une application ou un espace membre"
 
 msgid "Message sent."
 msgstr "Message envoyé."
 
+msgid ""
+"Messages are stored in Castrum DPO, hosted in Switzerland, and only your organisation and the DPO"
+" team can read them."
+msgstr ""
+"Les messages sont stockés dans Castrum DPO, hébergé en Suisse, et seuls votre organisation et "
+"l'équipe DPO peuvent les lire."
+
 msgid "Mexico"
 msgstr "Mexique"
+
+msgid "Minor"
+msgstr "Mineur"
+
+msgid ""
+"Minor: small inconvenience. Limited: annoyance the person can overcome. Serious: real harm that "
+"is hard to overcome (money, job, health, reputation). Very serious: lasting or irreversible harm."
+msgstr ""
+"Mineur : petit désagrément. Limité : gêne que la personne peut surmonter. Grave : préjudice réel "
+"difficile à surmonter (argent, emploi, santé, réputation). Très grave : préjudice durable ou "
+"irréversible."
 
 msgid "Minors"
 msgstr "Mineurs"
@@ -3384,6 +4838,12 @@ msgstr "Monaco"
 
 msgid "Morocco"
 msgstr "Maroc"
+
+msgid "Most attacks use known flaws that an update would have closed."
+msgstr "La plupart des attaques utilisent des failles connues qu'une mise à jour aurait corrigées."
+
+msgid "Most breaches start with a human mistake (wrong recipient, phishing)."
+msgstr "La plupart des violations commencent par une erreur humaine (mauvais destinataire, hameçonnage)."
 
 msgid "Move the case to in_review (Next step) before deciding."
 msgstr "Passez le dossier en in_review (Prochaine étape) avant de décider."
@@ -3409,6 +4869,9 @@ msgstr ""
 "Sous-traitants de cette activité » à la fin de cette fiche, liés à Sous-traitants et "
 "communication à l'étranger."
 
+msgid "Name of the IT support company or person"
+msgstr "Nom de l'entreprise ou de la personne qui assure le support informatique"
+
 msgid "Name of the activity"
 msgstr "Nom de l'activité"
 
@@ -3421,8 +4884,44 @@ msgstr "Nom de l'organisation"
 msgid "Name of the provider"
 msgstr "Nom du prestataire"
 
+msgid "Name one person who removes the accesses."
+msgstr "Désignez une personne qui supprime les accès."
+
+msgid "Name who decides and who writes the notices; the Incidents tab guides the steps."
+msgstr "Désignez qui décide et qui rédige les annonces ; l'onglet Incidents guide les étapes."
+
+msgid "Name, address, date of birth, marital status"
+msgstr "Nom, adresse, date de naissance, état civil"
+
+msgid "Name, address, e-mail, phone"
+msgstr "Nom, adresse, e-mail, téléphone"
+
+msgid "Name, e-mail"
+msgstr "Nom, e-mail"
+
+msgid "Name, e-mail, content of the message"
+msgstr "Nom, e-mail, contenu du message"
+
+msgid "Name, first name, address, e-mail"
+msgstr "Nom, prénom, adresse, e-mail"
+
+msgid "Name, first name, address, e-mail, phone"
+msgstr "Nom, prénom, adresse, e-mail, téléphone"
+
+msgid "Name, first name, contact details"
+msgstr "Nom, prénom, coordonnées"
+
+msgid "Name, first name, e-mail, phone, skills"
+msgstr "Nom, prénom, e-mail, téléphone, compétences"
+
+msgid "Name, first name, e-mail, photos"
+msgstr "Nom, prénom, e-mail, photos"
+
 msgid "Name, legal form and address, in RoPA, tab Organisation."
 msgstr "Nom, forme juridique et adresse, dans Registre, onglet Organisation."
+
+msgid "Names and details of contact persons"
+msgstr "Noms et coordonnées des personnes de contact"
 
 msgid ""
 "Names given as data processors (section Recipients) or as recipients abroad (section Disclosure "
@@ -3430,6 +4929,9 @@ msgid ""
 msgstr ""
 "Noms indiqués comme sous-traitants (section Destinataires) ou comme destinataires à l'étranger "
 "(section Communication à l'étranger) dans votre registre."
+
+msgid "Names or figures in reports (prefer anonymised figures)"
+msgstr "Noms ou chiffres dans les rapports (préférez des chiffres anonymisés)"
 
 msgid "Natural person"
 msgstr "Personne physique"
@@ -3446,6 +4948,9 @@ msgstr "À mettre à jour"
 
 msgid "Netherlands"
 msgstr "Pays-Bas"
+
+msgid "Never reuse a work password for private sites."
+msgstr "Ne réutilisez jamais un mot de passe professionnel pour des sites privés."
 
 msgid "New"
 msgstr "Nouveau"
@@ -3474,6 +4979,9 @@ msgstr "Nouveau mot de passe"
 msgid "New request"
 msgstr "Nouvelle demande"
 
+msgid "Newsletter"
+msgstr "Newsletter"
+
 msgid "Newsletter and mailing"
 msgstr "Newsletter et envois"
 
@@ -3493,6 +5001,9 @@ msgid "No DPIA yet. Use the Check tab: when a DPIA is needed, it starts here."
 msgstr ""
 "Pas encore d'AIPD. Utilisez l'onglet Vérification : lorsqu'une AIPD est nécessaire, elle commence"
 " ici."
+
+msgid "No RoPA activity to check yet."
+msgstr "Pas encore d'activité du registre à vérifier."
 
 msgid ""
 "No account exists yet. Create the platform administrator first, in a terminal in the project "
@@ -3528,11 +5039,19 @@ msgstr ""
 "Aucune activité enregistrée. Partez d'une description ci-dessous, ajoutez un exemple ou créez une"
 " nouvelle fiche."
 
+msgid "No activity with children."
+msgstr "Aucune activité avec des enfants."
+
 msgid "No approved report yet."
 msgstr "Pas encore de rapport approuvé."
 
 msgid "No approved version yet."
 msgstr "Pas encore de version approuvée."
+
+msgid "No authority needs to be consulted. Approve the DPIA and review it when the processing changes."
+msgstr ""
+"Aucune autorité ne doit être consultée. Approuvez l'AIPD et révisez-la lorsque le traitement "
+"change."
 
 msgid "No cases yet. Add one with the button above."
 msgstr "Pas encore de dossiers. Ajoutez-en un avec le bouton ci-dessus."
@@ -3562,6 +5081,13 @@ msgstr "Aucune communication à l'étranger enregistrée."
 
 msgid "No entries for this case."
 msgstr "Aucune entrée pour ce dossier."
+
+msgid ""
+"No establishment in the EU, no offer aimed at people in the EU and no monitoring of their "
+"behaviour. A website that can be reached from the EU is not enough."
+msgstr ""
+"Aucun établissement dans l'UE, aucune offre destinée à des personnes dans l'UE et aucun suivi de "
+"leur comportement. Un site web accessible depuis l'UE ne suffit pas."
 
 msgid "No form yet"
 msgstr "Pas encore de formulaire"
@@ -3608,6 +5134,9 @@ msgstr "Aucune invitation ouverte."
 msgid "No open request."
 msgstr "Aucune demande ouverte."
 
+msgid "No outside service named."
+msgstr "Aucun service externe indiqué."
+
 msgid "No personal data: no risk assessment needed."
 msgstr "Pas de données personnelles : aucune évaluation des risques nécessaire."
 
@@ -3634,6 +5163,9 @@ msgstr ""
 msgid "No risk"
 msgstr "Aucun risque"
 
+msgid "No sensitive data reported."
+msgstr "Aucune donnée sensible déclarée."
+
 msgid "No sensitive data selected: no large-scale sensitive processing."
 msgstr "Aucune donnée sensible choisie : pas de traitement de données sensibles à grande échelle."
 
@@ -3645,12 +5177,26 @@ msgstr ""
 "activité avec le rôle « Sous-traitant » et le nom du responsable du traitement (art. 12, al. 3, "
 "LPD)."
 
+msgid "No sign of a high risk in your answers. The check is kept as evidence."
+msgstr "Aucun signe de risque élevé dans vos réponses. La vérification est conservée comme preuve."
+
+msgid "No sign of a high-risk processing in your answers."
+msgstr "Aucun signe de traitement à risque élevé dans vos réponses."
+
+msgid "No statistics, embedded content or tracking named: a short notice is still recommended."
+msgstr ""
+"Aucune statistique, aucun contenu intégré ni suivi indiqué : une courte politique reste "
+"recommandée."
+
 #, python-brace-format
 msgid "No suggestion available, choose the type yourself. ({error})"
 msgstr "Aucune proposition disponible, choisissez le type vous-même. ({error})"
 
 msgid "No support access is open."
 msgstr "Aucun accès de support n'est ouvert."
+
+msgid "No website."
+msgstr "Pas de site web."
 
 msgid "No, people must agree to take part"
 msgstr "Non, les personnes doivent accepter pour participer"
@@ -3687,8 +5233,14 @@ msgstr ""
 "Aucun lié. Ajoutez un destinataire du type « Sous-traitants » à la section 3 avec son nom, ou "
 "liez cette activité depuis Sous-traitants et communication à l'étranger."
 
+msgid "None of these"
+msgstr "Aucun de ces éléments"
+
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Normal e-mail can be read on the way and is easily sent to the wrong person."
+msgstr "Un e-mail normal peut être lu en chemin et est facilement envoyé à la mauvaise personne."
 
 msgid "Norway"
 msgstr "Norvège"
@@ -3699,11 +5251,18 @@ msgstr "Pas une violation de la sécurité des données"
 msgid "Not a personal data breach"
 msgstr "Pas une violation de la sécurité des données personnelles"
 
+msgid "Not acceptable"
+msgstr "Pas acceptable"
+
 msgid "Not adequate"
 msgstr "Pas adéquat"
 
 msgid "Not answered"
 msgstr "Pas de réponse"
+
+#, python-brace-format
+msgid "Not answered or \"don't know\": {text}"
+msgstr "Sans réponse ou « je ne sais pas » : {text}"
 
 #, python-brace-format
 msgid "Not approved: {error}"
@@ -3725,6 +5284,9 @@ msgstr "Pas encore vérifié"
 #, python-brace-format
 msgid "Not closed: {error}"
 msgstr "Pas clos : {error}"
+
+msgid "Not counted. "
+msgstr "Pas compté. "
 
 #, python-brace-format
 msgid "Not created: {error}"
@@ -3748,6 +5310,16 @@ msgstr ""
 " **chaque** pays de l'UE/EEE où vivent des personnes touchées ; un représentant dans l'UE n'y "
 "change rien."
 
+msgid ""
+"Not in Castrum DPO. Keep the signed forms where you record it in the RoPA (for example a binder "
+"in the office or a folder on your Swiss server), and note there how you can show that a person "
+"consented and how people withdraw. You must be able to show the consent if someone asks."
+msgstr ""
+"Pas dans Castrum DPO. Conservez les formulaires signés à l'endroit indiqué dans le registre (par "
+"exemple un classeur au bureau ou un dossier sur votre serveur suisse), et notez-y comment vous "
+"pouvez prouver qu'une personne a consenti et comment les personnes retirent leur consentement. "
+"Vous devez pouvoir prouver le consentement si quelqu'un le demande."
+
 msgid "Not in the report unless you answer fully and confirm that they name no other person."
 msgstr ""
 "Pas dans le rapport, sauf si vous répondez entièrement et confirmez qu'elles ne nomment aucune "
@@ -3755,6 +5327,20 @@ msgstr ""
 
 msgid "Not known yet"
 msgstr "Pas encore connu"
+
+msgid "Not known yet whether your website stores or reads data on visitors' devices."
+msgstr ""
+"On ne sait pas encore si votre site web enregistre ou lit des données sur les appareils des "
+"visiteurs."
+
+msgid ""
+"Not meeting the minimum security requirements on purpose can be fined up to CHF 250,000 (on "
+"complaint, against the responsible person). More often, a breach then harms the people concerned "
+"and the trust in your organisation."
+msgstr ""
+"Ne pas respecter intentionnellement les exigences minimales de sécurité peut être puni d'une "
+"amende allant jusqu'à 250 000 CHF (sur plainte, contre la personne responsable). Plus souvent, "
+"une violation nuit alors aux personnes concernées et à la confiance en votre organisation."
 
 msgid "Not needed"
 msgstr "Pas nécessaire"
@@ -3764,6 +5350,9 @@ msgstr "Pas nécessaire pour vous"
 
 msgid "Not relevant"
 msgstr "Pas pertinent"
+
+msgid "Not required"
+msgstr "Pas obligatoire"
 
 msgid ""
 "Not required while the residual risk is not high (FADP art. 23 para. 1). You may still send the "
@@ -3834,11 +5423,59 @@ msgstr ""
 "Art. 1, al. 2, OPDo : le besoin de protection dépend du type de données ainsi que de la finalité,"
 " de la nature, de l'étendue et des circonstances du traitement."
 
+msgid "OPDo art. 1 para. 5"
+msgstr "art. 1, al. 5, OPDo"
+
+msgid "OPDo art. 14"
+msgstr "art. 14 OPDo"
+
 msgid "OPDo art. 24 let. a"
 msgstr "art. 24, let. a, OPDo"
 
 msgid "OPDo art. 24 let. b"
 msgstr "art. 24, let. b, OPDo"
+
+msgid "OPDo art. 3 para. 1 let. a"
+msgstr "art. 3, al. 1, let. a, OPDo"
+
+msgid "OPDo art. 3 para. 1 let. b"
+msgstr "art. 3, al. 1, let. b, OPDo"
+
+msgid "OPDo art. 3 para. 1 let. c"
+msgstr "art. 3, al. 1, let. c, OPDo"
+
+msgid "OPDo art. 3 para. 2 let. a"
+msgstr "art. 3, al. 2, let. a, OPDo"
+
+msgid "OPDo art. 3 para. 2 let. a; FADP art. 24 para. 4"
+msgstr "art. 3, al. 2, let. a, OPDo ; art. 24, al. 4, LPD"
+
+msgid "OPDo art. 3 para. 2 let. c"
+msgstr "art. 3, al. 2, let. c, OPDo"
+
+msgid "OPDo art. 3 para. 2 let. d"
+msgstr "art. 3, al. 2, let. d, OPDo"
+
+msgid "OPDo art. 3 para. 2 let. f"
+msgstr "art. 3, al. 2, let. f, OPDo"
+
+msgid "OPDo art. 3 para. 3 let. a"
+msgstr "art. 3, al. 3, let. a, OPDo"
+
+msgid "OPDo art. 3 para. 3 let. b"
+msgstr "art. 3, al. 3, let. b, OPDo"
+
+msgid "OPDo art. 3 para. 3 let. c"
+msgstr "art. 3, al. 3, let. c, OPDo"
+
+msgid "OPDo art. 4 para. 1, 4 and 5"
+msgstr "art. 4, al. 1, 4 et 5, OPDo"
+
+msgid "OPDo art. 4 para. 1, 4 and 5; OPDo art. 5 para. 1 to 3"
+msgstr "art. 4, al. 1, 4 et 5, OPDo ; art. 5, al. 1 à 3, OPDo"
+
+msgid "OPDo art. 5 para. 1 to 3"
+msgstr "art. 5, al. 1 à 3, OPDo"
 
 msgid "ORGANISATION"
 msgstr "ORGANISATION"
@@ -3847,13 +5484,35 @@ msgstr "ORGANISATION"
 msgid "Official list of Swiss localities ({source})."
 msgstr "Liste officielle des localités suisses ({source})."
 
+msgid "Old accounts of people who left are a common way in for attackers."
+msgstr "Les anciens comptes de personnes parties sont une porte d'entrée fréquente pour les attaquants."
+
+msgid "Old beneficiary files are never deleted."
+msgstr "Les anciens dossiers de bénéficiaires ne sont jamais supprimés."
+
+msgid "Old systems (for example Windows 7) no longer get fixes."
+msgstr "Les anciens systèmes (par exemple Windows 7) ne reçoivent plus de correctifs."
+
+msgid ""
+"On 1 January, how many people worked with you? Count every person once, whatever their working "
+"time."
+msgstr ""
+"Au 1er janvier, combien de personnes travaillaient avec vous ? Comptez chaque personne une fois, "
+"quel que soit son temps de travail."
+
 msgid "On which legal basis (GDPR)?"
 msgstr "Sur quelle base juridique (RGPD) ?"
+
+msgid "Once a year, restore one folder and check that it opens."
+msgstr "Une fois par an, restaurez un dossier et vérifiez qu'il s'ouvre."
 
 msgid "One form can collect several consents, for example a membership form with newsletter and photos."
 msgstr ""
 "Un formulaire peut recueillir plusieurs consentements, par exemple un formulaire d'adhésion avec "
 "newsletter et photos."
+
+msgid "One page with the rules makes them known and lets you show what you do."
+msgstr "Une page avec les règles les fait connaître et vous permet de montrer ce que vous faites."
 
 msgid ""
 "One row per cookie or tool. Find them with your web agency, a cookie scanner or the developer "
@@ -3870,8 +5529,14 @@ msgstr ""
 msgid "Online forms and surveys"
 msgstr "Formulaires et sondages en ligne"
 
+msgid "Online forms, surveys, video calls and chat"
+msgstr "Formulaires en ligne, sondages, visioconférences et messagerie"
+
 msgid "Online payment and donations"
 msgstr "Paiement en ligne et dons"
+
+msgid "Only a legal duty to do this processing, not a simple permission."
+msgstr "Seulement une obligation légale d'effectuer ce traitement, pas une simple autorisation."
 
 msgid ""
 "Only after the person has signed the confidentiality agreement (GDPR art. 28 para. 3 let. b). "
@@ -3910,12 +5575,36 @@ msgstr ""
 "traitant. Les rôles suivent les faits : vous ne pouvez pas simplement convenir d'appeler un "
 "prestataire autrement."
 
+msgid "Only needed when the GDPR applies without an establishment in the EU."
+msgstr "Nécessaire seulement lorsque le RGPD s'applique sans établissement dans l'UE."
+
 msgid ""
 "Only the activities with large-scale sensitive data or high-risk profiling must be in the record;"
 " recording the others is recommended."
 msgstr ""
 "Seules les activités avec des données sensibles à grande échelle ou un profilage à risque élevé "
 "doivent figurer dans le registre ; il est recommandé d'y inscrire les autres."
+
+msgid ""
+"Only the kinds of measures (for example access control, backups, encryption), never details or "
+"gaps. The privacy notice takes them from this page."
+msgstr ""
+"Seulement les types de mesures (par exemple contrôle d'accès, sauvegardes, chiffrement), jamais "
+"de détails ni de lacunes. La politique de confidentialité les reprend de cette page."
+
+msgid ""
+"Only when no other ground applies. Much of what an association does needs no consent: managing "
+"memberships or a contract, keeping accounts, meeting legal duties. Consent is typical for a "
+"newsletter to non-members, photos published online, health information for a camp, or sharing "
+"data with partners. Consent is one ground of justification among others: an overriding private or"
+" public interest or the law can also justify a processing."
+msgstr ""
+"Seulement lorsqu'aucun autre motif ne s'applique. Une grande partie de ce que fait une "
+"association n'exige pas de consentement : gérer les adhésions ou un contrat, tenir la "
+"comptabilité, remplir des obligations légales. Le consentement est typique pour une newsletter à "
+"des non-membres, des photos publiées en ligne, des informations de santé pour un camp, ou le "
+"partage de données avec des partenaires. Le consentement est un motif justificatif parmi d'autres"
+" : un intérêt prépondérant privé ou public ou la loi peuvent aussi justifier un traitement."
 
 msgid "Only where the federal PIPEDA or an essentially similar provincial law applies."
 msgstr ""
@@ -3966,6 +5655,9 @@ msgstr "Ouvrir le registre"
 msgid "Open Security"
 msgstr "Ouvrir Sécurité"
 
+msgid "Open and follow up a case file"
+msgstr "Ouvrir et suivre un dossier"
+
 msgid "Open draft"
 msgstr "Ouvrir le brouillon"
 
@@ -3991,6 +5683,10 @@ msgstr "Ouvrir ce formulaire"
 #, python-brace-format
 msgid "Open until {show_time} ({lower}). Reason: {reason}"
 msgstr "Ouvert jusqu'au {show_time} ({lower}). Raison : {reason}"
+
+#, python-brace-format
+msgid "Open {label}"
+msgstr "Ouvrir {label}"
 
 #, python-brace-format
 msgid "Open {where} instead"
@@ -4052,6 +5748,18 @@ msgstr "Profil de l'organisation"
 msgid "Organisation saved."
 msgstr "Organisation enregistrée."
 
+msgid "Organise activities for children and young people and keep them safe"
+msgstr "Organiser des activités pour les enfants et les jeunes et assurer leur sécurité"
+
+msgid "Organise interviews"
+msgstr "Organiser les entretiens"
+
+msgid "Organise the services"
+msgstr "Organiser les interventions"
+
+msgid "Organising committee"
+msgstr "Comité d'organisation"
+
 msgid "Other"
 msgstr "Autre"
 
@@ -4064,6 +5772,9 @@ msgstr "Autre (préciser)"
 msgid "Other country"
 msgstr "Autre pays"
 
+msgid "Other internal services involved"
+msgstr "Autres services internes concernés"
+
 msgid "Other kind of data (describe, if you chose Other)"
 msgstr "Autre type de données (décrivez-le si vous avez choisi Autre)"
 
@@ -4072,6 +5783,16 @@ msgstr "Autres mesures (juridiques, organisationnelles)"
 
 msgid "Other measures (specify)"
 msgstr "Autres mesures (préciser)"
+
+msgid "Other online services that hold people's data (names, separated by commas)"
+msgstr "Autres services en ligne qui contiennent des données de personnes (noms, séparés par des virgules)"
+
+msgid ""
+"Other organisations that use the data for their own purposes, such as partners, authorities or "
+"sponsors (not your service providers working on your behalf)."
+msgstr ""
+"Autres organisations qui utilisent les données à leurs propres fins, comme des partenaires, des "
+"autorités ou des sponsors (pas vos prestataires qui travaillent pour vous)."
 
 msgid "Other people (describe, if you chose Other)"
 msgstr "Autres personnes (décrivez-les si vous avez choisi Autre)"
@@ -4112,6 +5833,9 @@ msgstr "Responsable dans l'organisation"
 msgid "PDF"
 msgstr "PDF"
 
+msgid "Paper files and computers are personal data too."
+msgstr "Les dossiers papier et les ordinateurs contiennent aussi des données personnelles."
+
 msgid "Part-time staff (any rate, also 20 %)"
 msgstr "Personnel à temps partiel (tout taux, même 20 %)"
 
@@ -4136,6 +5860,12 @@ msgstr "Mot de passe enregistré. Connectez-vous maintenant avec celui-ci."
 msgid "Patients"
 msgstr "Patients"
 
+msgid "Pay invoices"
+msgstr "Payer les factures"
+
+msgid "Pay salaries and social contributions"
+msgstr "Verser les salaires et les cotisations sociales"
+
 msgid "Pays-Bas"
 msgstr "Pays-Bas"
 
@@ -4145,11 +5875,32 @@ msgstr "Personnes (environ)"
 msgid "People and data"
 msgstr "Personnes et données"
 
+msgid "People and rules"
+msgstr "Personnes et règles"
+
+msgid "People cannot use their rights"
+msgstr "Les personnes ne peuvent pas exercer leurs droits"
+
 msgid "People concerned"
 msgstr "Personnes concernées"
 
+msgid "People concerned (and how many)"
+msgstr "Personnes concernées (et combien)"
+
+msgid "People feel watched or lose their freedom"
+msgstr "Les personnes se sentent surveillées ou perdent leur liberté"
+
+msgid "People in the EU being able to see your website is not enough."
+msgstr "Que des personnes dans l'UE puissent voir votre site web ne suffit pas."
+
+msgid "People must know that what they see stays inside the organisation."
+msgstr "Les personnes doivent savoir que ce qu'elles voient reste dans l'organisation."
+
 msgid "Period or criteria, if possible (let. e)"
 msgstr "Durée ou critères, si possible (let. e)"
+
+msgid "Personal and family situation relevant to the support"
+msgstr "Situation personnelle et familiale utile au soutien"
 
 msgid "Personal data and people"
 msgstr "Données personnelles et personnes"
@@ -4169,6 +5920,15 @@ msgstr "Téléphone"
 msgid "Phone call"
 msgstr "Appel téléphonique"
 
+msgid "Photos, videos and social media"
+msgstr "Photos, vidéos et réseaux sociaux"
+
+msgid "Photos, videos, names in captions"
+msgstr "Photos, vidéos, noms dans les légendes"
+
+msgid "Place orders"
+msgstr "Passer des commandes"
+
 msgid ""
 "Plain yes/no questions, about one hour: drafts your record, your data processors and your privacy"
 " notice, for you to check and confirm."
@@ -4179,6 +5939,9 @@ msgstr ""
 msgid "Plan a new security measure for this risk"
 msgstr "Prévoir une nouvelle mesure de sécurité pour ce risque"
 
+msgid "Plan assignments"
+msgstr "Planifier les missions"
+
 msgid "Platform"
 msgstr "Plateforme"
 
@@ -4186,8 +5949,19 @@ msgstr "Plateforme"
 msgid "Please answer: {questions} (\"I don't know\" is a valid answer)."
 msgstr "Veuillez répondre : {questions} (« Je ne sais pas » est une réponse valable)."
 
+msgid ""
+"Please do not share more personal data than needed. Describe the situation without names, dates "
+"of birth, AVS numbers, health details or bank details. If the DPO needs them, they will ask."
+msgstr ""
+"Ne partagez pas plus de données personnelles que nécessaire. Décrivez la situation sans noms, "
+"dates de naissance, numéros AVS, informations de santé ou coordonnées bancaires. Si le DPO en a "
+"besoin, il les demandera."
+
 msgid "Poland"
 msgstr "Pologne"
+
+msgid "Political party, union or advocacy group"
+msgstr "Parti politique, syndicat ou groupe de défense d'intérêts"
 
 msgid "Pologne"
 msgstr "Pologne"
@@ -4195,8 +5969,15 @@ msgstr "Pologne"
 msgid "Portugal"
 msgstr "Portugal"
 
+msgid "Possible"
+msgstr "Possible"
+
 msgid "Possible consequences for the people"
 msgstr "Conséquences possibles pour les personnes"
+
+#, python-brace-format
+msgid "Possible exemption: {lower}. Your DPO checks whether it applies."
+msgstr "Exemption possible : {lower}. Votre DPO vérifie si elle s'applique."
 
 #, python-brace-format
 msgid "Possible sensitive data not yet reviewed in {entries}. Open the entry in Activities to decide."
@@ -4228,6 +6009,12 @@ msgstr "Préférences (mémoriser vos choix)"
 msgid "Prefilled from the sensitive data ticked in the entries."
 msgstr "Prérempli à partir des données sensibles cochées dans les fiches."
 
+msgid "Prepare grant applications"
+msgstr "Préparer les demandes de subvention"
+
+msgid "Prepare the annual accounts"
+msgstr "Établir les comptes annuels"
+
 msgid "Preview of the form"
 msgstr "Aperçu du formulaire"
 
@@ -4254,6 +6041,9 @@ msgstr ""
 msgid "Privacy notices"
 msgstr "Politique de confidentialité"
 
+msgid "Process orders"
+msgstr "Traiter les commandes"
+
 msgid "Processing activities that use this data processor"
 msgstr "Activités de traitement qui font appel à ce sous-traitant"
 
@@ -4263,8 +6053,19 @@ msgstr "Fin du traitement"
 msgid "Processors and transfers"
 msgstr "Sous-traitants et communication à l'étranger"
 
+msgid "Produce anonymised statistics"
+msgstr "Produire des statistiques anonymisées"
+
+msgid "Profiling or automatic decisions treat people unfairly"
+msgstr "Le profilage ou des décisions automatisées traitent les personnes de manière injuste"
+
 msgid "Prospects"
 msgstr "Prospects"
+
+msgid "Protect backups like the originals (password, encryption) and tell staff how backups work."
+msgstr ""
+"Protégez les sauvegardes comme les originaux (mot de passe, chiffrement) et expliquez au "
+"personnel comment fonctionnent les sauvegardes."
 
 msgid "Protection need"
 msgstr "Besoin de protection"
@@ -4281,8 +6082,20 @@ msgstr ""
 "Conditions générales du prestataire acceptées en ligne (contrat de sous-traitance dans les "
 "conditions)"
 
+msgid "Public (website, social media)"
+msgstr "Public (site web, réseaux sociaux)"
+
 msgid "Public announcement (website, media)"
 msgstr "Annonce publique (site web, médias)"
+
+msgid "Publish photos with consent"
+msgstr "Publier des photos avec consentement"
+
+msgid "Publish them on the website and social media"
+msgstr "Les publier sur le site web et les réseaux sociaux"
+
+msgid "Purchasing, accounting"
+msgstr "Achats, comptabilité"
 
 msgid "Purpose"
 msgstr "Finalité"
@@ -4302,8 +6115,14 @@ msgstr "Questions et réponses sur les cookies"
 msgid "Questions? A real data protection officer answers."
 msgstr "Des questions ? Un vrai délégué à la protection des données vous répond."
 
+msgid "Ransomware also encrypts backups it can reach."
+msgstr "Un rançongiciel chiffre aussi les sauvegardes qu'il peut atteindre."
+
 msgid "Ransomware or other malware"
 msgstr "Rançongiciel ou autre logiciel malveillant"
+
+msgid "Rare for associations and small companies."
+msgstr "Rare pour les associations et les petites entreprises."
 
 msgid "Rate and add measures"
 msgstr "Évaluer et ajouter des mesures"
@@ -4314,6 +6133,12 @@ msgid ""
 msgstr ""
 "Évaluez chaque risque avant et après les mesures. Le niveau provient d'une matrice fixe de 4 x 4 "
 "(vraisemblance x gravité)."
+
+msgid "Rate every risk before and after the measures to see the result."
+msgstr "Évaluez chaque risque avant et après les mesures pour voir le résultat."
+
+msgid "Ratings go from 1 to 4"
+msgstr "Les notes vont de 1 à 4"
 
 msgid "Read and approve your cookie notice."
 msgstr "Lisez et approuvez votre politique en matière de cookies."
@@ -4355,11 +6180,20 @@ msgstr "Raison de l'opt-out"
 msgid "Reason for your decision"
 msgstr "Raison de votre décision"
 
+msgid "Reason is too long"
+msgstr "La raison est trop longue"
+
 msgid "Reason, in a few words (shown to the requester)"
 msgstr "Raison, en quelques mots (montrée au requérant)"
 
 msgid "Reasons for the delay (needed after 72 hours for an EU authority)"
 msgstr "Raisons du retard (nécessaires après 72 heures pour une autorité de l'UE)"
+
+msgid "Receive applications"
+msgstr "Recevoir les candidatures"
+
+msgid "Receive donations, thank donors and issue donation receipts"
+msgstr "Recevoir les dons, remercier les donateurs et établir les attestations de dons"
 
 msgid "Received on"
 msgstr "Reçu le"
@@ -4392,17 +6226,29 @@ msgstr "Enregistrer un nouvel incident"
 msgid "Record as sent"
 msgstr "Enregistrer comme envoyé"
 
+msgid "Record availability"
+msgstr "Enregistrer les disponibilités"
+
+msgid "Record consents and removal requests"
+msgstr "Enregistrer les consentements et les demandes de retrait"
+
 msgid "Record decision"
 msgstr "Enregistrer la décision"
 
 msgid "Record delivery"
 msgstr "Enregistrer la remise"
 
+msgid "Record donations"
+msgstr "Enregistrer les dons"
+
 msgid "Record duty"
 msgstr "Obligation de tenir un registre"
 
 msgid "Record incident"
 msgstr "Enregistrer l'incident"
+
+msgid "Record income and expenses"
+msgstr "Enregistrer les recettes et les dépenses"
 
 msgid ""
 "Record it as soon as you know. The time of discovery starts the deadlines. You can complete the "
@@ -4411,8 +6257,17 @@ msgstr ""
 "Enregistrez-le dès que vous le savez. Le moment de la découverte fait courir les délais. Vous "
 "pouvez compléter le reste plus tard."
 
+msgid "Record new members and resignations"
+msgstr "Enregistrer les nouveaux membres et les démissions"
+
 msgid "Record of processing activities"
 msgstr "Registre des activités de traitement"
+
+msgid "Record of processing activities (FADP)"
+msgstr "Registre des activités de traitement (LPD)"
+
+msgid "Record of processing activities (GDPR)"
+msgstr "Registre des activités de traitement (RGPD)"
 
 msgid ""
 "Record of processing activities: check whether a record is required, then describe each activity,"
@@ -4420,6 +6275,9 @@ msgid ""
 msgstr ""
 "Registre des activités de traitement : vérifier si un registre est obligatoire, puis décrire "
 "chaque activité, ses données, ses destinataires et ses transferts à l'étranger."
+
+msgid "Record registrations"
+msgstr "Enregistrer les inscriptions"
 
 msgid "Record required"
 msgstr "Registre obligatoire"
@@ -4447,6 +6305,12 @@ msgstr "Fiches (ouvertes à la relecture)"
 msgid "Recovery codes"
 msgstr "Codes de récupération"
 
+msgid "Recruit, coordinate and thank volunteers"
+msgstr "Recruter, coordonner et remercier les bénévoles"
+
+msgid "Recruitment"
+msgstr "Recrutement"
+
 msgid "Reduced"
 msgstr "Réduit"
 
@@ -4462,6 +6326,12 @@ msgstr "Numéro de référence ou de récépissé (facultatif)"
 msgid "Reference year"
 msgstr "Année de référence"
 
+msgid "Register check or setup wizard"
+msgstr "Vérification du registre ou assistant de démarrage"
+
+msgid "Register participants with their parents' consent"
+msgstr "Inscrire les participants avec le consentement de leurs parents"
+
 msgid "Register request"
 msgstr "Enregistrer la demande"
 
@@ -4471,8 +6341,26 @@ msgstr "Lettre recommandée avec accusé de réception"
 msgid "Regularly and continuously (not only in isolated cases)"
 msgstr "Régulièrement et de manière continue (pas seulement dans des cas isolés)"
 
+msgid "Religious or philosophical community"
+msgstr "Communauté religieuse ou philosophique"
+
 msgid "Religious, philosophical, political or trade union views or activities"
 msgstr "Opinions ou activités religieuses, philosophiques, politiques ou syndicales"
+
+msgid "Remaining risk high: consult the FDPIC or a DPO"
+msgstr "Risque restant élevé : consultez le PFPDT ou un DPO"
+
+msgid "Remaining risk high: consult the authority"
+msgstr "Risque restant élevé : consultez l'autorité"
+
+msgid "Remaining risk high: consult your DPO"
+msgstr "Risque restant élevé : consultez votre DPO"
+
+msgid "Remaining risk reduced"
+msgstr "Risque restant réduit"
+
+msgid "Remove form fields you do not need; make optional fields really optional."
+msgstr "Supprimez les champs de formulaire inutiles ; rendez les champs facultatifs vraiment facultatifs."
 
 msgid "Remove this risk"
 msgstr "Retirer ce risque"
@@ -4490,6 +6378,11 @@ msgstr "Répétez le nouveau mot de passe"
 msgid "Repeat the password"
 msgstr "Répétez le mot de passe"
 
+msgid "Replace shared passwords such as \"office@\" with personal accounts and a shared mailbox."
+msgstr ""
+"Remplacez les mots de passe partagés comme « bureau@ » par des comptes personnels et une boîte "
+"partagée."
+
 msgid "Reply letter (draft)"
 msgstr "Lettre de réponse (brouillon)"
 
@@ -4498,6 +6391,9 @@ msgstr "Signaler un incident"
 
 msgid "Report an incident (staff form)"
 msgstr "Signaler un incident (formulaire pour le personnel)"
+
+msgid "Report on the use of funds and results"
+msgstr "Rendre compte de l'utilisation des fonds et des résultats"
 
 #, python-brace-format
 msgid "Report {number} approved and saved."
@@ -4515,6 +6411,9 @@ msgstr ""
 " rôle Signaleur. Décidez pour chaque nouveau : créer un incident, l'ajouter à un incident "
 "existant, ou enregistrer pourquoi ce n'est pas une violation de la sécurité des données "
 "personnelles."
+
+msgid "Representative in the EU"
+msgstr "Représentant dans l'UE"
 
 msgid "Request manifestly unfounded or abusive (FADP art. 26 para. 1 let. c)"
 msgstr "Demande manifestement infondée ou abusive (art. 26, al. 1, let. c, LPD)"
@@ -4550,14 +6449,34 @@ msgstr "Obligatoire"
 msgid "Required by law"
 msgstr "Exigé par la loi"
 
+msgid "Required by law in some cases"
+msgstr "Exigé par la loi dans certains cas"
+
 msgid "Required for all members."
 msgstr "Obligatoire pour tous les membres."
+
+msgid ""
+"Required for sensitive data on a large scale or high-risk profiling when prevention alone is not "
+"enough."
+msgstr ""
+"Exigé pour les données sensibles à grande échelle ou le profilage à risque élevé lorsque la "
+"prévention seule ne suffit pas."
+
+msgid ""
+"Required for sensitive data on a large scale or high-risk profiling: it describes the internal "
+"organisation, the procedures and the security measures."
+msgstr ""
+"Exigé pour les données sensibles à grande échelle ou le profilage à risque élevé : il décrit "
+"l'organisation interne, les procédures et les mesures de sécurité."
 
 msgid "Responsible person (e.g. president, director)"
 msgstr "Personne responsable (p. ex. président, directeur)"
 
 msgid "Result"
 msgstr "Résultat"
+
+msgid "Retention period for accounting records"
+msgstr "Durée de conservation des pièces comptables"
 
 msgid "Retired"
 msgstr "Retiré"
@@ -4567,6 +6486,9 @@ msgstr "Réviser une mesure de sécurité"
 
 msgid "Review date"
 msgstr "Date de révision"
+
+msgid "Review date must be a date (YYYY-MM-DD)"
+msgstr "La date de révision doit être une date (AAAA-MM-JJ)"
 
 msgid "Review due"
 msgstr "Révision due"
@@ -4595,6 +6517,9 @@ msgstr "Risque supprimé."
 msgid "Risk saved."
 msgstr "Risque enregistré."
 
+msgid "Risk text is too long"
+msgstr "Le texte du risque est trop long"
+
 msgid "RoPA"
 msgstr "Registre"
 
@@ -4609,6 +6534,14 @@ msgstr "Registre, onglet Activités"
 
 msgid "RoPA, tab Organisation"
 msgstr "Registre, onglet Organisation"
+
+msgid "RoPA: no sensitive data recorded"
+msgstr "Registre : aucune donnée sensible enregistrée"
+
+msgid "RoPA: sensitive data; your answer on the scale (register check or setup wizard)"
+msgstr ""
+"Registre : données sensibles ; votre réponse sur l'échelle (vérification du registre ou assistant"
+" de démarrage)"
 
 msgid "Role"
 msgstr "Rôle"
@@ -4639,6 +6572,12 @@ msgstr "CHANGER D'ORGANISATION"
 
 msgid "Safeguard for countries without adequate protection"
 msgstr "Garantie pour les pays sans protection adéquate"
+
+msgid "Salary, bank details"
+msgstr "Salaire, coordonnées bancaires"
+
+msgid "Sales team"
+msgstr "Équipe de vente"
 
 msgid "Same as the generated text: no edits kept."
 msgstr "Identique au texte généré : aucune modification gardée."
@@ -4716,6 +6655,21 @@ msgstr "Enregistré. La politique et les tableaux sont mis à jour."
 msgid "Saved: {check_time_saved}"
 msgstr "Enregistré : {check_time_saved}"
 
+msgid "Say in a few words why this measure is not relevant"
+msgstr "Indiquez en quelques mots pourquoi cette mesure n'est pas pertinente"
+
+msgid "Say in a few words why you do not do a DPIA"
+msgstr "Indiquez en quelques mots pourquoi vous ne faites pas d'AIPD"
+
+msgid "Say what happens if the rules are broken (user charter)."
+msgstr "Indiquez ce qui se passe si les règles ne sont pas respectées (charte d'utilisation)."
+
+msgid "Say whether the remaining risk is acceptable"
+msgstr "Indiquez si le risque restant est acceptable"
+
+msgid "Say why you change the protection level"
+msgstr "Indiquez pourquoi vous changez le niveau de protection"
+
 msgid "Section saved."
 msgstr "Section enregistrée."
 
@@ -4731,17 +6685,36 @@ msgstr "Mesures de sécurité"
 msgid "Security measures that reduce this risk"
 msgstr "Mesures de sécurité qui réduisent ce risque"
 
+#, python-brace-format
+msgid ""
+"Security records say {parts}. Check that this was true for the data in this incident before you "
+"answer."
+msgstr ""
+"Selon Sécurité : {parts}. Vérifiez que c'était vrai pour les données de cet incident avant de "
+"répondre."
+
 msgid "See your dashboard and your next steps"
 msgstr "Voir votre tableau de bord et vos prochaines étapes"
 
 msgid "Seen, copied or sent to people who should not have it"
 msgstr "Vues, copiées ou envoyées à des personnes qui ne devaient pas les avoir"
 
+msgid "Select candidates for open positions"
+msgstr "Sélectionner les candidats aux postes ouverts"
+
 msgid "Send"
 msgstr "Envoyer"
 
+msgid "Send a secure link with a password given by phone or SMS instead of an attachment."
+msgstr ""
+"Envoyez un lien sécurisé avec un mot de passe donné par téléphone ou SMS au lieu d'une pièce "
+"jointe."
+
 msgid "Send report"
 msgstr "Envoyer le signalement"
+
+msgid "Send thanks and receipts"
+msgstr "Envoyer remerciements et attestations"
 
 msgid "Send the PDF encrypted. The password goes through another channel, never in the same email."
 msgstr "Envoyez le PDF chiffré. Le mot de passe passe par un autre canal, jamais dans le même e-mail."
@@ -4752,6 +6725,12 @@ msgstr "Envoyer l'invitation"
 msgid "Send the link"
 msgstr "Envoyer le lien"
 
+msgid "Send the newsletter"
+msgstr "Envoyer la newsletter"
+
+msgid "Sending and sharing"
+msgstr "Envoi et partage"
+
 msgid "Sensitive data"
 msgstr "Données sensibles"
 
@@ -4761,6 +6740,11 @@ msgstr "Données sensibles (art. 5, let. c, LPD)"
 msgid "Sensitive data first."
 msgstr "Données sensibles d'abord."
 
+msgid "Sensitive data on a large scale is a high risk: assess it before the processing."
+msgstr ""
+"Des données sensibles à grande échelle présentent un risque élevé : évaluez-le avant le "
+"traitement."
+
 msgid "Sensitive data only in isolated cases: usually not large scale."
 msgstr "Données sensibles seulement dans des cas isolés : en général pas à grande échelle."
 
@@ -4769,6 +6753,22 @@ msgstr "Données sensibles traitées régulièrement : regardez le nombre de per
 
 msgid "Sensitive data, FADP art. 5 let. c."
 msgstr "Données sensibles, art. 5, let. c, LPD."
+
+msgid ""
+"Sensitive data: health, religious, political or union views, social assistance, criminal matters,"
+" biometric or genetic data, ethnic origin, intimate life. \"Many\" depends on the case: think of "
+"hundreds of people or a whole group such as all beneficiaries of a service."
+msgstr ""
+"Données sensibles : santé, opinions religieuses, politiques ou syndicales, aide sociale, affaires"
+" pénales, données biométriques ou génétiques, origine ethnique, sphère intime. « Nombreuses » "
+"dépend du cas : pensez à des centaines de personnes ou à tout un groupe, comme tous les "
+"bénéficiaires d'un service."
+
+msgid "Sensitive information"
+msgstr "Informations sensibles"
+
+msgid "Sensitive personal data"
+msgstr "Données personnelles sensibles"
 
 msgid "Sent"
 msgstr "Envoyé"
@@ -4788,11 +6788,22 @@ msgstr "Envoyé à la mauvaise personne (e-mail, lettre)"
 msgid "Serbia"
 msgstr "Serbie"
 
+msgid "Serious"
+msgstr "Grave"
+
 msgid "Service"
 msgstr "Service"
 
 msgid "Set for review"
 msgstr "Marquer pour révision"
+
+msgid "Set screen lock to 5 minutes or less with a PIN or password."
+msgstr "Réglez le verrouillage de l'écran à 5 minutes ou moins avec un code PIN ou un mot de passe."
+
+msgid "Set tools so that data is shared with as few people as possible by default."
+msgstr ""
+"Réglez les outils pour que les données soient partagées par défaut avec le moins de personnes "
+"possible."
 
 msgid "Set up two-step verification"
 msgstr "Configurer la vérification en deux étapes"
@@ -4809,6 +6820,14 @@ msgstr "Gravité après"
 msgid "Severity for the people concerned"
 msgstr "Gravité pour les personnes concernées"
 
+msgid "Share the report form of the Incidents tab and tell people to use it at once."
+msgstr ""
+"Diffusez le formulaire de signalement de l'onglet Incidents et demandez aux personnes de "
+"l'utiliser immédiatement."
+
+msgid "Share with named people, or set an expiry date on links."
+msgstr "Partagez avec des personnes nommées, ou fixez une date d'expiration aux liens."
+
 msgid ""
 "Short answers for people who look after data protection in an association or a small company. "
 "They explain the law; they are not legal advice for your case."
@@ -4817,11 +6836,19 @@ msgstr ""
 "association ou une petite entreprise. Elles expliquent la loi ; ce ne sont pas des conseils "
 "juridiques pour votre cas."
 
+msgid "Short or reused passwords are guessed or leaked first."
+msgstr "Les mots de passe courts ou réutilisés sont les premiers devinés ou divulgués."
+
 msgid "Short questionnaire, plain language"
 msgstr "Questionnaire court, en langage simple"
 
 msgid "Short title"
 msgstr "Titre court"
+
+msgid "Should Castrum DPO be named as your data protection adviser in your documents?"
+msgstr ""
+"Castrum DPO doit-il être nommé comme votre conseiller à la protection des données dans vos "
+"documents ?"
 
 msgid "Show"
 msgstr "Afficher"
@@ -4829,8 +6856,16 @@ msgstr "Afficher"
 msgid "Show all typed texts, not only the flagged ones"
 msgstr "Afficher tous les textes saisis, pas seulement ceux signalés"
 
+msgid "Show the organisation's activities with photos and videos"
+msgstr "Montrer les activités de l'organisation avec des photos et des vidéos"
+
 msgid "Shown on every form under \"Who is asking\"."
 msgstr "Affiché sur chaque formulaire sous « Qui demande »."
+
+msgid "Shred paper with personal data; wipe or destroy old disks and phones."
+msgstr ""
+"Déchiquetez les papiers contenant des données personnelles ; effacez ou détruisez les anciens "
+"disques et téléphones."
 
 msgid "Sign in"
 msgstr "Se connecter"
@@ -4890,6 +6925,12 @@ msgstr "Slovénie"
 msgid "Social assistance measures"
 msgstr "Mesures d'aide sociale"
 
+msgid "Social media buttons or feeds (Facebook, Instagram, LinkedIn)"
+msgstr "Boutons ou fils de réseaux sociaux (Facebook, Instagram, LinkedIn)"
+
+msgid "Social or health help, advice or care"
+msgstr "Aide sociale ou sanitaire, conseil ou soins"
+
 msgid "Social security number (AVS/AHV)"
 msgstr "Numéro AVS"
 
@@ -4921,8 +6962,29 @@ msgstr ""
 "une entreprise informatique qui héberge ou analyse vos données, un service de stockage en ligne, "
 "un outil de newsletter, une entreprise qui anonymise ou détruit vos fichiers."
 
+msgid "Someone without permission sees the data"
+msgstr "Une personne non autorisée voit les données"
+
 msgid "Something else"
 msgstr "Autre chose"
+
+msgid ""
+"Something new for your organisation or new on the market: AI tools, facial recognition, connected"
+" objects, new tracking tools."
+msgstr ""
+"Quelque chose de nouveau pour votre organisation ou sur le marché : outils d'IA, reconnaissance "
+"faciale, objets connectés, nouveaux outils de suivi."
+
+msgid ""
+"Something the form shows changed after its approval: an activity in the RoPA, a data processor or"
+" the organisation's details. Read the new text and approve a new version. Forms already signed "
+"stay valid for what they described; earlier versions are kept so you can show what people agreed "
+"to."
+msgstr ""
+"Un élément du formulaire a changé après son approbation : une activité du registre, un sous-"
+"traitant ou les données de l'organisation. Lisez le nouveau texte et approuvez une nouvelle "
+"version. Les formulaires déjà signés restent valables pour ce qu'ils décrivaient ; les versions "
+"précédentes sont conservées pour que vous puissiez montrer ce que les personnes ont accepté."
 
 msgid "Something was sent to the wrong person"
 msgstr "Quelque chose a été envoyé à la mauvaise personne"
@@ -4946,6 +7008,17 @@ msgstr "Catégories particulières (art. 9 RGPD) ou données pénales (art. 10) 
 msgid "Staff"
 msgstr "Personnel"
 
+msgid "Staff and volunteers in charge of the support"
+msgstr "Personnel et bénévoles chargés du soutien"
+
+msgid "Staff and volunteers often work from home, on networks and devices you do not control."
+msgstr ""
+"Le personnel et les bénévoles travaillent souvent depuis chez eux, sur des réseaux et des "
+"appareils que vous ne contrôlez pas."
+
+msgid "Staff management"
+msgstr "Gestion du personnel"
+
 msgid "Standard clauses approved or recognised by the FDPIC (art. 16 para. 2 let. d)"
 msgstr "Clauses types approuvées ou reconnues par le PFPDT (art. 16, al. 2, let. d, LPD)"
 
@@ -4954,6 +7027,20 @@ msgstr "Commencer"
 
 msgid "Start a new version"
 msgstr "Commencer une nouvelle version"
+
+msgid "Start the DPIA"
+msgstr "Commencer l'AIPD"
+
+msgid "Start with e-mail and the tool that holds the most personal data."
+msgstr "Commencez par l'e-mail et l'outil qui contient le plus de données personnelles."
+
+msgid ""
+"Start with the measures marked Essential: one login per person, two-step login for e-mail, "
+"automatic updates and a backup. Most take less than an hour and cost nothing."
+msgstr ""
+"Commencez par les mesures marquées Essentiel : un identifiant par personne, la connexion en deux "
+"étapes pour l'e-mail, les mises à jour automatiques et une sauvegarde. La plupart prennent moins "
+"d'une heure et ne coûtent rien."
 
 msgid "Started on (if known)"
 msgstr "Commencé le (si connu)"
@@ -4969,8 +7056,20 @@ msgstr ""
 " exemple avec un outil qui ne garde pas l'adresse IP complète. Les visiteurs doivent quand même "
 "être informés et pouvoir refuser."
 
+msgid "Statistics on a small group reveal who is who."
+msgstr "Des statistiques sur un petit groupe révèlent qui est qui."
+
 msgid "Status"
 msgstr "Statut"
+
+msgid ""
+"Stop the processing based on that consent from then on, and note the withdrawal where the signed "
+"form is kept. What was done before stays lawful. Withdrawing must be as easy as giving consent: "
+"an e-mail or a note to the office is enough."
+msgstr ""
+"Cessez dès lors le traitement fondé sur ce consentement, et notez le retrait là où le formulaire "
+"signé est conservé. Ce qui a été fait avant reste licite. Retirer son consentement doit être "
+"aussi simple que le donner : un e-mail ou un mot au bureau suffit."
 
 msgid "Sub-purposes, one per line"
 msgstr "Sous-finalités, une par ligne"
@@ -5015,8 +7114,14 @@ msgstr ""
 msgid "Suggestions from fixed rules, not legal advice. You decide."
 msgstr "Propositions issues de règles fixes, pas des conseils juridiques. C'est vous qui décidez."
 
+msgid "Supplier management"
+msgstr "Gestion des fournisseurs"
+
 msgid "Suppliers and their contacts"
 msgstr "Fournisseurs et leurs contacts"
+
+msgid "Support the people who benefit from the services"
+msgstr "Soutenir les personnes qui bénéficient des services"
 
 msgid "Support, maintenance or sub-processors abroad. Leave empty if access is only from Switzerland."
 msgstr ""
@@ -5028,6 +7133,12 @@ msgstr "Suspendu (lecture seule)"
 
 msgid "Sweden"
 msgstr "Suède"
+
+msgid "Swiss Civil Code art. 16 and art. 19c para. 1; GDPR art. 8 para. 1"
+msgstr "art. 16 et art. 19c, al. 1, CC ; art. 8, par. 1, RGPD"
+
+msgid "Swiss data protection law (FADP)"
+msgstr "Loi suisse sur la protection des données (LPD)"
 
 msgid ""
 "Swiss law asks for a contract (or a law) but does not fix its form or content. In practice accept"
@@ -5042,6 +7153,27 @@ msgstr ""
 "audits)."
 
 msgid ""
+"Swiss law gives no number. A health or social help service that keeps files all year is usually "
+"concerned; a few allergy notes for one event are not."
+msgstr ""
+"Le droit suisse ne donne pas de chiffre. Un service de santé ou d'aide sociale qui tient des "
+"dossiers toute l'année est en général concerné ; quelques notes sur des allergies pour un "
+"événement ne le sont pas."
+
+msgid ""
+"Swiss law sets no fixed age. A child who is able to understand what the form means (capacity of "
+"judgement) decides on their own personal data; for a younger child, a parent or legal "
+"representative decides. The form therefore has lines for both. For online services offered "
+"directly to children in the EU, the GDPR sets 16 years (or a lower age set by the EU country, "
+"never below 13)."
+msgstr ""
+"Le droit suisse ne fixe pas d'âge. Un enfant capable de comprendre ce que signifie le formulaire "
+"(capacité de discernement) décide de ses propres données personnelles ; pour un enfant plus "
+"jeune, un parent ou le représentant légal décide. Le formulaire a donc des lignes pour les deux. "
+"Pour les services en ligne proposés directement aux enfants dans l'UE, le RGPD fixe 16 ans (ou un"
+" âge inférieur fixé par le pays de l'UE, jamais en dessous de 13 ans)."
+
+msgid ""
 "Swiss rules: LTC art. 45c (telecommunications act, SR 784.10) and the FADP, as explained in the "
 "FDPIC guide on cookies, version 1.1 of 6 October 2025."
 msgstr ""
@@ -5054,8 +7186,17 @@ msgstr "Suisse"
 msgid "Switzerland only"
 msgstr "Suisse uniquement"
 
+msgid "Systems and tools used, who has access"
+msgstr "Systèmes et outils utilisés, qui y a accès"
+
 msgid "Taiwan"
 msgstr "Taïwan"
+
+msgid "Take photos at events"
+msgstr "Prendre des photos lors des événements"
+
+msgid "Taken over from the RoPA tick boxes."
+msgstr "Repris des cases cochées du registre."
 
 msgid "Taken over from your RoPA tick boxes as \"Partly\". Check the answer and save it to confirm."
 msgstr ""
@@ -5069,6 +7210,11 @@ msgid "Technical and organisational measures that protect personal data, with ow
 msgstr ""
 "Mesures techniques et organisationnelles qui protègent les données personnelles, avec "
 "responsables et dates de révision."
+
+msgid "Tell people who you are, why you use their data and to whom you give it, when you collect it."
+msgstr ""
+"Dites aux personnes qui vous êtes, pourquoi vous utilisez leurs données et à qui vous les "
+"communiquez, au moment de la collecte."
 
 msgid ""
 "Tell the data controller about **every** breach, as soon as possible, whatever the risk. The data"
@@ -5155,6 +7301,11 @@ msgstr ""
 msgid "The EU authority extended by six weeks"
 msgstr "L'autorité de l'UE a prolongé de six semaines"
 
+msgid "The FADP applies to private persons and organisations that process personal data."
+msgstr ""
+"La LPD s'applique aux personnes privées et aux organisations qui traitent des données "
+"personnelles."
+
 msgid ""
 "The FDPIC can ask for the record during an investigation (FADP art. 49 para. 3, art. 50); these "
 "exports give a copy to send. There is no duty to send it otherwise (only federal bodies declare "
@@ -5168,11 +7319,38 @@ msgid "The FDPIC extended its deadline by one month"
 msgstr "Le PFPDT a prolongé son délai d'un mois"
 
 msgid ""
+"The GDPR applies without an establishment in the EU: a representative in the EU is required, in "
+"writing."
+msgstr "Le RGPD s'applique sans établissement dans l'UE : un représentant dans l'UE est requis, par écrit."
+
+msgid ""
+"The GDPR applies: also check the list of the competent EU authority (GDPR art. 35 para. 4). Check"
+" this with your DPO."
+msgstr ""
+"Le RGPD s'applique : vérifiez aussi la liste de l'autorité compétente de l'UE (art. 35, par. 4, "
+"RGPD). Vérifiez ce point avec votre DPO."
+
+#, python-brace-format
+msgid ""
+"The GDPR applies: consult the competent EU supervisory authority before you start; under the "
+"GDPR, consulting your own DPO does not replace it. {swiss}"
+msgstr ""
+"Le RGPD s'applique : consultez l'autorité de contrôle compétente de l'UE avant de commencer ; "
+"selon le RGPD, consulter votre propre DPO ne la remplace pas. {swiss}"
+
+msgid ""
 "The GDPR asks the notice to give the legal basis of each activity (art. 13 para. 1 let. c). The "
 "Swiss law does not."
 msgstr ""
 "Le RGPD demande que la politique indique la base juridique de chaque activité (art. 13, par. 1, "
 "point c)). La loi suisse ne le demande pas."
+
+msgid ""
+"The Vaud law applies to private bodies only for public tasks given to them by the canton or a "
+"commune."
+msgstr ""
+"La loi vaudoise s'applique aux organismes privés seulement pour les tâches publiques que leur "
+"confie le canton ou une commune."
 
 #, python-brace-format
 msgid "The activity log has been altered (entry {broken}). Contact Castrum."
@@ -5187,8 +7365,15 @@ msgstr ""
 "Saisissez d'abord le conseiller dans les données de l'organisation."
 
 #, python-brace-format
+msgid "The answer to {qid} is too long or contains control characters"
+msgstr "La réponse à {qid} est trop longue ou contient des caractères de contrôle"
+
+#, python-brace-format
 msgid "The automatic inbox check failed: {error}"
 msgstr "Le contrôle automatique de la boîte de réception a échoué : {error}"
+
+msgid "The built-in protection of Windows and macOS is enough for most small teams."
+msgstr "La protection intégrée de Windows et macOS suffit pour la plupart des petites équipes."
 
 msgid "The case can be closed after the answer was sent (stage 4)."
 msgstr "Le dossier peut être clos après l'envoi de la réponse (étape 4)."
@@ -5218,6 +7403,12 @@ msgstr ""
 msgid "The data cannot be read by anyone else (for example strong encryption, key not stolen)"
 msgstr "Les données ne peuvent pas être lues par d'autres (par exemple chiffrement fort, clé non volée)"
 
+msgid "The data is lost or deleted by mistake"
+msgstr "Les données sont perdues ou supprimées par erreur"
+
+msgid "The data is used for another purpose"
+msgstr "Les données sont utilisées à une autre fin"
+
 msgid ""
 "The deadlines start when the reporter noticed the incident: staff knowing means the organisation "
 "knows."
@@ -5236,8 +7427,31 @@ msgstr "Le projet est généré à nouveau à partir de vos données. Vos modifi
 msgid "The draft still has parts to complete."
 msgstr "Le brouillon a encore des parties à compléter."
 
+msgid "The evidence link must start with https://"
+msgstr "Le lien vers la preuve doit commencer par https://"
+
+msgid "The fewer people see a file, the smaller the damage if an account is misused."
+msgstr ""
+"Moins il y a de personnes qui voient un dossier, plus le dommage est petit si un compte est "
+"détourné."
+
 msgid "The form is set to no longer used."
 msgstr "Le formulaire est marqué comme plus utilisé."
+
+msgid ""
+"The law does not give one fixed list. The measures must fit the risk: the more sensitive the data"
+" and the more people concerned, the stronger the protection. This tool shows the basic measures "
+"and what is open; whether the whole is enough stays your decision, with your DPO's help."
+msgstr ""
+"La loi ne donne pas de liste fixe. Les mesures doivent être adaptées au risque : plus les données"
+" sont sensibles et plus il y a de personnes concernées, plus la protection doit être forte. Cet "
+"outil montre les mesures de base et ce qui reste ouvert ; savoir si l'ensemble suffit reste votre"
+" décision, avec l'aide de votre DPO."
+
+msgid "The law requires data protection from the start: data you do not have cannot leak."
+msgstr ""
+"La loi exige la protection des données dès la conception : des données que vous n'avez pas ne "
+"peuvent pas fuiter."
 
 msgid "The licence of this organisation is suspended: you can read, not change."
 msgstr "La licence de cette organisation est suspendue : vous pouvez lire, pas modifier."
@@ -5263,8 +7477,22 @@ msgstr ""
 "La période s'applique aux demandes, aux incidents et au journal d'activité ; les autres sections "
 "montrent l'état d'aujourd'hui."
 
+#, python-brace-format
+msgid "The prototype mailbox belongs to {demo_org}. No mailbox is connected for this organisation yet."
+msgstr ""
+"La boîte e-mail du prototype appartient à {demo_org}. Aucune boîte e-mail n'est encore connectée "
+"pour cette organisation."
+
+msgid "The provider has a breach or uses sub-providers without telling you."
+msgstr ""
+"Le prestataire subit une violation ou fait appel à des sous-traitants ultérieurs sans vous le "
+"dire."
+
 msgid "The provider uses no sub-processors"
 msgstr "Le prestataire n'a pas de sous-traitants ultérieurs"
+
+msgid "The reason is too long"
+msgstr "La raison est trop longue"
 
 msgid "The register is empty."
 msgstr "Le registre est vide."
@@ -5309,6 +7537,29 @@ msgid ""
 msgstr ""
 "Ces champs ne sont pas expliqués dans data/lexicon.csv, le rapport les montrerait donc sans "
 "explication : {fields}"
+
+msgid "They do not know the data exists or cannot get a copy or a correction."
+msgstr ""
+"Elles ne savent pas que les données existent ou ne peuvent pas en obtenir une copie ou une "
+"rectification."
+
+msgid ""
+"They offer good security if you turn it on (two-step login, permissions, backups). The provider "
+"is a data processor: check its contract and where the data goes, in the tab Processors and "
+"transfers. A foreign provider may mean a disclosure abroad."
+msgstr ""
+"Ils offrent une bonne sécurité si vous l'activez (connexion en deux étapes, autorisations, "
+"sauvegardes). Le prestataire est un sous-traitant : vérifiez son contrat et où vont les données, "
+"dans l'onglet Sous-traitants et communication à l'étranger. Un prestataire étranger peut "
+"signifier une communication à l'étranger."
+
+msgid ""
+"Think of their privacy, reputation, money, job, health or freedom. Take into account who they are"
+" (children, people in need, staff who depend on you) and what could go wrong."
+msgstr ""
+"Pensez à leur vie privée, leur réputation, leur argent, leur emploi, leur santé ou leur liberté. "
+"Tenez compte de qui elles sont (enfants, personnes dans le besoin, personnel qui dépend de vous) "
+"et de ce qui pourrait mal tourner."
 
 msgid ""
 "This activity is based on consent. Say where the consents are recorded (e.g. newsletter tool, "
@@ -5383,6 +7634,9 @@ msgstr ""
 "que vous traitez pour des clients, ce sont des sous-traitants ultérieurs : chaque responsable du "
 "traitement doit les autoriser (art. 9, al. 3, LPD)."
 
+msgid "This measure is answered in Processors and transfers"
+msgstr "Cette mesure est traitée dans Sous-traitants et communication à l'étranger"
+
 msgid ""
 "This page is for the DPO team. To ask your DPO a question, use the **Ask your DPO** button at the"
 " bottom of the page."
@@ -5418,6 +7672,9 @@ msgstr ""
 "facteurs notables et vue d'ensemble. Les réponses sont proposées à partir de votre registre, de "
 "vos sous-traitants et de l'assistant de démarrage ; vérifiez-les et modifiez-les."
 
+msgid "Thrown-away paper and old computers still contain personal data."
+msgstr "Les papiers jetés et les anciens ordinateurs contiennent encore des données personnelles."
+
 msgid "Tick the box at the start of a row to open that activity below."
 msgstr "Cochez la case en début de ligne pour ouvrir cette activité ci-dessous."
 
@@ -5442,6 +7699,12 @@ msgstr "Titre du formulaire"
 msgid "To"
 msgstr "À"
 
+#, python-brace-format
+msgid "To appoint a data protection adviser (DPO), contact Alpine Legal Cyber: {email}."
+msgstr ""
+"Pour désigner un conseiller à la protection des données (DPO), contactez Alpine Legal Cyber : "
+"{email}."
+
 msgid "To check"
 msgstr "À vérifier"
 
@@ -5464,6 +7727,9 @@ msgstr ""
 msgid "To review"
 msgstr "À revoir"
 
+msgid "To which countries? (separated by commas)"
+msgstr "Vers quels pays ? (séparés par des virgules)"
+
 #, python-brace-format
 msgid ""
 "Total counted: **{total}** collaborators (threshold {threshold}; members who only pay a fee are "
@@ -5475,8 +7741,20 @@ msgstr ""
 msgid "Town"
 msgstr "Localité"
 
+msgid "Traceability"
+msgstr "Traçabilité"
+
 msgid "Traceability (logs)"
 msgstr "Traçabilité (journaux)"
+
+msgid "Traceability and detection"
+msgstr "Traçabilité et détection"
+
+msgid "Treasurer or accounting"
+msgstr "Trésorier ou comptabilité"
+
+msgid "Treasurer, committee"
+msgstr "Trésorier, comité"
 
 msgid "Trial"
 msgstr "Essai"
@@ -5492,6 +7770,26 @@ msgstr "Désactiver"
 
 msgid "Turn on"
 msgstr "Activer"
+
+msgid "Turn on FileVault (Mac) or BitLocker (Windows); phones with a PIN are usually encrypted."
+msgstr ""
+"Activez FileVault (Mac) ou BitLocker (Windows) ; les téléphones avec un code PIN sont en général "
+"chiffrés."
+
+msgid "Turn on access logs in the tool that holds the sensitive data."
+msgstr "Activez les journaux d'accès dans l'outil qui contient les données sensibles."
+
+msgid "Turn on automatic updates for the system, the browser and office software."
+msgstr "Activez les mises à jour automatiques du système, du navigateur et de la bureautique."
+
+msgid "Turn on the spam and phishing filter of your mail service."
+msgstr "Activez le filtre anti-spam et anti-hameçonnage de votre messagerie."
+
+msgid "Turn on two-step login (code on the phone or an app) in each tool."
+msgstr "Activez la connexion en deux étapes (code sur le téléphone ou une application) dans chaque outil."
+
+msgid "Turn screens away from the door and collect printouts at once."
+msgstr "Tournez les écrans dos à la porte et récupérez immédiatement les impressions."
 
 msgid "Two-step verification"
 msgstr "Vérification en deux étapes"
@@ -5550,11 +7848,72 @@ msgstr "Royaume-Uni"
 msgid "United States"
 msgstr "États-Unis"
 
+msgid "Unknown activity"
+msgstr "Activité inconnue"
+
+#, python-brace-format
+msgid "Unknown choice for {qid}"
+msgstr "Choix inconnu pour {qid}"
+
+#, python-brace-format
+msgid "Unknown field {key}"
+msgstr "Champ inconnu {key}"
+
+msgid "Unknown measure"
+msgstr "Mesure inconnue"
+
+msgid "Unknown protection level"
+msgstr "Niveau de protection inconnu"
+
+#, python-brace-format
+msgid "Unknown question: {qid}"
+msgstr "Question inconnue : {qid}"
+
+msgid "Unknown section"
+msgstr "Section inconnue"
+
+msgid "Unlikely"
+msgstr "Peu probable"
+
+msgid "Until the end of the activity"
+msgstr "Jusqu'à la fin de l'activité"
+
+msgid "Until unsubscription"
+msgstr "Jusqu'à la désinscription"
+
+msgid "Up to 1 year after the activity"
+msgstr "Jusqu'à 1 an après l'activité"
+
+msgid "Up to 1 year after the answer"
+msgstr "Jusqu'à 1 an après la réponse"
+
+msgid "Up to 1 year after the event"
+msgstr "Jusqu'à 1 an après l'événement"
+
+msgid "Up to 2 years after the last donation"
+msgstr "Jusqu'à 2 ans après le dernier don"
+
 msgid "Urgent"
 msgstr "Urgent"
 
 msgid "Uruguay"
 msgstr "Uruguay"
+
+msgid "Use a normal account for daily work and a separate administrator account only when needed."
+msgstr ""
+"Utilisez un compte normal pour le travail quotidien et un compte administrateur séparé seulement "
+"en cas de besoin."
+
+msgid "Use a password manager; long passphrases are easier to remember."
+msgstr ""
+"Utilisez un gestionnaire de mots de passe ; les longues phrases de passe sont plus faciles à "
+"retenir."
+
+msgid "Use a strong Wi-Fi password and a guest network for visitors."
+msgstr "Utilisez un mot de passe Wi-Fi fort et un réseau invité pour les visiteurs."
+
+msgid "Use folders with permissions per team (for example committee, accounting)."
+msgstr "Utilisez des dossiers avec des autorisations par équipe (par exemple comité, comptabilité)."
 
 msgid "Use of other data processors (sub-processors)"
 msgstr "Recours à d'autres sous-traitants (sous-traitants ultérieurs)"
@@ -5562,8 +7921,26 @@ msgstr "Recours à d'autres sous-traitants (sous-traitants ultérieurs)"
 msgid "Use only after the requester has been told the new date and why."
 msgstr "À utiliser seulement après avoir indiqué au requérant la nouvelle date et la raison."
 
+msgid "Use the backup of your cloud tool or an automatic backup to a disk."
+msgstr "Utilisez la sauvegarde de votre outil cloud ou une sauvegarde automatique sur un disque."
+
 msgid "Use the new generated text"
 msgstr "Utiliser le nouveau texte généré"
+
+msgid ""
+"Use the organisation's tools for member and client data, not private e-mail or private chat "
+"groups."
+msgstr ""
+"Utilisez les outils de l'organisation pour les données des membres et des clients, pas l'e-mail "
+"privé ni des groupes de discussion privés."
+
+msgid "Use tools that keep a history of changes and keep it turned on."
+msgstr "Utilisez des outils qui gardent un historique des modifications et laissez-le activé."
+
+msgid "Use two-step login for every remote access to e-mail, cloud and shared folders."
+msgstr ""
+"Utilisez la connexion en deux étapes pour chaque accès à distance à l'e-mail, au cloud et aux "
+"dossiers partagés."
 
 msgid "Used for"
 msgstr "Utilisé pour"
@@ -5590,6 +7967,9 @@ msgstr ""
 msgid "Vaud LPrD"
 msgstr "LPrD vaudoise"
 
+msgid "Vaud data protection law (LPrD)"
+msgstr "Loi vaudoise sur la protection des données personnelles (LPrD)"
+
 msgid "Verify identity"
 msgstr "Vérifier l'identité"
 
@@ -5609,17 +7989,42 @@ msgstr "Versions datées"
 msgid "Very high"
 msgstr "Très élevé"
 
+msgid "Very serious"
+msgstr "Très grave"
+
 msgid "Vietnam"
 msgstr "Viêt Nam"
 
 msgid "Viewer"
 msgstr "Lecteur"
 
+msgid "Visitor statistics"
+msgstr "Statistiques de visite"
+
+msgid "Visitor statistics (Google Analytics, Matomo or similar)"
+msgstr "Statistiques de visite (Google Analytics, Matomo ou similaire)"
+
+msgid "Visitors on your network could reach shared folders and printers."
+msgstr "Les visiteurs sur votre réseau pourraient atteindre les dossiers partagés et les imprimantes."
+
 msgid "Vital interests (GDPR art. 6 para. 1 let. d)"
 msgstr "Intérêts vitaux (art. 6, par. 1, point d), RGPD)"
 
+msgid "Volunteer coordinator"
+msgstr "Coordinateur des bénévoles"
+
+msgid "Volunteer management"
+msgstr "Gestion des bénévoles"
+
 msgid "Volunteers"
 msgstr "Bénévoles"
+
+msgid ""
+"Volunteers count too. This decides whether a record of processing activities is required "
+"(threshold 250)."
+msgstr ""
+"Les bénévoles comptent aussi. Cela détermine si un registre des activités de traitement est "
+"obligatoire (seuil de 250)."
 
 msgid "Was all of this data already public anyway?"
 msgstr "Toutes ces données étaient-elles déjà publiques ?"
@@ -5629,6 +8034,9 @@ msgstr "Quelqu'un l'a-t-il fait exprès (vol, piratage, rançongiciel) ?"
 
 msgid "Was the data encrypted, with the key kept safe?"
 msgstr "Les données étaient-elles chiffrées, avec la clé gardée en sécurité ?"
+
+msgid "We are five volunteers with no IT person. Where do we start?"
+msgstr "Nous sommes cinq bénévoles sans informaticien. Par où commencer ?"
 
 msgid "We are the data processor. What must we do?"
 msgstr "Nous sommes le sous-traitant. Que devons-nous faire ?"
@@ -5642,6 +8050,11 @@ msgid ""
 msgstr ""
 "Nous avons consulté notre conseiller à la protection des données au lieu du PFPDT, et le "
 "conseiller remplit les conditions de l'art. 10, al. 3, LPD"
+
+msgid "We do not know yet whether this activity needs a DPIA. The check takes a few minutes."
+msgstr ""
+"Nous ne savons pas encore si cette activité nécessite une AIPD. La vérification prend quelques "
+"minutes."
 
 msgid "We handle data under professional secrecy. Can we use the cloud?"
 msgstr "Nous traitons des données soumises au secret professionnel. Pouvons-nous utiliser le cloud ?"
@@ -5661,14 +8074,38 @@ msgstr "Site web"
 msgid "Website (optional)"
 msgstr "Site web (facultatif)"
 
+msgid "Website and communication"
+msgstr "Site web et communication"
+
+msgid "Website and contact form"
+msgstr "Site web et formulaire de contact"
+
 msgid "Website and cookies"
 msgstr "Site web et cookies"
+
+msgid "Website cookie notice"
+msgstr "Politique en matière de cookies du site web"
+
+msgid "Website host"
+msgstr "Hébergeur du site web"
 
 msgid "Welcome! Sign in with your e-mail and password."
 msgstr "Bienvenue ! Connectez-vous avec votre e-mail et votre mot de passe."
 
+msgid "What changes for sensitive data?"
+msgstr "Qu'est-ce qui change pour les données sensibles ?"
+
+msgid "What do we write in the privacy notice about security?"
+msgstr "Qu'écrivons-nous sur la sécurité dans la politique de confidentialité ?"
+
+msgid "What does \"appropriate\" security mean?"
+msgstr "Que signifie une sécurité « appropriée » ?"
+
 msgid "What does your organisation do?"
 msgstr "Que fait votre organisation ?"
+
+msgid "What does your organisation mainly do?"
+msgstr "Que fait principalement votre organisation ?"
 
 msgid "What happened"
 msgstr "Ce qui s'est passé"
@@ -5679,8 +8116,14 @@ msgstr "Qu'est-il arrivé aux données ?"
 msgid "What happened?"
 msgstr "Que s'est-il passé ?"
 
+msgid "What happens if we do nothing?"
+msgstr "Que se passe-t-il si nous ne faisons rien ?"
+
 msgid "What happens if we ignore these rules?"
 msgstr "Que se passe-t-il si nous ignorons ces règles ?"
+
+msgid "What happens when someone withdraws?"
+msgstr "Que se passe-t-il quand quelqu'un retire son consentement ?"
 
 msgid "What has been done so far?"
 msgstr "Qu'a-t-on fait jusqu'ici ?"
@@ -5688,11 +8131,20 @@ msgstr "Qu'a-t-on fait jusqu'ici ?"
 msgid "What if our provider has a data breach?"
 msgstr "Et si notre prestataire subit une violation de la sécurité des données ?"
 
+msgid "What if the risk stays high after the measures?"
+msgstr "Et si le risque reste élevé après les mesures ?"
+
+msgid "What is a DPIA?"
+msgstr "Qu'est-ce qu'une AIPD ?"
+
 msgid "What is a cookie banner, and what is a CMP?"
 msgstr "Qu'est-ce qu'une bannière de cookies, et qu'est-ce qu'une CMP ?"
 
 msgid "What is missing"
 msgstr "Ce qui manque"
+
+msgid "What is planned (target situation)"
+msgstr "Ce qui est prévu (situation visée)"
 
 msgid "What is the difference between opt-out and opt-in?"
 msgstr "Quelle est la différence entre opt-out et opt-in ?"
@@ -5700,11 +8152,20 @@ msgstr "Quelle est la différence entre opt-out et opt-in ?"
 msgid "What is the scope and purpose of the notice?"
 msgstr "Quels sont le champ d'application et le but de la politique ?"
 
+msgid "What is your website address?"
+msgstr "Quelle est l'adresse de votre site web ?"
+
 msgid "What it does for you"
 msgstr "Ce qu'il fait pour vous"
 
 msgid "What kind of incident is it?"
 msgstr "De quel type d'incident s'agit-il ?"
+
+msgid "What kind of organisation is it?"
+msgstr "De quel type d'organisation s'agit-il ?"
+
+msgid "What makes a consent valid?"
+msgstr "Qu'est-ce qui rend un consentement valable ?"
 
 msgid "What must we check before choosing a provider?"
 msgstr "Que devons-nous vérifier avant de choisir un prestataire ?"
@@ -5715,6 +8176,9 @@ msgstr "Ce que la personne demande, avec ses propres mots"
 msgid "What to check before you approve"
 msgstr "Ce qu'il faut vérifier avant d'approuver"
 
+msgid "When are logging and a processing regulation required?"
+msgstr "Quand la journalisation et un règlement de traitement sont-ils exigés ?"
+
 msgid "When did it start? (if known)"
 msgstr "Quand cela a-t-il commencé ? (si connu)"
 
@@ -5723,6 +8187,12 @@ msgstr "Quand l'avez-vous découvert ?"
 
 msgid "When did you notice it?"
 msgstr "Quand l'avez-vous remarqué ?"
+
+msgid "When do we need consent?"
+msgstr "Quand avons-nous besoin d'un consentement ?"
+
+msgid "When is a DPIA required?"
+msgstr "Quand une AIPD est-elle obligatoire ?"
 
 msgid "When is a record required?"
 msgstr "Quand un registre est-il obligatoire ?"
@@ -5761,6 +8231,16 @@ msgstr ""
 "Les brouillons sont remplis à partir de votre registre et de vos sous-traitants : répondez aux "
 "questions ouvertes, lisez le brouillon, approuvez-le, puis publiez-le vous-même."
 
+msgid ""
+"When you process sensitive data on a large scale or do high-risk profiling. Logs must record at "
+"least saving, changing, disclosing, deleting and accessing the data, and be kept for at least one"
+" year, separately."
+msgstr ""
+"Lorsque vous traitez des données sensibles à grande échelle ou faites du profilage à risque "
+"élevé. Les journaux doivent enregistrer au moins l'enregistrement, la modification, la "
+"communication, l'effacement et la consultation des données, et être conservés au moins un an, "
+"séparément."
+
 msgid "Where are the consents kept?"
 msgstr "Où les consentements sont-ils conservés ?"
 
@@ -5772,6 +8252,9 @@ msgstr "Où les personnes peuvent-elles lire votre politique de confidentialité
 
 msgid "Where do the people affected live?"
 msgstr "Où vivent les personnes touchées ?"
+
+msgid "Where the data comes from"
+msgstr "Provenance des données"
 
 msgid "Which cookies and tools does it use, why and for how long?"
 msgstr "Quels cookies et outils utilise-t-il, pourquoi et pour combien de temps ?"
@@ -5788,6 +8271,9 @@ msgstr "Quels sous-traitants et autres destinataires ?"
 msgid "Which data, files or systems are concerned?"
 msgstr "Quelles données, quels fichiers ou systèmes sont concernés ?"
 
+msgid "Which e-mail address should people write to about their data?"
+msgstr "À quelle adresse e-mail les personnes doivent-elles écrire au sujet de leurs données ?"
+
 msgid "Which law applies (FADP, GDPR)?"
 msgstr "Quel droit s'applique (LPD, RGPD) ?"
 
@@ -5803,6 +8289,9 @@ msgstr "Quel site web la politique couvre-t-elle ?"
 msgid "Who asked (name)"
 msgstr "Qui a demandé (nom)"
 
+msgid "Who can see what"
+msgstr "Qui peut voir quoi"
+
 msgid ""
 "Who did what, newest first. The log cannot be changed: each line is chained to the one before. "
 "Kept at least one year."
@@ -5812,6 +8301,12 @@ msgstr ""
 
 msgid "Who exactly, e.g. the committee, a newsletter provider in Switzerland"
 msgstr "Qui exactement, p. ex. le comité, un fournisseur de newsletter en Suisse"
+
+msgid "Who hosts your website? (company name)"
+msgstr "Qui héberge votre site web ? (nom de l'entreprise)"
+
+msgid "Who in your organisation is responsible for data protection? (name)"
+msgstr "Qui est responsable de la protection des données dans votre organisation ? (nom)"
 
 msgid "Who is a data processor?"
 msgstr "Qui est un sous-traitant ?"
@@ -5825,6 +8320,9 @@ msgstr "Qui est responsable ?"
 msgid "Who is this notice for?"
 msgstr "À qui s'adresse cette politique ?"
 
+msgid "Who looks after data protection"
+msgstr "Qui s'occupe de la protection des données"
+
 msgid "Who must be told"
 msgstr "Qui doit être informé"
 
@@ -5834,11 +8332,17 @@ msgstr "Qui traite les données ?"
 msgid "Who receives the data"
 msgstr "Qui reçoit les données"
 
+msgid "Who signs for a child?"
+msgstr "Qui signe pour un enfant ?"
+
 msgid "Whole organisation"
 msgstr "Toute l'organisation"
 
 msgid "Whose data is it?"
 msgstr "À qui sont ces données ?"
+
+msgid "Whose data you keep"
+msgstr "De qui vous gardez les données"
 
 msgid "Why (required when you change it)"
 msgstr "Pourquoi (obligatoire en cas de modification)"
@@ -5846,11 +8350,20 @@ msgstr "Pourquoi (obligatoire en cas de modification)"
 msgid "Why do these laws apply?"
 msgstr "Pourquoi ces lois s'appliquent-elles ?"
 
+msgid "Why does the form say “Needs update”?"
+msgstr "Pourquoi le formulaire indique-t-il « À mettre à jour » ?"
+
 msgid "Why is it not a personal data breach?"
 msgstr "Pourquoi n'est-ce pas une violation de la sécurité des données personnelles ?"
 
+msgid "Why should laptops be encrypted?"
+msgstr "Pourquoi chiffrer les ordinateurs portables ?"
+
 msgid "Why support needs access"
 msgstr "Pourquoi le support a besoin d'accès"
+
+msgid "Why the change"
+msgstr "Raison du changement"
 
 msgid "Why the exception applies"
 msgstr "Pourquoi l'exception s'applique"
@@ -5864,11 +8377,24 @@ msgstr "Pourquoi ?"
 msgid "With sensitive data"
 msgstr "Avec des données sensibles"
 
+msgid "With shared accounts nobody can tell who did what, and you cannot remove one person's access."
+msgstr ""
+"Avec des comptes partagés, personne ne peut savoir qui a fait quoi, et vous ne pouvez pas "
+"supprimer l'accès d'une seule personne."
+
 msgid "Withdraw"
 msgstr "Retirer"
 
 msgid "Withdraw an invitation"
 msgstr "Retirer une invitation"
+
+msgid "Without a backup, a broken disk or ransomware can wipe out your files."
+msgstr "Sans sauvegarde, un disque en panne ou un rançongiciel peut effacer vos fichiers."
+
+msgid "Without a list you cannot check what was lost or get devices back when someone leaves."
+msgstr ""
+"Sans liste, vous ne pouvez pas vérifier ce qui a été perdu ni récupérer les appareils quand "
+"quelqu'un part."
 
 msgid "Without contract"
 msgstr "Sans contrat"
@@ -5879,6 +8405,12 @@ msgstr "Vous travaillez sur : {name}. Cliquez pour changer."
 
 msgid "Write an e-mail"
 msgstr "Écrire un e-mail"
+
+msgid "Write down who is in the group and why."
+msgstr "Notez qui fait partie du groupe et pourquoi."
+
+msgid "Write the answers of this checklist as rules on one page and share it."
+msgstr "Rédigez les réponses de cette liste de contrôle sous forme de règles sur une page et diffusez-la."
 
 #, python-brace-format
 msgid ""
@@ -5896,11 +8428,17 @@ msgstr ""
 "case expresse pour les données sensibles, un bloc parents pour les enfants ; approuvez, puis "
 "imprimez et signez."
 
+msgid "Wrong or old data leads to a wrong decision"
+msgstr "Des données fausses ou anciennes mènent à une mauvaise décision"
+
 msgid "Yes"
 msgstr "Oui"
 
 msgid "Yes, at least in part"
 msgstr "Oui, au moins en partie"
+
+msgid "Yes, if they are similar and carry similar risks, one common DPIA is enough."
+msgstr "Oui, si elles sont semblables et présentent des risques semblables, une AIPD commune suffit."
 
 msgid ""
 "Yes, it depends on the task. A fiduciary that keeps your accounts and does secretarial work is "
@@ -5959,6 +8497,24 @@ msgstr ""
 "Vous gérez ici les clients et les licences. Vous ne voyez pas leurs données : l'Org Admin d'un "
 "client peut ouvrir un accès de support limité dans le temps dans Membres."
 
+msgid ""
+"You must consult the FDPIC before you start. The FDPIC answers within two months (three for "
+"complex cases) and charges a fee. A private organisation can instead consult its own data "
+"protection adviser, if it has appointed one under FADP art. 10."
+msgstr ""
+"Vous devez consulter le PFPDT avant de commencer. Le PFPDT répond dans les deux mois (trois pour "
+"les cas complexes) et perçoit un émolument. Une organisation privée peut à la place consulter son"
+" propre conseiller à la protection des données, si elle en a désigné un selon l'art. 10 LPD."
+
+#, python-brace-format
+msgid "You process sensitive data: {labels}. Protect it with stricter access and security."
+msgstr ""
+"Vous traitez des données sensibles : {labels}. Protégez-les par des accès et une sécurité plus "
+"stricts."
+
+msgid "You remain responsible for data your service providers process for you."
+msgstr "Vous restez responsable des données que vos prestataires traitent pour vous."
+
 #, python-brace-format
 msgid ""
 "You will no longer see **{name}**. Your name stays in its journals. An Org Admin can invite you "
@@ -6008,6 +8564,9 @@ msgstr ""
 msgid "Your name"
 msgstr "Votre nom"
 
+msgid "Your organisation"
+msgstr "Votre organisation"
+
 msgid "Your organisation has a data protection adviser: consult them first."
 msgstr "Votre organisation a un conseiller à la protection des données : consultez-le d'abord."
 
@@ -6033,8 +8592,16 @@ msgstr "Votre texte est gardé."
 msgid "Your text is saved. It is used for the preview, the downloads and the approval."
 msgstr "Votre texte est enregistré. Il est utilisé pour l'aperçu, les téléchargements et l'approbation."
 
+msgid "Your tools and service providers"
+msgstr "Vos outils et prestataires"
+
 msgid "Your website needs a cookie notice."
 msgstr "Votre site web a besoin d'une politique en matière de cookies."
+
+msgid "Your website stores or reads data on visitors' devices: say so and explain how to refuse."
+msgstr ""
+"Votre site web enregistre ou lit des données sur les appareils des visiteurs : dites-le et "
+"expliquez comment refuser."
 
 msgid "a bank account number (IBAN)"
 msgstr "un numéro de compte bancaire (IBAN)"
@@ -6044,6 +8611,18 @@ msgstr "une date de naissance"
 
 msgid "a payment card number"
 msgstr "un numéro de carte de paiement"
+
+msgid "a processing regulation"
+msgstr "un règlement de traitement"
+
+msgid "access limited to a named group"
+msgstr "accès limité à un groupe nommé"
+
+msgid "access logging"
+msgstr "journalisation des accès"
+
+msgid "accounting, invoices, payments"
+msgstr "comptabilité, factures, paiements"
 
 msgid "address, e-mail or web page"
 msgstr "adresse, e-mail ou page web"
@@ -6063,11 +8642,26 @@ msgstr "hypothèse : dépend de la relation de travail"
 msgid "assumption: usually not"
 msgstr "hypothèse : en général non"
 
+msgid "camps, courses or activities with children and young people"
+msgstr "camps, cours ou activités avec des enfants et des jeunes"
+
 msgid "code sent to the registered phone or email"
 msgstr "code envoyé au téléphone ou à l'e-mail enregistré"
 
 msgid "customer portal login"
 msgstr "connexion au portail client"
+
+msgid "customers, orders, invoicing, support"
+msgstr "clients, commandes, facturation, support"
+
+msgid "data about vulnerable people"
+msgstr "données sur des personnes vulnérables"
+
+msgid "don't know"
+msgstr "je ne sais pas"
+
+msgid "donations, fundraising, tax receipts"
+msgstr "dons, collecte de fonds, attestations fiscales"
 
 msgid "e-mail or postal address"
 msgstr "e-mail ou adresse postale"
@@ -6182,11 +8776,26 @@ msgstr "p. ex. www.association.ch"
 msgid "e.g. www.example.ch/privacy, or: on request at the office"
 msgstr "p. ex. www.exemple.ch/confidentialite, ou : sur demande au bureau"
 
+msgid "employees, payroll, absences"
+msgstr "employés, salaires, absences"
+
+msgid "encrypted laptops and phones"
+msgstr "ordinateurs portables et téléphones chiffrés"
+
+msgid "encrypted sending"
+msgstr "envoi chiffré"
+
+msgid "events, registrations, photos"
+msgstr "événements, inscriptions, photos"
+
 msgid "everything the RoPA does not hold, in one form"
 msgstr "tout ce que le registre ne contient pas, dans un seul formulaire"
 
 msgid "explanatory report: regardless of activity rate"
 msgstr "message du Conseil fédéral : quel que soit le taux d'activité"
+
+msgid "grant applications and reports to the canton, communes or foundations"
+msgstr "demandes de subvention et rapports au canton, aux communes ou aux fondations"
 
 msgid "how people withdraw their consent"
 msgstr "comment les personnes retirent leur consentement"
@@ -6203,8 +8812,38 @@ msgstr "pièce d'identité vue (aucune copie gardée, option la plus faible)"
 msgid "in order"
 msgstr "en ordre"
 
+msgid ""
+"independent from your organisation and takes no instructions from it, has no tasks that conflict "
+"with the role, has the needed expertise, and your organisation has published the adviser's "
+"contact details and notified them to the FDPIC"
+msgstr ""
+"indépendant de votre organisation et ne reçoit pas d'instructions d'elle, n'a pas de tâches "
+"incompatibles avec ce rôle, dispose des connaissances nécessaires, et votre organisation a publié"
+" ses coordonnées et les a communiquées au PFPDT"
+
+msgid "job and volunteer applications"
+msgstr "candidatures d'emploi et de bénévolat"
+
+msgid "laptops and phones are encrypted"
+msgstr "les ordinateurs portables et les téléphones sont chiffrés"
+
+msgid "membership, fees, general assembly"
+msgstr "adhésions, cotisations, assemblée générale"
+
+msgid "newsletter, mailing list"
+msgstr "newsletter, liste de diffusion"
+
+msgid "no"
+msgstr "non"
+
+msgid "no sensitive data and no vulnerable people recorded"
+msgstr "aucune donnée sensible ni personne vulnérable enregistrée"
+
 msgid "none"
 msgstr "aucune"
+
+msgid "not relevant"
+msgstr "pas pertinent"
 
 msgid "on the right, in the language of the notice"
 msgstr "à droite, dans la langue de la politique"
@@ -6215,14 +8854,32 @@ msgstr "seulement ce dont la politique a besoin"
 msgid "other check"
 msgstr "autre vérification"
 
+msgid "partly"
+msgstr "en partie"
+
+msgid "people the association helps or supports (social, health, advice)"
+msgstr "personnes que l'association aide ou soutient (social, santé, conseil)"
+
 msgid "phone call"
 msgstr "appel téléphonique"
+
+msgid "photos and videos on the website and social media"
+msgstr "photos et vidéos sur le site web et les réseaux sociaux"
 
 msgid "reply from the registered email address"
 msgstr "réponse depuis l'adresse e-mail enregistrée"
 
+msgid "sensitive data"
+msgstr "données sensibles"
+
+msgid "sensitive data is sent encrypted"
+msgstr "les données sensibles sont envoyées chiffrées"
+
 msgid "separate letter"
 msgstr "lettre séparée"
+
+msgid "suppliers, contacts, purchases"
+msgstr "fournisseurs, contacts, achats"
 
 msgid "the cookie banner shown on your first visit"
 msgstr "la bannière de cookies affichée à votre première visite"
@@ -6239,8 +8896,25 @@ msgstr "la liste à gauche, ou les fenêtres"
 msgid "the settings of your browser (block or delete cookies)"
 msgstr "les paramètres de votre navigateur (bloquer ou supprimer les cookies)"
 
+msgid "volunteers, planning of missions"
+msgstr "bénévoles, planification des missions"
+
+msgid "website, contact form, statistics"
+msgstr "site web, formulaire de contact, statistiques"
+
 msgid "where the consents are kept"
 msgstr "où les consentements sont conservés"
+
+msgid "yes"
+msgstr "oui"
+
+#, python-brace-format
+msgid "{capitalize} is too long"
+msgstr "{capitalize} : trop long"
+
+#, python-brace-format
+msgid "{count} draft entry(ies) added. Open each one to adapt it."
+msgstr "{count} projet(s) d'entrée ajouté(s). Ouvrez chacun pour l'adapter."
 
 #, python-brace-format
 msgid "{count} open"
@@ -6267,12 +8941,30 @@ msgid "{done} of {total} essential"
 msgstr "{done} essentielles sur {total}"
 
 #, python-brace-format
+msgid "{done} of {total} essential measures in place, {open} open."
+msgstr "{done} mesures essentielles sur {total} en place, {open} ouvertes."
+
+#, python-brace-format
+msgid "{done} of {total} essential measures in place; some are partly done, imported or due for review."
+msgstr ""
+"{done} mesures essentielles sur {total} en place ; certaines sont partielles, importées ou à "
+"réviser."
+
+#, python-brace-format
 msgid "{done} of {total} in order"
 msgstr "{done} sur {total} en ordre"
 
 #, python-brace-format
+msgid "{done} of {total} questions answered"
+msgstr "{done} question(s) sur {total} répondue(s)"
+
+#, python-brace-format
 msgid "{done} of {total} ready"
 msgstr "{done} sur {total} prêts"
+
+#, python-brace-format
+msgid "{gaps} item(s) still missing, e.g. {value}"
+msgstr "{gaps} élément(s) encore manquant(s), p. ex. {value}"
 
 #, python-brace-format
 msgid ""
@@ -6289,6 +8981,18 @@ msgid ""
 msgstr ""
 "{inbox} organisation(s) ont écrit ; {waiting} attendent une réponse. Répondez dans un langage "
 "simple et indiquez la source juridique."
+
+#, python-brace-format
+msgid "{key} is too long"
+msgstr "{key} : trop long"
+
+#, python-brace-format
+msgid "{missing_count} item(s) still missing before approval."
+msgstr "{missing_count} élément(s) encore manquant(s) avant l'approbation."
+
+#, python-brace-format
+msgid "{missing} question(s) are not answered yet"
+msgstr "{missing} question(s) sans réponse pour l'instant"
 
 #, python-brace-format
 msgid "{missing} question(s) still open, in step(s) {join}."
@@ -6311,6 +9015,24 @@ msgstr ""
 "l'étendue du traitement des données."
 
 #, python-brace-format
+msgid "{ref} (version {version}) is being prepared. {left}"
+msgstr "{ref} (version {version}) est en préparation. {left}"
+
+#, python-brace-format
+msgid "{ref} approved by {approved_by} on {value}. Remaining risk {lower}; next review {review_date}."
+msgstr ""
+"{ref} approuvée par {approved_by} le {value}. Risque restant {lower} ; prochaine révision "
+"{review_date}."
+
+#, python-brace-format
+msgid ""
+"{ref} must be reviewed: its review date has passed or the activity changed in the RoPA since "
+"approval."
+msgstr ""
+"{ref} doit être révisée : sa date de révision est passée ou l'activité a changé dans le registre "
+"depuis l'approbation."
+
+#, python-brace-format
 msgid "{ref} · not approved yet"
 msgstr "{ref} · pas encore approuvé"
 
@@ -6327,12 +9049,30 @@ msgid "{strip} created; invitation sent to {strip2}."
 msgstr "{strip} créé ; invitation envoyée à {strip2}."
 
 #, python-brace-format
+msgid "{todo} DPIA step(s) open: {lower} for \"{name}\"."
+msgstr "{todo} étape(s) d'AIPD ouverte(s) : {lower} pour « {name} »."
+
+#, python-brace-format
+msgid "{tools} outside service(s) handle data for you: each needs a data processing agreement."
+msgstr ""
+"{tools} service(s) externe(s) traitent des données pour vous : chacun a besoin d'un contrat de "
+"sous-traitance."
+
+#, python-brace-format
+msgid "{unchecked} activity(ies) not checked yet."
+msgstr "{unchecked} activité(s) pas encore vérifiée(s)."
+
+#, python-brace-format
 msgid "{value} {get} :gray[version {version} · {plain}]"
 msgstr "{value} {get} :gray[version {version} · {plain}]"
 
 #, python-brace-format
 msgid "{value}: **{plain}** :gray[(change in RoPA, tab Organisation)]"
 msgstr "{value} : **{plain}** :gray[(à modifier dans Registre, onglet Organisation)]"
+
+#, python-brace-format
+msgid "{what}: {answer}"
+msgstr "{what} : {answer}"
 
 msgid "· as it will be printed"
 msgstr "· tel qu'il sera imprimé"

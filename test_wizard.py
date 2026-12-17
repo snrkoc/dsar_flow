@@ -247,6 +247,23 @@ class ApplyTest(unittest.TestCase):
         self.assertEqual((again["activities"], again["processors"]), ([], []))
         self.assertEqual(len(storage.list_activities(self.db, self.org)), 6)
 
+    def test_apply_writes_drafts_in_the_documents_language(self):
+        storage.update_organisation(self.db, self.org, "demo", canton="VD")  # French by default
+        answers = complete()
+        created = wa.apply(self.db, self.org, "demo", answers, today=date(2027, 1, 10))
+        self.assertIn("Soutien aux bénéficiaires", created["activities"])
+        activities = storage.list_activities(self.db, self.org)
+        support = next(a for a in activities if a["name"] == "Soutien aux bénéficiaires")
+        self.assertEqual(support["purpose"],
+                         "Soutenir les personnes qui bénéficient des services")
+        self.assertEqual(support["data_subjects"], ["beneficiaries"])  # keys stay codes
+        mailchimp = next(p for p in storage.list_processors(self.db, self.org)
+                         if p["name"] == "Mailchimp")
+        self.assertTrue(mailchimp["activity_ids"])
+        self.assertTrue(mailchimp["note"].startswith("Ajouté par l'assistant"))
+        again = wa.apply(self.db, self.org, "demo", answers)
+        self.assertEqual(again["activities"], [])
+
     def test_apply_keeps_what_a_person_already_wrote(self):
         storage.add_activity(self.db, self.org, "demo", "Newsletter", "Our own purpose",
                              status="active")
