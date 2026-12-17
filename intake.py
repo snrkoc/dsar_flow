@@ -11,6 +11,7 @@ Email and Mail-Check are optional. Mail-Check simulates the receiving mail serve
     message text...
 """
 import sys
+from i18n import N_
 import time
 from datetime import date, timedelta
 from pathlib import Path
@@ -34,10 +35,10 @@ def parse(content: str):
     body = content.replace("\r\n", "\n").partition("\n\n")[2]
     fields = headers(content)
     if not fields.get("from") or not body.strip():
-        raise ValueError("'From:' line or message text is missing")
+        raise ValueError(N_("'From:' line or message text is missing"))
     received = date.fromisoformat(fields.get("date", ""))
     if received > date.today():
-        raise ValueError("Date is in the future")
+        raise ValueError(N_("Date is in the future"))
     return fields["from"], received, body.strip()
 
 

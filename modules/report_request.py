@@ -13,6 +13,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_
 
 STATUS_WORDS = {"new": "Received", "in_review": _("Being handled"), "approved": _("Being handled"),
                 "sent": "Answered", "closed": "Closed"}
@@ -44,13 +45,13 @@ with st.container(border=True, key="reg_box"):
                                                  received, channel, message)
                 st.success(_('Thank you. Request {case_id} was passed on to the data protection contact.').format(case_id=case_id), icon=":material/check_circle:")
             except ValueError as error:
-                st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     st.caption(_("Do not answer the person yourself and do not send them any data: the data "
                "protection contact first checks who they are."))
     mine = storage.list_submitted_requests(db, org_id, user)
     if mine:
         st.markdown(_("**Requests you passed on**"))
-        st.dataframe(pd.DataFrame([{"Number": r["id"], "Person": r["requester"],
-                                    "Received": r["received"],
-                                    "Status": STATUS_WORDS.get(r["status"], r["status"])}
+        ui.dataframe(pd.DataFrame([{N_("Number"): r["id"], N_("Person"): r["requester"],
+                                    N_("Received"): r["received"],
+                                    N_("Status"): STATUS_WORDS.get(r["status"], r["status"])}
                                    for r in mine]), hide_index=True, width="stretch")

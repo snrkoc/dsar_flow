@@ -29,6 +29,15 @@ def tr(value):
     return i18n.translated(value, lang())
 
 
+def err(error) -> str:
+    """The message of an error raised by a backend module, in the session's language.
+    Backend messages are marked N_() or built with i18n.fmt; other messages stay as they are."""
+    if isinstance(error, str):
+        return _(error)
+    message = error.args[0] if error.args and isinstance(error.args[0], str) else str(error)
+    return _(message)
+
+
 def labels(mapping: dict):
     """A format_func for a choice list: the label of each key, in the session's language.
     The labels are marked N_() where the mapping is defined."""

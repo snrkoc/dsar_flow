@@ -1,5 +1,6 @@
 """Collect one customer's records and build the access report (synthetic data only)."""
 import csv
+from i18n import N_
 from datetime import date
 from pathlib import Path
 
@@ -135,7 +136,7 @@ def build_pdf(case, customer_id, approved: bool, folder: Path = DATA) -> bytes:
     records, held_back = collect(customer_id, folder,
                                  include_internal=full and bool(case.get("include_internal")))
     if full and held_back and not case.get("include_internal"):
-        raise ValueError("Internal notes exist: review them or choose a partial answer")
+        raise ValueError(N_("Internal notes exist: review them or choose a partial answer"))
     info = register(folder)
     pdf.add_page()
     _header(pdf, case, "Réponse à votre demande d'accès")

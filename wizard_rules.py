@@ -107,13 +107,13 @@ def r3_gdpr(answers: dict) -> Finding:
                                                          "eu_tracking"))
     reasons = []
     if office == YES:
-        reasons.append(("You have an establishment in the EU.", "GDPR art. 3 para. 1"))
+        reasons.append((N_("You have an establishment in the EU."), N_("GDPR art. 3 para. 1")))
     if target == YES:
-        reasons.append(("You offer goods or services, paid or free, to people in the EU.",
-                        "GDPR art. 3 para. 2 let. a"))
+        reasons.append((N_("You offer goods or services, paid or free, to people in the EU."),
+                        N_("GDPR art. 3 para. 2 let. a")))
     if tracking == YES:
-        reasons.append(("You monitor the behaviour of people in the EU.",
-                        "GDPR art. 3 para. 2 let. b"))
+        reasons.append((N_("You monitor the behaviour of people in the EU."),
+                        N_("GDPR art. 3 para. 2 let. b")))
     if reasons:
         return Finding("gdpr", N_("EU data protection law (GDPR)"), APPLIES, reasons,
                        {"via_art3_2": office != YES and YES in (target, tracking)})
@@ -169,14 +169,14 @@ def r6_dpo(answers: dict, gdpr: Finding) -> Finding:
     reasons = [(N_("A data protection officer is optional for private organisations under Swiss "
                 "law, and recommended."), N_("FADP art. 10 para. 1"))]
     if wf.is_yes(answers, "castrum_adviser"):
-        reasons.append(("To use the exception of FADP art. 23 para. 4, publish the officer's "
-                        "contact details and notify the FDPIC.", "FADP art. 10 para. 3 let. d"))
+        reasons.append((N_("To use the exception of FADP art. 23 para. 4, publish the officer's "
+                        "contact details and notify the FDPIC."), N_("FADP art. 10 para. 3 let. d")))
     if gdpr.status == APPLIES and YES in (sensitive_large_scale(answers),
                                           answers.get("eu_tracking")):
-        reasons.append(("Under the GDPR an officer is required if your core activity is "
+        reasons.append((N_("Under the GDPR an officer is required if your core activity is "
                         "large-scale processing of special categories or large-scale regular "
-                        "monitoring. Your DPO checks whether this is your core activity.",
-                        "GDPR art. 37 para. 1 let. b and c"))
+                        "monitoring. Your DPO checks whether this is your core activity."),
+                        N_("GDPR art. 37 para. 1 let. b and c")))
         return Finding("dpo", N_("Data protection officer"), TO_REVIEW, reasons)
     return Finding("dpo", N_("Data protection officer"), RECOMMENDED, reasons)
 
@@ -193,8 +193,8 @@ def r7_sensitive(answers: dict) -> Finding:
     labels = ", ".join(rc.SENSITIVE_CATEGORIES[c].lower() for c in sorted(found))
     reasons = [(i18n.fmt(N_('You process sensitive data: {labels}. Protect it with stricter access and security.'), labels=labels), N_("FADP art. 5 let. c; FADP art. 8 para. 1"))]
     if "biometric" in found:
-        reasons.append(("Biometric or genetic data are rare in associations: your DPO checks "
-                        "the use.", "FADP art. 5 let. c no. 3 and 4"))
+        reasons.append((N_("Biometric or genetic data are rare in associations: your DPO checks "
+                        "the use."), N_("FADP art. 5 let. c no. 3 and 4")))
     status = TO_REVIEW if "biometric" in found else APPLIES
     return Finding("sensitive", N_("Sensitive personal data"), status, reasons,
                    {"by_group": by_group})
@@ -256,15 +256,14 @@ def r9_r10_processors(answers: dict) -> Finding:
                and t["provider_country"] != pr.SWITZERLAND]
     unknown = [t["name"] for t in tools if not t["provider_country"]]
     if foreign:
-        reasons.append((f"Provider based abroad: {', '.join(foreign)}. Even with Swiss servers "
-                        "this is a possible disclosure abroad, to check.",
-                        "FADP art. 16 para. 1 and 2; FADP art. 19 para. 4"))
+        reasons.append((i18n.fmt(N_('Provider based abroad: {join}. Even with Swiss servers this is a possible disclosure abroad, to check.'), join=', '.join(foreign)),
+                        N_("FADP art. 16 para. 1 and 2; FADP art. 19 para. 4")))
     if unknown:
-        reasons.append((f"Country not known yet: {', '.join(unknown)}.",
-                        "FADP art. 16; FADP art. 19 para. 4"))
+        reasons.append((i18n.fmt(N_('Country not known yet: {join}.'), join=', '.join(unknown)),
+                        N_("FADP art. 16; FADP art. 19 para. 4")))
     if wf.is_yes(answers, "partners_abroad"):
-        reasons.append(("You send data to partners abroad: check each country and safeguard.",
-                        "FADP art. 16 para. 1 and 2; FADP art. 17"))
+        reasons.append((N_("You send data to partners abroad: check each country and safeguard."),
+                        N_("FADP art. 16 para. 1 and 2; FADP art. 17")))
     return Finding("processors", title, REQUIRED, reasons, {"tools": tools})
 
 
@@ -272,8 +271,8 @@ def r11_privacy_notice(answers: dict, gdpr: Finding) -> Finding:
     reasons = [(N_("Tell people who you are, why you use their data and to whom you give it, "
                 "when you collect it."), N_("FADP art. 19 para. 1 and 2"))]
     if gdpr.status == APPLIES:
-        reasons.append(("The GDPR asks for more information in the notice.",
-                        "GDPR art. 13 and 14"))
+        reasons.append((N_("The GDPR asks for more information in the notice."),
+                        N_("GDPR art. 13 and 14")))
     return Finding("privacy_notice", N_("Privacy notice"), REQUIRED, reasons)
 
 
@@ -303,9 +302,9 @@ def r13_children(answers: dict, gdpr: Finding) -> Finding:
     reasons = [(N_("Explain in words that children and parents understand; ask the parents for "
                 "consent where you rely on consent."), N_("FADP art. 6 para. 6; FADP art. 19"))]
     if gdpr.status == APPLIES:
-        reasons.append(("For online services offered to children on the basis of consent, a "
+        reasons.append((N_("For online services offered to children on the basis of consent, a "
                         "parent consents for children under 16 (13 to 16 depending on the "
-                        "country).", "GDPR art. 8 para. 1"))
+                        "country)."), N_("GDPR art. 8 para. 1")))
     return Finding("children", title, APPLIES, reasons)
 
 
@@ -344,7 +343,7 @@ def dpo_questions(answers: dict, findings: list) -> list:
     for question in wf.visible(answers):
         if answers.get(question.id) == UNSURE or (
                 question.kind == "multi" and "unsure" in (answers.get(question.id) or [])):
-            questions.append(f"I don't know how to answer: \"{question.text}\"")
+            questions.append(i18n.fmt(N_('I don\'t know how to answer: "{text}"'), text=question.text))
     return list(dict.fromkeys(questions))  # no duplicates, order kept
 
 

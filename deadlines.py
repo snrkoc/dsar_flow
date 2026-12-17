@@ -1,4 +1,6 @@
 """Response deadlines for data access requests (learning prototype, not legal advice)."""
+import i18n
+from i18n import N_
 import calendar
 from datetime import date, timedelta
 
@@ -21,7 +23,7 @@ def due_date(received: date, law: str) -> date:
         return gdpr
     if law == "both":
         return min(nlpd, gdpr)            # design choice: the earlier date
-    raise ValueError(f"Unknown law: {law}")
+    raise ValueError(i18n.fmt(N_('Unknown law: {law}'), law=law))
 
 
 def is_weekend(day: date) -> bool:

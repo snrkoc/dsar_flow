@@ -32,7 +32,8 @@ Not legal advice.
 from datetime import datetime, timedelta
 
 import registre_check as rc
-from i18n import N_
+import i18n
+from i18n import N_, pgettext
 
 RULE_VERSION = "2026-12-12"
 
@@ -62,7 +63,7 @@ PERSONAL_DATA = {YES: N_("Yes"), NO: N_("No"), UNSURE: N_("Not known yet")}
 NONE, RISK, HIGH = "none", "risk", "high"
 RISK_LEVELS = {NONE: N_("No risk"), RISK: N_("Risk"), HIGH: N_("High risk")}
 
-STATUSES = {"open": N_("Open"), "closed": N_("Closed")}
+STATUSES = {"open": pgettext("status", "Open"), "closed": N_("Closed")}
 FDPIC_TARGET_HOURS = 24  # internal target for "as soon as possible" (decided 12 December 2026)
 GDPR_HOURS = 72
 RETENTION_YEARS = 2  # OPDo art. 15 para. 4
@@ -176,7 +177,7 @@ def copy_from_ropa(incident: dict, activities: list) -> dict:
 
     def join(current, extra):
         parts = [current or ""] + [e for e in extra if e and e not in (current or "")]
-        return "; ".join(p for p in parts if p) or ("see the RoPA" if extra else "")
+        return "; ".join(p for p in parts if p) or (N_("see the RoPA") if extra else "")
 
     return {
         "data_categories": sorted(categories | set(incident.get("data_categories") or [])),
@@ -215,8 +216,8 @@ def suggest_risk(incident: dict) -> tuple:
     "Not sure" counts as yes, so the suggestion errs on the safe side. A person confirms.
     """
     if incident.get("personal_data") == NO:
-        return NONE, ["No personal data is affected: this is a security incident, not a data "
-                      "breach."]
+        return NONE, [N_("No personal data is affected: this is a security incident, not a data "
+                      "breach.")]
     answers = incident.get("risk_answers") or {}
 
     def yes(key):
@@ -232,45 +233,46 @@ def suggest_risk(incident: dict) -> tuple:
     reasons = []
 
     if incident.get("encrypted") == YES and confidentiality_only and not surely("exposed"):
-        return NONE, ["The data was encrypted and the key is safe: nobody else can read it "
-                      "(FDPIC guide; GDPR art. 34 para. 3 let. a)."]
+        return NONE, [N_("The data was encrypted and the key is safe: nobody else can read it "
+                      "(FDPIC guide; GDPR art. 34 para. 3 let. a).")]
     if surely("already_public") and not sensitive and not yes("harm"):
-        return NONE, ["The data was already public and no harm is expected."]
+        return NONE, [N_("The data was already public and no harm is expected.")]
     if not yes("identifiable") and not sensitive:
-        return NONE, ["People cannot be identified from the data."]
+        return NONE, [N_("People cannot be identified from the data.")]
 
     high = False
     if sensitive:
         high = True
-        reasons.append("Sensitive data is affected: " + ", ".join(
-            rc.SENSITIVE_CATEGORIES.get(s, s).lower() for s in sensitive) + ".")
+        reasons.append(i18n.fmt(N_("Sensitive data is affected: {categories}."),
+                                categories=i18n.Joined(", ", [rc.SENSITIVE_CATEGORIES.get(s, s)
+                                                              for s in sensitive], lower=True)))
     if special and yes("harm"):
         high = True
-        reasons.append("Financial data or identity numbers are affected and could be misused.")
+        reasons.append(N_("Financial data or identity numbers are affected and could be misused."))
     if surely("exposed"):
         high = True
-        reasons.append("The data is in unknown hands or published.")
+        reasons.append(N_("The data is in unknown hands or published."))
     if (minors or yes("vulnerable")) and yes("harm"):
         high = True
-        reasons.append("Vulnerable people could be harmed.")
+        reasons.append(N_("Vulnerable people could be harmed."))
     if yes("malicious") and yes("harm") and not surely("contained"):
         high = True
-        reasons.append("Someone acted on purpose and harm is possible.")
+        reasons.append(N_("Someone acted on purpose and harm is possible."))
     if surely("contained") and not surely("exposed") and high:
-        reasons.append("The data was recovered or deleted: check whether the high risk remains.")
+        reasons.append(N_("The data was recovered or deleted: check whether the high risk remains."))
     if high:
         return HIGH, reasons
     if surely("contained") and not yes("harm"):
-        return NONE, ["The data was recovered or deleted and no harm is expected."]
+        return NONE, [N_("The data was recovered or deleted and no harm is expected.")]
     if yes("harm"):
-        reasons.append("Harm to the people is possible.")
+        reasons.append(N_("Harm to the people is possible."))
     if yes("malicious"):
-        reasons.append("Someone acted on purpose.")
+        reasons.append(N_("Someone acted on purpose."))
     if not reasons:
-        reasons.append("Personal data is affected; no high-risk factor was found.")
+        reasons.append(N_("Personal data is affected; no high-risk factor was found."))
     unsure = [k for k in RISK_QUESTIONS if k != "self_protect" and answers.get(k, UNSURE) == UNSURE]
     if unsure:
-        reasons.append(f"{len(unsure)} question(s) answered “not sure”: counted as yes.")
+        reasons.append(i18n.fmt(N_('{unsure} question(s) answered “not sure”: counted as yes.'), unsure=len(unsure)))
     return RISK, reasons
 
 
@@ -291,10 +293,10 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
     level = risk_level(incident)
     unknown = incident.get("personal_data") == UNSURE
     countries = incident.get("countries") or []
-    rows = [{"kind": DOCUMENT, "title": "Document the incident in this register",
-             "requirement": REQUIRED, "due": None, "deadline_text": "Now, and keep it updated",
-             "basis": "OPDo art. 15 para. 4; GDPR art. 33 para. 5",
-             "note": f"Keep for at least {RETENTION_YEARS} years from the notice.", "country": ""}]
+    rows = [{"kind": DOCUMENT, "title": N_("Document the incident in this register"),
+             "requirement": REQUIRED, "due": None, "deadline_text": N_("Now, and keep it updated"),
+             "basis": N_("OPDo art. 15 para. 4; GDPR art. 33 para. 5"),
+             "note": i18n.fmt(N_('Keep for at least {retention_years} years from the notice.'), retention_years=RETENTION_YEARS), "country": ""}]
     if incident.get("personal_data") == NO:
         return rows
 
@@ -302,33 +304,33 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
         hours = incident.get("controller_hours")
         rows.append({
             "kind": CONTROLLER,
-            "title": f"Tell the data controller: {incident.get('controller_name') or 'name it'}",
+            "title": i18n.fmt(N_('Tell the data controller: {value}'), value=incident.get('controller_name') or 'name it'),
             "requirement": REQUIRED, "due": _due(found, hours),
-            "deadline_text": f"As soon as possible, at the latest {hours} h (contract)" if hours
-            else "As soon as possible",
-            "basis": "FADP art. 24 para. 3; GDPR art. 33 para. 2",
-            "note": "Every breach, whatever the risk. Notifying the authority and the people is "
-                    "the data controller's decision; help it (GDPR art. 28 para. 3 let. f).",
+            "deadline_text": i18n.fmt(N_('As soon as possible, at the latest {hours} h (contract)'), hours=hours) if hours
+            else N_("As soon as possible"),
+            "basis": N_("FADP art. 24 para. 3; GDPR art. 33 para. 2"),
+            "note": N_("Every breach, whatever the risk. Notifying the authority and the people is "
+                    "the data controller's decision; help it (GDPR art. 28 para. 3 let. f)."),
             "country": ""})
         return rows
 
     # FADP: the FDPIC, only for a likely high risk.
     if level == HIGH or (unknown and level != NONE):
         rows.append({
-            "kind": FDPIC, "title": "Notify the FDPIC",
+            "kind": FDPIC, "title": N_("Notify the FDPIC"),
             "requirement": REQUIRED if level == HIGH and not unknown else CHECK,
             "due": _due(found, FDPIC_TARGET_HOURS),
-            "deadline_text": f"As soon as possible (internal target {FDPIC_TARGET_HOURS} h)",
-            "basis": "FADP art. 24 para. 1 and 2; OPDo art. 15 para. 1",
-            "note": "Use the FDPIC reporting portal. Send missing facts later "
-                    "(OPDo art. 15 para. 2).", "country": SWITZERLAND})
+            "deadline_text": i18n.fmt(N_('As soon as possible (internal target {fdpic_target_hours} h)'), fdpic_target_hours=FDPIC_TARGET_HOURS),
+            "basis": N_("FADP art. 24 para. 1 and 2; OPDo art. 15 para. 1"),
+            "note": N_("Use the FDPIC reporting portal. Send missing facts later "
+                    "(OPDo art. 15 para. 2)."), "country": SWITZERLAND})
     elif level == RISK:
         rows.append({
-            "kind": FDPIC_VOLUNTARY, "title": "Voluntary report to the FDPIC",
+            "kind": FDPIC_VOLUNTARY, "title": N_("Voluntary report to the FDPIC"),
             "requirement": OPTIONAL, "due": None, "deadline_text": "Optional",
-            "basis": "FDPIC guide on art. 24 FADP",
-            "note": "Not required below a high risk. Useful when many people are affected or "
-                    "the media may ask.", "country": SWITZERLAND})
+            "basis": N_("FDPIC guide on art. 24 FADP"),
+            "note": N_("Not required below a high risk. Useful when many people are affected or "
+                    "the media may ask."), "country": SWITZERLAND})
 
     # GDPR: an EU/EEA authority for any risk.
     gdpr = org.get("gdpr_applies") or UNSURE
@@ -337,33 +339,34 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
     if gdpr != NO and level != NONE and (eu or establishment or gdpr == YES):
         requirement = REQUIRED if gdpr == YES and not unknown else CHECK
         common = {"due": _due(found, GDPR_HOURS),
-                  "deadline_text": f"As soon as possible, at the latest {GDPR_HOURS} h; give "
-                                   "the reasons if later",
-                  "basis": "GDPR art. 33 para. 1 and 3"}
-        why = "" if gdpr == YES else ("Check first whether the GDPR applies to your "
+                  "deadline_text": i18n.fmt(N_('As soon as possible, at the latest {gdpr_hours} h; give the reasons if later'), gdpr_hours=GDPR_HOURS),
+                  "basis": N_("GDPR art. 33 para. 1 and 3")}
+        why = "" if gdpr == YES else N_("Check first whether the GDPR applies to your "
                                       "organisation (RoPA, tab Organisation). ")
         if establishment:
             rows.append({"kind": EU, "requirement": requirement, "country": establishment,
-                         "title": f"Notify the lead authority in {establishment}",
-                         "note": why + "With a main establishment in the EU, one notice to its "
-                                 "authority (GDPR art. 56 para. 1). "
-                                 + AUTHORITIES.get(establishment, "National data protection "
-                                                   "authority."), **common})
+                         "title": i18n.fmt(N_('Notify the lead authority in {establishment}'), establishment=establishment),
+                         "note": i18n.Joined("", [why, N_(
+                             "With a main establishment in the EU, one notice to its authority "
+                             "(GDPR art. 56 para. 1). "), AUTHORITIES.get(
+                                 establishment, N_("National data protection authority."))]),
+                         **common})
         elif eu:
             for country in eu:
                 rows.append({"kind": EU, "requirement": requirement, "country": country,
-                             "title": f"Notify the authority in {country}",
-                             "note": why + AUTHORITIES.get(country, f"National data protection "
-                                                           f"authority of {country}: check its "
-                                                           f"portal.")
-                             + " One notice per country where affected people live, because "
-                               "the organisation has no EU establishment (EDPB Guidelines "
-                               "9/2022 para. 73).", **common})
+                             "title": i18n.fmt(N_('Notify the authority in {country}'), country=country),
+                             "note": i18n.Joined("", [why, AUTHORITIES.get(country, i18n.fmt(
+                                 N_("National data protection authority of {country}: check its "
+                                    "portal."), country=country)), N_(
+                                 " One notice per country where affected people live, because "
+                                 "the organisation has no EU establishment (EDPB Guidelines "
+                                 "9/2022 para. 73).")]), **common})
         else:
             rows.append({"kind": EU, "requirement": CHECK, "country": "",
-                         "title": "Find the competent EU authority",
-                         "note": why + "The GDPR applies but no EU/EEA country is recorded. "
-                                       "Add the countries of the people affected.", **common})
+                         "title": N_("Find the competent EU authority"),
+                         "note": i18n.Joined("", [why, N_(
+                             "The GDPR applies but no EU/EEA country is recorded. Add the "
+                             "countries of the people affected.")]), **common})
 
     # The people affected.
     answers = incident.get("risk_answers") or {}
@@ -373,39 +376,40 @@ def duties(incident: dict, org: dict, now: datetime = None) -> list:
     if fadp_needed or gdpr_needed or level == HIGH:
         bases = []
         if fadp_needed or level == HIGH:
-            bases.append("FADP art. 24 para. 4 and 5; OPDo art. 15 para. 3")
+            bases.append(N_("FADP art. 24 para. 4 and 5; OPDo art. 15 para. 3"))
         if gdpr_needed:
-            bases.append("GDPR art. 34")
+            bases.append(N_("GDPR art. 34"))
         requirement = REQUIRED if (fadp_needed or gdpr_needed) else CHECK
-        note = ("Tell them in plain language what happened, the possible consequences, what "
+        note = N_("Tell them in plain language what happened, the possible consequences, what "
                 "you did and what they can do, and give a contact.")
         if requirement == CHECK:
-            note = ("High risk: check whether telling the people is necessary to protect them "
-                    "(FADP art. 24 para. 4). " + note)
+            note = i18n.Joined("", [N_("High risk: check whether telling the people is "
+                                       "necessary to protect them (FADP art. 24 para. 4). "), note])
         if "disproportionate" in exceptions:
-            note = "Make a public announcement instead of individual messages. " + note
+            note = i18n.Joined("", [N_("Make a public announcement instead of individual "
+                                       "messages. "), note])
         elif exceptions:
             requirement = NOT_NEEDED
-            note = "Exception used: " + "; ".join(EXCEPTIONS[e][0] for e in exceptions
-                                                  if e in EXCEPTIONS) + "."
-        rows.append({"kind": PEOPLE, "title": "Inform the people affected",
+            note = i18n.fmt(N_("Exception used: {exceptions}."), exceptions=i18n.Joined(
+                "; ", [EXCEPTIONS[e][0] for e in exceptions if e in EXCEPTIONS]))
+        rows.append({"kind": PEOPLE, "title": N_("Inform the people affected"),
                      "requirement": requirement, "due": None,
-                     "deadline_text": "As soon as possible", "basis": "; ".join(bases),
+                     "deadline_text": N_("As soon as possible"), "basis": "; ".join(bases),
                      "note": note, "country": ""})
 
     for country in foreign_countries(countries):
-        rows.append({"kind": FOREIGN, "title": f"People in {country}: check local rules",
+        rows.append({"kind": FOREIGN, "title": i18n.fmt(N_('People in {country}: check local rules'), country=country),
                      "requirement": CHECK, "due": None, "deadline_text": "-",
-                     "basis": "Law of that country",
-                     "note": "Outside Switzerland and the EU/EEA. This tool has no rules for "
-                             "this country yet.", "country": country})
+                     "basis": N_("Law of that country"),
+                     "note": N_("Outside Switzerland and the EU/EEA. This tool has no rules for "
+                             "this country yet."), "country": country})
 
-    rows.append({"kind": OTHER, "title": "Other steps to consider", "requirement": OPTIONAL,
+    rows.append({"kind": OTHER, "title": N_("Other steps to consider"), "requirement": OPTIONAL,
                  "due": None, "deadline_text": "-", "basis": "-",
-                 "note": "Police complaint (theft, hacking), your insurer, the bank (payment "
+                 "note": N_("Police complaint (theft, hacking), your insurer, the bank (payment "
                          "data), your IT provider. Operators of critical infrastructure must "
                          "also report cyberattacks to the NCSC within 24 h (Information "
-                         "Security Act).", "country": ""})
+                         "Security Act)."), "country": ""})
     return rows
 
 
@@ -443,116 +447,143 @@ def next_deadline(incident: dict, org: dict, notices: list, now: datetime):
 
 
 def countdown(due, now: datetime) -> str:
+    """Time left before (or past) a deadline, for showing: translate it with gettext."""
     if due is None:
         return "-"
     seconds = (due - now).total_seconds()
     hours = abs(seconds) / 3600
-    text = f"{hours:.0f} h" if hours < 48 else f"{hours / 24:.0f} days"
-    return f"{text} left" if seconds >= 0 else f"{text} late"
+    if hours < 48:
+        template = N_("{hours} h left") if seconds >= 0 else N_("{hours} h late")
+        return i18n.fmt(template, hours=f"{hours:.0f}")
+    template = N_("{days} days left") if seconds >= 0 else N_("{days} days late")
+    return i18n.fmt(template, days=f"{hours / 24:.0f}")
 
 
 # --- Texts drafted from fixed templates -------------------------------------------------------
+# The drafts are written in the language of the organisation's documents (lang): the person
+# edits them and sends them.
 
 def _lines(*items) -> str:
     return "\n".join(item for item in items if item is not None)
 
 
-def _people_text(incident: dict) -> str:
+def _people_text(incident: dict, lang: str = i18n.DEFAULT) -> str:
+    t = lambda text: i18n.gettext(text, lang)  # noqa: E731
     subjects = ", ".join(
-        (incident.get("subjects_other") or "other") if s == "other"
-        else rc.DATA_SUBJECTS.get(s, s).lower()
-        for s in incident.get("data_subjects") or []) or "not known yet"
+        (incident.get("subjects_other") or t(pgettext("subject", "other"))) if s == "other"
+        else t(rc.DATA_SUBJECTS.get(s, s)).lower()
+        for s in incident.get("data_subjects") or []) or t(N_("not known yet"))
     count = incident.get("people_count")
-    return f"{subjects} (about {count})" if count else subjects
+    return t(N_("{subjects} (about {count})")).format(subjects=subjects, count=count) \
+        if count else subjects
 
 
-def _data_text(incident: dict) -> str:
-    categories = [(incident.get("data_other") or "other") if c == "other"
-                  else rc.DATA_CATEGORIES.get(c, c).lower()
+def _data_text(incident: dict, lang: str = i18n.DEFAULT) -> str:
+    t = lambda text: i18n.gettext(text, lang)  # noqa: E731
+    categories = [(incident.get("data_other") or t(pgettext("subject", "other"))) if c == "other"
+                  else t(rc.DATA_CATEGORIES.get(c, c)).lower()
                   for c in incident.get("data_categories") or []]
-    categories += [rc.SENSITIVE_CATEGORIES.get(s, s).lower() + " (sensitive)"
+    categories += [t(N_("{category} (sensitive)")).format(
+                       category=t(rc.SENSITIVE_CATEGORIES.get(s, s)).lower())
                    for s in incident.get("sensitive") or []]
-    text = "; ".join(categories) or "not known yet"
+    text = "; ".join(categories) or t(N_("not known yet"))
     count = incident.get("records_count")
-    return f"{text} (about {count} records)" if count else text
+    return t(N_("{data} (about {count} records)")).format(data=text, count=count) \
+        if count else text
 
 
-def _when(incident: dict) -> str:
+def _when(incident: dict, lang: str = i18n.DEFAULT) -> str:
+    t = lambda text: i18n.gettext(text, lang)  # noqa: E731
     started, ended = incident.get("started_at"), incident.get("ended_at")
     found = (incident.get("discovered_at") or "")[:16].replace("T", " ")
-    parts = [f"discovered on {found}"]
+    parts = [t(N_("discovered on {time}")).format(time=found)]
     if started:
-        parts.append(f"started on {started[:16].replace('T', ' ')}")
+        parts.append(t(N_("started on {time}")).format(time=started[:16].replace("T", " ")))
     if ended:
-        parts.append(f"ended on {ended[:16].replace('T', ' ')}")
+        parts.append(t(N_("ended on {time}")).format(time=ended[:16].replace("T", " ")))
     return ", ".join(parts)
 
 
-def draft(duty: dict, incident: dict, org: dict) -> str:
-    """A draft text for one duty, filled from the incident. The person edits it and sends it."""
-    contact = org.get("adviser_name") or org.get("responsible_name") or "[contact person]"
-    contact_mail = org.get("adviser_email") or org.get("contact_email") or "[e-mail]"
-    nature = ", ".join(EFFECTS[e].lower() for e in incident.get("effects") or [] if e in EFFECTS)
-    cause = CAUSES.get(incident.get("cause"), "")
-    consequences = incident.get("consequences") or "[possible consequences for the people]"
-    measures = incident.get("measures") or "[measures taken or planned]"
+def draft(duty: dict, incident: dict, org: dict, lang: str = i18n.DEFAULT) -> str:
+    """A draft text for one duty, filled from the incident, in the language lang (the
+    organisation's document language). The person edits it and sends it."""
+    t = lambda text: i18n.gettext(text, lang)  # noqa: E731
+    contact = org.get("adviser_name") or org.get("responsible_name") or t(N_("[contact person]"))
+    contact_mail = org.get("adviser_email") or org.get("contact_email") or t(N_("[e-mail]"))
+    nature = ", ".join(t(EFFECTS[e]).lower() for e in incident.get("effects") or []
+                       if e in EFFECTS) or t(N_("[what happened]"))
+    cause = t(CAUSES[incident["cause"]]) if incident.get("cause") in CAUSES else ""
+    consequences = incident.get("consequences") or t(N_("[possible consequences for the people]"))
+    measures = incident.get("measures") or t(N_("[measures taken or planned]"))
+    description = incident.get("description") or ""
+    when, data, people = _when(incident, lang), _data_text(incident, lang), \
+        _people_text(incident, lang)
+    what = t(N_("{nature}. Cause: {cause}. {description}")).format(
+        nature=nature, cause=cause, description=description).strip()
     if duty["kind"] in (FDPIC, FDPIC_VOLUNTARY, EU):
-        law = ("OPDo art. 15 para. 1" if duty["kind"] != EU else "GDPR art. 33 para. 3")
+        law = t(N_("OPDo art. 15 para. 1") if duty["kind"] != EU else N_("GDPR art. 33 para. 3"))
+        follow = t(N_("Further information will follow as soon as it is available."))
+        if duty["kind"] == EU:
+            follow = t(N_("Further information will follow as soon as it is available. Reasons "
+                          "for any delay beyond 72 hours: [reasons]."))
         return _lines(
-            f"Notification of a personal data breach ({law})",
-            f"Organisation: {org['name']}",
+            t(N_("Notification of a personal data breach ({law})")).format(law=law),
+            t(N_("Organisation: {name}")).format(name=org["name"]),
             "",
-            f"a. Nature of the breach: {nature or '[what happened]'}. Cause: {cause}. "
-            f"{incident.get('description') or ''}".strip(),
-            f"b. Time and duration: {_when(incident)}.",
-            f"c. Personal data concerned: {_data_text(incident)}.",
-            f"d. People concerned: {_people_text(incident)}.",
-            f"e. Consequences and risks for the people: {consequences}",
-            f"f. Measures taken or planned: {measures}",
-            f"g. Contact person: {contact}, {contact_mail}",
+            t(N_("a. Nature of the breach: {what}")).format(what=what),
+            t(N_("b. Time and duration: {when}.")).format(when=when),
+            t(N_("c. Personal data concerned: {data}.")).format(data=data),
+            t(N_("d. People concerned: {people}.")).format(people=people),
+            t(N_("e. Consequences and risks for the people: {consequences}")).format(
+                consequences=consequences),
+            t(N_("f. Measures taken or planned: {measures}")).format(measures=measures),
+            t(N_("g. Contact person: {contact}, {contact_mail}")).format(
+                contact=contact, contact_mail=contact_mail),
             "",
-            "Further information will follow as soon as it is available."
-            + (" Reasons for any delay beyond 72 hours: [reasons]." if duty["kind"] == EU
-               else ""))
+            follow)
     if duty["kind"] == PEOPLE:
         return _lines(
-            "Subject: Important information about your personal data",
+            t(N_("Subject: Important information about your personal data")),
             "",
-            "Dear Sir or Madam,",
+            t(N_("Dear Sir or Madam,")),
             "",
-            f"We are writing to tell you about an incident at {org['name']} that concerns your "
-            "personal data.",
+            t(N_("We are writing to tell you about an incident at {name} that concerns your "
+                 "personal data.")).format(name=org["name"]),
             "",
-            f"What happened: {incident.get('description') or '[short description]'}",
-            f"What this may mean for you: {consequences}",
-            f"What we have done: {measures}",
-            "What you can do: [for example change your password, watch out for unexpected "
-            "e-mails or calls asking for personal or bank details]",
+            t(N_("What happened: {description}")).format(
+                description=description or t(N_("[short description]"))),
+            t(N_("What this may mean for you: {consequences}")).format(consequences=consequences),
+            t(N_("What we have done: {measures}")).format(measures=measures),
+            t(N_("What you can do: [for example change your password, watch out for unexpected "
+                 "e-mails or calls asking for personal or bank details]")),
             "",
-            f"If you have questions, contact {contact} at {contact_mail}.",
+            t(N_("If you have questions, contact {contact} at {contact_mail}.")).format(
+                contact=contact, contact_mail=contact_mail),
             "",
-            "We are sorry for this incident.",
+            t(N_("We are sorry for this incident.")),
             "",
             org["name"])
     if duty["kind"] == CONTROLLER:
         return _lines(
-            f"To: {incident.get('controller_name') or '[data controller]'}",
-            f"Subject: Personal data breach at {org['name']} (your data processor)",
+            t(N_("To: {controller}")).format(
+                controller=incident.get("controller_name") or t(N_("[data controller]"))),
+            t(N_("Subject: Personal data breach at {name} (your data processor)")).format(
+                name=org["name"]),
             "",
-            "As your data processor we inform you of a data security breach "
-            "(FADP art. 24 para. 3; GDPR art. 33 para. 2).",
+            t(N_("As your data processor we inform you of a data security breach "
+                 "(FADP art. 24 para. 3; GDPR art. 33 para. 2).")),
             "",
-            f"What happened: {nature or '[what happened]'}. Cause: {cause}. "
-            f"{incident.get('description') or ''}".strip(),
-            f"When: {_when(incident)}.",
-            f"Your data concerned: {_data_text(incident)}.",
-            f"People concerned: {_people_text(incident)}.",
-            f"Possible consequences: {consequences}",
-            f"Measures taken or planned: {measures}",
-            f"Our contact: {contact}, {contact_mail}",
+            t(N_("What happened: {what}")).format(what=what),
+            t(N_("When: {when}.")).format(when=when),
+            t(N_("Your data concerned: {data}.")).format(data=data),
+            t(N_("People concerned: {people}.")).format(people=people),
+            t(N_("Possible consequences: {consequences}")).format(consequences=consequences),
+            t(N_("Measures taken or planned: {measures}")).format(measures=measures),
+            t(N_("Our contact: {contact}, {contact_mail}")).format(
+                contact=contact, contact_mail=contact_mail),
             "",
-            "We will send further information as soon as we have it and will help you with "
-            "your own notices.")
+            t(N_("We will send further information as soon as we have it and will help you "
+                 "with your own notices.")))
     return ""
 
 
@@ -632,13 +663,13 @@ def gdpr_in_play(incident: dict, org: dict) -> bool:
 def risk_matrix(gdpr: bool) -> list:
     """What each risk level means (course matrix, FADP and GDPR rows):
     (row label, legal basis, [no risk, risk, high risk])."""
-    rows = [("Document the incident", "OPDo art. 15 para. 4", ["Yes", "Yes", "Yes"]),
-            ("Notify the FDPIC", "FADP art. 24 para. 1", ["No", "Voluntary", "Yes"]),
-            ("Inform the people (Swiss law)", "FADP art. 24 para. 4",
-             ["If needed to protect them"] * 3)]
+    rows = [(N_("Document the incident"), N_("OPDo art. 15 para. 4"), ["Yes", "Yes", "Yes"]),
+            (N_("Notify the FDPIC"), N_("FADP art. 24 para. 1"), ["No", "Voluntary", "Yes"]),
+            (N_("Inform the people (Swiss law)"), N_("FADP art. 24 para. 4"),
+             [N_("If needed to protect them")] * 3)]
     if gdpr:
-        rows[2:2] = [("Notify the EU authority, 72 h", "GDPR art. 33 para. 1", ["No", "Yes", "Yes"])]
-        rows.append(("Inform the people (GDPR)", "GDPR art. 34 para. 1", ["No", "No", "Yes"]))
+        rows[2:2] = [(N_("Notify the EU authority, 72 h"), N_("GDPR art. 33 para. 1"), ["No", "Yes", "Yes"])]
+        rows.append((N_("Inform the people (GDPR)"), N_("GDPR art. 34 para. 1"), ["No", "No", "Yes"]))
     return rows
 
 

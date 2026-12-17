@@ -194,9 +194,9 @@ def add_case(conn, requester: str, received: date, law: str,
              org_id: str = None) -> int:
     """New case. Without org_id it goes to the demo organisation, which owns the inbox."""
     if not requester.strip():
-        raise ValueError("Requester name is empty")
+        raise ValueError(N_("Requester name is empty"))
     if channel is not None and channel not in CHANNELS:
-        raise ValueError("Unknown channel")
+        raise ValueError(N_("Unknown channel"))
     due = due_date(received, law)
     org_id = org_id or demo_org_id(conn)
     with conn:  # commits on success
@@ -225,16 +225,16 @@ def submit_request(conn, org_id: str, reporter: str, requester: str, contact: st
     requester, contact = (requester or "").strip(), (contact or "").strip()
     message = (message or "").strip()
     if not requester:
-        raise ValueError("Enter the name of the person who asked")
+        raise ValueError(N_("Enter the name of the person who asked"))
     if not message:
-        raise ValueError("Write what the person asks for")
+        raise ValueError(N_("Write what the person asks for"))
     if channel not in CHANNELS:
-        raise ValueError("Choose how the request came in")
+        raise ValueError(N_("Choose how the request came in"))
     if not isinstance(received, date) or received > date.today():
-        raise ValueError("Enter the date the request was received (not in the future)")
+        raise ValueError(N_("Enter the date the request was received (not in the future)"))
     for value, limit in ((requester, 200), (contact, 200), (message, 4000)):
         if len(value) > limit or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
-            raise ValueError("A field is too long or contains control characters")
+            raise ValueError(N_("A field is too long or contains control characters"))
     text = message + (f"\n\nContact: {contact}" if contact else "")
     law = "both"
     with conn:
@@ -268,29 +268,29 @@ def set_status(conn, case_id: int, status: str, actor: str) -> None:
     """Move a case one step forward and record who did it."""
     actor = actor.strip()
     if not actor:
-        raise ValueError("Enter your name before changing a status")
+        raise ValueError(N_("Enter your name before changing a status"))
     case = conn.execute(
         "SELECT status, needs_review, identity, request_type, decision, delivery FROM cases WHERE id = ?", (case_id,)
     ).fetchone()
     if case is None:
-        raise ValueError(f"No case with id {case_id}")
+        raise ValueError(i18n.fmt(N_('No case with id {case_id}'), case_id=case_id))
     old = case["status"]
     if status != next_status(old):
-        raise ValueError(f"Not allowed: {old} -> {status}")
+        raise ValueError(i18n.fmt(N_('Not allowed: {old} -> {status}'), old=old, status=status))
     if case["needs_review"]:
-        raise ValueError("Confirm the type and law of this case first")
+        raise ValueError(N_("Confirm the type and law of this case first"))
     if status in ("approved", "sent") and not case["identity"]:
-        raise ValueError("Verify the requester's identity first")
+        raise ValueError(N_("Verify the requester's identity first"))
     if status == "approved" and case["request_type"] == "access" and not case["decision"]:
-        raise ValueError("Record the DPO decision first")
+        raise ValueError(N_("Record the DPO decision first"))
     if status == "sent" and case["request_type"] == "access" and not case["delivery"]:
-        raise ValueError("Record how the answer is delivered first")
+        raise ValueError(N_("Record how the answer is delivered first"))
     with conn:  # status change and log entry are saved together
         cursor = conn.execute(
             "UPDATE cases SET status = ? WHERE id = ? AND status = ?", (status, case_id, old)
         )
         if cursor.rowcount == 0:
-            raise ValueError("Case was changed by someone else, reload the page")
+            raise ValueError(N_("Case was changed by someone else, reload the page"))
         _log(conn, case_id, actor, f"{old} -> {status}")
         if status == "closed":
             _log(conn, case_id, actor, "closing summary: " + _summary_text(answer_summary(conn, case_id)))
@@ -350,29 +350,29 @@ def record_decision(conn, case_id: int, decision: str, ground: str, note: str, a
     """The DPO decides how the access request is answered. A reason is mandatory unless full."""
     actor, note = actor.strip(), (note or "").strip()
     if not actor:
-        raise ValueError("Enter your name")
+        raise ValueError(N_("Enter your name"))
     if decision not in DECISIONS:
-        raise ValueError("Choose a decision")
+        raise ValueError(N_("Choose a decision"))
     case = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
     if case is None:
-        raise ValueError(f"No case with id {case_id}")
+        raise ValueError(i18n.fmt(N_('No case with id {case_id}'), case_id=case_id))
     if case["request_type"] != "access" or case["needs_review"]:
-        raise ValueError("Decisions exist only for confirmed access requests")
+        raise ValueError(N_("Decisions exist only for confirmed access requests"))
     if not case["identity"]:
-        raise ValueError("Verify the requester's identity first")
+        raise ValueError(N_("Verify the requester's identity first"))
     if case["status"] != "in_review":
-        raise ValueError("A decision can be recorded only while the case is in review")
+        raise ValueError(N_("A decision can be recorded only while the case is in review"))
     if decision != "full":
         include_internal = False  # a partial answer keeps the notes back by definition
     if decision == "full":
         ground, note = None, None
     else:
         if ground not in [g[0] for g in GROUNDS]:
-            raise ValueError("Choose the legal ground (art. 26)")
+            raise ValueError(N_("Choose the legal ground (art. 26)"))
         if not note:
-            raise ValueError("Explain the reason in a few words")
+            raise ValueError(N_("Explain the reason in a few words"))
     if decision in ("full", "partial") and not checklist:
-        raise ValueError("Confirm the pre-approval checks (complete and correct, own data only)")
+        raise ValueError(N_("Confirm the pre-approval checks (complete and correct, own data only)"))
     with conn:
         conn.execute(
             "UPDATE cases SET decision = ?, decision_ground = ?, decision_note = ?,"
@@ -406,18 +406,18 @@ def record_delivery(conn, case_id: int, method: str, detail: str, actor: str) ->
     """Record how the approved answer is sent. The password itself is never stored."""
     actor, detail = actor.strip(), (detail or "").strip()
     if not actor:
-        raise ValueError("Enter your name")
+        raise ValueError(N_("Enter your name"))
     if method not in DELIVERY:
-        raise ValueError("Choose a delivery method")
+        raise ValueError(N_("Choose a delivery method"))
     case = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
     if case is None:
-        raise ValueError(f"No case with id {case_id}")
+        raise ValueError(i18n.fmt(N_('No case with id {case_id}'), case_id=case_id))
     if case["request_type"] != "access" or case["status"] != "approved":
-        raise ValueError("Delivery is recorded for an approved access request")
+        raise ValueError(N_("Delivery is recorded for an approved access request"))
     if method == "encrypted_email" and detail not in PASSWORD_CHANNELS:
-        raise ValueError("Choose the separate channel used for the password")
+        raise ValueError(N_("Choose the separate channel used for the password"))
     if not detail:
-        raise ValueError("Add the reference (tracking number, receipt)")
+        raise ValueError(N_("Add the reference (tracking number, receipt)"))
     with conn:
         conn.execute("UPDATE cases SET delivery = ?, delivery_detail = ? WHERE id = ?",
                      (method, detail, case_id))
@@ -433,13 +433,13 @@ def verify_identity(conn, case_id: int, method: str, actor: str) -> None:
     """Record how identity was checked. No document or number is stored."""
     method, actor = (method or "").strip(), actor.strip()
     if not method or not actor:
-        raise ValueError("Method and name are required")
+        raise ValueError(N_("Method and name are required"))
     with conn:
         cursor = conn.execute(
             "UPDATE cases SET identity = ? WHERE id = ? AND identity IS NULL", (method, case_id)
         )
         if cursor.rowcount == 0:
-            raise ValueError("Case not found or already verified")
+            raise ValueError(N_("Case not found or already verified"))
         _log(conn, case_id, actor, f"identity verified: {method}")
 
 
@@ -447,7 +447,7 @@ def link_customer(conn, case_id: int, customer_id: str, actor: str) -> None:
     """Tie a verified case to one record in the customer database."""
     actor = actor.strip()
     if not customer_id or not actor:
-        raise ValueError("Customer record and name are required")
+        raise ValueError(N_("Customer record and name are required"))
     with conn:
         cursor = conn.execute(
             "UPDATE cases SET customer_id = ? WHERE id = ? AND identity IS NOT NULL"
@@ -455,7 +455,7 @@ def link_customer(conn, case_id: int, customer_id: str, actor: str) -> None:
             (customer_id, case_id),
         )
         if cursor.rowcount == 0:
-            raise ValueError("Identity not verified, or case already linked")
+            raise ValueError(N_("Identity not verified, or case already linked"))
         _log(conn, case_id, actor, f"linked to customer {customer_id}")
 
 
@@ -469,12 +469,12 @@ def confirm_case(conn, case_id: int, request_type: str, law: str, actor: str) ->
     """A person confirms what was filled in automatically."""
     actor = actor.strip()
     if not actor:
-        raise ValueError("Name is required")
+        raise ValueError(N_("Name is required"))
     if request_type not in ("access", "erasure", "rectification", "other"):
-        raise ValueError("Choose a request type")
+        raise ValueError(N_("Choose a request type"))
     case = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
     if case is None or not case["needs_review"]:
-        raise ValueError("Nothing to confirm for this case")
+        raise ValueError(N_("Nothing to confirm for this case"))
     due = due_date(date.fromisoformat(case["received"]), law)
     with conn:
         conn.execute(
@@ -490,24 +490,24 @@ def extend_case(conn, case_id: int, new_due: date, reason: str, actor: str,
     today = today or date.today()
     reason, actor = reason.strip(), actor.strip()
     if not actor or not reason:
-        raise ValueError("Name and reason are required")
+        raise ValueError(N_("Name and reason are required"))
     case = conn.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
     if case is None:
-        raise ValueError(f"No case with id {case_id}")
+        raise ValueError(i18n.fmt(N_('No case with id {case_id}'), case_id=case_id))
     if case["status"] in ("sent", "closed"):
-        raise ValueError("The answer was already sent")
+        raise ValueError(N_("The answer was already sent"))
     if case["needs_review"]:
-        raise ValueError("Confirm the type and law of this case first")
+        raise ValueError(N_("Confirm the type and law of this case first"))
     if any(e["action"].startswith("deadline extended") for e in list_events(conn, case_id)):
-        raise ValueError("This case was already extended")
+        raise ValueError(N_("This case was already extended"))
     old_due = date.fromisoformat(case["due"])
     if today > old_due:
-        raise ValueError("Too late: notice must be given before the due date")
+        raise ValueError(N_("Too late: notice must be given before the due date"))
     if new_due <= old_due:
-        raise ValueError("The new date must be after the current due date")
+        raise ValueError(N_("The new date must be after the current due date"))
     limit = latest_extension(date.fromisoformat(case["received"]), case["law"])
     if limit and new_due > limit:
-        raise ValueError(f"Latest possible date is {limit}")
+        raise ValueError(i18n.fmt(N_('Latest possible date is {limit}'), limit=limit))
     with conn:
         conn.execute("UPDATE cases SET due = ? WHERE id = ?", (new_due.isoformat(), case_id))
         _log(conn, case_id, actor, f"deadline extended {old_due} -> {new_due}: {reason}")
@@ -642,40 +642,40 @@ def _registre_log(conn, org_id: str, actor: str, action: str, need: str = "edit"
 def _require_actor(actor: str) -> str:
     actor = (actor or "").strip()
     if not actor:
-        raise ValueError("Enter your name first")
+        raise ValueError(N_("Enter your name first"))
     return actor
 
 
 def _check_org_fields(fields: dict) -> dict:
     unknown = set(fields) - set(ORG_FIELDS)
     if unknown:
-        raise ValueError(f"Unknown organisation fields: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('Unknown organisation fields: {sorted}'), sorted=sorted(unknown)))
     clean = {k: (v.strip() if isinstance(v, str) else v) for k, v in fields.items()}
     for key, value in clean.items():
         if isinstance(value, str):
             if len(value) > MAX_TEXT:
-                raise ValueError(f"{key} is too long (at most {MAX_TEXT} characters)")
+                raise ValueError(i18n.fmt(N_('{key} is too long (at most {max_text} characters)'), key=key, max_text=MAX_TEXT))
             if CONTROL_CHARS.search(value):
-                raise ValueError(f"{key} contains control characters")
+                raise ValueError(i18n.fmt(N_('{key} contains control characters'), key=key))
     if clean.get("contact_email") and not EMAIL.match(clean["contact_email"]):
-        raise ValueError("The contact e-mail address is not valid")
+        raise ValueError(N_("The contact e-mail address is not valid"))
     if clean.get("adviser_email") and not EMAIL.match(clean["adviser_email"]):
-        raise ValueError("The adviser e-mail address is not valid")
+        raise ValueError(N_("The adviser e-mail address is not valid"))
     if clean.get("country", "CH") in ("CH", "", None):
         problems = localities.check(clean.get("postcode") or "", clean.get("town") or "",
                                     clean.get("canton") or "")
         if problems:
             raise ValueError("; ".join(problems))
     if "name" in clean and not clean["name"]:
-        raise ValueError("Organisation name is empty")
+        raise ValueError(N_("Organisation name is empty"))
     if "legal_form" in clean and clean["legal_form"] not in rc.LEGAL_FORMS:
-        raise ValueError("Unknown legal form")
+        raise ValueError(N_("Unknown legal form"))
     if "role" in clean and clean["role"] not in rc.ROLES:
-        raise ValueError("Unknown role")
+        raise ValueError(N_("Unknown role"))
     if "gdpr_applies" in clean and clean["gdpr_applies"] not in (rc.YES, rc.NO, rc.UNSURE):
-        raise ValueError("GDPR answer must be yes, no or unsure")
+        raise ValueError(N_("GDPR answer must be yes, no or unsure"))
     if clean.get("document_language") and clean["document_language"] not in i18n.LANGUAGES:
-        raise ValueError("Unknown language of documents")
+        raise ValueError(N_("Unknown language of documents"))
     return clean
 
 
@@ -686,12 +686,12 @@ def add_organisation(conn, actor: str, name: str, legal_form: str, owner: str = 
     actor = _require_actor(actor)
     owner = (owner or "").strip() or None
     if owner is None and not access.enforced(conn):
-        raise ValueError("No user given for the organisation")
+        raise ValueError(N_("No user given for the organisation"))
     if owner and access.enforced(conn) and access.is_platform_admin(conn, owner):
         # Design: the platform admin sees no customer content, so never becomes a member;
         # customers are created in Platform with an invitation (platform_admin.py).
-        raise ValueError("The platform administrator cannot be a member of a customer "
-                         "organisation. Create customers in Platform, tab New customer.")
+        raise ValueError(N_("The platform administrator cannot be a member of a customer "
+                         "organisation. Create customers in Platform, tab New customer."))
     clean = _check_org_fields({"name": name, "legal_form": legal_form, **fields})
     org_id, now = str(uuid.uuid4()), _now()
     columns = ["id", *clean, "owner", "created_at", "updated_at"]
@@ -753,20 +753,20 @@ def add_member(conn, org_id: str, user: str, role: str, actor: str) -> None:
     without an account are invited instead (auth.create_invitation)."""
     actor, user = _require_actor(actor), (user or "").strip()
     if not user:
-        raise ValueError("Enter the user name")
+        raise ValueError(N_("Enter the user name"))
     if role not in MEMBER_ROLES:
-        raise ValueError("Unknown role")
+        raise ValueError(N_("Unknown role"))
     get_organisation(conn, org_id)
     need = "admin"
     if access.enforced(conn):
         if auth.get_user(conn, user) is None:
-            raise ValueError("No account for this user: send an invitation instead")
+            raise ValueError(N_("No account for this user: send an invitation instead"))
         if (access.is_platform_admin(conn, actor) and access.is_castrum_dpo(conn, user)
                 and role == "editor" and member_role(conn, org_id, actor) != "admin"):
             need = None  # Castrum DPO linked to a client by the platform admin
     current = member_role(conn, org_id, user)
     if current == "admin" and role != "admin" and not _admins_left(conn, org_id, user):
-        raise ValueError("An organisation needs at least one Org Admin")
+        raise ValueError(N_("An organisation needs at least one Org Admin"))
     with conn:
         conn.execute("INSERT OR REPLACE INTO org_members (org_id, user, role, added_at, active) "
                      "VALUES (?, ?, ?, ?, 1)", (org_id, user, role, _now()))
@@ -778,13 +778,13 @@ def set_member_role(conn, org_id: str, user: str, role: str, actor: str) -> None
     actor = _require_actor(actor)
     current = member_role(conn, org_id, user)
     if current is None:
-        raise ValueError("This person is not an active member")
+        raise ValueError(N_("This person is not an active member"))
     if role not in MEMBER_ROLES:
-        raise ValueError("Unknown role")
+        raise ValueError(N_("Unknown role"))
     if role == current:
         return
     if current == "admin" and not _admins_left(conn, org_id, user):
-        raise ValueError("An organisation needs at least one Org Admin")
+        raise ValueError(N_("An organisation needs at least one Org Admin"))
     with conn:
         conn.execute("UPDATE org_members SET role = ? WHERE org_id = ? AND user = ?",
                      (role, org_id, user))
@@ -799,11 +799,11 @@ def set_member_active(conn, org_id: str, user: str, active: bool, actor: str) ->
     row = conn.execute("SELECT role, active FROM org_members WHERE org_id = ? AND user = ?",
                        (org_id, user)).fetchone()
     if row is None:
-        raise ValueError("This person is not a member")
+        raise ValueError(N_("This person is not a member"))
     if bool(row["active"]) == bool(active):
         return
     if not active and row["role"] == "admin" and not _admins_left(conn, org_id, user):
-        raise ValueError("An organisation needs at least one Org Admin")
+        raise ValueError(N_("An organisation needs at least one Org Admin"))
     with conn:
         if active:
             conn.execute("UPDATE org_members SET active = 1, ended_at = NULL, ended_by = NULL, "
@@ -822,11 +822,11 @@ def leave_organisation(conn, org_id: str, user: str) -> None:
     user = _require_actor(user)
     role = member_role(conn, org_id, user)
     if role is None:
-        raise ValueError("You are not a member of this organisation")
+        raise ValueError(N_("You are not a member of this organisation"))
     others = conn.execute("SELECT COUNT(*) FROM org_members WHERE org_id = ? AND active = 1 "
                           "AND user != ?", (org_id, user)).fetchone()[0]
     if role == "admin" and others and not _admins_left(conn, org_id, user):
-        raise ValueError("You are the last Org Admin: name another Org Admin first")
+        raise ValueError(N_("You are the last Org Admin: name another Org Admin first"))
     with conn:
         conn.execute("UPDATE org_members SET active = 0, ended_at = ?, ended_by = ?, "
                      "end_reason = 'left' WHERE org_id = ? AND user = ?",
@@ -858,14 +858,14 @@ def invite_member(conn, org_id: str, email: str, role: str, actor: str) -> str:
     actor = _require_actor(actor)
     get_organisation(conn, org_id)
     if role not in MEMBER_ROLES:
-        raise ValueError("Unknown role")
+        raise ValueError(N_("Unknown role"))
     platform_first_admin = (access.is_platform_admin(conn, actor) and role == "admin"
                             and member_role(conn, org_id, actor) is None)
     if not platform_first_admin:
         access.check(conn, org_id, actor, "admin")
     existing = auth.find_by_email(conn, email)
     if existing and member_role(conn, org_id, existing["id"]):
-        raise ValueError("This person is already a member")
+        raise ValueError(N_("This person is already a member"))
     return auth.create_invitation(conn, email, org_id, role, actor)
 
 
@@ -891,22 +891,17 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
     actor = _require_actor(actor)
     org = get_organisation(conn, org_id)
     if member_role(conn, org_id, actor) != "admin":
-        raise ValueError("Only an administrator of this organisation can delete it")
+        raise ValueError(N_("Only an administrator of this organisation can delete it"))
     access.check(conn, org_id, actor, "admin")  # also refuses a suspended licence
     if (typed_name or "").strip() != org["name"]:
-        raise ValueError("Type the exact name of the organisation to confirm")
+        raise ValueError(N_("Type the exact name of the organisation to confirm"))
     kept = incidents_to_keep(conn, org_id)
     if kept:
         until = max(i["retain_until"] or "open" for i in kept)
-        raise ValueError(f"{len(kept)} incident(s) must be kept (OPDo art. 15 para. 4: at least "
-                         f"two years). Download the incident register first; the organisation "
-                         f"can be deleted once every incident is closed and its retention date "
-                         f"({until}) has passed")
+        raise ValueError(i18n.fmt(N_('{kept} incident(s) must be kept (OPDo art. 15 para. 4: at least two years). Download the incident register first; the organisation can be deleted once every incident is closed and its retention date ({until}) has passed'), kept=len(kept), until=until))
     kept_dpias = dpias_to_keep(conn, org_id)
     if kept_dpias:
-        raise ValueError(f"{len(kept_dpias)} approved DPIA(s) must be kept (OPDo art. 14: at "
-                         "least two years after the processing ends). Record the end of the "
-                         "processing in the DPIA tab first")
+        raise ValueError(i18n.fmt(N_('{kept_dpias} approved DPIA(s) must be kept (OPDo art. 14: at least two years after the processing ends). Record the end of the processing in the DPIA tab first'), kept_dpias=len(kept_dpias)))
     tables = [name for (name,) in conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table'")
         if name not in ("organisations", "registre_events")
@@ -938,7 +933,7 @@ def document_language(org) -> str:
 def get_organisation(conn, org_id: str):
     row = conn.execute("SELECT * FROM organisations WHERE id = ?", (org_id,)).fetchone()
     if row is None:
-        raise ValueError("No such organisation")
+        raise ValueError(N_("No such organisation"))
     return row
 
 
@@ -961,10 +956,10 @@ def save_register_check(conn, org_id: str, actor: str, reference_year: int, head
                          gdpr_occasional_only, gdpr_likely_risk)
     decision = decision or nlpd.status
     if decision not in (rc.REQUIRED, rc.EXEMPT, rc.TO_REVIEW, rc.OUT_OF_SCOPE):
-        raise ValueError("Unknown decision")
+        raise ValueError(N_("Unknown decision"))
     note = (note or "").strip()
     if decision != nlpd.status and not note:
-        raise ValueError("Explain why your decision differs from the suggestion")
+        raise ValueError(N_("Explain why your decision differs from the suggestion"))
     reasons = {"nlpd": nlpd.reasons, "gdpr": gdpr.reasons}
     with conn:
         cursor = conn.execute(
@@ -1004,7 +999,7 @@ def _clean_rows(rows: list) -> list:
 def _check_activity_fields(fields: dict) -> dict:
     unknown = set(fields) - set(ACTIVITY_LIST_FIELDS) - set(ACTIVITY_TEXT_FIELDS)
     if unknown:
-        raise ValueError(f"Unknown activity fields: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('Unknown activity fields: {sorted}'), sorted=sorted(unknown)))
     clean = {}
     for key, value in fields.items():
         if key in ACTIVITY_TEXT_FIELDS:
@@ -1012,31 +1007,31 @@ def _check_activity_fields(fields: dict) -> dict:
         else:
             clean[key] = _clean_rows(list(value or []))
     if "name" in clean and not clean["name"]:
-        raise ValueError("Activity name is empty")
+        raise ValueError(N_("Activity name is empty"))
     if "purpose" in clean and not clean["purpose"]:
-        raise ValueError("Purpose is required (FADP art. 12 para. 2 let. b)")
+        raise ValueError(N_("Purpose is required (FADP art. 12 para. 2 let. b)"))
     if "role" in clean and clean["role"] not in ("controller", "processor"):
-        raise ValueError("Role must be controller or processor")
+        raise ValueError(N_("Role must be controller or processor"))
     if "consent" in clean and (clean["consent"] or "") not in rc.CONSENT_CHOICES:
-        raise ValueError("Consent must be yes, no or not answered")
+        raise ValueError(N_("Consent must be yes, no or not answered"))
     if "status" in clean and clean["status"] not in rc.ACTIVITY_STATUSES:
-        raise ValueError("Unknown status")
+        raise ValueError(N_("Unknown status"))
     checks = {"data_subjects": rc.DATA_SUBJECTS, "sensitive": rc.SENSITIVE_CATEGORIES,
               "sensitive_dismissed": rc.SENSITIVE_CATEGORIES, "security": rc.SECURITY_MEASURES}
     for item in clean.get("recipients", []):  # one row per recipient: type and description
         if not isinstance(item, dict) or item.get("type") not in rc.RECIPIENTS:
-            raise ValueError("Each recipient needs a known type")
+            raise ValueError(N_("Each recipient needs a known type"))
     for key, options in checks.items():
         if key in clean and set(clean[key]) - set(options):
-            raise ValueError(f"Unknown value in {key}")
+            raise ValueError(i18n.fmt(N_('Unknown value in {key}'), key=key))
     for item in clean.get("data_categories", []):
         if item.get("category") not in rc.DATA_CATEGORIES:
-            raise ValueError("Unknown data category")
+            raise ValueError(N_("Unknown data category"))
     for item in clean.get("transfers", []):
         if not (item.get("country") or "").strip():
-            raise ValueError("Each transfer needs a country (FADP art. 12 para. 2 let. g)")
+            raise ValueError(N_("Each transfer needs a country (FADP art. 12 para. 2 let. g)"))
         if item.get("safeguard") not in rc.SAFEGUARDS:
-            raise ValueError("Each transfer needs a safeguard (FADP art. 16 and 17)")
+            raise ValueError(N_("Each transfer needs a safeguard (FADP art. 16 and 17)"))
     return clean
 
 
@@ -1045,7 +1040,7 @@ def add_activity(conn, org_id: str, actor: str, name: str, purpose: str, **field
     get_organisation(conn, org_id)
     clean = _check_activity_fields({"name": name, "purpose": purpose, **fields})
     if clean.get("role") == "processor" and not clean.get("controller_name"):
-        raise ValueError("A data processor entry names the data controller (FADP art. 12 para. 3)")
+        raise ValueError(N_("A data processor entry names the data controller (FADP art. 12 para. 3)"))
     count = conn.execute("SELECT COUNT(*) FROM processing_activities WHERE org_id = ?",
                          (org_id,)).fetchone()[0]
     ref, now = f"REF-{count + 1:03d}", _now()
@@ -1072,7 +1067,7 @@ def update_activity(conn, org_id: str, activity_id: int, actor: str, **fields) -
     role = clean.get("role", current["role"])
     controller = clean.get("controller_name", current["controller_name"])
     if role == "processor" and not controller:
-        raise ValueError("A data processor entry names the data controller (FADP art. 12 para. 3)")
+        raise ValueError(N_("A data processor entry names the data controller (FADP art. 12 para. 3)"))
     values = {k: json.dumps(v, ensure_ascii=False) if k in ACTIVITY_LIST_FIELDS else v
               for k, v in clean.items()}
     with conn:
@@ -1101,7 +1096,7 @@ def get_activity(conn, org_id: str, activity_id: int) -> dict:
     row = conn.execute("SELECT * FROM processing_activities WHERE id = ? AND org_id = ?",
                        (activity_id, org_id)).fetchone()
     if row is None:
-        raise ValueError("No such activity in this organisation")
+        raise ValueError(N_("No such activity in this organisation"))
     return _activity_dict(row)
 
 
@@ -1143,7 +1138,7 @@ def _create_processor_tables(conn) -> None:
 def _check_processor_fields(conn, org_id: str, fields: dict) -> dict:
     unknown = set(fields) - set(PROCESSOR_TEXT_FIELDS) - set(PROCESSOR_LIST_FIELDS)
     if unknown:
-        raise ValueError(f"Unknown data processor fields: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('Unknown data processor fields: {sorted}'), sorted=sorted(unknown)))
     clean = {}
     for key, value in fields.items():
         if key in PROCESSOR_LIST_FIELDS:
@@ -1154,32 +1149,32 @@ def _check_processor_fields(conn, org_id: str, fields: dict) -> dict:
             value = value.strip()
             limit = MAX_NOTE if key == "note" else MAX_TEXT
             if len(value) > limit:
-                raise ValueError(f"{key} is too long (at most {limit} characters)")
+                raise ValueError(i18n.fmt(N_('{key} is too long (at most {limit} characters)'), key=key, limit=limit))
             if CONTROL_CHARS.search(value):
-                raise ValueError(f"{key} contains control characters")
+                raise ValueError(i18n.fmt(N_('{key} contains control characters'), key=key))
             clean[key] = value
     if "name" in clean and not clean["name"]:
-        raise ValueError("Enter the name of the data processor")
+        raise ValueError(N_("Enter the name of the data processor"))
     choices = {"service_type": pr.SERVICE_TYPES, "contract_status": pr.CONTRACT_STATUS,
                "sub_processors": pr.SUB_PROCESSORS, "security_checked": pr.ANSWERS,
                "secrecy": pr.ANSWERS}
     for key, options in choices.items():
         if key in clean and clean[key] not in options:
-            raise ValueError(f"Unknown value for {key}")
+            raise ValueError(i18n.fmt(N_('Unknown value for {key}'), key=key))
     if clean.get("safeguard") and clean["safeguard"] not in rc.SAFEGUARDS:
-        raise ValueError("Unknown safeguard")
+        raise ValueError(N_("Unknown safeguard"))
     for country in [clean.get("hosting_country"), clean.get("provider_country"),
                     *clean.get("access_countries", [])]:
         if country and (len(country) > 80 or CONTROL_CHARS.search(country)):
-            raise ValueError("Country name is not valid")
+            raise ValueError(N_("Country name is not valid"))
     if set(clean.get("data_categories", [])) - set(rc.DATA_CATEGORIES):
-        raise ValueError("Unknown data category")
+        raise ValueError(N_("Unknown data category"))
     if "activity_ids" in clean:
         ids = [int(i) for i in clean["activity_ids"]]
         own = {row["id"] for row in conn.execute(
             "SELECT id FROM processing_activities WHERE org_id = ?", (org_id,))}
         if set(ids) - own:
-            raise ValueError("A linked activity does not belong to this organisation")
+            raise ValueError(N_("A linked activity does not belong to this organisation"))
         clean["activity_ids"] = sorted(set(ids))
     return clean
 
@@ -1252,7 +1247,7 @@ def get_processor(conn, org_id: str, processor_id: int) -> dict:
     row = conn.execute("SELECT * FROM processors WHERE id = ? AND org_id = ?",
                        (processor_id, org_id)).fetchone()
     if row is None:
-        raise ValueError("No such data processor in this organisation")
+        raise ValueError(N_("No such data processor in this organisation"))
     return _processor_dict(row)
 
 
@@ -1279,7 +1274,7 @@ def _create_notice_tables(conn) -> None:
 
 def _check_kind(kind: str) -> str:
     if kind not in NOTICE_KINDS:
-        raise ValueError("Unknown kind of notice")
+        raise ValueError(N_("Unknown kind of notice"))
     return kind
 
 
@@ -1294,9 +1289,9 @@ def _check_settings_text(value, path: str = "settings") -> None:
     elif isinstance(value, str):
         limit = NOTICE_MAX_BODY if path.startswith("settings.edited.") else NOTICE_MAX_TEXT
         if len(value) > limit:
-            raise ValueError(f"{path} is too long (at most {limit} characters)")
+            raise ValueError(i18n.fmt(N_('{path} is too long (at most {limit} characters)'), path=path, limit=limit))
         if CONTROL_CHARS.search(value.replace("\r", "")):
-            raise ValueError(f"{path} contains control characters")
+            raise ValueError(i18n.fmt(N_('{path} contains control characters'), path=path))
 
 
 def get_notice_settings(conn, org_id: str, kind: str) -> dict:
@@ -1311,7 +1306,7 @@ def save_notice_settings(conn, org_id: str, kind: str, actor: str, settings: dic
     """Save the settings of one notice; returns False when nothing changed."""
     actor = _require_actor(actor)
     if not isinstance(settings, dict):
-        raise ValueError("Settings must be a dictionary")
+        raise ValueError(N_("Settings must be a dictionary"))
     _check_settings_text(settings)
     if get_notice_settings(conn, org_id, kind) == settings:
         return False
@@ -1335,7 +1330,7 @@ def approve_notice(conn, org_id: str, kind: str, actor: str, body: str, note: st
     get_organisation(conn, org_id)
     _check_kind(kind)
     if not (body or "").strip():
-        raise ValueError("The notice is empty")
+        raise ValueError(N_("The notice is empty"))
     _check_settings_text(note or "", "note")
     last = conn.execute("SELECT MAX(version) FROM notice_versions WHERE org_id = ? AND kind = ?",
                         (org_id, kind)).fetchone()[0] or 0
@@ -1438,7 +1433,7 @@ def _clean_time(key: str, value) -> str:
         return value.isoformat()
     value = (value or "").strip()
     if value and inc.parse_time(value) is None:
-        raise ValueError(f"{key} is not a valid date and time")
+        raise ValueError(i18n.fmt(N_('{key} is not a valid date and time'), key=key))
     return value
 
 
@@ -1447,7 +1442,7 @@ def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
                | set(INCIDENT_DICT_FIELDS))
     unknown = set(fields) - allowed
     if unknown:
-        raise ValueError(f"Unknown incident fields: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('Unknown incident fields: {sorted}'), sorted=sorted(unknown)))
     clean = {}
     for key, value in fields.items():
         if key in INCIDENT_TIMES:
@@ -1456,9 +1451,9 @@ def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
             value = (value or "").strip()
             limit = MAX_NOTE if key in INCIDENT_LONG else MAX_TEXT
             if len(value) > limit:
-                raise ValueError(f"{key} is too long (at most {limit} characters)")
+                raise ValueError(i18n.fmt(N_('{key} is too long (at most {limit} characters)'), key=key, limit=limit))
             if CONTROL_CHARS.search(value):
-                raise ValueError(f"{key} contains control characters")
+                raise ValueError(i18n.fmt(N_('{key} contains control characters'), key=key))
             clean[key] = value
         elif key in INCIDENT_INT_FIELDS:
             if value in (None, ""):
@@ -1466,34 +1461,34 @@ def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
             else:
                 number = int(value)
                 if number < 0:
-                    raise ValueError(f"{key} cannot be negative")
+                    raise ValueError(i18n.fmt(N_('{key} cannot be negative'), key=key))
                 clean[key] = number
         elif key in INCIDENT_DICT_FIELDS:
             answers = dict(value or {})
             if set(answers) - set(inc.RISK_QUESTIONS):
-                raise ValueError("Unknown risk question")
+                raise ValueError(N_("Unknown risk question"))
             if set(answers.values()) - set(inc.ANSWERS):
-                raise ValueError("Unknown answer to a risk question")
+                raise ValueError(N_("Unknown answer to a risk question"))
             clean[key] = answers
         else:
             clean[key] = [v for v in (value or []) if v not in (None, "")]
     if "title" in clean and not clean["title"]:
-        raise ValueError("Give the incident a short title")
+        raise ValueError(N_("Give the incident a short title"))
     if "discovered_at" in clean and not clean["discovered_at"]:
-        raise ValueError("Enter when the incident was discovered")
+        raise ValueError(N_("Enter when the incident was discovered"))
     choices = {"cause": inc.CAUSES, "role": inc.ROLES, "personal_data": inc.PERSONAL_DATA,
                "encrypted": inc.ANSWERS, "fdpic_ordered": inc.ANSWERS}
     for key, options in choices.items():
         if key in clean and clean[key] not in options:
-            raise ValueError(f"Unknown value for {key}")
+            raise ValueError(i18n.fmt(N_('Unknown value for {key}'), key=key))
     lists = {"effects": inc.EFFECTS, "data_categories": rc.DATA_CATEGORIES,
              "sensitive": rc.SENSITIVE_CATEGORIES, "data_subjects": rc.DATA_SUBJECTS,
              "exceptions": inc.EXCEPTIONS}
     for key, options in lists.items():
         if key in clean and set(clean[key]) - set(options):
-            raise ValueError(f"Unknown value in {key}")
+            raise ValueError(i18n.fmt(N_('Unknown value in {key}'), key=key))
     if clean.get("eu_establishment") and clean["eu_establishment"] not in inc.EU_EEA:
-        raise ValueError("The main establishment must be in an EU/EEA country")
+        raise ValueError(N_("The main establishment must be in an EU/EEA country"))
     if "countries" in clean:
         rows, seen = [], set()
         for row in clean["countries"]:
@@ -1501,14 +1496,14 @@ def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
             if not country:
                 continue
             if country not in inc.COUNTRIES:
-                raise ValueError(f"Unknown country: {country}")
+                raise ValueError(i18n.fmt(N_('Unknown country: {country}'), country=country))
             if country in seen:
-                raise ValueError(f"{country} is listed twice")
+                raise ValueError(i18n.fmt(N_('{country} is listed twice'), country=country))
             seen.add(country)
             people = row.get("people")
             people = None if people in (None, "") or people != people else int(people)
             if people is not None and people < 0:
-                raise ValueError("The number of people cannot be negative")
+                raise ValueError(N_("The number of people cannot be negative"))
             rows.append({"country": country, "people": people})
         clean["countries"] = rows
     if "activity_ids" in clean:
@@ -1516,7 +1511,7 @@ def _check_incident_fields(conn, org_id: str, fields: dict) -> dict:
         own = {row["id"] for row in conn.execute(
             "SELECT id FROM processing_activities WHERE org_id = ?", (org_id,))}
         if ids - own:
-            raise ValueError("A linked activity does not belong to this organisation")
+            raise ValueError(N_("A linked activity does not belong to this organisation"))
         clean["activity_ids"] = sorted(ids)
     if clean.get("processor_id") is not None:
         get_processor(conn, org_id, clean["processor_id"])
@@ -1528,7 +1523,7 @@ def _check_other(record: dict) -> None:
     for key, text, what in (("data_categories", "data_other", "kind of data"),
                             ("data_subjects", "subjects_other", "people concerned")):
         if "other" in (record.get(key) or []) and not (record.get(text) or "").strip():
-            raise ValueError(f"You chose “Other”: describe the other {what}")
+            raise ValueError(i18n.fmt(N_('You chose “Other”: describe the other {what}'), what=what))
 
 
 def _incident_values(clean: dict) -> dict:
@@ -1563,7 +1558,7 @@ def update_incident(conn, org_id: str, incident_id: int, actor: str, **fields) -
     actor = _require_actor(actor)
     current = get_incident(conn, org_id, incident_id)
     if current["status"] == "closed":
-        raise ValueError("This incident is closed and can no longer be changed")
+        raise ValueError(N_("This incident is closed and can no longer be changed"))
     clean = _check_incident_fields(conn, org_id, fields)
     _check_other({**current, **clean})
     clean = {k: v for k, v in clean.items() if (v or None) != (current[k] or None)}
@@ -1586,14 +1581,14 @@ def confirm_risk(conn, org_id: str, incident_id: int, actor: str, level: str,
     actor = _require_actor(actor)
     current = get_incident(conn, org_id, incident_id)
     if current["status"] == "closed":
-        raise ValueError("This incident is closed and can no longer be changed")
+        raise ValueError(N_("This incident is closed and can no longer be changed"))
     if level not in inc.RISK_LEVELS:
-        raise ValueError("Unknown risk level")
+        raise ValueError(N_("Unknown risk level"))
     reason = (reason or "").strip()
     if not reason:
-        raise ValueError("Write why you chose this risk level")
+        raise ValueError(N_("Write why you chose this risk level"))
     if len(reason) > MAX_NOTE or CONTROL_CHARS.search(reason):
-        raise ValueError("The reason is too long or contains control characters")
+        raise ValueError(N_("The reason is too long or contains control characters"))
     suggested = inc.suggest_risk(current)[0]
     with conn:
         conn.execute("UPDATE incidents SET risk_suggested = ?, risk_confirmed = ?, "
@@ -1613,22 +1608,22 @@ def record_notice(conn, org_id: str, incident_id: int, actor: str, duty: dict, s
     actor = _require_actor(actor)
     current = get_incident(conn, org_id, incident_id)
     if channel not in inc.CHANNELS:
-        raise ValueError("Unknown channel")
+        raise ValueError(N_("Unknown channel"))
     sent = inc.parse_time(_clean_time("sent_at", sent_at))
     if sent is None:
-        raise ValueError("Enter when the notice was sent")
+        raise ValueError(N_("Enter when the notice was sent"))
     found = inc.parse_time(current["discovered_at"])
     if found and sent < found:
-        raise ValueError("The notice cannot be sent before the incident was discovered")
+        raise ValueError(N_("The notice cannot be sent before the incident was discovered"))
     if sent > datetime.now() + timedelta(minutes=5):
-        raise ValueError("The sending time is in the future")
+        raise ValueError(N_("The sending time is in the future"))
     reference, text, late_reason = ((v or "").strip() for v in (reference, text, late_reason))
     for value, limit in ((reference, MAX_TEXT), (late_reason, MAX_NOTE), (text, 20000)):
         if len(value) > limit:
-            raise ValueError("A field is too long")
+            raise ValueError(N_("A field is too long"))
     if not follow_up and inc.needs_late_reason(duty, sent) and not late_reason:
-        raise ValueError("Sent after 72 hours: give the reasons for the delay "
-                         "(GDPR art. 33 para. 1)")
+        raise ValueError(N_("Sent after 72 hours: give the reasons for the delay "
+                         "(GDPR art. 33 para. 1)"))
     with conn:
         cursor = conn.execute(
             "INSERT INTO incident_notices (org_id, incident_id, duty, title, sent_at, channel, "
@@ -1655,18 +1650,19 @@ def close_incident(conn, org_id: str, incident_id: int, actor: str) -> None:
     actor = _require_actor(actor)
     current = get_incident(conn, org_id, incident_id)
     if current["status"] == "closed":
-        raise ValueError("This incident is already closed")
+        raise ValueError(N_("This incident is already closed"))
     if current["personal_data"] == inc.UNSURE:
-        raise ValueError("Answer first whether personal data is affected")
+        raise ValueError(N_("Answer first whether personal data is affected"))
     if current["personal_data"] == inc.YES and not current["risk_confirmed"]:
-        raise ValueError("Confirm the risk level first")
+        raise ValueError(N_("Confirm the risk level first"))
     if not (current["measures"] or "").strip():
-        raise ValueError("Describe the measures taken before closing")
+        raise ValueError(N_("Describe the measures taken before closing"))
     org = dict(get_organisation(conn, org_id))
     now = datetime.now()
     missing = inc.open_duties(current, org, list_notices(conn, org_id, incident_id), now)
     if missing:
-        raise ValueError("Still to send: " + "; ".join(d["title"] for d in missing))
+        raise ValueError(i18n.fmt(N_("Still to send: {titles}"),
+                                  titles=i18n.Joined("; ", [d["title"] for d in missing])))
     notices = list_notices(conn, org_id, incident_id)
     start = max([now] + [inc.parse_time(n["sent_at"]) for n in notices])
     retain = start.date().replace(year=start.year + inc.RETENTION_YEARS) \
@@ -1698,7 +1694,7 @@ def get_incident(conn, org_id: str, incident_id: int) -> dict:
     row = conn.execute("SELECT * FROM incidents WHERE id = ? AND org_id = ?",
                        (incident_id, org_id)).fetchone()
     if row is None:
-        raise ValueError("No such incident in this organisation")
+        raise ValueError(N_("No such incident in this organisation"))
     return _incident_dict(row)
 
 
@@ -1731,34 +1727,34 @@ def add_report(conn, org_id: str, reporter: str, noticed_at, what: str, kind: st
     get_organisation(conn, org_id)
     unknown = set(fields) - set(REPORT_FIELDS)
     if unknown:
-        raise ValueError(f"Unknown report fields: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('Unknown report fields: {sorted}'), sorted=sorted(unknown)))
     if member_role(conn, org_id, reporter) is None:
-        raise ValueError("Only members of the organisation can report an incident")
+        raise ValueError(N_("Only members of the organisation can report an incident"))
     values = {"noticed_at": _clean_time("noticed_at", noticed_at),
               "started_at": _clean_time("started_at", fields.get("started_at")),
               "kind": kind, "what": (what or "").strip(),
               "personal_data": fields.get("personal_data") or inc.UNSURE}
     if not values["noticed_at"]:
-        raise ValueError("Enter when you noticed it")
+        raise ValueError(N_("Enter when you noticed it"))
     if inc.parse_time(values["noticed_at"]) > datetime.now() + timedelta(minutes=5):
-        raise ValueError("The time you noticed it is in the future")
+        raise ValueError(N_("The time you noticed it is in the future"))
     if not values["what"]:
-        raise ValueError("Describe what happened")
+        raise ValueError(N_("Describe what happened"))
     if kind not in inc.REPORT_KINDS:
-        raise ValueError("Unknown kind of incident")
+        raise ValueError(N_("Unknown kind of incident"))
     if values["personal_data"] not in inc.PERSONAL_DATA:
-        raise ValueError("Unknown answer about personal data")
+        raise ValueError(N_("Unknown answer about personal data"))
     for key in ("systems", "actions_taken", "external_ticket"):
         values[key] = (fields.get(key) or "").strip()
     people = fields.get("people_count")
     values["people_count"] = None if people in (None, "") else int(people)
     if values["people_count"] is not None and values["people_count"] < 0:
-        raise ValueError("The number of people cannot be negative")
+        raise ValueError(N_("The number of people cannot be negative"))
     for key, value in values.items():
         if isinstance(value, str):
             limit = MAX_NOTE if key in ("what", "systems", "actions_taken") else MAX_TEXT
             if len(value) > limit or CONTROL_CHARS.search(value):
-                raise ValueError(f"{key} is too long or contains control characters")
+                raise ValueError(i18n.fmt(N_('{key} is too long or contains control characters'), key=key))
     last = conn.execute("SELECT MAX(CAST(SUBSTR(ref, 5) AS INTEGER)) FROM incident_reports "
                         "WHERE org_id = ?", (org_id,)).fetchone()[0] or 0
     ref = f"RPT-{last + 1:03d}"
@@ -1784,7 +1780,7 @@ def get_report(conn, org_id: str, report_id: int) -> dict:
     row = conn.execute("SELECT * FROM incident_reports WHERE id = ? AND org_id = ?",
                        (report_id, org_id)).fetchone()
     if row is None:
-        raise ValueError("No such report in this organisation")
+        raise ValueError(N_("No such report in this organisation"))
     return dict(row)
 
 
@@ -1801,12 +1797,12 @@ def triage_report(conn, org_id: str, report_id: int, actor: str, action: str,
     actor = _require_actor(actor)
     report = get_report(conn, org_id, report_id)
     if report["status"] != "new":
-        raise ValueError("This report has already been handled")
+        raise ValueError(N_("This report has already been handled"))
     if member_role(conn, org_id, actor) == "reporter":
-        raise ValueError("Reporters cannot handle reports")
+        raise ValueError(N_("Reporters cannot handle reports"))
     reason = (reason or "").strip()
     if len(reason) > MAX_NOTE or CONTROL_CHARS.search(reason):
-        raise ValueError("The reason is too long or contains control characters")
+        raise ValueError(N_("The reason is too long or contains control characters"))
     note = f"from report {report['ref']} by {report['reporter']}"
     if action == "create":
         cause, effects = inc.REPORT_KINDS[report["kind"]][1:]
@@ -1831,10 +1827,10 @@ def triage_report(conn, org_id: str, report_id: int, actor: str, action: str,
         status = "merged"
     elif action == "not_breach":
         if not reason:
-            raise ValueError("Write why this is not a personal data breach")
+            raise ValueError(N_("Write why this is not a personal data breach"))
         incident_id, status = None, "not_breach"
     else:
-        raise ValueError("Unknown decision")
+        raise ValueError(N_("Unknown decision"))
     with conn:
         conn.execute("UPDATE incident_reports SET status = ?, incident_id = ?, "
                      "triage_reason = ?, triaged_by = ?, triaged_at = ? "
@@ -1874,11 +1870,11 @@ def add_support_message(conn, org_id: str, author: str, body: str) -> int:
     if access.enforced(conn):
         if from_dpo:  # Castrum DPO: linked to the client, or through support access
             if access.role(conn, org_id, author) is None:
-                raise ValueError("You are not linked to this organisation")
+                raise ValueError(N_("You are not linked to this organisation"))
         else:
             access.check(conn, org_id, author, "edit")  # not reporters and viewers
     elif not from_dpo and member_role(conn, org_id, author) is None:
-        raise ValueError("Only members of this organisation can write here")
+        raise ValueError(N_("Only members of this organisation can write here"))
     with conn:
         cursor = conn.execute(
             "INSERT INTO support_messages (org_id, author, from_dpo, body, created_at) "
@@ -1989,7 +1985,7 @@ def confirm_wizard(conn, org_id: str, actor: str, results: list, rule_version: s
     """A named person confirms the results shown; they are kept with the rule version."""
     actor = _require_actor(actor)
     if get_wizard(conn, org_id) is None:
-        raise ValueError("Answer the wizard first")
+        raise ValueError(N_("Answer the wizard first"))
     with conn:
         conn.execute("UPDATE wizard_sessions SET status = 'confirmed', confirmed_at = ?,"
                      " confirmed_by = ?, results = ?, rule_version = ? WHERE org_id = ?",
@@ -2078,7 +2074,7 @@ def save_security_answer(conn, org_id: str, actor: str, key: str, today: date = 
     get_organisation(conn, org_id)
     if key.startswith(security.CUSTOM_PREFIX) and key[1:] not in {
             str(c["id"]) for c in list_security_custom(conn, org_id)}:
-        raise ValueError("Unknown measure")
+        raise ValueError(N_("Unknown measure"))
     sit = security.situation(security_context(conn, org_id))
     known = [a["id"] for a in list_activities(conn, org_id)]
     clean = security.clean_answer(key, fields, sit, known)
@@ -2115,7 +2111,7 @@ def mark_security_review(conn, org_id: str, actor: str, key: str, reason: str) -
         if conn.execute("UPDATE security_answers SET review_date = ?, updated_at = ?, "
                         "updated_by = ? WHERE org_id = ? AND measure_key = ?",
                         (today, _now(), actor, org_id, key)).rowcount == 0:
-            raise ValueError("This measure has no answer yet")
+            raise ValueError(N_("This measure has no answer yet"))
         _registre_log(conn, org_id, actor, f"security measure {key} set for review: "
                                            f"{(reason or '').strip()[:200]}")
 
@@ -2125,11 +2121,11 @@ def add_security_custom(conn, org_id: str, actor: str, title: str, area: str) ->
     get_organisation(conn, org_id)
     title = (title or "").strip()
     if not title:
-        raise ValueError("Describe the measure")
+        raise ValueError(N_("Describe the measure"))
     if len(title) > security.MAX_TEXT:
-        raise ValueError("Measure text is too long")
+        raise ValueError(N_("Measure text is too long"))
     if area not in security_catalogue.AREAS:
-        raise ValueError("Unknown area")
+        raise ValueError(N_("Unknown area"))
     with conn:
         cursor = conn.execute("INSERT INTO security_custom (org_id, title, area, created_at, "
                               "created_by) VALUES (?, ?, ?, ?, ?)",
@@ -2144,7 +2140,7 @@ def delete_security_custom(conn, org_id: str, actor: str, key: str) -> None:
         count = conn.execute("DELETE FROM security_custom WHERE org_id = ? AND id = ?",
                              (org_id, key[1:])).rowcount
         if not count:
-            raise ValueError("Unknown measure")
+            raise ValueError(N_("Unknown measure"))
         conn.execute("DELETE FROM security_answers WHERE org_id = ? AND measure_key = ?",
                      (org_id, key))
         _registre_log(conn, org_id, actor, f"custom security measure {key} deleted")
@@ -2267,9 +2263,9 @@ def _own_activity_ids(conn, org_id: str, ids) -> list:
     own = {row["id"] for row in conn.execute(
         "SELECT id FROM processing_activities WHERE org_id = ?", (org_id,))}
     if not ids:
-        raise ValueError("Choose at least one RoPA activity")
+        raise ValueError(N_("Choose at least one RoPA activity"))
     if set(ids) - own:
-        raise ValueError("An activity does not belong to this organisation")
+        raise ValueError(N_("An activity does not belong to this organisation"))
     return ids
 
 
@@ -2289,9 +2285,9 @@ def save_dpia_check(conn, org_id: str, actor: str, activity_ids, answers: dict,
     context = dpia_context(conn, org_id)
     known = set(dpia_catalogue.ALL_QUESTIONS)
     if set(answers) - known:
-        raise ValueError("Unknown question")
+        raise ValueError(N_("Unknown question"))
     if any(v not in dpia_catalogue.ANSWERS for v in answers.values() if v):
-        raise ValueError("Answer yes, no or don't know")
+        raise ValueError(N_("Answer yes, no or don't know"))
     check = dpia.evaluate(answers, context["gdpr"])
     decision, reason = dpia.clean_decision(check, decision, reason)
     names = ", ".join(a["ref"] for a in context["activities"] if a["id"] in ids)
@@ -2337,16 +2333,16 @@ def start_dpia(conn, org_id: str, actor: str, title: str, activity_ids,
     ids = _own_activity_ids(conn, org_id, activity_ids)
     title = (title or "").strip()
     if not title:
-        raise ValueError("Give the DPIA a title")
+        raise ValueError(N_("Give the DPIA a title"))
     if len(title) > dpia.MAX_TEXT:
-        raise ValueError("Title is too long")
+        raise ValueError(N_("Title is too long"))
     context = dpia_context(conn, org_id)
     chosen = [a for a in context["activities"] if a["id"] in ids]
     answers = {}
     if check_id:
         check = next((c for c in list_dpia_checks(conn, org_id) if c["id"] == check_id), None)
         if check is None:
-            raise ValueError("Unknown check")
+            raise ValueError(N_("Unknown check"))
         answers = check["answers"]
     sections = dpia.merge_prefill({}, dpia.describe(context["org"], chosen,
                                                     context["processors"]))
@@ -2383,14 +2379,14 @@ def get_dpia(conn, org_id: str, dpia_id: int) -> dict:
     row = conn.execute("SELECT * FROM dpias WHERE id = ? AND org_id = ?",
                        (dpia_id, org_id)).fetchone()
     if row is None:
-        raise ValueError("No such DPIA in this organisation")
+        raise ValueError(N_("No such DPIA in this organisation"))
     return _dpia_dict(row)
 
 
 def _editable(conn, org_id: str, dpia_id: int) -> dict:
     item = get_dpia(conn, org_id, dpia_id)
     if item["status"] == dpia.APPROVED:
-        raise ValueError("This version is approved and locked. Start a new version to change it")
+        raise ValueError(N_("This version is approved and locked. Start a new version to change it"))
     return item
 
 
@@ -2439,7 +2435,7 @@ def add_dpia_risk(conn, org_id: str, dpia_id: int, actor: str, risk_key: str = "
     item = _editable(conn, org_id, dpia_id)
     if risk_key:
         if risk_key not in dpia_catalogue.RISK_BY_KEY:
-            raise ValueError("Unknown risk")
+            raise ValueError(N_("Unknown risk"))
         title = title or dpia_catalogue.RISK_BY_KEY[risk_key].title
     clean = dpia.clean_risk({"title": title})
     with conn:
@@ -2457,12 +2453,12 @@ def update_dpia_risk(conn, org_id: str, dpia_id: int, risk_id: int, actor: str,
     current = next((r for r in list_dpia_risks(conn, org_id, dpia_id) if r["id"] == risk_id),
                    None)
     if current is None:
-        raise ValueError("Unknown risk")
+        raise ValueError(N_("Unknown risk"))
     merged = {**current, **fields}
     clean = dpia.clean_risk(merged)
     known = {r["key"] for r in security_rows(conn, org_id)}
     if set(clean["measures"]) - known:
-        raise ValueError("Unknown security measure")
+        raise ValueError(N_("Unknown security measure"))
     with conn:
         conn.execute(
             "UPDATE dpia_risks SET title = ?, likelihood = ?, severity = ?, measures = ?, "
@@ -2483,7 +2479,7 @@ def delete_dpia_risk(conn, org_id: str, dpia_id: int, risk_id: int, actor: str) 
     with conn:
         if not conn.execute("DELETE FROM dpia_risks WHERE id = ? AND org_id = ? AND dpia_id = ?",
                             (risk_id, org_id, dpia_id)).rowcount:
-            raise ValueError("Unknown risk")
+            raise ValueError(N_("Unknown risk"))
         _registre_log(conn, org_id, actor, f"{item['ref']}: risk {risk_id} removed")
 
 
@@ -2495,7 +2491,7 @@ def plan_security_measure(conn, org_id: str, dpia_id: int, risk_id: int, actor: 
     actor = _require_actor(actor)
     item = _editable(conn, org_id, dpia_id)
     if not (owner or "").strip():
-        raise ValueError("Name who is responsible")
+        raise ValueError(N_("Name who is responsible"))
     key = add_security_custom(conn, org_id, actor, title, area)
     save_security_answer(conn, org_id, actor, key, answer=security_catalogue.NO, owner=owner,
                          review_date=due or "", activity_ids=item["activity_ids"],
@@ -2513,7 +2509,7 @@ def save_dpia_consultation(conn, org_id: str, dpia_id: int, actor: str, **fields
     allowed = {"fdpic_sent", "fdpic_extended", "fdpic_answer", "eu_sent", "eu_extended",
                "eu_answer", "adviser_consulted", "adviser_date", "note"}
     if set(fields) - allowed:
-        raise ValueError("Unknown field")
+        raise ValueError(N_("Unknown field"))
     data = dict(item["consultation"])
     for key, value in fields.items():
         if key.endswith(("_sent", "_date")) and value:
@@ -2522,12 +2518,12 @@ def save_dpia_consultation(conn, org_id: str, dpia_id: int, actor: str, **fields
         if isinstance(value, str):
             value = value.strip()
             if len(value) > dpia.MAX_NOTE:
-                raise ValueError(f"{key} is too long")
+                raise ValueError(i18n.fmt(N_('{key} is too long'), key=key))
         data[key] = value
     if data.get("adviser_consulted") and not (
             get_organisation(conn, org_id)["adviser_name"] or "").strip():
-        raise ValueError("Enter your data protection adviser in the organisation details first "
-                         "(FADP art. 10)")
+        raise ValueError(N_("Enter your data protection adviser in the organisation details first "
+                         "(FADP art. 10)"))
     with conn:
         conn.execute("UPDATE dpias SET consultation = ?, updated_at = ?, updated_by = ? "
                      "WHERE id = ? AND org_id = ?",
@@ -2571,7 +2567,7 @@ def new_dpia_version(conn, org_id: str, dpia_id: int, actor: str) -> int:
     actor = _require_actor(actor)
     item = get_dpia(conn, org_id, dpia_id)
     if item["status"] != dpia.APPROVED:
-        raise ValueError("Only an approved DPIA gets a new version")
+        raise ValueError(N_("Only an approved DPIA gets a new version"))
     version = item["version"] + 1
     with conn:
         conn.execute("UPDATE dpias SET status = ?, version = ?, result = '', acceptable = '', "
@@ -2671,7 +2667,7 @@ def get_consent_form(conn, org_id: str, form_id: int) -> dict:
     row = conn.execute("SELECT * FROM consent_forms WHERE org_id = ? AND id = ?",
                        (org_id, form_id)).fetchone()
     if row is None:
-        raise ValueError("No such consent form")
+        raise ValueError(N_("No such consent form"))
     return _consent_form_dict(row)
 
 
@@ -2682,8 +2678,8 @@ def _consent_ids(conn, org_id: str, activity_ids) -> list:
     allowed = {a["id"] for a in cf.consent_activities(context["activities"],
                                                       context["notice_settings"])}
     if set(ids) - allowed:
-        raise ValueError("Only activities based on consent can be on a consent form (set "
-                         "consent to Yes in the RoPA first)")
+        raise ValueError(N_("Only activities based on consent can be on a consent form (set "
+                         "consent to Yes in the RoPA first)"))
     return ids
 
 
@@ -2712,7 +2708,7 @@ def update_consent_form(conn, org_id: str, form_id: int, actor: str, title: str 
     actor = _require_actor(actor)
     form = get_consent_form(conn, org_id, form_id)
     if form["status"] == cf.RETIRED:
-        raise ValueError("This form is no longer used; create a new one")
+        raise ValueError(N_("This form is no longer used; create a new one"))
     merged = {**form["settings"], **(settings or {})}
     title, ids, merged = cf.check_form_fields(
         form["title"] if title is None else title,
@@ -2754,15 +2750,15 @@ def approve_consent_form(conn, org_id: str, form_id: int, actor: str, note: str 
     context = consent_context(conn, org_id)
     form = get_consent_form(conn, org_id, form_id)
     if form["status"] == cf.RETIRED:
-        raise ValueError("This form is no longer used")
+        raise ValueError(N_("This form is no longer used"))
     found = cf.findings(form, context["org"], context["activities"], context["processors"],
                         context["notice_settings"])
     if not cf.can_approve(found):
-        raise ValueError("Fix the points marked \"to do\" first: "
-                         + next(f["text"] for f in found if f["level"] == cf.ACTION))
+        raise ValueError(i18n.fmt(N_('Fix the points marked "to do" first: {point}'),
+                                  point=next(f["text"] for f in found if f["level"] == cf.ACTION)))
     note = (note or "").strip()
     if len(note) > cf.MAX_TEXT or CONTROL_CHARS.search(note):
-        raise ValueError("The note is too long or contains control characters")
+        raise ValueError(N_("The note is too long or contains control characters"))
     last = conn.execute("SELECT MAX(version) FROM consent_form_versions WHERE org_id = ? AND "
                         "form_id = ?", (org_id, form_id)).fetchone()[0] or 0
     version, now = last + 1, _now()
@@ -2806,8 +2802,8 @@ def delete_consent_form(conn, org_id: str, form_id: int, actor: str) -> None:
     actor = _require_actor(actor)
     form = get_consent_form(conn, org_id, form_id)
     if form["version"]:
-        raise ValueError("This form was approved and may have been signed: set it to \"no "
-                         "longer used\" instead of deleting it")
+        raise ValueError(N_("This form was approved and may have been signed: set it to \"no "
+                         "longer used\" instead of deleting it"))
     with conn:
         conn.execute("DELETE FROM consent_forms WHERE org_id = ? AND id = ?", (org_id, form_id))
         _registre_log(conn, org_id, actor, f"consent form {form['ref']} deleted (draft)")
@@ -2851,7 +2847,7 @@ def add_audit_report(conn, org_id: str, actor: str, number: str, period_start: s
     actor = _require_actor(actor)
     get_organisation(conn, org_id)
     if not pdf or not re.fullmatch(r"[0-9a-f]{64}", sha256 or ""):
-        raise ValueError("Report file or fingerprint missing")
+        raise ValueError(N_("Report file or fingerprint missing"))
     with conn:
         cursor = conn.execute(
             "INSERT INTO audit_reports (org_id, number, period_start, period_end, approved_by,"
@@ -2878,7 +2874,7 @@ def get_audit_report(conn, org_id: str, report_id: int) -> dict:
     row = conn.execute("SELECT * FROM audit_reports WHERE org_id = ? AND id = ?",
                        (org_id, report_id)).fetchone()
     if row is None:
-        raise ValueError("No such report")
+        raise ValueError(N_("No such report"))
     return {**dict(row), "pdf": bytes(row["pdf"])}
 
 

@@ -114,6 +114,29 @@ class LanguageRulesTest(unittest.TestCase):
         self.assertEqual(joined, "Low; Medium")
         self.assertEqual(i18n.gettext(joined, "fr"), "Faible; Moyen")
 
+    def test_text_with_context(self):
+        """ "Open" the status and "Open" the button have their own French words."""
+        status = i18n.pgettext("status", "Open")
+        self.assertEqual(status, "Open")
+        self.assertEqual(i18n.gettext(status, "fr"), "Ouvert")
+        self.assertEqual(i18n.gettext("Open", "fr"), "Ouvrir")
+
+    def test_codes_are_never_translated(self):
+        """Status codes that the screens compare ("open", "done") have no plain translation:
+        their labels use a context, so a deep translation of rule data keeps the codes."""
+        plain = {key for key in i18n.catalogue("fr").messages if isinstance(key, str)}
+        codes = {"open", "done", "other", "answered", "required", "exempt", "processor",
+                 "security", "retention", "source", "where", "law", "left", "to review",
+                 "not applicable", "out of scope", "closed", "draft", "approved"}
+        self.assertEqual(plain & codes, set())
+
+    def test_french_legal_refs_in_text(self):
+        self.assertEqual(i18n.find_refs("art. 12, al. 2, let. a et al. 3, LPD", "fr"),
+                         [("FADP", "12", "2", "a")])
+        self.assertEqual(i18n.find_refs("art. 3, 13 et 14 RGPD", "fr"), [("GDPR", "3", None, None)])
+        self.assertEqual(i18n.find_refs("art. 5, let. c, ch. 3 et 4, LPD", "fr"),
+                         [("FADP", "5", None, "c")])
+
     def test_french_spacing(self):
         self.assertEqual(i18n.punctuate("Contact : x ?", "fr"), "Contact\u00a0: x\u00a0?")
         self.assertEqual(i18n.punctuate("Contact : x", "en"), "Contact : x")

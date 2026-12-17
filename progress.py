@@ -11,6 +11,7 @@ import audit
 import dashboard
 import incidents as inc
 import wizard_rules as wr
+import i18n
 from i18n import N_
 
 MEMBERS_PAGE = "modules/members.py"
@@ -92,7 +93,7 @@ def onboarding_steps(data: dict, now: datetime = None) -> list:
                                     security.status != dashboard.TODO))
     dpia = by_key.get("dpia")
     if dpia is not None:  # only when the wizard found a possible high risk or a check exists
-        steps.append(OnboardingStep("dpia", "Check which activities need an impact assessment",
+        steps.append(OnboardingStep("dpia", N_("Check which activities need an impact assessment"),
                                     dpia.detail, dashboard.PAGES["dpia"],
                                     dpia.status != dashboard.TODO))
     steps.append(OnboardingStep("team", N_("Invite your team"),
@@ -133,10 +134,11 @@ def status_counts(area_list: list) -> dict:
 
 def _days_text(days: int) -> str:
     if days < 0:
-        return f"{-days} day{'s' if days != -1 else ''} overdue"
+        return i18n.fmt(N_("{days} day overdue") if days == -1 else N_("{days} days overdue"),
+                        days=-days)
     if days == 0:
-        return "due today"
-    return f"{days} day{'s' if days != 1 else ''} left"
+        return N_("due today")
+    return i18n.fmt(N_("{days} day left") if days == 1 else N_("{days} days left"), days=days)
 
 
 def urgent_items(data: dict, now: datetime = None) -> list:
@@ -147,14 +149,14 @@ def urgent_items(data: dict, now: datetime = None) -> list:
     items = []
     for due, incident in dashboard.incident_deadlines(data, now):
         countdown = inc.countdown(due, now)
-        items.append(Urgent(f"Incident \"{incident['title']}\": notice to send", countdown,
+        items.append(Urgent(i18n.fmt(N_('Incident "{title}": notice to send'), title=incident['title']), countdown,
                             dashboard.PAGES["incidents"], overdue=due < now))
     cases = sorted((c for c in dashboard.open_cases(data) if c.get("due")),
                    key=lambda case: case["due"])
     for case in cases:
         days = (date.fromisoformat(case["due"]) - today).days
         if days <= dashboard.DUE_SOON_DAYS:
-            items.append(Urgent(f"Request from {case['requester']}", _days_text(days),
+            items.append(Urgent(i18n.fmt(N_('Request from {requester}'), requester=case['requester']), _days_text(days),
                                 dashboard.PAGES["requests"], overdue=days < 0))
     return items
 
@@ -172,16 +174,16 @@ def ago(moment: str, now: datetime = None) -> str:
         now = now.replace(tzinfo=None)
     seconds = (now - then).total_seconds()
     if seconds < 60:
-        return "just now"
+        return N_("just now")
     if seconds < 3600:
-        return f"{int(seconds // 60)} min ago"
+        return i18n.fmt(N_('{int} min ago'), int=int(seconds // 60))
     if seconds < 86400:
         return f"{int(seconds // 3600)} h ago"
     days = (now.date() - then.date()).days
     if days <= 1:
         return "yesterday"
     if days < 14:
-        return f"{days} days ago"
+        return i18n.fmt(N_('{days} days ago'), days=days)
     return then.date().isoformat()
 
 

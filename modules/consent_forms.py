@@ -19,6 +19,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_
 
 db = storage.connect()
 
@@ -56,11 +57,11 @@ STYLE = """<style>
 </style>"""
 CONSENT_LABELS = {
     "consent_withdraw": (_("How can people withdraw their consent?"),
-                         "e.g. e-mail to info@..., a note to the office"),
+                         _("e.g. e-mail to info@..., a note to the office")),
     "consent_where": (_("Where are the signed forms kept?"),
-                      "e.g. binder in the office, folder on our Swiss server"),
+                      _("e.g. binder in the office, folder on our Swiss server")),
     "consent_proof": (_("How can you show that a person consented?"),
-                      "e.g. the signed paper form, dated")}
+                      _("e.g. the signed paper form, dated"))}
 
 
 def plain(text) -> str:
@@ -164,7 +165,7 @@ def overview_tab() -> None:
             st.markdown(f"<div class='cf-tile-title'>{tile['title']}</div>"
                         f"<div class='cf-tile-count'>{tile['count']}</div>",
                         unsafe_allow_html=True)
-            if st.button("Hide" if picked == tile["key"] else "Show",
+            if st.button(_("Hide") if picked == tile["key"] else _("Show"),
                          key=wkey(f"cf_tile_go_{tile['key']}"), type="tertiary",
                          disabled=not tile["count"],
                          icon=":material/expand_less:" if picked == tile["key"]
@@ -180,7 +181,7 @@ def overview_tab() -> None:
               f"· {len(shown)}", expanded=members is not None):
         with st.container(key="cf_head_overview"):
             for column, header in zip(st.columns(OVERVIEW_WIDTHS),
-                                      ("Activity", "Status", "Where it stands", "")):
+                                      (N_("Activity"), N_("Status"), N_("Where it stands"), "")):
                 column.markdown(_(header))
         for row, sentence, action in shown:
             activity = row["activity"]
@@ -188,10 +189,10 @@ def overview_tab() -> None:
             with st.container(key=f"cf_row{muted}_ov_{activity['id']}"):
                 cols = st.columns(OVERVIEW_WIDTHS, vertical_alignment="center")
                 cols[0].markdown(f"**{plain(activity['name'])}**")
-                cols[0].caption(activity["ref"] + (" · sensitive data"
+                cols[0].caption(activity["ref"] + (_(" · sensitive data")
                                                    if activity.get("sensitive") else ""))
                 cols[1].markdown(_(STATE_BADGES[row["state"]]))
-                cols[2].markdown(_(plain(sentence)))
+                cols[2].markdown(plain(_(sentence)))
                 row_button(cols[3], row, action, f"ov_{activity['id']}",
                            row["state"] in cf.STEP_ORDER)
 
@@ -216,7 +217,7 @@ def activity_dialog(activity_id: int) -> None:
             flash(_("Saved in the RoPA. The form is updated."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 @st.dialog(_("Organisation details"), width="large")
@@ -225,8 +226,8 @@ def org_dialog() -> None:
     db = storage.connect()
     current = dict(storage.get_organisation(db, org_id))
     st.caption(_("Shown on every form under \"Who is asking\"."))
-    labels = {"address": "Street and number", "postcode": "Postcode", "town": "Town",
-              "contact_email": "E-mail", "contact_phone": "Phone"}
+    labels = {"address": N_("Street and number"), "postcode": N_("Postcode"), "town": N_("Town"),
+              "contact_email": N_("E-mail"), "contact_phone": N_("Phone")}
     with st.form(wkey("cf_org_form"), border=False):
         values = {key: st.text_input(_(label), current.get(key) or "", key=wkey(f"cf_org_{key}"))
                   for key, label in labels.items()}
@@ -237,7 +238,7 @@ def org_dialog() -> None:
             flash(_("Organisation details saved."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def findings_box(form: dict, found: list) -> None:
@@ -251,7 +252,7 @@ def findings_box(form: dict, found: list) -> None:
             with st.container(key=f"cf_row_find_{number}"):
                 badge, text, pencil = st.columns([1.2, 8, 0.6], vertical_alignment="center")
                 badge.markdown(_(LEVEL_BADGES[item["level"]]))
-                text.markdown(_(plain(item["text"])))
+                text.markdown(plain(_(item["text"])))
                 text.caption(_(item["ref"]))
                 fix = item["fix"]
                 if not fix:
@@ -311,7 +312,7 @@ def settings_box(form: dict, found: list) -> None:
                 flash(_("Form saved.") if changed else _("Nothing changed, so nothing was saved."))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def form_detail(form: dict) -> None:
@@ -345,7 +346,7 @@ def form_detail(form: dict) -> None:
     if state != cf.RETIRED:
         left, middle, _spare = st.columns([2, 2.4, 3], vertical_alignment="bottom")
         left.download_button(
-            "Download PDF" + (" (draft)" if draft else ""), ce.to_pdf(doc, draft=draft),
+            _("Download PDF") + (_(" (draft)") if draft else ""), ce.to_pdf(doc, draft=draft),
             file_name=f"{form['ref']}_{'draft' if draft else 'v' + str(form['version'])}.pdf",
             mime="application/pdf", icon=":material/download:", key=wkey("cf_pdf"),
             on_click=ui.log_export, args=(f"consent form {form['ref']} PDF",))
@@ -358,10 +359,10 @@ def form_detail(form: dict) -> None:
                              _("Keeps this text as a new numbered version.")):
                 try:
                     version = storage.approve_consent_form(db, org_id, form["id"], actor)
-                    flash(f"Version {version} approved. Download the PDF and print it.")
+                    flash(_('Version {version} approved. Download the PDF and print it.').format(version=version))
                     st.rerun()
                 except ValueError as error:
-                    st.error(str(error), icon=":material/error:")
+                    st.error(ui_lang.err(error), icon=":material/error:")
     versions = storage.list_consent_form_versions(db, org_id, form["id"])
     if versions:
         with card("versions", _("Approved versions"), f"· {len(versions)}"):
@@ -408,7 +409,7 @@ def forms_tab() -> None:
                     flash(_("Form created from the RoPA."))
                     go_to(TAB_FORMS, cf_pick=form_id)
                 except ValueError as error:
-                    st.error(_('Not created: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not created: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     if not forms:
         return
     states = {f["id"]: cf.form_state(f, org, context["activities"], context["processors"],
@@ -425,10 +426,10 @@ def forms_tab() -> None:
             muted = "_muted" if states[form["id"]] in (cf.READY, cf.RETIRED) else ""
             with st.container(key=f"cf_row{muted}_form_{form['id']}"):
                 cols = st.columns(FORM_WIDTHS, vertical_alignment="center")
-                cols[0].markdown(_(form["ref"]))
+                cols[0].markdown(form["ref"])
                 cols[1].markdown(f"**{plain(form['title'])}**")
-                cols[2].markdown(_(plain(", ".join(names.get(i, "?") for i in
-                                                 form["activity_ids"]))))
+                cols[2].markdown(plain(", ".join(names.get(i, "?") for i in
+                                               form["activity_ids"])))
                 cols[3].markdown(_(STATE_BADGES[states[form["id"]]]))
                 cols[4].markdown(f"v{form['version']} · {form['approved_at'][:10]}"
                                  if form["version"] else _(":gray[not approved]"))

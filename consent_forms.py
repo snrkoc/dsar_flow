@@ -20,6 +20,7 @@ Legal basis (read on Fedlex and EUR-Lex on 12 December 2026):
   member state, not below 13, only for information society services offered directly to a
   child), art. 9 para. 2 let. a (explicit consent for special categories).
 """
+import i18n
 import processors as pr
 import registre_check as rc
 import consent_texts as ct
@@ -84,27 +85,27 @@ def check_form_fields(title: str, activity_ids, settings: dict) -> tuple:
     """Clean and check what a person typed; raises ValueError. Returns (title, ids, settings)."""
     title = (title or "").strip()
     if not title:
-        raise ValueError("Give the form a title, for example \"Membership form\"")
+        raise ValueError(N_("Give the form a title, for example \"Membership form\""))
     if len(title) > MAX_TITLE:
-        raise ValueError(f"The title is too long (at most {MAX_TITLE} characters)")
+        raise ValueError(i18n.fmt(N_('The title is too long (at most {max_title} characters)'), max_title=MAX_TITLE))
     ids = sorted({int(i) for i in activity_ids or []})
     if not ids:
-        raise ValueError("Choose at least one RoPA activity based on consent")
+        raise ValueError(N_("Choose at least one RoPA activity based on consent"))
     settings = dict(settings or {})
     unknown = set(settings) - set(SETTING_KEYS)
     if unknown:
-        raise ValueError(f"Unknown form settings: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('Unknown form settings: {sorted}'), sorted=sorted(unknown)))
     clean = {}
     for key in SETTING_KEYS:
         value = settings.get(key) or ""
         if not isinstance(value, str):
-            raise ValueError(f"{key} must be text")
+            raise ValueError(i18n.fmt(N_('{key} must be text'), key=key))
         value = value.strip()
         if len(value) > MAX_TEXT:
-            raise ValueError(f"{key} is too long (at most {MAX_TEXT} characters)")
+            raise ValueError(i18n.fmt(N_('{key} is too long (at most {max_text} characters)'), key=key, max_text=MAX_TEXT))
         clean[key] = value
     if clean["voluntary"] not in VOLUNTARY:
-        raise ValueError("Unknown answer to the question on voluntary consent")
+        raise ValueError(N_("Unknown answer to the question on voluntary consent"))
     return title, ids, clean
 
 
@@ -124,84 +125,78 @@ def findings(form: dict, org: dict, activities: list, processors: list,
     result = []
     ids = form.get("activity_ids") or []
     if not ids:
-        result.append(_finding(ACTION, "C1", "Choose at least one activity for this form.",
-                               "FADP art. 6 para. 6", ("form",)))
+        result.append(_finding(ACTION, "C1", N_("Choose at least one activity for this form."),
+                               N_("FADP art. 6 para. 6"), ("form",)))
     chosen = []
     for activity_id in ids:
         activity = by_id.get(activity_id)
         if activity is None or activity.get("status") == "retired":
-            result.append(_finding(ACTION, "C1", "An activity of this form was removed or "
-                                   "retired in the RoPA: take it out of the form.",
-                                   "FADP art. 6 para. 6", ("form",)))
+            result.append(_finding(ACTION, "C1", N_("An activity of this form was removed or "
+                                   "retired in the RoPA: take it out of the form."),
+                                   N_("FADP art. 6 para. 6"), ("form",)))
             continue
         chosen.append(activity)
         name = f"{activity['ref']} “{activity['name']}”"
         if not is_consent_based(activity, notice_settings):
-            result.append(_finding(ACTION, "C1", f"{name} is no longer based on consent in the "
-                                   "RoPA: take it out of the form, or set consent to Yes.",
-                                   "FADP art. 31 para. 1", ("form",)))
+            result.append(_finding(ACTION, "C1", i18n.fmt(N_('{name} is no longer based on consent in the RoPA: take it out of the form, or set consent to Yes.'), name=name),
+                                   N_("FADP art. 31 para. 1"), ("form",)))
         if not activity.get("data_categories"):
-            result.append(_finding(ACTION, "C1", f"{name}: say which data you use (RoPA, data "
-                                   "categories). People can only agree if they know.",
-                                   "FADP art. 6 para. 6", ("activity", activity["id"])))
+            result.append(_finding(ACTION, "C1", i18n.fmt(N_('{name}: say which data you use (RoPA, data categories). People can only agree if they know.'), name=name),
+                                   N_("FADP art. 6 para. 6"), ("activity", activity["id"])))
         if not (activity.get("consent_withdraw") or "").strip():
             result.append(_finding(
-                ACTION, "C3", f"{name}: say how people can withdraw their consent, for "
-                "example by e-mail to an address of yours.",
-                "GDPR art. 7 para. 3" if gdpr else "FADP art. 6 para. 6",
+                ACTION, "C3", i18n.fmt(N_('{name}: say how people can withdraw their consent, for example by e-mail to an address of yours.'), name=name),
+                N_("GDPR art. 7 para. 3") if gdpr else N_("FADP art. 6 para. 6"),
                 ("activity", activity["id"])))
         missing = [rc.CONSENT_FIELDS[key] for key in ("consent_where", "consent_proof")
                    if not (activity.get(key) or "").strip()]
         if missing:
-            result.append(_finding(CHECK, "C4", f"{name}: record " + " and ".join(missing)
-                                   + " (for example: signed forms in the office binder).",
+            result.append(_finding(CHECK, "C4", i18n.fmt(
+                N_("{name}: record {missing} (for example: signed forms in the office binder)."),
+                name=name, missing=i18n.Joined(N_(" and "), missing, lower=False)),
                                    rc.CONSENT_REFERENCE, ("activity", activity["id"])))
         if activity.get("sensitive"):
             result.append(_finding(
-                INFO, "C5", f"{name} uses sensitive data: the form has a separate box that "
-                "asks for express consent and names these data.",
-                "FADP art. 5 let. c and art. 6 para. 7 let. a"
-                + ("; GDPR art. 9 para. 2 let. a" if gdpr else "")))
+                INFO, "C5", i18n.fmt(N_('{name} uses sensitive data: the form has a separate box that asks for express consent and names these data.'), name=name),
+                N_("FADP art. 5 let. c and art. 6 para. 7 let. a; GDPR art. 9 para. 2 let. a")
+                if gdpr else N_("FADP art. 5 let. c and art. 6 para. 7 let. a")))
         if "minors" in (activity.get("data_subjects") or []):
             result.append(_finding(
-                INFO, "C6", f"{name} concerns minors: the form has a signature block for a "
-                "parent or legal representative, and for the young person if able to "
-                "understand the form (Swiss law sets no fixed age).",
-                "Swiss Civil Code art. 16 and art. 19c para. 1"))
+                INFO, "C6", i18n.fmt(N_('{name} concerns minors: the form has a signature block for a parent or legal representative, and for the young person if able to understand the form (Swiss law sets no fixed age).'), name=name),
+                N_("Swiss Civil Code art. 16 and art. 19c para. 1")))
             if gdpr:
                 result.append(_finding(
-                    CHECK, "C6", f"{name}: if you offer an online service directly to children "
-                    "in the EU, a parent must consent for a child under 16 (some EU countries "
-                    "set a lower age, never below 13).", "GDPR art. 8 para. 1 and 2"))
+                    CHECK, "C6", i18n.fmt(N_('{name}: if you offer an online service directly to children in the EU, a parent must consent for a child under 16 (some EU countries set a lower age, never below 13).'), name=name), N_("GDPR art. 8 para. 1 and 2")))
     if not (org.get("contact_email") or org.get("address") or "").strip():
-        result.append(_finding(ACTION, "C2", "Add a postal address or a contact e-mail of the "
-                               "organisation: people must know who asks for their consent.",
-                               "FADP art. 19 para. 2 let. a", ("org",)))
+        result.append(_finding(ACTION, "C2", N_("Add a postal address or a contact e-mail of the "
+                               "organisation: people must know who asks for their consent."),
+                               N_("FADP art. 19 para. 2 let. a"), ("org",)))
     used = linked_processors(processors, [a["id"] for a in chosen])
     for row in pr.disclosures_abroad(used, chosen):
         if row["level"] in (pr.ACTION, pr.CHECK):  # no safeguard, or adequacy on a condition
             result.append(_finding(
                 ACTION if row["level"] == pr.ACTION else CHECK, "C7",
-                f"{row['recipient'] or row['source']}: " + row["note"],
-                "FADP art. 16 para. 2 and art. 19 para. 4", ("processors",)))
+                i18n.fmt(N_("{who}: {note}"), who=row["recipient"] or row["source"],
+                         note=row["note"]),
+                N_("FADP art. 16 para. 2 and art. 19 para. 4"), ("processors",)))
     for processor in used:
         if pr.abroad_status(processor) == pr.UNKNOWN:
-            result.append(_finding(CHECK, "C7", f"{processor['name']}: record where it stores "
-                                   "the data, so the form can name the countries.",
-                                   "FADP art. 19 para. 4", ("processors",)))
+            result.append(_finding(CHECK, "C7", i18n.fmt(N_('{name}: record where it stores the data, so the form can name the countries.'), name=processor['name']),
+                                   N_("FADP art. 19 para. 4"), ("processors",)))
     voluntary = (form.get("settings") or {}).get("voluntary") or ""
-    gdpr_ref = "; GDPR art. 7 para. 4" if gdpr else ""
     if not voluntary:
-        result.append(_finding(ACTION, "C8", "Answer the question: can people say no and still "
-                               "take part or use your service?", "FADP art. 6 para. 6"
-                               + gdpr_ref, ("form",)))
+        result.append(_finding(ACTION, "C8", N_("Answer the question: can people say no and still "
+                               "take part or use your service?"),
+                               N_("FADP art. 6 para. 6; GDPR art. 7 para. 4") if gdpr
+                               else N_("FADP art. 6 para. 6"), ("form",)))
     elif voluntary == "no":
         result.append(_finding(
-            ACTION, "C8", "Consent is not voluntary if people must agree to take part. Use "
+            ACTION, "C8", N_("Consent is not voluntary if people must agree to take part. Use "
             "consent only for what people can refuse; for what is needed for the membership "
             "or the service, use another legal basis (for example the contract) and inform "
-            "people in the privacy notice. Ask your DPO if unsure.",
-            "FADP art. 6 para. 6, art. 31 para. 2 let. a" + gdpr_ref, ("form",)))
+            "people in the privacy notice. Ask your DPO if unsure."),
+            N_("FADP art. 6 para. 6, art. 31 para. 2 let. a; GDPR art. 7 para. 4") if gdpr
+            else N_("FADP art. 6 para. 6, art. 31 para. 2 let. a"), ("form",)))
     return sorted(result, key=lambda f: (LEVEL_ORDER[f["level"]], f["rule"]))
 
 
@@ -226,11 +221,15 @@ def org_contact(org: dict) -> str:
     return ", ".join(p for p in (_clean(org.get("address")), town) if p)
 
 
-def build(form: dict, org: dict, activities: list, processors: list, lang: str = "en",
+def build(form: dict, org: dict, activities: list, processors: list, lang: str = None,
           version: int = None) -> dict:
     """The form as a structure (title, blocks, boxes, signatures), the same for the preview,
-    the PDF and the approved snapshot. activities: every RoPA activity of the organisation."""
+    the PDF and the approved snapshot. activities: every RoPA activity of the organisation.
+    lang: the language of the form; by default the organisation's document language."""
+    lang = lang or org.get("document_language") or i18n.document_default(org.get("canton"))
+    lang = lang if lang in ct.TEXTS else i18n.DEFAULT
     T, words = ct.TEXTS[lang], ct.SENSITIVE_WORDS[lang]
+    t = lambda text: i18n.gettext(text, lang)  # noqa: E731
     settings = form.get("settings") or {}
     org_name = _clean(org.get("name"))
     by_id = {a["id"]: a for a in activities}
@@ -251,14 +250,14 @@ def build(form: dict, org: dict, activities: list, processors: list, lang: str =
     sections, withdraw, keep = [], [], []
     for activity in chosen:
         used = linked_processors(processors, [activity["id"]])
-        data = [_clean(c.get("description")) or rc.DATA_CATEGORIES.get(c.get("category"), "")
+        data = [_clean(c.get("description")) or t(rc.DATA_CATEGORIES.get(c.get("category"), ""))
                 for c in activity.get("data_categories") or []]
         sensitive = [words[s] for s in activity.get("sensitive") or [] if s in words]
         recipients = []
         for row in activity.get("recipients") or []:
             if row.get("type") in ("processors", "abroad"):
                 continue  # named from the processor list and the transfers below
-            label = _clean(row.get("detail")) or rc.RECIPIENTS.get(row.get("type"), "")
+            label = _clean(row.get("detail")) or t(rc.RECIPIENTS.get(row.get("type"), ""))
             if label and label not in recipients:
                 recipients.append(label)
         if used:
@@ -279,8 +278,8 @@ def build(form: dict, org: dict, activities: list, processors: list, lang: str =
         retention = []
         for c in activity.get("data_categories") or []:
             if _clean(c.get("retention")):
-                label = _clean(c.get("description")) or rc.DATA_CATEGORIES.get(
-                    c.get("category"), "")
+                label = _clean(c.get("description")) or t(rc.DATA_CATEGORIES.get(
+                    c.get("category"), ""))
                 retention.append(f"{label}: {_clean(c.get('retention'))}")
         subs = [_clean(s) for s in activity.get("sub_purposes") or [] if _clean(s)]
         boxes = [{"text": T["agree_box"].format(item=_lower_first(s).rstrip(".")),
@@ -336,7 +335,7 @@ def changed_since(form: dict, org: dict, activities: list, processors: list) -> 
     changed += [f"{p['ref']} {p['name']}" for p in linked_processors(processors, ids)
                 if (p.get("updated_at") or "") > approved_at]
     if (org.get("updated_at") or "") > approved_at:
-        changed.append("Organisation details")
+        changed.append(N_("Organisation details"))
     return changed
 
 
@@ -374,18 +373,19 @@ def explain(row: dict) -> tuple:
     """(sentence, button label) in plain words for one overview row."""
     state, form = row["state"], row["form"]
     if state == NO_FORM:
-        explicit = " It uses sensitive data, so the form must ask for express consent." \
-            if row["activity"].get("sensitive") else ""
-        return ("This activity relies on consent but has no written form yet." + explicit,
-                "Create form")
+        text = (N_("This activity relies on consent but has no written form yet. It uses "
+                   "sensitive data, so the form must ask for express consent.")
+                if row["activity"].get("sensitive")
+                else N_("This activity relies on consent but has no written form yet."))
+        return (text,
+                N_("Create form"))
     if state == IN_DRAFT:
-        return (f"The form “{form['title']}” is being prepared: read it and approve it.",
-                "Open form")
+        return (i18n.fmt(N_('The form “{title}” is being prepared: read it and approve it.'), title=form['title']),
+                N_("Open form"))
     if state == UPDATE:
-        return (f"Something changed since “{form['title']}” was approved: check it and "
-                "approve a new version.", "Open form")
-    return (f"“{form['title']}” version {form['version']} is approved and ready to print.",
-            "Open form")
+        return (i18n.fmt(N_('Something changed since “{title}” was approved: check it and approve a new version.'), title=form['title']), N_("Open form"))
+    return (i18n.fmt(N_('“{title}” version {version} is approved and ready to print.'), title=form['title'], version=form['version']),
+            N_("Open form"))
 
 
 def score(states: list) -> int:
@@ -413,23 +413,32 @@ def serious_gap(rows: list) -> str:
              if r["activity"].get("sensitive") and r["state"] in (NO_FORM, IN_DRAFT)]
     if not names:
         return ""
-    shown = ", ".join(f"“{n}”" for n in names[:3]) + (
-        f" and {len(names) - 3} more" if len(names) > 3 else "")
-    return (f"{shown} use{'s' if len(names) == 1 else ''} sensitive data on the basis of "
-            "consent, without an approved form. This consent must be express (FADP art. 6 "
-            "para. 7 let. a): prepare and approve the form before you collect the data.")
+    shown = ", ".join(f"“{n}”" for n in names[:3])
+    if len(names) > 3:
+        shown = i18n.fmt(N_("{names} and {more} more"), names=shown, more=len(names) - 3)
+    template = (N_("{shown} uses sensitive data on the basis of consent, without an approved "
+                   "form. This consent must be express (FADP art. 6 para. 7 let. a): prepare and "
+                   "approve the form before you collect the data.") if len(names) == 1 else
+                N_("{shown} use sensitive data on the basis of consent, without an approved "
+                   "form. This consent must be express (FADP art. 6 para. 7 let. a): prepare and "
+                   "approve the form before you collect the data."))
+    return i18n.fmt(template, shown=shown)
 
 
 def dashboard_status(rows: list) -> tuple:
     """(status, detail) for the dashboard: "todo", "check" or "done"."""
     if not rows:
-        return "done", "No activity based on consent."
+        return "done", N_("No activity based on consent.")
     missing = [r for r in rows if r["state"] in (NO_FORM, UPDATE)]
     drafts = [r for r in rows if r["state"] == IN_DRAFT]
     if missing:
         first = missing[0]["activity"]["name"]
-        return "todo", (f"{len(missing)} activit{'y needs' if len(missing) == 1 else 'ies need'}"
-                        f" a new or updated consent form, first “{first}”.")
+        return "todo", i18n.fmt(
+            N_("{missing} activity needs a new or updated consent form, first “{first}”.")
+            if len(missing) == 1 else
+            N_("{missing} activities need a new or updated consent form, first “{first}”."),
+            missing=len(missing), first=first)
     if drafts:
-        return "check", f"{len(drafts)} form(s) in draft: read and approve."
-    return "done", f"{len(rows)} activit{'y' if len(rows) == 1 else 'ies'} with a ready form."
+        return "check", i18n.fmt(N_('{drafts} form(s) in draft: read and approve.'), drafts=len(drafts))
+    return "done", i18n.fmt(N_("{rows} activity with a ready form.") if len(rows) == 1
+                            else N_("{rows} activities with a ready form."), rows=len(rows))

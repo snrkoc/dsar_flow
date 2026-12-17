@@ -21,6 +21,7 @@ import support
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_
 
 db = storage.connect()
 
@@ -41,7 +42,7 @@ ROW_STYLE = """<style>
 [class*="st-key-dpia_head"] {border-bottom:2px solid #e2e8f0; padding-bottom:.2rem;}
 [class*="st-key-dpia_head"] p {font-weight:600; color:#475569; font-size:.88rem;}
 </style>"""
-NOT_RATED = "Not rated"
+NOT_RATED = N_("Not rated")
 TAB_OVERVIEW, TAB_CHECK, TAB_ASSESS, TAB_FAQ = (
     _(":material/dashboard: Overview"), _(":material/rule: Check: is a DPIA needed?"),
     _(":material/assignment: Assessments"), _(":material/quiz: Questions and answers"))
@@ -89,7 +90,7 @@ def rating(label: str, scale: dict, value, key: str, help_text: str = None):
                             format_func=lambda v: _(scale.get(v, NOT_RATED)))
 
 
-@st.dialog("Risk", width="large")
+@st.dialog(_("Risk"), width="large")
 def risk_dialog(dpia_id: int, risk_id: int) -> None:
     """Rate one risk before and after the measures and link the measures (sections 4 to 6)."""
     local = storage.connect()  # the pop-up reruns on its own, in another thread than the page
@@ -142,7 +143,7 @@ def risk_dialog(dpia_id: int, risk_id: int) -> None:
             flash(_("Risk saved."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     with st.expander(_("Plan a new security measure for this risk")):
         with st.form(f"dpia_plan_{risk_id}", border=False):
             text = st.text_input(_("Measure"), placeholder=_("e.g. encrypt the beneficiary folder"))
@@ -155,10 +156,10 @@ def risk_dialog(dpia_id: int, risk_id: int) -> None:
             try:
                 key = storage.plan_security_measure(local, org_id, dpia_id, risk_id, actor, text,
                                                     area, owner, due.isoformat() if due else "")
-                flash(f"{key} added to Security (answer No, planned) and linked to the risk.")
+                flash(_('{key} added to Security (answer No, planned) and linked to the risk.').format(key=key))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     if st.button(_("Remove this risk"), icon=":material/delete:", type="tertiary",
                  key=f"dpia_risk_del_{risk_id}"):
         storage.delete_dpia_risk(local, org_id, dpia_id, risk_id, actor)
@@ -194,7 +195,7 @@ def text_section(item: dict, section: str, locked: bool) -> None:
             flash(_("Section saved."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def check_tab() -> None:
@@ -213,7 +214,7 @@ def check_tab() -> None:
                 flash(_("Draft activity added to the RoPA. Complete it there later."))
                 go_to(TAB_CHECK, dpia_chk_acts=[new_id])
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     chosen = st.multiselect(_("Activities to check (several only if they are similar, FADP "
                             "art. 22 para. 1)"), list(names), format_func=ui_lang.labels(names),
                             key=wkey("dpia_chk_acts"),
@@ -258,8 +259,8 @@ def check_tab() -> None:
     with st.form(wkey(f"dpia_decide_{tag}"), border=False):
         decision = st.radio(_("Your decision"), [dp.DO, dp.DONT], horizontal=True,
                             index=1 if result.result == dp.NOT_NEEDED else 0,
-                            format_func=ui_lang.labels({dp.DO: "We do a DPIA",
-                                         dp.DONT: "We do not do a DPIA"}))
+                            format_func=ui_lang.labels({dp.DO: N_("We do a DPIA"),
+                                         dp.DONT: N_("We do not do a DPIA")}))
         reason = st.text_input(_("Reason (required if you do not do a recommended DPIA)"))
         confirmed = st.form_submit_button(_('Confirm as {who}').format(who=accounts.who(db, actor)), type="primary",
                                           icon=":material/how_to_reg:")
@@ -276,7 +277,7 @@ def check_tab() -> None:
             flash(_("Check confirmed and kept as evidence."))
             go_to(TAB_OVERVIEW)
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 LEVEL_COLOURS = {dc.LOW: "#d1fae5", dc.MEDIUM: "#fef3c7", dc.HIGH: "#fca5a5",
@@ -378,7 +379,7 @@ def result_at_a_glance(item: dict, risks: list, result: str) -> None:
     with verdict.container(key=f"dpia_result_{advice['level']}"):
         st.markdown(f"<div class='dpia-result-title'>{advice['title']}</div>",
                     unsafe_allow_html=True)
-        st.markdown(_(plain(advice["text"])))
+        st.markdown(plain(_(advice["text"])))
         st.caption(_(advice["ref"]))
         if advice["appoint"]:
             st.markdown(_(dp.APPOINT_TEXT.format(
@@ -404,7 +405,7 @@ def risks_box(dpia_id: int, risks: list, locked: bool) -> None:
             cols[2].markdown(_(level_badge(risk["after"])))
             count = len(risk["measure_rows"]) + bool(risk["other_measures"])
             weak = len(risk["weak_measures"])
-            cols[3].markdown((f"{count} measure(s)" + (f" :orange[· {weak} not in place]"
+            cols[3].markdown((_('{count} measure(s)').format(count=count) + (_(' :orange[· {weak} not in place]').format(weak=weak)
                                                        if weak else ""))
                              if count else _(":gray[none yet]"))
             if not locked and cols[4].button("", key=wkey(f"dpia_edit_{risk['id']}"),
@@ -429,7 +430,7 @@ def risks_box(dpia_id: int, risks: list, locked: bool) -> None:
             flash(_("Risk added."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def consultation_box(item: dict, result: str, locked: bool) -> None:
@@ -445,7 +446,7 @@ def consultation_box(item: dict, result: str, locked: bool) -> None:
         sent = data.get(f"{key}_sent", "")
         due = dp.answer_due(key, sent, bool(data.get(f"{key}_extended")))
         st.markdown(f"- {plain(text)} :gray[({plain(ref)})]"
-                    + (f" Sent {sent}; answer expected by **{due}**." if sent else ""))
+                    + (_(' Sent {sent}; answer expected by **{due}**.').format(sent=sent, due=due) if sent else ""))
     if result != dp.RESIDUAL_HIGH or locked:
         return
     with st.form(wkey(f"dpia_consult_{item['id']}"), border=False):
@@ -485,7 +486,7 @@ def consultation_box(item: dict, result: str, locked: bool) -> None:
             flash(_("Consultation saved."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def assessments_tab() -> None:
@@ -569,16 +570,16 @@ def assessments_tab() -> None:
                     flash(_("DPIA approved and locked."))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not approved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not approved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     with card("consultation", ui_lang.tr(dc.SECTIONS)[7][1], note("consultation")):
         consultation_box(item, result, locked)
     versions = storage.list_dpia_versions(db, org_id, dpia_id)
     if versions:
         with card("versions", _("Approved versions"), f"· {len(versions)}"):
             for v in versions:
-                st.markdown(_('Version {version}: approved by {plain} on {value}, residual risk {lower}').format(version=v['version'], plain=plain(v['approved_by']), value=v['approved_at'][:10], lower=dp.RESIDUAL_LABELS.get(v['snapshot'].get('result'), '-').lower()))
+                st.markdown(_('Version {version}: approved by {plain} on {value}, residual risk {lower}').format(version=v['version'], plain=plain(v['approved_by']), value=v['approved_at'][:10], lower=_(dp.RESIDUAL_LABELS.get(v['snapshot'].get('result'), '-')).lower()))
     st.download_button(_("Download this DPIA (Markdown)"), dpia_export.to_markdown(
-        item, risks, org, context["activities"]).encode("utf-8"),
+        item, risks, org, context["activities"], storage.document_language(org)).encode("utf-8"),
         file_name=f"{item['ref']}_v{item['version']}.md", mime="text/markdown",
         icon=":material/download:", key=wkey("dpia_dl"),
         on_click=ui.log_export, args=(f"DPIA {item['ref']}",))
@@ -589,7 +590,7 @@ def assessments_tab() -> None:
                    key=wkey("dpia_del")):
         storage.delete_dpia(db, org_id, dpia_id, actor)
         st.session_state.pop(wkey("dpia_pick"), None)
-        flash("DPIA deleted.")
+        flash(_("DPIA deleted."))
         st.rerun()
 
 
@@ -635,10 +636,10 @@ def overview_line(row, state, sentence, action, target, prefix: str) -> None:
     with st.container(key=f"dpia_row_{prefix}_{activity['id']}"):
         cols = st.columns(OVERVIEW_WIDTHS, vertical_alignment="center")
         cols[0].markdown(f"**{plain(activity['name'])}**")
-        cols[0].caption(activity["ref"] + (" · draft in the RoPA"
+        cols[0].caption(activity["ref"] + (_(" · draft in the RoPA")
                                            if activity.get("status") == "draft" else ""))
         cols[1].markdown(_(STATE_BADGES[state]))
-        cols[2].markdown(_(plain(sentence)))
+        cols[2].markdown(plain(_(sentence)))
         go_button(cols[3], row, action, target, f"{prefix}_{activity['id']}",
                   state in dp.STEP_ORDER)
 
@@ -710,7 +711,7 @@ def overview_tab() -> None:
               f"· {len(shown)}", expanded=members is not None):
         with st.container(key="dpia_head_overview"):
             for column, header in zip(st.columns(OVERVIEW_WIDTHS), (
-                    "Activity", "Status", "Where it stands", "")):
+                    N_("Activity"), N_("Status"), N_("Where it stands"), "")):
                 column.markdown(_(header))
         for line in shown:
             overview_line(*line, prefix="ov")

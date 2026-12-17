@@ -7,6 +7,7 @@ import streamlit as st
 
 import storage
 import ui
+from i18n import pgettext
 from ui_lang import _
 
 db = storage.connect()
@@ -36,8 +37,8 @@ with st.container(border=True, key="dpo_inbox_box"):
     with left:
         for line in inbox:
             chosen = line["org_id"] == st.session_state["dpo_inbox_org"]
-            status = (f"{line['unseen']} new" if line["unseen"]
-                      else "waits for an answer" if line["waiting"] else "answered")
+            status = (_("{count} new").format(count=line["unseen"]) if line["unseen"]
+                      else _("waits for an answer") if line["waiting"] else _(pgettext("inbox", "answered")))
             if st.button(f"**{line['org_name']}** · {status}", key=f"dpo_inbox_pick_"
                          f"{line['org_id']}", width="stretch",
                          type="primary" if chosen else "secondary",

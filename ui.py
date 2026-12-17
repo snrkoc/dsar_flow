@@ -1,5 +1,6 @@
 """Small helpers shared by the Castrum DPO modules."""
 import html
+from i18n import N_
 import re
 
 import streamlit as st
@@ -101,11 +102,11 @@ def new_org_form(db, storage, legal_forms: dict, key: str) -> None:
                 st.session_state["org_next"] = storage.add_organisation(
                     db, current_user(), name, form, owner=current_user(), role=role)
                 st.session_state["org_toast"] = (
-                    f"Organisation “{name.strip()}” created. Add its details in RoPA, "
-                    "tab Organisation.")
+                    _("Organisation “{name}” created. Add its details in RoPA, "
+                      "tab Organisation.").format(name=name.strip()))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def get_started(db, storage, legal_forms: dict) -> bool:
@@ -207,14 +208,12 @@ def user_menu(db, storage, legal_forms: dict, user=None, role: str = None) -> No
             st.rerun()
 
 
-@st.dialog("New organisation")
-def _new_org_dialog(storage, legal_forms: dict) -> None:
+def _new_org_body(storage, legal_forms: dict) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     new_org_form(db, storage, legal_forms, "org_create_menu")
 
 
-@st.dialog(_("Delete organisation"))
-def _delete_org_dialog(storage, org_id: str) -> None:
+def _delete_org_body(storage, org_id: str) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     org = storage.get_organisation(db, org_id)
     st.warning(_('This deletes **{name}** and everything recorded for it: record of processing activities, data processors, requests, privacy notices, incidents and the list of people with access. It cannot be undone. The journal keeps one line about the deletion. Not possible while incidents must still be kept (OPDo art. 15 para. 4: two years).').format(name=org['name']), icon=":material/warning:")
@@ -226,7 +225,7 @@ def _delete_org_dialog(storage, org_id: str) -> None:
             try:
                 if access.enforced(db) and not auth.verify_password(db, current_user(),
                                                                     password):
-                    raise ValueError("The password is not correct")
+                    raise ValueError(N_("The password is not correct"))
                 storage.delete_organisation(db, org_id, current_user(), typed)
                 # Select another organisation explicitly, so the picker in the browser
                 # does not keep showing the deleted one.
@@ -239,7 +238,7 @@ def _delete_org_dialog(storage, org_id: str) -> None:
                 st.session_state["org_toast"] = f"Organisation “{org['name']}” deleted."
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not deleted: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not deleted: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 # --- Ask your DPO: the button at the bottom of every page -------------------------------------
@@ -262,15 +261,14 @@ def dpo_help(db, storage, role: str = None) -> None:
             return
         org_id = current_org()
         unseen = storage.unseen_support_count(db, org_id, by_dpo=False) if org_id else 0
-        label = f"Ask your DPO · {unseen} new" if unseen else "Ask your DPO"
-        if st.button(_(label), icon=":material/support_agent:", type="primary",
+        label = _("Ask your DPO · {count} new").format(count=unseen) if unseen else _("Ask your DPO")
+        if st.button(label, icon=":material/support_agent:", type="primary",
                      key="dpo_help_open", help=_("Questions? A real data protection officer "
                                                "answers.")):
             _dpo_dialog(storage)
 
 
-@st.dialog("Ask your DPO", width="medium")
-def _dpo_dialog(storage) -> None:
+def _dpo_body(storage) -> None:
     db = storage.connect()  # a dialog reruns on its own thread: open its own connection
     st.markdown(_("A real data protection officer (DPO) answers your questions. Choose how you "
                 "want to reach them."))
@@ -340,7 +338,7 @@ def message_form(db, storage, org_id: str, user: str, key: str, label: str,
     try:
         storage.add_support_message(db, org_id, user, text)
     except ValueError as error:
-        st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
+        st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         return False
     st.session_state[round_key] = number + 1
     st.session_state.pop(f"{key}_confirmed", None)
@@ -361,8 +359,7 @@ def access_banners(db, role: str) -> None:
     if grant:
         until = grant["ends_at"][:16].replace("T", " ")
         mode = access.SUPPORT_MODES[grant["mode"]].lower()
-        st.warning(f"Castrum support has access to this organisation ({mode}) until {until}. "
-                   "Every action is logged." + (" You are working through support access."
+        st.warning(_('Castrum support has access to this organisation ({mode}) until {until}. Every action is logged.').format(mode=mode, until=until) + (_(" You are working through support access.")
                                                 if access.via_support(db, org_id, user) else ""),
                    icon=":material/support_agent:")
     if access.licence(db, org_id) == "suspended":
@@ -452,3 +449,68 @@ def may_ask_dpo(db, storage) -> bool:
     if not access.enforced(db):
         return True
     return access.role(db, current_org(), user) not in ("reporter", "viewer")
+
+
+# --- Tables in the session's language ---------------------------------------------------------
+# Tables are built with English column names and labels (the styling code compares them); these
+# wrappers show the column names, and in read-only tables the texts, in the session's language.
+# The data itself is not changed, so data_editor still returns the English column names.
+
+def _columns(data) -> list:
+    frame = getattr(data, "data", data)  # a pandas Styler keeps its DataFrame in .data
+    if hasattr(frame, "columns"):
+        return [str(column) for column in frame.columns]
+    if isinstance(frame, list) and frame and isinstance(frame[0], dict):
+        return [str(column) for column in frame[0]]
+    return []
+
+
+def _column_config(data, config) -> dict:
+    merged = {}
+    for column in _columns(data):
+        merged[column] = st.column_config.Column(_(column))
+    for column, entry in (config or {}).items():
+        if isinstance(entry, dict):
+            entry = dict(entry)
+            entry.setdefault("label", _(column))
+            if entry.get("label") is None:
+                entry["label"] = _(column)
+        merged[column] = entry
+    return merged
+
+
+def _display(value):
+    return _(value) if isinstance(value, str) else value
+
+
+def dataframe(data, **kwargs):
+    """st.dataframe with translated column names and texts (display only)."""
+    import pandas as pd
+    kwargs["column_config"] = _column_config(data, kwargs.get("column_config"))
+    if ui_lang.lang() != "en":
+        if isinstance(data, list):
+            data = pd.DataFrame(data)
+        if isinstance(data, pd.DataFrame):
+            data = data.style
+        if hasattr(data, "format"):
+            data = data.format(_display)
+    return st.dataframe(data, **kwargs)
+
+
+def data_editor(data, **kwargs):
+    """st.data_editor with translated column names; the values stay as they are."""
+    kwargs["column_config"] = _column_config(data, kwargs.get("column_config"))
+    return st.data_editor(data, **kwargs)
+
+
+# Dialog titles are translated when the dialog opens (this module is imported only once).
+def _new_org_dialog(storage, legal_forms: dict) -> None:
+    st.dialog(_("New organisation"))(_new_org_body)(storage, legal_forms)
+
+
+def _delete_org_dialog(storage, org_id: str) -> None:
+    st.dialog(_("Delete organisation"))(_delete_org_body)(storage, org_id)
+
+
+def _dpo_dialog(storage) -> None:
+    st.dialog(_("Ask your DPO"), width="medium")(_dpo_body)(storage)

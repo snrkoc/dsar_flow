@@ -17,7 +17,7 @@ from datetime import date, timedelta
 import registre_check as rc
 import security_catalogue as sc
 import i18n
-from i18n import N_
+from i18n import N_, pgettext
 
 VERSION = sc.VERSION
 YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
@@ -25,7 +25,7 @@ YES, NO, UNSURE = rc.YES, rc.NO, rc.UNSURE
 # Status of a measure for this organisation
 DONE, PARTLY, OPEN, REVIEW, CONFIRM, NOT_RELEVANT, NOT_NEEDED = (
     "done", "partly", "open", "review_due", "to_confirm", "not_relevant", "not_needed")
-STATUS_LABELS = {DONE: N_("In place"), PARTLY: N_("Partly"), OPEN: N_("Open"), REVIEW: N_("Review due"),
+STATUS_LABELS = {DONE: N_("In place"), PARTLY: N_("Partly"), OPEN: pgettext("status", "Open"), REVIEW: N_("Review due"),
                  CONFIRM: N_("Imported, to confirm"), NOT_RELEVANT: N_("Not relevant"),
                  NOT_NEEDED: N_("Not needed for you")}
 STATUS_ORDER = {OPEN: 0, REVIEW: 1, CONFIRM: 2, PARTLY: 3, DONE: 4, NOT_RELEVANT: 5,
@@ -126,8 +126,8 @@ def clean_answer(key: str, fields: dict, sit: Situation, known_activities=None) 
         if not clean["reason"]:
             raise ValueError(N_("Say in a few words why this measure is not relevant"))
         if measure is not None and effective_level(measure, sit) == REQUIRED:
-            raise ValueError("Required by law for your organisation (" + measure.ref +
-                             "): it cannot be marked as not relevant")
+            raise ValueError(i18n.fmt(N_("Required by law for your organisation ({ref}): it cannot "
+                                         "be marked as not relevant"), ref=measure.ref))
     review = (fields.get("review_date") or "").strip()
     if review:
         try:
@@ -215,7 +215,9 @@ def progress(row_list: list) -> dict:
 def _names(activities: list) -> str:
     names = [f"\"{a['name']}\"" for a in activities[:3]]
     more = len(activities) - len(names)
-    return ", ".join(names) + (f" and {more} more" if more > 0 else "")
+    if more > 0:
+        return i18n.fmt(N_("{names} and {more} more"), names=", ".join(names), more=more)
+    return ", ".join(names)
 
 
 def warnings(context: dict, row_list: list) -> list:
@@ -230,13 +232,11 @@ def warnings(context: dict, row_list: list) -> list:
     if sit.law_applies == YES:
         for key, what in (("F4", N_("access logging")), ("G4", N_("a processing regulation"))):
             if missing(key):
-                found.append(("action", f"You process sensitive data on a large scale or do "
-                              f"high-risk profiling: {what} is required by law "
-                              f"({sc.BY_KEY[key].ref}).", key))
+                found.append(("action", i18n.fmt(N_('You process sensitive data on a large scale or do high-risk profiling: {what} is required by law ({ref}).'), what=what, ref=sc.BY_KEY[key].ref), key))
     elif sit.law_applies == UNSURE:
-        found.append(("check", "It is not clear whether you process sensitive data on a large "
+        found.append(("check", N_("It is not clear whether you process sensitive data on a large "
                       "scale or do high-risk profiling. If yes, logging and a processing "
-                      "regulation are required (OPDo art. 4 and 5): ask your DPO.", "F4"))
+                      "regulation are required (OPDo art. 4 and 5): ask your DPO."), "F4"))
     risky = sit.sensitive or sit.vulnerable
     if risky:
         names = _names(list({a["id"]: a for a in sit.sensitive + sit.vulnerable}.values()))
@@ -247,16 +247,14 @@ def warnings(context: dict, row_list: list) -> list:
                                   ("A6", N_("access limited to a named group")))
                 if missing(key)]
         if gaps:  # one line per situation, not one per measure
-            found.append(("action", f"You keep {what} in {names}. Still needed: "
-                          + ", ".join(text for _, text in gaps) + ".", gaps[0][0]))
+            found.append(("action", i18n.fmt(N_("You keep {what} in {names}. Still needed: {gaps}."),
+                                   what=what, names=names,
+                                   gaps=i18n.Joined(", ", [text for _, text in gaps])), gaps[0][0]))
     if sit.processors_unchecked:
-        found.append(("check", f"{len(sit.processors_unchecked)} processor(s) not checked for "
-                      f"security: {', '.join(p['name'] for p in sit.processors_unchecked[:3])} "
-                      "(FADP art. 9 para. 2).", "G5"))
+        found.append(("check", i18n.fmt(N_('{processors_unchecked} processor(s) not checked for security: {join} (FADP art. 9 para. 2).'), processors_unchecked=len(sit.processors_unchecked), join=', '.join((p['name'] for p in sit.processors_unchecked[:3]))), "G5"))
     confirm = [r for r in row_list if r["status"] == CONFIRM]
     if confirm:
-        found.append(("check", f"{len(confirm)} measure(s) were taken over from your RoPA: "
-                      "confirm each one (answer, owner, review date).", confirm[0]["key"]))
+        found.append(("check", i18n.fmt(N_('{confirm} measure(s) were taken over from your RoPA: confirm each one (answer, owner, review date).'), confirm=len(confirm)), confirm[0]["key"]))
     return found
 
 
@@ -269,18 +267,18 @@ def protection_need(activity: dict, context: dict) -> tuple:
     level = NORMAL
     if activity.get("sensitive"):
         level = HIGH
-        reasons.append("sensitive data (FADP art. 5 let. c)")
+        reasons.append(N_("sensitive data (FADP art. 5 let. c)"))
     subjects = set(activity.get("data_subjects", [])) & set(VULNERABLE_SUBJECTS)
     if subjects:
         level = HIGH
-        reasons.append("vulnerable people: " + ", ".join(
-            rc.DATA_SUBJECTS[s].lower() for s in sorted(subjects)))
+        reasons.append(i18n.fmt(N_("vulnerable people: {people}"), people=i18n.Joined(
+            ", ", [rc.DATA_SUBJECTS[s] for s in sorted(subjects)], lower=True)))
     if activity.get("transfers"):
-        reasons.append("data sent abroad")
+        reasons.append(N_("data sent abroad"))
     if activity.get("sensitive") and sit.law_applies == YES:
         level = VERY_HIGH
-        reasons.append("sensitive data on a large scale or high-risk profiling "
-                       "(OPDo art. 4 and 5)")
+        reasons.append(N_("sensitive data on a large scale or high-risk profiling "
+                       "(OPDo art. 4 and 5)"))
     return level, reasons or [N_("no sensitive data and no vulnerable people recorded")]
 
 
@@ -326,9 +324,10 @@ def notice_areas(row_list: list) -> list:
     return sorted({r["area"] for r in row_list if r["answer"] == sc.YES and not r["imported"]})
 
 
-def ropa_text(row_list: list, activity_id: int) -> str:
-    """RoPA export, column "Security measures" (FADP art. 12 para. 2 let. f)."""
-    return "; ".join(r["question"].rstrip("?") for r in activity_measures(row_list, activity_id))
+def ropa_text(row_list: list, activity_id: int, lang: str = i18n.DEFAULT) -> str:
+    """RoPA export, column "Security measures" (FADP art. 12 para. 2 let. f), in lang."""
+    return "; ".join(i18n.gettext(r["question"], lang).rstrip("?").rstrip("\u00a0\u202f ")
+                     for r in activity_measures(row_list, activity_id))
 
 
 def encryption_hint(row_list: list) -> str:
@@ -404,7 +403,7 @@ def csv_rows(row_list: list, activities: list) -> list:
                     r["level_label"], sc.ANSWERS.get(r["answer"], ""), r["status_label"],
                     r["owner"], r["review_date"], r["evidence"], r["evidence_link"],
                     "; ".join(names.get(i, str(i)) for i in r["activity_ids"])
-                    or "Whole organisation", r["reason"], r["note"], r["reference"],
+                    or N_("Whole organisation"), r["reason"], r["note"], r["reference"],
                     f"{r['updated_at'][:10]} {r['updated_by']}".strip()))
     return out
 

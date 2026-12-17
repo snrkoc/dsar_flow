@@ -83,11 +83,11 @@ def evaluate(answers: dict, gdpr: bool) -> Check:
     hits = [q for q in absolute if filled[q.key] == YES]
     overall = filled[dc.OVERALL.key]
     if hits or overall == YES:  # D1, D3
-        reasons += [(q.text, q.ref + ("" if q.gdpr_only else
-                                      "; GDPR art. 35 para. 3")) for q in hits]
+        reasons += [(q.text, q.ref if q.gdpr_only else
+                     i18n.fmt(N_("{ref}; GDPR art. 35 para. 3"), ref=q.ref)) for q in hits]
         if overall == YES:
-            reasons.append(("You consider that the processing could seriously harm the people "
-                            "concerned.", dc.OVERALL.ref))
+            reasons.append((N_("You consider that the processing could seriously harm the people "
+                            "concerned."), dc.OVERALL.ref))
         claimed = [q for q in dc.EXEMPTIONS if _is(answers, q.key, YES)]
         if claimed:  # exemption claimed: the DPO checks it
             reasons += [(i18n.fmt(N_('Possible exemption: {lower}. Your DPO checks whether it applies.'), lower=q.text[:-1].lower()), q.ref) for q in claimed]
@@ -100,7 +100,7 @@ def evaluate(answers: dict, gdpr: bool) -> Check:
     notable = [q for q in asked["notable"] if filled[q.key] == YES]
     if notable:  # D2
         reasons += [(q.text, q.ref) for q in notable]
-        reasons.append(("At least one notable risk factor: in case of doubt, do a DPIA.",
+        reasons.append((N_("At least one notable risk factor: in case of doubt, do a DPIA."),
                         dc.FACT_SHEET + ", step 2"))
         return Check(RECOMMENDED, reasons, gdpr_note)
     doubtful = [q for q in asked["notable"] if filled[q.key] == UNSURE]
@@ -120,8 +120,8 @@ def clean_decision(check: Check, decision: str, reason: str) -> tuple:
     if len(reason) > MAX_NOTE:
         raise ValueError(N_("The reason is too long"))
     if decision == DONT and check.result == REQUIRED:
-        raise ValueError("A DPIA is required for this processing (" +
-                         "; ".join(ref for _, ref in check.reasons[:2]) + ")")
+        raise ValueError(i18n.fmt(N_("A DPIA is required for this processing ({refs})"),
+                                  refs=i18n.Joined("; ", [ref for _, ref in check.reasons[:2]])))
     if decision == DONT and check.result in (RECOMMENDED, TO_REVIEW) and not reason:
         raise ValueError(N_("Say in a few words why you do not do a DPIA"))
     return decision, reason
@@ -162,17 +162,17 @@ def hints(activities: list, needs: list) -> list:
     subjects = {s for a in activities for s in a.get("data_subjects", [])}
     vulnerable = sorted(subjects & set(sec.VULNERABLE_SUBJECTS))
     if vulnerable:
-        found.append("Vulnerable people concerned: " + ", ".join(
-            rc.DATA_SUBJECTS[s].lower() for s in vulnerable) + ".")
+        found.append(i18n.fmt(N_("Vulnerable people concerned: {people}."), people=i18n.Joined(
+            ", ", [rc.DATA_SUBJECTS[s] for s in vulnerable], lower=True)))
     dependent = sorted(subjects & set(STAFF_SUBJECTS))
     if dependent:
-        found.append("People who depend on you (subordination): " + ", ".join(
-            rc.DATA_SUBJECTS[s].lower() for s in dependent) + ".")
+        found.append(i18n.fmt(N_("People who depend on you (subordination): {people}."),
+                              people=i18n.Joined(", ", [rc.DATA_SUBJECTS[s] for s in dependent],
+                                                 lower=True)))
     ids = {a["id"] for a in activities}
     for line in needs:
         if line["activity"]["id"] in ids and line["level"] in (sec.HIGH, sec.VERY_HIGH):
-            found.append(f"Security protection need of {line['activity']['name']}: "
-                         f"{sec.NEED_LABELS[line['level']].lower()}.")
+            found.append(i18n.fmt(N_('Security protection need of {name}: {lower}.'), name=line['activity']['name'], lower=sec.NEED_LABELS[line['level']].lower()))
     return found
 
 
@@ -329,7 +329,7 @@ def risk_rows(risks: list, security_rows: list) -> list:
         for key in risk.get("measures", []):
             row = by_key.get(key)
             if row is None:
-                measures.append({"key": key, "text": "Measure no longer in Security",
+                measures.append({"key": key, "text": N_("Measure no longer in Security"),
                                  "status": sec.OPEN, "in_place": False})
                 continue
             measures.append({"key": key, "text": row["question"], "status": row["status"],
@@ -361,12 +361,11 @@ def warnings(risk_list: list) -> list:
         if risk["weak_measures"]:
             names = ", ".join(f"{m['key']} ({m.get('status_label', 'open').lower()})"
                               for m in risk["weak_measures"])
-            found.append(f"\"{risk['title']}\" relies on measures not fully in place: {names}.")
+            found.append(i18n.fmt(N_('"{title}" relies on measures not fully in place: {names}.'), title=risk['title'], names=names))
         lowered = risk["before"] and risk["after"] and (
             dc.LEVEL_ORDER.index(risk["after"]) < dc.LEVEL_ORDER.index(risk["before"]))
         if lowered and not risk["measure_rows"] and not risk.get("other_measures"):
-            found.append(f"\"{risk['title']}\" is rated lower after the measures, but no measure "
-                         "is recorded.")
+            found.append(i18n.fmt(N_('"{title}" is rated lower after the measures, but no measure is recorded.'), title=risk['title']))
     return found
 
 
@@ -394,30 +393,26 @@ def consultation(result: str, org: dict, consultation_data: dict) -> list:
     gdpr = (org.get("gdpr_applies") or "") == YES
     duties = []
     if gdpr and adviser:
-        duties.append(("dpo_gdpr", f"Ask your data protection officer ({adviser}) for advice "
-                       "while you carry out the DPIA.", "GDPR art. 35 para. 2"))
+        duties.append(("dpo_gdpr", i18n.fmt(N_('Ask your data protection officer ({adviser}) for advice while you carry out the DPIA.'), adviser=adviser), N_("GDPR art. 35 para. 2")))
     if result != RESIDUAL_HIGH:
         return duties
     if adviser and data.get("adviser_consulted"):
-        duties.append(("adviser", f"Your data protection adviser ({adviser}) was consulted "
-                       "instead of the FDPIC. This is possible only if the adviser is "
-                       f"{ADVISER_CONDITIONS}.", "FADP art. 23 para. 4; FADP art. 10 para. 3 "
-                       "let. a to d"))
+        duties.append(("adviser", i18n.fmt(N_('Your data protection adviser ({adviser}) was consulted instead of the FDPIC. This is possible only if the adviser is {adviser_conditions}.'), adviser=adviser, adviser_conditions=ADVISER_CONDITIONS), N_("FADP art. 23 para. 4; FADP art. 10 para. 3 "
+                       "let. a to d")))
     else:
         if adviser:
-            duties.append(("adviser_hint", f"The remaining risk is high. You have a data "
-                           f"protection adviser ({adviser}): consult them on this DPIA before "
-                           "you start. Their consultation replaces the FDPIC's if the adviser "
-                           f"is {ADVISER_CONDITIONS}.",
-                           "FADP art. 23 para. 4; FADP art. 10 para. 3 let. a to d"))
-        duties.append(("fdpic", ("Otherwise consult" if adviser else "Consult") + " the FDPIC "
-                       "before you start the processing. It answers within 2 months (3 for "
-                       "complex processing) and charges a fee.",
-                       "FADP art. 23 para. 1 and 2"))
+            duties.append(("adviser_hint", i18n.fmt(N_("The remaining risk is high. You have a data protection adviser ({adviser}): consult them on this DPIA before you start. Their consultation replaces the FDPIC's if the adviser is {adviser_conditions}."), adviser=adviser, adviser_conditions=ADVISER_CONDITIONS),
+                           N_("FADP art. 23 para. 4; FADP art. 10 para. 3 let. a to d")))
+        duties.append(("fdpic", N_("Otherwise consult the FDPIC before you start the "
+                                   "processing. It answers within 2 months (3 for complex "
+                                   "processing) and charges a fee.") if adviser else
+                       N_("Consult the FDPIC before you start the processing. It answers within "
+                          "2 months (3 for complex processing) and charges a fee."),
+                       N_("FADP art. 23 para. 1 and 2")))
     if gdpr:
-        duties.append(("eu", "Consult the competent EU supervisory authority before you start. "
-                       "It gives written advice within 8 weeks (+6 for complex processing).",
-                       "GDPR art. 36 para. 1 and 2"))
+        duties.append(("eu", N_("Consult the competent EU supervisory authority before you start. "
+                       "It gives written advice within 8 weeks (+6 for complex processing)."),
+                       N_("GDPR art. 36 para. 1 and 2")))
     return duties
 
 
@@ -446,24 +441,25 @@ def missing(dpia: dict, risk_list: list, org: dict) -> list:
     principles = sections.get("principles", {})
     unanswered = [text for key, text, _ in dc.PRINCIPLES if not principles.get(key)]
     if unanswered:
-        found.append(("processing", f"3. The processing: {len(unanswered)} principle "
-                      "question(s) not answered"))
+        found.append(("processing", i18n.fmt(N_('3. The processing: {unanswered} principle question(s) not answered'), unanswered=len(unanswered))))
     if not risk_list:
-        found.append(("risks", "4. Risks before measures: no risk selected"))
+        found.append(("risks", N_("4. Risks before measures: no risk selected")))
     for risk in risk_list:
         if not risk["before"]:
-            found.append(("risks", f"4. Rate the risk \"{risk['title']}\""))
+            found.append(("risks", i18n.fmt(N_('4. Rate the risk "{title}"'), title=risk['title'])))
         if not risk["measure_rows"] and not risk.get("other_measures"):
-            found.append(("measures", f"5. Measures for \"{risk['title']}\""))
+            found.append(("measures", i18n.fmt(N_('5. Measures for "{title}"'), title=risk['title'])))
         if not risk["after"]:
-            found.append(("residual", f"6. Rate the residual risk \"{risk['title']}\""))
+            found.append(("residual", i18n.fmt(N_('6. Rate the residual risk "{title}"'), title=risk['title'])))
     result = residual(risk_list)
     if result == RESIDUAL_HIGH:
         data = dpia.get("consultation") or {}
         for key, _, _ in consultation(result, org, data):
             if key in ("fdpic", "eu") and not data.get(f"{key}_sent"):
-                found.append(("consultation", "8. Record the date the DPIA was sent to the "
-                              + ("FDPIC" if key == "fdpic" else "EU authority")))
+                found.append(("consultation",
+                              N_("8. Record the date the DPIA was sent to the FDPIC")
+                              if key == "fdpic" else
+                              N_("8. Record the date the DPIA was sent to the EU authority")))
     return found
 
 

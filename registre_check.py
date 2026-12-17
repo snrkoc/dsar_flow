@@ -12,8 +12,9 @@ Legal basis, read on Fedlex and EUR-Lex on 10 December 2026:
 - GDPR art. 30 para. 5
 Not legal advice. Rows marked "assumption" in HEADCOUNT_TYPES have no official source yet.
 """
+import i18n
 from dataclasses import dataclass, field
-from i18n import N_
+from i18n import N_, pgettext
 
 RULE_VERSION = "2026-12-10"
 THRESHOLD = 250
@@ -21,6 +22,12 @@ THRESHOLD = 250
 YES, NO, UNSURE = "yes", "no", "unsure"
 REQUIRED, EXEMPT, TO_REVIEW, OUT_OF_SCOPE, NOT_APPLICABLE = (
     "required", "exempt", "to_review", "out_of_scope", "not_applicable")
+# The decision in words, for the register exports.
+DECISION_WORDS = {REQUIRED: pgettext("decision", "required"),
+                  EXEMPT: pgettext("decision", "exempt"),
+                  TO_REVIEW: pgettext("decision", "to review"),
+                  OUT_OF_SCOPE: pgettext("decision", "out of scope"),
+                  NOT_APPLICABLE: pgettext("decision", "not applicable")}
 
 # Person types for the head count on 1 January: (key, label, counted by default, basis)
 HEADCOUNT_TYPES = [
@@ -174,12 +181,12 @@ def total_collaborators(counts: dict, excluded: set = frozenset()) -> int:
     """
     unknown = set(counts) - {key for key, *_ in HEADCOUNT_TYPES}
     if unknown:
-        raise ValueError(f"unknown person types: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('unknown person types: {sorted}'), sorted=sorted(unknown)))
     total = 0
     for key, _label, counted, _basis in HEADCOUNT_TYPES:
         number = counts.get(key, 0)
         if number < 0:
-            raise ValueError(f"negative number for {key}")
+            raise ValueError(i18n.fmt(N_('negative number for {key}'), key=key))
         if counted and key not in excluded:
             total += number
     return total
@@ -193,7 +200,7 @@ def large_scale_hint(sensitive_categories: set, regular: bool) -> str:
     """
     unknown = set(sensitive_categories) - set(SENSITIVE_CATEGORIES)
     if unknown:
-        raise ValueError(f"unknown sensitive categories: {sorted(unknown)}")
+        raise ValueError(i18n.fmt(N_('unknown sensitive categories: {sorted}'), sorted=sorted(unknown)))
     if not sensitive_categories:
         return "no"
     if not regular:
@@ -207,49 +214,48 @@ def check_nlpd(legal_form: str, collaborators: int, sensitive_large_scale: str,
                high_risk_profiling: str) -> Result:
     """Suggested answer under the FADP: is a record required (FADP art. 12, OPDo art. 24)?"""
     if legal_form not in LEGAL_FORMS:
-        raise ValueError(f"unknown legal form: {legal_form}")
+        raise ValueError(i18n.fmt(N_('unknown legal form: {legal_form}'), legal_form=legal_form))
     for answer in (sensitive_large_scale, high_risk_profiling):
         if answer not in (YES, NO, UNSURE):
             raise ValueError(f"answer must be yes, no or unsure, not {answer!r}")
     if legal_form == "federal_body":
-        return Result(OUT_OF_SCOPE, [("Federal bodies follow their own rules and declare their "
-                                      "record to the FDPIC.", "FADP art. 12 para. 4")])
+        return Result(OUT_OF_SCOPE, [(N_("Federal bodies follow their own rules and declare their "
+                                      "record to the FDPIC."), N_("FADP art. 12 para. 4"))])
 
     small = legal_form == "natural_person" or collaborators < THRESHOLD
     if not small:
-        return Result(REQUIRED, [(f"{collaborators} collaborators on 1 January: the exemption "
-                                  f"only applies below {THRESHOLD}.", "FADP art. 12 para. 1, OPDo art. 24")],
+        return Result(REQUIRED, [(i18n.fmt(N_('{collaborators} collaborators on 1 January: the exemption only applies below {threshold}.'), collaborators=collaborators, threshold=THRESHOLD), N_("FADP art. 12 para. 1, OPDo art. 24"))],
                       scope="all")
 
     risks = []
     if sensitive_large_scale == YES:
-        risks.append(("Sensitive data are processed on a large scale.", "OPDo art. 24 let. a"))
+        risks.append((N_("Sensitive data are processed on a large scale."), N_("OPDo art. 24 let. a")))
     if high_risk_profiling == YES:
-        risks.append(("The processing includes high-risk profiling.", "OPDo art. 24 let. b"))
+        risks.append((N_("The processing includes high-risk profiling."), N_("OPDo art. 24 let. b")))
     if risks:
-        return Result(REQUIRED, risks + [("Only the activities concerned must be in the record.",
-                                          "OPDo explanatory report, art. 24")], scope="risky_only")
+        return Result(REQUIRED, risks + [(N_("Only the activities concerned must be in the record."),
+                                          N_("OPDo explanatory report, art. 24"))], scope="risky_only")
 
     if UNSURE in (sensitive_large_scale, high_risk_profiling):
-        return Result(TO_REVIEW, [("At least one risk question is answered 'unsure': a person must "
-                                   "decide before the organisation is treated as exempt.",
-                                   "OPDo art. 24 let. a and b")])
+        return Result(TO_REVIEW, [(N_("At least one risk question is answered 'unsure': a person must "
+                                   "decide before the organisation is treated as exempt."),
+                                   N_("OPDo art. 24 let. a and b"))])
 
-    who = ("A natural person" if legal_form == "natural_person"
-           else f"{collaborators} collaborators on 1 January (below {THRESHOLD})")
-    return Result(EXEMPT, [(f"{who}, no large-scale sensitive data and no high-risk profiling.",
-                            "OPDo art. 24"),
-                           ("Keeping a record voluntarily is still recommended.",
-                            "OPDo explanatory report, art. 24")])
+    who = (N_("A natural person") if legal_form == "natural_person"
+           else i18n.fmt(N_('{collaborators} collaborators on 1 January (below {threshold})'), collaborators=collaborators, threshold=THRESHOLD))
+    return Result(EXEMPT, [(i18n.fmt(N_('{who}, no large-scale sensitive data and no high-risk profiling.'), who=who),
+                            N_("OPDo art. 24")),
+                           (N_("Keeping a record voluntarily is still recommended."),
+                            N_("OPDo explanatory report, art. 24"))])
 
 
 def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_only: str,
                likely_risk: str) -> Result:
     """Suggested answer under the GDPR, only when it applies (GDPR art. 30 para. 5)."""
     if applies == NO:
-        return Result(NOT_APPLICABLE, [("The GDPR does not apply to this organisation.", "GDPR art. 3")])
+        return Result(NOT_APPLICABLE, [(N_("The GDPR does not apply to this organisation."), N_("GDPR art. 3"))])
     if applies == UNSURE:
-        return Result(TO_REVIEW, [("It is not yet clear whether the GDPR applies.", "GDPR art. 3")])
+        return Result(TO_REVIEW, [(N_("It is not yet clear whether the GDPR applies."), N_("GDPR art. 3"))])
     if applies != YES:
         raise ValueError(f"answer must be yes, no or unsure, not {applies!r}")
     for answer in (art9_art10_data, occasional_only, likely_risk):
@@ -257,25 +263,24 @@ def check_gdpr(applies: str, employees: int, art9_art10_data: str, occasional_on
             raise ValueError(f"answer must be yes, no or unsure, not {answer!r}")
 
     if employees >= THRESHOLD:
-        return Result(REQUIRED, [(f"{employees} employees: the exemption only applies below "
-                                  f"{THRESHOLD}.", "GDPR art. 30 para. 1, 2 and 5")], scope="all")
+        return Result(REQUIRED, [(i18n.fmt(N_('{employees} employees: the exemption only applies below {threshold}.'), employees=employees, threshold=THRESHOLD), N_("GDPR art. 30 para. 1, 2 and 5"))], scope="all")
     reasons = []
     if art9_art10_data == YES:
-        reasons.append(("Special categories (art. 9) or criminal data (art. 10) are processed.",
-                        "GDPR art. 30 para. 5"))
+        reasons.append((N_("Special categories (art. 9) or criminal data (art. 10) are processed."),
+                        N_("GDPR art. 30 para. 5")))
     if occasional_only == NO:
-        reasons.append(("The processing is not occasional (for example a member list kept all "
-                        "year).", "GDPR art. 30 para. 5"))
+        reasons.append((N_("The processing is not occasional (for example a member list kept all "
+                        "year)."), N_("GDPR art. 30 para. 5")))
     if likely_risk == YES:
-        reasons.append(("The processing is likely to result in a risk to people's rights.",
-                        "GDPR art. 30 para. 5"))
+        reasons.append((N_("The processing is likely to result in a risk to people's rights."),
+                        N_("GDPR art. 30 para. 5")))
     if reasons:
         return Result(REQUIRED, reasons, scope="all")
     if UNSURE in (art9_art10_data, occasional_only, likely_risk):
-        return Result(TO_REVIEW, [("At least one question is answered 'unsure'.",
-                                   "GDPR art. 30 para. 5")])
-    return Result(EXEMPT, [("Fewer than 250 employees, only occasional processing, no special "
-                            "categories and no likely risk.", "GDPR art. 30 para. 5")])
+        return Result(TO_REVIEW, [(N_("At least one question is answered 'unsure'."),
+                                   N_("GDPR art. 30 para. 5"))])
+    return Result(EXEMPT, [(N_("Fewer than 250 employees, only occasional processing, no special "
+                            "categories and no likely risk."), N_("GDPR art. 30 para. 5"))])
 
 
 # Choice lists for the register fiche, adapted from the CNIL basic register template (tab 5) to
@@ -421,13 +426,13 @@ def adequacy(country: str) -> tuple:
     name = COUNTRY_ALIASES.get(name.casefold(), name)
     match = next((c for c in ADEQUATE_COUNTRIES if c.casefold() == name.casefold()), None)
     if name.casefold() == "suisse":
-        return "switzerland", "Not a disclosure abroad."
+        return "switzerland", N_("Not a disclosure abroad.")
     if match in ADEQUACY_NOTES:
         return "conditional", ADEQUACY_NOTES[match]
     if match:
-        return "adequate", "Adequate protection (OPDo annex 1)."
-    return "not_listed", "Not in OPDo annex 1: a safeguard (FADP art. 16 para. 2) or a derogation " \
-                         "(art. 17) is needed."
+        return "adequate", N_("Adequate protection (OPDo annex 1).")
+    return "not_listed", N_("Not in OPDo annex 1: a safeguard (FADP art. 16 para. 2) or a derogation " \
+                         "(art. 17) is needed.")
 
 
 ADEQUACY_LABELS = {"switzerland": N_("Switzerland"), "adequate": N_("Adequate"),
@@ -438,37 +443,37 @@ def example_activity(legal_form: str) -> dict:
     """A fictional example entry (CNIL tab 4), to adapt and not to copy as it is."""
     if is_nonprofit(legal_form):
         return {
-            "name": "Member management (example)",
-            "purpose": "Manage memberships, fees and communication with members",
-            "sub_purposes": ["Collect membership fees", "Convene the general assembly",
-                             "Send news about the association"],
+            "name": N_("Member management (example)"),
+            "purpose": N_("Manage memberships, fees and communication with members"),
+            "sub_purposes": [N_("Collect membership fees"), N_("Convene the general assembly"),
+                             N_("Send news about the association")],
             "data_subjects": ["members", "committee"],
             "data_categories": [
-                {"category": "identity", "description": "Name, first name, address, e-mail, phone",
-                 "retention": "Duration of membership, then 2 years"},
-                {"category": "financial", "description": "Fees paid",
-                 "retention": "10 years (accounting records)"}],
+                {"category": "identity", "description": N_("Name, first name, address, e-mail, phone"),
+                 "retention": N_("Duration of membership, then 2 years")},
+                {"category": "financial", "description": N_("Fees paid"),
+                 "retention": N_("10 years (accounting records)")}],
             "recipients": [
                 {"type": "internal", "detail": "Committee"},
-                {"type": "processors", "detail": "Provider of the membership software (Switzerland)"}],
+                {"type": "processors", "detail": N_("Provider of the membership software (Switzerland)")}],
             "security": ["access_control", "backup"],
-            "security_note": "Access limited to the committee, personal passwords, monthly backup",
+            "security_note": N_("Access limited to the committee, personal passwords, monthly backup"),
             "status": "draft",
         }
     return {
-        "name": "Customer management (example)",
-        "purpose": "Manage orders, invoicing and after-sales service",
-        "sub_purposes": ["Process orders", "Invoice", "Answer support requests"],
+        "name": N_("Customer management (example)"),
+        "purpose": N_("Manage orders, invoicing and after-sales service"),
+        "sub_purposes": [N_("Process orders"), N_("Invoice"), N_("Answer support requests")],
         "data_subjects": ["customers"],
         "data_categories": [
             {"category": "identity", "description": "Name, address, e-mail, phone",
-             "retention": "Duration of the business relationship, then 2 years"},
-            {"category": "financial", "description": "Invoices and payments",
-             "retention": "10 years (accounting records)"}],
+             "retention": N_("Duration of the business relationship, then 2 years")},
+            {"category": "financial", "description": N_("Invoices and payments"),
+             "retention": N_("10 years (accounting records)")}],
         "recipients": [
-            {"type": "internal", "detail": "Sales team"},
-            {"type": "processors", "detail": "Fiduciary; host of the management software"}],
+            {"type": "internal", "detail": N_("Sales team")},
+            {"type": "processors", "detail": N_("Fiduciary; host of the management software")}],
         "security": ["access_control", "backup", "encryption"],
-        "security_note": "Role-based access, encrypted backups",
+        "security_note": N_("Role-based access, encrypted backups"),
         "status": "draft",
     }

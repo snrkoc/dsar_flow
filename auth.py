@@ -17,6 +17,7 @@ Every security event goes to the audit log (audit.py).
 Legal basis: FADP art. 8 para. 1 and 2; OPDo art. 3 para. 1 let. a and c.
 """
 import hashlib
+from i18n import N_
 import re
 import secrets
 from datetime import datetime, timedelta
@@ -253,7 +254,7 @@ def rename(conn, user_id: str, name: str) -> None:
 def set_language(conn, user_id: str, lang: str) -> None:
     """Language of the screens and of the e-mails sent to this user ("en" or "fr")."""
     if lang not in i18n.LANGUAGES:
-        raise ValueError("Unknown language")
+        raise ValueError(N_("Unknown language"))
     with conn:
         conn.execute("UPDATE users SET language = ? WHERE id = ?", (lang, user_id))
 

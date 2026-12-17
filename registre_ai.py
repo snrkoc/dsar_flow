@@ -10,6 +10,7 @@
 Everything here is a suggestion. The page shows it and a person decides.
 """
 import json
+from i18n import N_
 import re
 import unicodedata
 
@@ -53,7 +54,7 @@ def suggest_activities(description: str, legal_form: str, chat=ollama.chat) -> l
     """Catalogue keys the model suggests for this organisation, in catalogue order."""
     description = (description or "").strip()
     if not description:
-        raise ValueError("Describe the organisation first")
+        raise ValueError(N_("Describe the organisation first"))
     allowed = catalogue.entries_for(legal_form)
     options = "\n".join(f"{key}: {catalogue.CATALOGUE[key]['hint']}" for key in allowed)
     schema = {"type": "object", "required": ["activities"], "properties": {

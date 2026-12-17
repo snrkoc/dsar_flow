@@ -391,6 +391,12 @@ class NoticeLanguageTest(unittest.TestCase):
         self.assertEqual(nt.notice_language({"language": "xx"}), "en")
         self.assertEqual(nt.todo("purpose", "fr"), "[À compléter : purpose]")
 
+    def test_notice_language_follows_document_language(self):
+        self.assertEqual(nt.notice_language({}, {"canton": "VD"}), "fr")
+        self.assertEqual(nt.notice_language({}, {"canton": "ZH"}), "en")
+        self.assertEqual(nt.notice_language({}, {"canton": "VD", "document_language": "en"}), "en")
+        self.assertEqual(nt.notice_language({"language": "en"}, {"canton": "VD"}), "en")
+
     def test_french_cookie_notice_and_exports(self):
         notice = nt.cookie_notice(ORG, {
             "language": "fr", "consent_model": "opt_in", "refuse": ["banner", "settings_link"],

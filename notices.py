@@ -42,6 +42,7 @@ import notice_texts as nx
 import processors as pr
 import registre_check as rc
 import security_catalogue as sc
+import i18n
 from i18n import N_
 
 ACTION, CHECK, INFO = pr.ACTION, pr.CHECK, pr.INFO
@@ -143,12 +144,12 @@ COOKIE_FAQ = [
 PRIVACY_DEFAULTS = {"website": "", "contact": "", "other_sources": rc.UNSURE,
                     "sources_text": "", "automated": rc.UNSURE, "automated_text": "",
                     "legal_bases": {}, "effective_date": "", "scope_ids": [],
-                    "audience": "", "law_forum": "", "language": "en", "text_overrides": {},
+                    "audience": "", "law_forum": "", "language": "", "text_overrides": {},
                     "edited": {}}
 COOKIE_DEFAULTS = {"website": "", "cookies": [], "refuse": [], "consent_model": "opt_out",
                    "opt_out_reason": "",
                    "sensitive_site": rc.UNSURE, "profiling": rc.UNSURE, "effective_date": "",
-                   "language": "en", "text_overrides": {}, "edited": {}}
+                   "language": "", "text_overrides": {}, "edited": {}}
 
 
 def settings_with_defaults(kind: str, settings: dict | None) -> dict:
@@ -256,8 +257,12 @@ def text_language(text: str) -> str:
     return best
 
 
-def notice_language(settings: dict) -> str:
-    lang = (settings or {}).get("language") or "en"
+def notice_language(settings: dict, org: dict | None = None) -> str:
+    """The language chosen for the notice, else the organisation's document language
+    (its own choice, else French for a French-speaking canton), else English."""
+    org = dict(org or {})
+    lang = ((settings or {}).get("language") or org.get("document_language")
+            or i18n.document_default(org.get("canton")))
     return lang if lang in nx.LANGUAGES else "en"
 
 
@@ -294,10 +299,8 @@ class _FreeText:
             return None
         shown = ", ".join(f"“{t[:40]}{'…' if len(t) > 40 else ''}”" for t in self.foreign[:4])
         more = f" and {len(self.foreign) - 4} more" if len(self.foreign) > 4 else ""
-        return finding(CHECK, f"{len(self.foreign)} text(s) entered in the RoPA or on this page "
-                       f"seem not to be in {nx.LANGUAGES[self.lang]}: {shown}{more}. Give the "
-                       "wording for the notice under Texts in the notice language.",
-                       "OPDo art. 13", WHERE_TEXTS)
+        return finding(CHECK, i18n.fmt(N_('{foreign} text(s) entered in the RoPA or on this page seem not to be in {value}: {shown}{more}. Give the wording for the notice under Texts in the notice language.'), foreign=len(self.foreign), value=nx.LANGUAGES[self.lang], shown=shown, more=more),
+                       N_("OPDo art. 13"), WHERE_TEXTS)
 
 
 # --- Privacy notice ----------------------------------------------------------------------------
@@ -316,7 +319,7 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
     today = today or date.today()
     org = dict(org)
     settings = settings_with_defaults(PRIVACY, settings)
-    lang = notice_language(settings)
+    lang = notice_language(settings, org)
     T, L = nx.TEXTS[lang], nx.LABELS[lang]
     free = _FreeText(settings, lang)
 
@@ -340,9 +343,9 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
         blocks.append(_p(T["scope"]))
     sections.append({"title": T["s_about"], "blocks": blocks})
     if (org.get("gdpr_applies") or rc.UNSURE) == rc.UNSURE:
-        findings.append(finding(CHECK, "It is not recorded whether the GDPR applies. If it does, "
+        findings.append(finding(CHECK, N_("It is not recorded whether the GDPR applies. If it does, "
                                 "the notice needs more items, such as the legal basis of each "
-                                "activity.", "GDPR art. 3, 13 and 14", WHERE_ROPA_ORG,
+                                "activity."), N_("GDPR art. 3, 13 and 14"), WHERE_ROPA_ORG,
                                 [fix("org", ("gdpr_applies",))]))
 
     # 1. Data controller (FADP art. 19 para. 2 let. a)
@@ -351,16 +354,16 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
     lines = [f"{name}", address or todo_("todo_address"),
              T["contact"].format(contact=contact) if contact else todo_("todo_contact")]
     if not address:
-        findings.append(finding(ACTION, "The postal address of the organisation is missing.",
-                                "FADP art. 19 para. 2 let. a", WHERE_ROPA_ORG,
+        findings.append(finding(ACTION, N_("The postal address of the organisation is missing."),
+                                N_("FADP art. 19 para. 2 let. a"), WHERE_ROPA_ORG,
                                 [fix("org", ("address", "postcode", "town"))]))
     elif not (org.get("address") or "").strip():
-        findings.append(finding(CHECK, "The street address of the organisation is missing.",
-                                "FADP art. 19 para. 2 let. a", WHERE_ROPA_ORG,
+        findings.append(finding(CHECK, N_("The street address of the organisation is missing."),
+                                N_("FADP art. 19 para. 2 let. a"), WHERE_ROPA_ORG,
                                 [fix("org", ("address", "postcode", "town"))]))
     if not contact:
-        findings.append(finding(ACTION, "No e-mail or phone of the organisation is recorded.",
-                                "FADP art. 19 para. 2 let. a", WHERE_ROPA_ORG,
+        findings.append(finding(ACTION, N_("No e-mail or phone of the organisation is recorded."),
+                                N_("FADP art. 19 para. 2 let. a"), WHERE_ROPA_ORG,
                                 [fix("org", ("contact_email", "contact_phone"))]))
     blocks = [_p(T["controller_is"]), _ul(lines)]
     adviser = " · ".join(p for p in (org.get("adviser_name"), org.get("adviser_company"),
@@ -375,9 +378,9 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
     blocks = []
     if not included:
         blocks.append(_p(todo_("todo_purposes")))
-        findings.append(finding(ACTION, "No processing activity recorded yet, so the notice "
-                                "cannot say why you process data.",
-                                "FADP art. 19 para. 2 let. b", WHERE_ADD,
+        findings.append(finding(ACTION, N_("No processing activity recorded yet, so the notice "
+                                "cannot say why you process data."),
+                                N_("FADP art. 19 para. 2 let. b"), WHERE_ADD,
                                 [fix("activity_add")]))
     else:
         blocks.append(_p(T["purposes_intro"]))
@@ -400,8 +403,7 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
         data = [d for d in data if d]
         items.append(T["data"].format(data="; ".join(data) if data else todo_("todo_data")))
         if not data:
-            findings.append(finding(CHECK, f"{activity['ref']} “{activity['name']}”: no data "
-                                    "categories recorded.", "FADP art. 19 para. 3", WHERE_ROPA,
+            findings.append(finding(CHECK, i18n.fmt(N_('{ref} “{name}”: no data categories recorded.'), ref=activity['ref'], name=activity['name']), N_("FADP art. 19 para. 3"), WHERE_ROPA,
                                     [fix("activity", ("data_categories",), activity["id"])]))
         sensitive = [L["sensitive"].get(s, s) for s in activity.get("sensitive", [])]
         if sensitive:
@@ -416,8 +418,8 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
                     text += T["basis_interest"].format(interest=interest or todo_("todo_interest"))
                     if not interest:
                         findings.append(finding(
-                            ACTION, f"{activity['ref']}: name the legitimate interest.",
-                            "GDPR art. 13 para. 1 let. d, art. 14 para. 2 let. b", WHERE_HERE,
+                            ACTION, i18n.fmt(N_('{ref}: name the legitimate interest.'), ref=activity['ref']),
+                            N_("GDPR art. 13 para. 1 let. d, art. 14 para. 2 let. b"), WHERE_HERE,
                             [fix("setting", ("legal_basis",), activity["id"])]))
                 consent_used = consent_used or basis == "consent"
                 items.append(text + ".")
@@ -425,25 +427,26 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
                     consent_basis.add(activity["id"])
             else:
                 items.append(T["basis"].format(basis=todo_("todo_basis")))
-                findings.append(finding(ACTION, f"{activity['ref']} “{activity['name']}”: "
-                                        "choose the legal basis.",
-                                        "GDPR art. 13 para. 1 let. c, art. 14 para. 1 let. c",
+                findings.append(finding(ACTION, i18n.fmt(N_('{ref} “{name}”: choose the legal basis.'), ref=activity['ref'], name=activity['name']),
+                                        N_("GDPR art. 13 para. 1 let. c, art. 14 para. 1 let. c"),
                                         WHERE_HERE,
                                         [fix("setting", ("legal_basis",), activity["id"])]))
         blocks.append(_ul(items))
         gaps = rc.consent_gaps(activity, activity["id"] in consent_basis)
         if gaps:
             findings.append(finding(
-                CHECK, f"{activity['ref']} “{activity['name']}” is based on consent: record "
-                + ", ".join(rc.CONSENT_FIELDS[g] for g in gaps) + ". Only where the records are, "
-                "not the list of people.", rc.CONSENT_REFERENCE, WHERE_ROPA,
+                CHECK, i18n.fmt(N_("{ref} “{name}” is based on consent: record {fields}. Only "
+                                   "where the records are, not the list of people."),
+                                ref=activity["ref"], name=activity["name"],
+                                fields=i18n.Joined(", ", [rc.CONSENT_FIELDS[g] for g in gaps])), rc.CONSENT_REFERENCE, WHERE_ROPA,
                 [fix("activity", ("consent", *gaps), activity["id"])]))
     left_out = [a for a in activities if a.get("role") == "processor"]
     if left_out:
-        findings.append(finding(INFO, f"{len(left_out)} RoPA activit"
-                                f"{'y is' if len(left_out) == 1 else 'ies are'} done as a data "
-                                "processor for others and not in this notice: the data "
-                                "controller informs those people.", "FADP art. 19 para. 1",
+        findings.append(finding(INFO, i18n.fmt(
+            N_("{count} RoPA activity is done as a data processor for others and not in this "
+               "notice: the data controller informs those people.") if len(left_out) == 1 else
+            N_("{count} RoPA activities are done as a data processor for others and not in this "
+               "notice: the data controller informs those people."), count=len(left_out)), N_("FADP art. 19 para. 1"),
                                 WHERE_ROPA))
     sections.append({"title": T["s_purposes"], "blocks": blocks})
 
@@ -454,17 +457,17 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
         source = free(settings.get("sources_text"))
         blocks.append(_p(T["sources_other"].format(sources=source or todo_("todo_sources"))))
         if not source:
-            findings.append(finding(ACTION, "Say from which sources you receive data about "
-                                    "people.", "FADP art. 19 para. 3; GDPR art. 14 para. 2 "
+            findings.append(finding(ACTION, N_("Say from which sources you receive data about "
+                                    "people."), "FADP art. 19 para. 3; GDPR art. 14 para. 2 "
                                     "let. f", WHERE_HERE,
                                     [fix("setting", ("other_sources", "sources_text"))]))
-        findings.append(finding(INFO, "Data received from others: people must be informed at "
+        findings.append(finding(INFO, N_("Data received from others: people must be informed at "
                                 "the latest one month after you get it, or when you pass it on "
-                                "if that is earlier.", "FADP art. 19 para. 5", ""))
+                                "if that is earlier."), N_("FADP art. 19 para. 5"), ""))
     elif other == rc.UNSURE:
-        findings.append(finding(CHECK, "Do you receive data about people from others (for "
-                                "example a partner, an authority, a public source)?",
-                                "FADP art. 19 para. 3 and 5", WHERE_HERE,
+        findings.append(finding(CHECK, N_("Do you receive data about people from others (for "
+                                "example a partner, an authority, a public source)?"),
+                                N_("FADP art. 19 para. 3 and 5"), WHERE_HERE,
                                 [fix("setting", ("other_sources", "sources_text"))]))
     sections.append({"title": T["s_sources"], "blocks": blocks})
 
@@ -488,18 +491,16 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
                         for p in used])]
     if not blocks:
         blocks.append(_p(T["no_recipients"]))
-        findings.append(finding(CHECK, "No recipient and no data processor recorded. Most "
+        findings.append(finding(CHECK, N_("No recipient and no data processor recorded. Most "
                                 "organisations use at least e-mail, cloud or accounting "
-                                "services.", "FADP art. 19 para. 2 let. c", WHERE_PROCESSORS,
+                                "services."), N_("FADP art. 19 para. 2 let. c"), WHERE_PROCESSORS,
                                 [fix("processor_add")]))
     for activity in included:
         named_processors = any(r.get("type") == "processors" for r in activity.get("recipients",
                                                                                    []))
         linked = [p for p in processors if activity["id"] in (p.get("activity_ids") or [])]
         if named_processors and not linked:
-            findings.append(finding(CHECK, f"{activity['ref']} names data processors as "
-                                    "recipients, but none is linked to it in Processors and "
-                                    "transfers.", "FADP art. 19 para. 2 let. c",
+            findings.append(finding(CHECK, i18n.fmt(N_('{ref} names data processors as recipients, but none is linked to it in Processors and transfers.'), ref=activity['ref']), N_("FADP art. 19 para. 2 let. c"),
                                     WHERE_PROCESSORS,
                                     [fix("processor_link", (), activity["id"])]))
     sections.append({"title": T["s_recipients"], "blocks": blocks})
@@ -530,8 +531,8 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
                 if row["level"] in (ACTION, CHECK):
                     source = next((p for p in relevant_processors
                                    if row["source"] == f"Data processor {p['ref']}"), None)
-                    findings.append(finding(row["level"], row["note"], "FADP art. 19 para. 4, "
-                                            "art. 16 and 17", WHERE_PROCESSORS,
+                    findings.append(finding(row["level"], row["note"], N_("FADP art. 19 para. 4, "
+                                            "art. 16 and 17"), WHERE_PROCESSORS,
                                             [fix("processor", ("safeguard",), source["id"])]
                                             if source else []))
             items.append(nx.country_name(country, lang)
@@ -544,19 +545,21 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
         blocks.append(_p(T["not_abroad"]))
     unknown = [p for p in relevant_processors if pr.abroad_status(p) == pr.UNKNOWN]
     if unknown:
-        findings.append(finding(CHECK, "Country of storage not recorded for: "
-                                + ", ".join(p["name"] for p in unknown)
-                                + ". The notice cannot yet say whether data goes abroad.",
-                                "FADP art. 19 para. 4", WHERE_PROCESSORS,
+        findings.append(finding(CHECK, i18n.fmt(N_(
+                                    "Country of storage not recorded for: {names}. The notice "
+                                    "cannot yet say whether data goes abroad."),
+                                    names=", ".join(p["name"] for p in unknown)),
+                                N_("FADP art. 19 para. 4"), WHERE_PROCESSORS,
                                 [fix("processor", ("hosting_country",), p["id"])
                                  for p in unknown]))
     possibly = [p for p in relevant_processors if pr.abroad_status(p) == pr.POSSIBLY_ABROAD]
     if possibly:
-        findings.append(finding(CHECK, "Data stored in Switzerland by a foreign provider: "
-                                + ", ".join(p["name"] for p in possibly) + ". The FDPIC "
-                                "considers possible access from abroad as a disclosure abroad; "
-                                "decide with the provider's contract whether to name the "
-                                "country.", "FADP art. 19 para. 4", WHERE_PROCESSORS))
+        findings.append(finding(CHECK, i18n.fmt(N_(
+                                    "Data stored in Switzerland by a foreign provider: {names}. "
+                                    "The FDPIC considers possible access from abroad as a "
+                                    "disclosure abroad; decide with the provider's contract "
+                                    "whether to name the country."),
+                                    names=", ".join(p["name"] for p in possibly)), N_("FADP art. 19 para. 4"), WHERE_PROCESSORS))
     sections.append({"title": T["s_abroad"], "blocks": blocks})
 
     # 6. Retention (FADP art. 6 para. 4; GDPR art. 13 para. 2 let. a)
@@ -575,11 +578,11 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
     if items:
         blocks.append(_ul(items))
     if missing:
-        findings.append(finding(ACTION if gdpr else CHECK, "Retention period missing for: "
-                                + ", ".join(a["ref"] for a in missing)
-                                + " (RoPA, section Data, column Retention).",
-                                "GDPR art. 13 para. 2 let. a" if gdpr else
-                                "FADP art. 6 para. 4, art. 25 para. 2 let. d", WHERE_ROPA,
+        findings.append(finding(ACTION if gdpr else CHECK, i18n.fmt(N_(
+                                    "Retention period missing for: {refs} (RoPA, section Data, "
+                                    "column Retention)."), refs=", ".join(a["ref"] for a in missing)),
+                                N_("GDPR art. 13 para. 2 let. a") if gdpr else
+                                N_("FADP art. 6 para. 4, art. 25 para. 2 let. d"), WHERE_ROPA,
                                 [fix("activity", ("retention",), a["id"]) for a in missing]))
     sections.append({"title": T["s_retention"], "blocks": blocks})
 
@@ -599,20 +602,20 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
     if measures:
         blocks.append(_ul(measures))
     elif included and security_areas is not None:
-        findings.append(finding(CHECK, "No security measure confirmed in Security (answer Yes "
-                                "to at least the essential measures).", "FADP art. 8",
+        findings.append(finding(CHECK, N_("No security measure confirmed in Security (answer Yes "
+                                "to at least the essential measures)."), N_("FADP art. 8"),
                                 WHERE_SECURITY))
     elif included:
-        findings.append(finding(CHECK, "No security measure recorded in the RoPA activities "
-                                "(section Security measures).", "FADP art. 8", WHERE_ROPA,
+        findings.append(finding(CHECK, N_("No security measure recorded in the RoPA activities "
+                                "(section Security measures)."), N_("FADP art. 8"), WHERE_ROPA,
                                 [fix("activity", ("security",), a["id"]) for a in included]))
     sections.append({"title": T["s_security"], "blocks": blocks})
 
     # 7. Rights (FADP art. 25, 28, 30, 32, 49; GDPR art. 7, 15-18, 20, 21, 77)
     request_contact = contact_for_requests(org, settings)
     if not request_contact:
-        findings.append(finding(ACTION, "No contact where people can send their requests.",
-                                "FADP art. 19 para. 2", WHERE_HERE,
+        findings.append(finding(ACTION, N_("No contact where people can send their requests."),
+                                N_("FADP art. 19 para. 2"), WHERE_HERE,
                                 [fix("setting", ("contact",))]))
     blocks = [_p(T["rights_intro"]), _ul(list(T["rights"]))]
     if gdpr:
@@ -631,16 +634,16 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
         text = free(settings.get("automated_text"))
         blocks = [_p(T["automated_yes"].format(text=text or todo_("todo_automated_text")))]
         if not text:
-            findings.append(finding(ACTION, "Describe the automated decisions.",
-                                    "FADP art. 21 para. 1; GDPR art. 13 para. 2 let. f",
+            findings.append(finding(ACTION, N_("Describe the automated decisions."),
+                                    N_("FADP art. 21 para. 1; GDPR art. 13 para. 2 let. f"),
                                     WHERE_HERE, [fix("setting", ("automated", "automated_text"))]))
     elif automated == rc.NO:
         blocks = [_p(T["automated_no"])]
     else:
         blocks = [_p(todo_("todo_automated"))]
-        findings.append(finding(CHECK, "Confirm that no decision is taken solely by a "
+        findings.append(finding(CHECK, N_("Confirm that no decision is taken solely by a "
                                     "computer (for example automatic rejection of an "
-                                    "application).", "FADP art. 21 para. 1", WHERE_HERE,
+                                    "application)."), N_("FADP art. 21 para. 1"), WHERE_HERE,
                                 [fix("setting", ("automated", "automated_text"))]))
     sections.append({"title": T["s_automated"], "blocks": blocks})
 
@@ -648,8 +651,8 @@ def privacy_notice(org: dict, activities: list, processors: list, settings: dict
     if website:
         sections.append({"title": T["s_website"],
                          "blocks": [_p(T["website"].format(website=website))]})
-        findings.append(finding(INFO, "Link the cookie notice from the website and from this "
-                                "section.", "LTC art. 45c let. b", "Tab Cookie notice"))
+        findings.append(finding(INFO, N_("Link the cookie notice from the website and from this "
+                                "section."), N_("LTC art. 45c let. b"), N_("Tab Cookie notice")))
     law_forum = free(settings.get("law_forum"))
     if law_forum:
         sections.append({"title": T["s_law"], "blocks": [_p(law_forum)]})
@@ -712,7 +715,7 @@ def _checklist(notice: dict, questions: list, topics: dict) -> list:
             fixes += [f for f in item.get("fixes", []) if f not in fixes]
         rows.append({"key": key, "question": question, "where": where,
                      "status": "open" if open_ones else "answered",
-                     "detail": "; ".join(f["text"] for f in open_ones), "fixes": fixes,
+                     "detail": i18n.Joined("; ", [f["text"] for f in open_ones]), "fixes": fixes,
                      "findings": related})
     return rows
 
@@ -724,7 +727,7 @@ def guided_checklist(notice: dict, settings: dict) -> list:
     rows = _checklist(notice, GUIDED_QUESTIONS, QUESTION_TOPICS)
     done = bool((settings.get("audience") or "").strip() or settings.get("scope_ids"))
     rows[0].update({"status": "answered" if done else "open",
-                    "detail": "" if done else "Say who the notice is for.",
+                    "detail": "" if done else N_("Say who the notice is for."),
                     "fixes": [] if done else [fix("setting", ("audience", "scope_ids"))]})
     return rows
 
@@ -764,7 +767,7 @@ def opt_out_error(org: dict, model: str, reason: str) -> str:
     """Opt-out stays possible when the GDPR applies (a person decides, e.g. the website does not
     address visitors in the EU), but only with a reason, which goes into the journal."""
     if gdpr_applies(org) and model == "opt_out" and not (reason or "").strip():
-        return ("The GDPR applies, so opt-in is the rule for visitors in the EU. To keep "
+        return N_("The GDPR applies, so opt-in is the rule for visitors in the EU. To keep "
                 "opt-out, give the reason (for example: the website does not address visitors "
                 "in the EU).")
     return ""
@@ -799,7 +802,7 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
     today = today or date.today()
     org = dict(org)
     settings = settings_with_defaults(COOKIES, settings)
-    lang = notice_language(settings)
+    lang = notice_language(settings, org)
     T, L = nx.TEXTS[lang], nx.LABELS[lang]
     free = _FreeText(settings, lang)
 
@@ -811,8 +814,8 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
     name = org.get("name") or todo_("todo_name")
     website = (settings.get("website") or "").strip()
     if not website:
-        findings.append(finding(ACTION, "Enter the address of the website.",
-                                "LTC art. 45c let. b", WHERE_HERE))
+        findings.append(finding(ACTION, N_("Enter the address of the website."),
+                                N_("LTC art. 45c let. b"), WHERE_HERE))
 
     sections.append({"title": T["c_s_what"], "blocks": [_p(T["c_what"].format(
         name=name, website=website or todo_("todo_website")))]})
@@ -821,9 +824,9 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
     blocks = []
     if not cookies:
         blocks.append(_p(todo_("todo_cookies")))
-        findings.append(finding(CHECK, "List the cookies and tools of the website (for "
+        findings.append(finding(CHECK, N_("List the cookies and tools of the website (for "
                                 "example with the developer tools of the browser or a cookie "
-                                "scanner).", "LTC art. 45c let. b", WHERE_HERE))
+                                "scanner)."), N_("LTC art. 45c let. b"), WHERE_HERE))
     for category in COOKIE_CATEGORIES:
         rows = [c for c in cookies if c["category"] == category]
         if not rows:
@@ -839,13 +842,13 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
                 text += T["c_kept"].format(duration=free(c["duration"]))
             items.append(text)
             if not c["purpose"]:
-                findings.append(finding(ACTION, f"Give the purpose of “{c['name']}”.",
-                                        "LTC art. 45c let. b", WHERE_HERE))
+                findings.append(finding(ACTION, i18n.fmt(N_('Give the purpose of “{name}”.'), name=c['name']),
+                                        N_("LTC art. 45c let. b"), WHERE_HERE))
         blocks.append(_ul(items))
     uncategorised = [c["name"] for c in cookies if not c["category"]]
     if uncategorised:
-        findings.append(finding(ACTION, "Choose a category for: " + ", ".join(uncategorised)
-                                + ".", "LTC art. 45c let. b", WHERE_HERE))
+        findings.append(finding(ACTION, i18n.fmt(N_("Choose a category for: {names}."), names=", ".join(uncategorised)),
+                                N_("LTC art. 45c let. b"), WHERE_HERE))
     sections.append({"title": T["c_s_used"], "blocks": blocks})
 
     # Choice: refuse (LTC art. 45c let. b) or consent (FADP art. 6 para. 7)
@@ -860,47 +863,48 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
         else:
             blocks.append(_p(T["c_opt_out"].format(methods=methods or todo_("todo_refuse"))))
         if not refuse:
-            findings.append(finding(ACTION, "Say how visitors can refuse the non-essential "
-                                    "cookies (banner, settings link).", "LTC art. 45c let. b",
+            findings.append(finding(ACTION, N_("Say how visitors can refuse the non-essential "
+                                    "cookies (banner, settings link)."), N_("LTC art. 45c let. b"),
                                     WHERE_HERE))
-        findings.append(finding(INFO, "Make refusing visible on the first and on later visits, "
-                                "in a few clicks.", "FDPIC cookie guide v1.1, ch. 3.9", ""))
+        findings.append(finding(INFO, N_("Make refusing visible on the first and on later visits, "
+                                "in a few clicks."), N_("FDPIC cookie guide v1.1, ch. 3.9"), ""))
         risky = [k for k in ("sensitive_site", "profiling") if settings.get(k) == rc.YES]
         if risky and model != "opt_in":
-            findings.append(finding(ACTION, "The website deals with sensitive subjects or its "
+            findings.append(finding(ACTION, N_("The website deals with sensitive subjects or its "
                                     "cookies build profiles across websites: ask for express "
-                                    "consent (opt-in) before setting non-essential cookies.",
-                                    "FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10",
+                                    "consent (opt-in) before setting non-essential cookies."),
+                                    N_("FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10"),
                                     WHERE_HERE))
-        for key, question in (("sensitive_site", "whether the website deals with health, "
-                               "religion, politics, trade unions or social aid"),
-                              ("profiling", "whether cookies of other providers follow "
-                               "visitors across websites (advertising profiles)")):
+        for key, question in (("sensitive_site", N_("whether the website deals with health, "
+                               "religion, politics, trade unions or social aid")),
+                              ("profiling", N_("whether cookies of other providers follow "
+                               "visitors across websites (advertising profiles)"))):
             if settings.get(key) == rc.UNSURE:
                 findings.append(finding(CHECK, f"Answer {question}.",
-                                        "FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10",
+                                        N_("FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10"),
                                         WHERE_HERE))
         reason = (settings.get("opt_out_reason") or "").strip()
         if gdpr_applies(org) and model != "opt_in" and reason:
-            findings.append(finding(CHECK, f"Opt-out chosen although the GDPR applies. Reason "
-                                    f"given: {reason}", EU_COOKIE_REFS, WHERE_HERE))
+            findings.append(finding(CHECK, i18n.fmt(N_('Opt-out chosen although the GDPR applies. Reason given: {reason}'), reason=reason), EU_COOKIE_REFS, WHERE_HERE))
         elif gdpr_applies(org) and model != "opt_in":
-            findings.append(finding(ACTION, "The GDPR applies: for visitors in the EU, "
+            findings.append(finding(ACTION, N_("The GDPR applies: for visitors in the EU, "
                                     "non-essential cookies need prior consent (opt-in), with no "
-                                    "box ticked in advance.", EU_COOKIE_REFS, WHERE_HERE))
+                                    "box ticked in advance."), EU_COOKIE_REFS, WHERE_HERE))
         if gdpr_applies(org):
             no_duration = [c["name"] for c in non_essential if not c["duration"]]
             if no_duration:
-                findings.append(finding(CHECK, "Say how long these cookies are kept: "
-                                        + ", ".join(no_duration) + ".",
-                                        "CJEU C-673/17 Planet49, point 3 of the ruling",
+                findings.append(finding(CHECK, i18n.fmt(N_("Say how long these cookies are kept: "
+                                                               "{names}."),
+                                                            names=", ".join(no_duration)),
+                                        N_("CJEU C-673/17 Planet49, point 3 of the ruling"),
                                         WHERE_HERE))
         stats_abroad = [c["name"] for c in cookies if c["category"] == "statistics"
                         and c["country"] and not pr.is_switzerland(c["country"])]
         if stats_abroad:
-            findings.append(finding(INFO, "Statistics tools abroad: " + ", ".join(stats_abroad)
-                                    + ". Anonymised statistics, or a Swiss tool, reduce the "
-                                    "risk.", "FDPIC cookie guide v1.1, ch. 3.8.2", ""))
+            findings.append(finding(INFO, i18n.fmt(N_(
+                                    "Statistics tools abroad: {names}. Anonymised statistics, "
+                                    "or a Swiss tool, reduce the risk."),
+                                    names=", ".join(stats_abroad)), N_("FDPIC cookie guide v1.1, ch. 3.8.2"), ""))
     sections.append({"title": T["c_s_choice"], "blocks": blocks})
 
     # Providers abroad (FADP art. 19 para. 4)
@@ -915,10 +919,12 @@ def cookie_notice(org: dict, settings: dict, today: date | None = None) -> dict:
             _p(T["c_abroad"]), _ul(items), _p(T["c_abroad_more"])]})
         not_listed = [country for country in abroad if rc.adequacy(country)[0] != "adequate"]
         if not_listed:
-            findings.append(finding(CHECK, "Cookie providers in countries that need a "
-                                    "safeguard: " + ", ".join(not_listed) + ". Add them to "
-                                    "Processors and transfers so the privacy notice names them.",
-                                    "FADP art. 19 para. 4, art. 16", WHERE_PROCESSORS))
+            findings.append(finding(CHECK, i18n.fmt(N_(
+                                    "Cookie providers in countries that need a safeguard: "
+                                    "{countries}. Add them to Processors and transfers so the "
+                                    "privacy notice names them."),
+                                    countries=", ".join(not_listed)),
+                                    N_("FADP art. 19 para. 4, art. 16"), WHERE_PROCESSORS))
 
     contact = (org.get("contact_email") or "").strip()
     sections.append({"title": T["c_s_contact"], "blocks": [_p(T["c_contact"].format(

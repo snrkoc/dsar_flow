@@ -182,7 +182,7 @@ def _questions() -> list:
         show_if=has_groups))
     # Step 5: tools
     for group, text in tc.GROUPS.items():
-        q.append(Question(f"tools_{group}", 5, f"{text}: which of these do you use?", "multi",
+        q.append(Question(f"tools_{group}", 5, i18n.fmt(N_('{text}: which of these do you use?'), text=text), "multi",
                           tc.tools_in(group), optional=True))
     q.append(Question("tools_other", 5, N_("Other online services that hold people's data "
                       "(names, separated by commas)"), "text", optional=True))

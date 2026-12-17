@@ -15,6 +15,13 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+import i18n
+from i18n import N_, pgettext
+
+# Why an access was closed: stored in English, shown in the session language.
+END_REASONS = {"account deletion": pgettext("access end", "account deletion"),
+               "removed by Org Admin": pgettext("access end", "removed by Org Admin"),
+               "left": pgettext("access end", "left")}
 
 db = storage.connect()
 user = ui.current_user()
@@ -36,8 +43,8 @@ with st.container(border=True, key="reg_box"):
         st.stop()
     is_admin = role == "admin"
     org = storage.get_organisation(db, org_id)
-    st.markdown(f"People with access to **{org['name']}**." + (
-        "" if is_admin else " Only an Org Admin can change this page."))
+    st.markdown(_('People with access to **{name}**.').format(name=org['name']) + (
+        "" if is_admin else _(" Only an Org Admin can change this page.")))
 
     people, invite_tab, security_tab, log_tab = st.tabs([
         _(":material/group: People"), _(":material/mail: Invitations"),
@@ -45,13 +52,14 @@ with st.container(border=True, key="reg_box"):
 
     with people:
         members = storage.list_members(db, org_id, include_closed=True)
-        st.dataframe(pd.DataFrame([{
-            "Name": m["name"] or accounts.who(db, m["user"]), "E-mail": m["email"] or "",
-            "Role": access.ROLES[m["role"]] + (" (Castrum DPO)" if m["castrum_dpo"] else ""),
-            "2FA": "On" if m["has_2fa"] else "Off",
-            "Last sign-in": show_time(m["last_login_at"]) or "never",
-            "Access": "Open" if m["active"] else
-            f"Closed ({m['end_reason'] or 'by Org Admin'})"} for m in members]),
+        ui.dataframe(pd.DataFrame([{
+            N_("Name"): m["name"] or accounts.who(db, m["user"]), N_("E-mail"): m["email"] or "",
+            N_("Role"): access.ROLES[m["role"]] + (" (Castrum DPO)" if m["castrum_dpo"] else ""),
+            N_("2FA"): N_("On") if m["has_2fa"] else N_("Off"),
+            N_("Last sign-in"): show_time(m["last_login_at"]) or _("never"),
+            N_("Access"): pgettext("status", "Open") if m["active"] else
+            i18n.fmt(N_("Closed ({reason})"), reason=END_REASONS.get(m["end_reason"], m["end_reason"])
+                     or N_("by Org Admin"))} for m in members]),
             hide_index=True, width="stretch")
         st.caption(" · ".join(f"**{label}**: {access.ROLE_HELP[key]}"
                               for key, label in access.ROLES.items()))
@@ -80,16 +88,16 @@ with st.container(border=True, key="reg_box"):
                         st.toast(_("Saved."), icon=":material/check_circle:")
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
             st.caption(_("Closing access keeps the person's name in the journals. An organisation "
                        "always keeps at least one Org Admin."))
 
     with invite_tab:
         pending = auth.pending_invitations(db, org_id)
         if pending:
-            st.dataframe(pd.DataFrame([{"E-mail": p["email"], "Role": access.ROLES[p["role"]],
-                                        "Sent by": auth.display_name(db, p["created_by"]),
-                                        "Valid until": show_time(p["expires_at"])}
+            ui.dataframe(pd.DataFrame([{N_("E-mail"): p["email"], N_("Role"): access.ROLES[p["role"]],
+                                        N_("Sent by"): auth.display_name(db, p["created_by"]),
+                                        N_("Valid until"): show_time(p["expires_at"])}
                                        for p in pending]), hide_index=True, width="stretch")
         else:
             st.caption(_("No open invitations."))
@@ -104,11 +112,12 @@ with st.container(border=True, key="reg_box"):
                         token = storage.invite_member(db, org_id, email, new_role, user)
                         url = mailer.invitation_mail(
                             email.strip().lower(), org["name"], access.ROLES[new_role],
-                            auth.display_name(db, user), token, auth.INVITE_DAYS)
+                            auth.display_name(db, user), token, auth.INVITE_DAYS,
+                            storage.document_language(org))
                         st.success(_('Invitation sent to {strip}. The link works for {invite_days} days.').format(strip=email.strip(), invite_days=auth.INVITE_DAYS), icon=":material/mail:")
                         st.caption(_('Test mode (no e-mail provider yet): the mail is in the outbox folder. Invitation link: {url}').format(url=url))
                     except ValueError as error:
-                        st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
             if pending:
                 labels = {p["token_hash"]: f"{p['email']} ({access.ROLES[p['role']]})"
                           for p in pending}
@@ -129,7 +138,7 @@ with st.container(border=True, key="reg_box"):
                     access.set_requires_2fa(db, org_id, user, choice)
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         else:
             st.caption(_("Required for all members.") if required else _("Optional for members."))
         st.caption(_("Recommended for everyone who can see requests and incidents. Members "
@@ -157,17 +166,17 @@ with st.container(border=True, key="reg_box"):
                         access.grant_support(db, org_id, user, mode, hours, reason)
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         else:
             st.caption(_("No support access is open."))
         history = access.list_grants(db, org_id)
         if history:
             with st.expander(_("Earlier support access")):
-                st.dataframe(pd.DataFrame([{
-                    "From": show_time(g["starts_at"]), "Until": show_time(g["ended_at"]
+                ui.dataframe(pd.DataFrame([{
+                    N_("From"): show_time(g["starts_at"]), N_("Until"): show_time(g["ended_at"]
                                                                           or g["ends_at"]),
-                    "Access": access.SUPPORT_MODES[g["mode"]], "Reason": g["reason"],
-                    "Granted by": auth.display_name(db, g["granted_by"])} for g in history]),
+                    N_("Access"): access.SUPPORT_MODES[g["mode"]], N_("Reason"): g["reason"],
+                    N_("Granted by"): auth.display_name(db, g["granted_by"])} for g in history]),
                     hide_index=True, width="stretch")
 
     with log_tab:
@@ -179,8 +188,8 @@ with st.container(border=True, key="reg_box"):
             st.caption(_("Who did what, newest first. The log cannot be changed: each line is "
                        "chained to the one before. Kept at least one year."))
         lines = audit.entries(db, org_id=org_id, limit=300)
-        st.dataframe(pd.DataFrame([{
-            "When": show_time(e["at"]),
-            "Who": auth.display_name(db, e["user_id"]) + (" (support)" if e["support"] else ""),
-            "What": accounts.humanize(db, e["action"])} for e in lines]),
+        ui.dataframe(pd.DataFrame([{
+            N_("When"): show_time(e["at"]),
+            N_("Who"): auth.display_name(db, e["user_id"]) + (" (support)" if e["support"] else ""),
+            N_("What"): accounts.humanize(db, e["action"])} for e in lines]),
             hide_index=True, width="stretch")

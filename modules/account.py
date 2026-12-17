@@ -23,7 +23,7 @@ with st.container(border=True, key="reg_box"):
         st.info(_("No account."), icon=":material/info:")
         st.stop()
     st.markdown(f"**{user['name']}** · {user['email']}")
-    flags = [label for flag, label in (("platform_admin", "Platform administrator"),
+    flags = [label for flag, label in (("platform_admin", _("Platform administrator")),
                                        ("castrum_dpo", "Castrum DPO")) if user[flag]]
     if flags:
         st.caption(" · ".join(flags))
@@ -42,7 +42,7 @@ with st.container(border=True, key="reg_box"):
                     st.toast(_("Saved."), icon=":material/check_circle:")
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with lang_tab:
         st.markdown(_("Language of the screens and of the e-mails Castrum DPO sends you."))
@@ -65,7 +65,7 @@ with st.container(border=True, key="reg_box"):
                         auth_ui.sign_out(db)
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not changed: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not changed: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with twofa_tab:
         if st.session_state.get("auth_codes"):
@@ -86,7 +86,7 @@ with st.container(border=True, key="reg_box"):
                             auth.disable_totp(db, user_id, password)
                             st.rerun()
                         except ValueError as error:
-                            st.error(str(error), icon=":material/error:")
+                            st.error(ui_lang.err(error), icon=":material/error:")
         else:
             st.markdown(_("A code from an app on your phone, on top of the password, protects the "
                         "organisation's data if your password is stolen."))
@@ -109,7 +109,7 @@ with st.container(border=True, key="reg_box"):
                         storage.leave_organisation(db, org["id"], user_id)
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not done: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not done: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with delete_tab:
         st.markdown(
@@ -132,7 +132,7 @@ with st.container(border=True, key="reg_box"):
                         closes = accounts.request_deletion(db, user_id, user_id, password, code)
                         auth_ui.sign_out(db)
                         st.session_state["auth_flash"] = (
-                            f"Your account will be deleted on {closes}. You are signed out.")
+                            _("Your account will be deleted on {closes}. You are signed out.").format(closes=closes))
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not deleted: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not deleted: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
