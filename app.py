@@ -92,10 +92,18 @@ st.markdown("""<style>
 [class*="st-key-navcur_"] [data-testid="stPopoverButton"] * {color:#dbeafe !important;
     font-size:.92rem; white-space:nowrap;}
 [class*="st-key-navsec_"] [data-testid="stPopoverButton"]:hover *,
-[class*="st-key-navcur_"] [data-testid="stPopoverButton"] * {color:#fff !important;}
-[class*="st-key-navcur_"] [data-testid="stPopoverButton"] p {font-weight:600;
-    text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.35rem;}
-.menu-current {display:block; font-weight:700; color:#1e3a8a; padding:.15rem 0 .15rem .5rem;}
+[class*="st-key-navcur_"] [data-testid="stPopoverButton"]:hover * {color:#fff !important;}
+[class*="st-key-navcur_"] [data-testid="stPopoverButton"] p {text-decoration:underline;
+    text-decoration-thickness:2px; text-underline-offset:.35rem;}
+[class*="st-key-menulist_"] {gap:0 !important;}
+[class*="st-key-menulist_"] [data-testid="stElementContainer"] {margin:0 !important;}
+[class*="st-key-menulist_"] [data-testid="stPageLink"] a {padding:0 !important; margin:0;
+    min-height:0; height:1.6rem; display:flex; align-items:center; justify-content:flex-start;}
+[class*="st-key-menulist_"] [data-testid="stPageLink"] a p, .menu-current {font-size:.9rem;
+    line-height:1.6rem; text-align:left; margin:0;}
+[class*="st-key-menulist_"] [data-testid="stMarkdownContainer"],
+[class*="st-key-menulist_"] [data-testid="stMarkdownContainer"] p {margin:0 !important;}
+.menu-current {display:block; font-weight:700; color:#1e3a8a; padding:0;}
 [data-testid="stMetric"] {background:#fff; border:1px solid #e5e7eb; border-radius:10px;
                           padding:.4rem .7rem;}
 [data-testid="stMetricLabel"] p {font-size:.74rem; color:#6b7280;}
@@ -202,7 +210,8 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
         for section in SECTIONS:  # a drop-down list per section; a click on a page opens it
             prefix = "navcur" if section == SECTION else "navsec"  # navcur: the open section
             with st.container(key=f"{prefix}_{section.key}", width="content"):
-                with st.popover(_(section.title), type="tertiary"):
+                with st.popover(_(section.title), type="tertiary"), \
+                        st.container(key=f"menulist_{section.key}", gap="small"):
                     for path in section.pages:
                         if path == navigation.url_path:  # the page open now, marked
                             st.markdown(f'<span class="menu-current">{BY_PATH[path].title}'
