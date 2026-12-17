@@ -14,6 +14,7 @@ Update the catalogue after changing texts (see README, "Languages"):
     pybabel update -i locale/messages.pot -d locale -l fr --no-fuzzy-matching
 """
 import gettext as _stdlib_gettext
+import re
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -148,6 +149,34 @@ def legal_ref(law: str, art, para=None, let=None, lang: str = DEFAULT) -> str:
     return text
 
 
+# Reading references back from a text, to check that a translation kept every reference
+# whole. English: "FADP art. 19 para. 1 let. a"; French: "art. 19, al. 1, let. a, LPD".
+_ART = r"art\. (?P<art>\d+[a-z]?)"
+_EN_REF = re.compile(r"(?:\b(?P<law>" + "|".join(LAWS) + r") )?" + _ART
+                     + r"(?: para\. (?P<para>\d+))?(?: let\. (?P<let>[a-z])\b)?")
+_FR_NAMES = {names["fr"]: law for law, names in LAWS.items()}
+_FR_REF = re.compile(_ART + r"(?:,? (?:al|par)\. (?P<para>\d+))?"
+                     r"(?:,? (?:let\. (?P<let>[a-z])\b|point (?P<point>[a-z])\)))?"
+                     r"(?:,? (?P<law>" + "|".join(_FR_NAMES) + r")\b)?")
+# French references must use commas between the parts: "art. 26, al. 1, let. a, LPD".
+FRENCH_STYLE_PROBLEM = re.compile(r"art\. \d+[a-z]? (?:al|par)\.|(?:al|par)\. \d+ (?:let|point)\b"
+                                  r"|let\. [a-z] (?:" + "|".join(_FR_NAMES) + r")\b")
+
+
+def find_refs(text: str, lang: str) -> list:
+    """The legal references in a text as (law or None, article, paragraph, letter), in order.
+    A reference without a law name ("art. 17") keeps None for the law."""
+    found = []
+    if normalise(lang) == "fr":
+        for match in _FR_REF.finditer(text or ""):
+            law = _FR_NAMES.get(match["law"]) if match["law"] else None
+            found.append((law, match["art"], match["para"], match["let"] or match["point"]))
+    else:
+        for match in _EN_REF.finditer(text or ""):
+            found.append((match["law"], match["art"], match["para"], match["let"]))
+    return found
+
+
 # --- Dates and numbers -------------------------------------------------------------------------
 
 def _as_date(value):
@@ -202,4 +231,4 @@ def punctuate(text: str, lang: str) -> str:
 
 __all__ = ["LANGUAGES", "DEFAULT", "N_", "gettext", "ngettext", "legal_ref", "format_date",
            "format_datetime", "format_number", "punctuate", "normalise", "from_browser",
-           "document_default", "has_translation"]
+           "document_default", "has_translation", "find_refs"]

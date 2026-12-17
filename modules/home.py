@@ -48,7 +48,7 @@ with st.container(border=True, key="home_box"):
     st.markdown('<div class="casebar">Welcome to Castrum DPO</div>', unsafe_allow_html=True)
     st.markdown("Castrum DPO is an **AI-assisted** tool that helps associations, NGOs and "
                 "companies in Switzerland meet their duties under the Swiss data protection "
-                "law (LPD) and, where it applies, the GDPR. Each duty has its own module.")
+                "law (FADP) and, where it applies, the GDPR. Each duty has its own module.")
     st.caption("The AI suggests and drafts; a person checks and decides at every step. The "
                "tool never sends anything by itself.")
 

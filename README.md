@@ -146,14 +146,15 @@ Design (approved 17 December 2026): https://claude.ai/artifact/TLCpucEYch6rZ8J1c
 - `i18n.py` (no Streamlit): languages, `gettext` / `ngettext` with an explicit language, `legal_ref` (English "FADP art. 19 para. 1 let. a", French "art. 19, al. 1, let. a, LPD", "art. 6, par. 1, point a), RGPD"; never "nLPD"), Swiss dates (17.12.2026, long "17 décembre 2026") and numbers, French spacing before : ; ? !
 - `ui_lang.py`: the language of this browser session. Before sign-in it comes from the browser or the EN / FR switch on the sign-in box; after sign-in from the account (`users.language`). The EN / FR switch in the top bar and My account, tab Language, saves it on the account. Never `gettext.install`: one Streamlit process serves many users
 - Documents have their own language: the organisation's "Language of documents" (`organisations.document_language`; empty means French for VD, GE, NE, JU, FR and VS, else English; `storage.document_language`) is the default, each document can differ
-- French names chosen by Koc: Registre; Sous-traitants et communication à l'étranger; Politique de confidentialité; Droit d'accès; AIPD
+- `glossary.py`: the fixed English-French glossary (approved 17 December 2026). French names chosen by Koc: Registre; Sous-traitants et communication à l'étranger; Politique de confidentialité (also the title of the French notice); Droit d'accès; AIPD
+- Legal references stay readable in the English texts; `i18n.find_refs` reads them back in both styles, and the tests check that every French text (screen catalogue and `notice_texts.py`) keeps the same articles, paragraphs, letters and laws, uses the French style with commas (as Fedlex: "art. 26, al. 1, let. a, LPD") and the glossary terms. Screen files must use English law names (FADP, GDPR, FDPIC); the stored request key "nLPD" is an old internal code and is never shown
 - After changing screen texts, update the catalogue, then translate the new empty entries:
 
   ```bash
   pybabel extract -F babel.cfg --no-location --sort-output -o locale/messages.pot .
   pybabel update -i locale/messages.pot -d locale -l fr --no-fuzzy-matching
   ```
-- Tests: `test_i18n.py` fails when a marked text has no French, a placeholder differs, "nLPD" appears, an English law name (FADP, GDPR, FDPIC) is in a French text, or the EN / FR switch leaks between sessions
+- Tests: `test_i18n.py` fails when a marked text has no French, a placeholder differs, "nLPD" appears, an English law name (FADP, GDPR, FDPIC) is in a French text or a French one in a screen file, a French text drops or changes a legal reference or a glossary term, or the EN / FR switch leaks between sessions
 
 ## How it was built
 

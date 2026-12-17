@@ -120,7 +120,7 @@ class AppSmokeTest(unittest.TestCase):
         next(b for b in app.button if b.label == "＋ New request").click().run()
         self.assertFalse(app.exception)
         law = next(box for box in app.selectbox if box.label == "Applicable law")
-        self.assertEqual(law.options, ["LPD", "GDPR", "LPD and GDPR"])
+        self.assertEqual(law.options, ["FADP", "GDPR", "FADP and GDPR"])
 
     def test_placeholder_pages_load(self):
         for page, title in PLACEHOLDERS.items():
@@ -682,7 +682,7 @@ class AppSmokeTest(unittest.TestCase):
              and s.key.startswith("nt_lang_privacy")).set_value("fr")
         next(b for b in app.button if b.label == "Save settings").click().run()
         self.assertFalse(app.exception, [e.value for e in app.exception])
-        self.assertTrue(any("Déclaration de protection des données d" in m.value
+        self.assertTrue(any("Politique de confidentialité d" in m.value
                             for m in app.markdown))
         self.assertTrue(any("Le responsable du traitement est" in m.value for m in app.markdown))
         db = storage.connect()

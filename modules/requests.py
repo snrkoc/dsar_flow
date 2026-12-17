@@ -21,11 +21,13 @@ import reminders
 import report
 import storage
 import ui
+from ui_lang import _
 
 
 def law_label(law: str) -> str:
-    """Shown name of a stored law key (the key "nLPD" is kept in stored cases)."""
-    return {"nLPD": "LPD", "both": "LPD and GDPR"}.get(law, law)
+    """Shown name of a stored law key. The stored key "nLPD" is an old internal code, kept in
+    stored cases; it is never shown."""
+    return {"nLPD": _("FADP"), "GDPR": _("GDPR"), "both": _("FADP and GDPR")}.get(law, law)
 
 
 db = storage.connect()
@@ -489,7 +491,7 @@ with right:
                                 "person, so they go into the report.", key=f"include_{case_id}")
                         if choice and choice != "full":
                             grounds = {g[0]: g[1] for g in storage.GROUNDS}
-                            ground = st.selectbox("Legal ground (art. 26 LPD)", list(grounds),
+                            ground = st.selectbox("Legal ground (FADP art. 26)", list(grounds),
                                                   format_func=grounds.get, index=None,
                                                   key=f"ground_{case_id}")
                             note = st.text_input("Reason, in a few words (shown to the requester)",
@@ -500,7 +502,7 @@ with right:
                                 "I checked that the answer is complete and correct and holds "
                                 "only the requester's own data (no third-party data). A "
                                 "knowingly false or incomplete answer is an offence "
-                                "(art. 60 LPD).", key=f"check_{case_id}")
+                                "(FADP art. 60 para. 1 let. a).", key=f"check_{case_id}")
                         decider = ui.current_user()  # recorded in the journal
                         if st.button("Record decision"):
                             try:

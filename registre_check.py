@@ -136,7 +136,7 @@ registre doit couvrir au moins ces traitements-là.
 
 **Conseil :** même sans obligation, un registre vous aide à savoir quelles données vous avez, où elles \
 se trouvent et qui y a accès. Castrum DPO l'utilise aussi pour répondre aux demandes d'accès et rédiger \
-votre déclaration de protection des données."""
+votre politique de confidentialité."""
 
 HELP_FR_COMPANY = """**Faut-il tenir un registre ?** Les entreprises et autres organismes de droit privé de \
 moins de 250 collaborateurs au 1er janvier n'ont en principe pas l'obligation de tenir un registre. \
@@ -150,13 +150,13 @@ registre doit couvrir au moins ces traitements-là.
 
 **Conseil :** même sans obligation, un registre vous aide à savoir quelles données vous avez, où elles \
 se trouvent et qui y a accès. Castrum DPO l'utilise aussi pour répondre aux demandes d'accès et rédiger \
-votre déclaration de protection des données."""
+votre politique de confidentialité."""
 
 FICHE_HELP_FR = """**Une fiche par activité.** Une activité est un ensemble d'opérations qui servent un même but, \
 par exemple « Gestion des membres », « Paie du personnel » ou « Newsletter ». Pour chaque fiche, indiquez \
 au minimum : le but, les catégories de personnes et de données, les destinataires, la durée de \
 conservation, les mesures de sécurité et, si les données vont à l'étranger, le pays et la garantie \
-(LPD art. 12 al. 2). Mettez la fiche à jour quand l'activité change, et relisez-la au moins une fois par an."""
+(art. 12, al. 2, LPD). Mettez la fiche à jour quand l'activité change, et relisez-la au moins une fois par an."""
 
 
 @dataclass

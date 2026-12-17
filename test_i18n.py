@@ -14,7 +14,9 @@ from streamlit.testing.v1 import AppTest
 sys.path.insert(0, str(Path(__file__).parent))
 import apptest_login  # noqa: E402
 import auth  # noqa: E402
+import glossary  # noqa: E402
 import i18n  # noqa: E402
+import notice_texts  # noqa: E402
 import storage  # noqa: E402
 
 ROOT = Path(__file__).parent
@@ -146,6 +148,94 @@ class FrenchCatalogueTest(unittest.TestCase):
         self.assertEqual(i18n.gettext("Privacy notices", "fr"), "Politique de confidentialité")
         self.assertEqual(i18n.gettext("Requests", "fr"), "Droit d'accès")
         self.assertEqual(i18n.gettext("DPIA", "fr"), "AIPD")
+
+
+def same_refs(english: str, french: str) -> bool:
+    """True when the French text holds the same legal references as the English one: same
+    articles, paragraphs and letters, and the same named laws."""
+    en, fr = i18n.find_refs(english, "en"), i18n.find_refs(french, "fr")
+    parts = lambda refs: sorted(ref[1:] for ref in refs)  # noqa: E731
+    laws = lambda refs: sorted({ref[0] for ref in refs if ref[0]})  # noqa: E731
+    return parts(en) == parts(fr) and laws(en) == laws(fr)
+
+
+def flat(value) -> list:
+    """Every text in a template value (a text, a list or a dict of texts)."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (list, tuple)):
+        return [text for item in value for text in flat(item)]
+    if isinstance(value, dict):
+        return [text for key in sorted(value) for text in flat(value[key])]
+    return []
+
+
+def french_pairs():
+    """(where, English, French) for every screen text and legal template text."""
+    for message in french_catalogue():
+        if not message.id:
+            continue
+        sources = message.id if isinstance(message.id, (list, tuple)) else [message.id]
+        strings = message.string if isinstance(message.string, (list, tuple)) \
+            else [message.string]
+        yield f"messages.po: {sources[0]}", " ".join(sources[:1]), strings[0]
+    for name in ("TEXTS", "LABELS"):
+        table = getattr(notice_texts, name)
+        for key in table["en"]:
+            yield (f"notice_texts.{name}[{key}]", " ".join(flat(table["en"][key])),
+                   " ".join(flat(table["fr"].get(key))))
+
+
+class TerminologyTest(unittest.TestCase):
+    """Glossary, legal references and law names in every French text (step 2 of the design)."""
+
+    def test_french_uses_glossary_terms(self):
+        problems = [f"{where}: needs {missing}" for where, en, fr in french_pairs()
+                    if (missing := glossary.missing_terms(en, fr))]
+        self.assertEqual(problems, [])
+
+    def test_french_keeps_every_legal_reference(self):
+        problems = [f"{where}: {i18n.find_refs(en, 'en')} != {i18n.find_refs(fr, 'fr')}"
+                    for where, en, fr in french_pairs() if not same_refs(en, fr)]
+        self.assertEqual(problems, [])
+
+    def test_french_reference_style(self):
+        problems = [f"{where}: {fr}" for where, _en, fr in french_pairs()
+                    if i18n.FRENCH_STYLE_PROBLEM.search(fr) or NOT_FRENCH.search(fr)]
+        self.assertEqual(problems, [])
+
+    def test_no_forbidden_words_in_visible_texts(self):
+        for where, en, fr in french_pairs():
+            for word in glossary.FORBIDDEN:
+                self.assertNotIn(word, en + fr, where)
+
+    def test_english_screens_use_english_law_names(self):
+        """Screen files hold English texts only: FADP, GDPR and FDPIC, never LPD, RGPD or
+        PFPDT (stored key "nLPD" excepted, never shown)."""
+        import ast
+        french = re.compile(r"\b(LPD|RGPD|PFPDT)\b")
+        files = [ROOT / "app.py", ROOT / "ui.py", *sorted((ROOT / "modules").glob("*.py"))]
+        problems = []
+        for path in files:
+            for node in ast.walk(ast.parse(path.read_text())):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) \
+                        and node.value != "nLPD" and french.search(node.value):
+                    problems.append(f"{path.name}:{node.lineno}: {node.value[:60]}")
+        self.assertEqual(problems, [])
+
+    def test_find_refs_both_styles(self):
+        self.assertEqual(i18n.find_refs("FADP art. 19 para. 1 let. a and art. 17", "en"),
+                         [("FADP", "19", "1", "a"), (None, "17", None, None)])
+        self.assertEqual(i18n.find_refs("art. 6, par. 1, point a), RGPD", "fr"),
+                         [("GDPR", "6", "1", "a")])
+        self.assertTrue(same_refs("FADP art. 26 para. 1 let. a", "art. 26, al. 1, let. a, LPD"))
+        self.assertFalse(same_refs("FADP art. 26 para. 1 let. a", "art. 26, al. 1, LPD"))
+        self.assertTrue(i18n.FRENCH_STYLE_PROBLEM.search("art. 26 al. 1 let. a LPD"))
+
+    def test_glossary_check(self):
+        self.assertEqual(glossary.missing_terms("the data controller", "le responsable"),
+                         ["responsable du traitement"])
+        self.assertEqual(glossary.missing_terms("Requests", "Demandes"), [])  # tab name only
 
 
 class LanguageStorageTest(unittest.TestCase):

@@ -332,15 +332,15 @@ def stats(conn, today: date = None, org_id: str = None) -> dict:
 DECISIONS = ("full", "partial", "refused", "deferred")
 # Grounds for refusing, restricting or deferring (art. 26 LPD): (key, English, French)
 GROUNDS = (
-    ("formal_law", "A law provides it, e.g. professional secrecy (art. 26 al. 1 let. a)",
-     "une loi au sens formel le prévoit (art. 26 al. 1 let. a LPD)"),
-    ("third_party", "Overriding interest of a third party (art. 26 al. 1 let. b)",
-     "les intérêts prépondérants d'un tiers l'exigent (art. 26 al. 1 let. b LPD)"),
-    ("unfounded", "Request manifestly unfounded or abusive (art. 26 al. 1 let. c)",
-     "la demande est manifestement infondée (art. 26 al. 1 let. c LPD)"),
-    ("own_interest", "Our overriding interest, and no data is passed to third parties (art. 26 al. 2)",
+    ("formal_law", "A law provides it, e.g. professional secrecy (FADP art. 26 para. 1 let. a)",
+     "une loi au sens formel le prévoit (art. 26, al. 1, let. a, LPD)"),
+    ("third_party", "Overriding interest of a third party (FADP art. 26 para. 1 let. b)",
+     "les intérêts prépondérants d'un tiers l'exigent (art. 26, al. 1, let. b, LPD)"),
+    ("unfounded", "Request manifestly unfounded or abusive (FADP art. 26 para. 1 let. c)",
+     "la demande est manifestement infondée (art. 26, al. 1, let. c, LPD)"),
+    ("own_interest", "Our overriding interest, and no data is passed to third parties (FADP art. 26 para. 2)",
      "nos intérêts prépondérants l'exigent et les données ne sont pas communiquées à des tiers "
-     "(art. 26 al. 2 LPD)"),
+     "(art. 26, al. 2, LPD)"),
 )
 
 

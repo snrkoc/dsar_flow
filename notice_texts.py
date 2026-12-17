@@ -163,19 +163,19 @@ TEXTS = {
         "todo": "[À compléter : {what}]",
         "colon": " : ",
         "todo_name": "nom de l'organisation",
-        "privacy_title": "Déclaration de protection des données {of_name}",
+        "privacy_title": "Politique de confidentialité {of_name}",
         "cookie_title": "Politique en matière de cookies {of_name}",
-        "s_about": "À propos de cette déclaration",
+        "s_about": "À propos de cette politique",
         "laws_both": "la loi fédérale sur la protection des données (LPD) et, lorsqu'il "
                      "s'applique, le règlement général sur la protection des données de l'Union "
                      "européenne (RGPD)",
         "laws_fadp": "la loi fédérale sur la protection des données (LPD)",
-        "intro": "Cette déclaration explique comment {name} traite des données personnelles"
+        "intro": "Cette politique explique comment {name} traite des données personnelles"
                  "{site}, et quels sont vos droits. Elle se fonde sur {laws}.",
         "intro_site": ", y compris sur le site web {website}",
         "audience": "Elle s'adresse à : {audience}.",
         "scope": "Elle couvre les activités énumérées au point 2. D'autres activités peuvent "
-                 "faire l'objet d'une déclaration distincte.",
+                 "faire l'objet d'une politique distincte.",
         "s_controller": "Qui est responsable de vos données",
         "controller_is": "Le responsable du traitement est :",
         "contact": "Contact : {contact}",
@@ -272,7 +272,7 @@ TEXTS = {
                    "comment les refuser.",
         "s_law": "Droit applicable et for",
         "s_changes": "Entrée en vigueur et modifications",
-        "changes": "Cette déclaration s'applique dès le {date}. Nous pouvons la modifier si nos "
+        "changes": "Cette politique s'applique dès le {date}. Nous pouvons la modifier si nos "
                    "traitements changent ; la version publiée sur notre site web ou disponible "
                    "auprès de nous fait foi.",
         "c_s_what": "Que sont les cookies",
@@ -299,7 +299,7 @@ TEXTS = {
         "c_s_abroad": "Fournisseurs à l'étranger",
         "c_abroad": "Certains cookies transmettent des données à des fournisseurs dans "
                     "d'autres États :",
-        "c_abroad_more": "Notre déclaration de protection des données indique comment ces "
+        "c_abroad_more": "Notre politique de confidentialité indique comment ces "
                          "données sont protégées.",
         "c_s_contact": "Contact et modifications",
         "c_contact": "Questions sur les cookies : {contact}. Version du {date}.",
