@@ -96,6 +96,9 @@ class GapPageTest(unittest.TestCase):
         self.assertIsNone(storage.gap_draft(db, self.org))
         db.close()
         self.assertIn("Start a new check", [b.label for b in app.button])
+        labels = [d.proto.label for d in app.get("download_button")]
+        self.assertIn("Report (PDF)", labels)
+        self.assertIn("Report (Word)", labels)
 
     def test_discard_draft(self):
         self.answer_all()

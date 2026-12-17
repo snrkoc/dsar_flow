@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 16:04+0000\n"
+"POT-Creation-Date: 2026-12-17 20:44+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1989,6 +1989,9 @@ msgstr "Allemagne"
 msgid "Almost certain"
 msgstr "Presque certain"
 
+msgid "Already in place"
+msgstr "Déjà en place"
+
 #, python-brace-format
 msgid "Already in place ({n})"
 msgstr "Déjà en place ({n})"
@@ -2220,6 +2223,9 @@ msgstr "Annexe A : Références légales et méthode"
 
 msgid "Appendix B: Record of processing activities"
 msgstr "Annexe B : Registre des activités de traitement"
+
+msgid "Appendix: the answers given"
+msgstr "Annexe : les réponses données"
 
 msgid "Applicable law"
 msgstr "Loi applicable"
@@ -3588,6 +3594,9 @@ msgstr "Critique"
 msgid "Critical ({n})"
 msgstr "Critiques ({n})"
 
+msgid "Critical and important gaps"
+msgstr "Écarts critiques et importants"
+
 msgid "Critical gaps"
 msgstr "Écarts critiques"
 
@@ -4838,6 +4847,13 @@ msgstr "Modifier les détails"
 msgid "Edit the text"
 msgstr "Modifier le texte"
 
+msgid ""
+"Editable copy. The official version is the PDF of the approved gap "
+"analysis."
+msgstr ""
+"Copie modifiable. La version officielle est le PDF de l'analyse des "
+"écarts approuvée."
+
 msgid "Embedded videos or maps (YouTube, Vimeo, Google Maps)"
 msgstr "Vidéos ou cartes intégrées (YouTube, Vimeo, Google Maps)"
 
@@ -5957,6 +5973,9 @@ msgstr ""
 "Les formulaires et outils ne doivent demander que le nécessaire, et rien "
 "ne doit être coché d'avance."
 
+msgid "Found"
+msgstr "Constat"
+
 msgid "Found in your RoPA"
 msgstr "Trouvé dans votre registre"
 
@@ -6236,6 +6255,9 @@ msgstr ""
 "Analyse des écarts approuvée : score {score} %. Prochaine analyse dans 12"
 " mois."
 
+msgid "Gap analysis report"
+msgstr "Rapport d'analyse des écarts"
+
 #, python-brace-format
 msgid "Gap analysis: we are not sure about \"{question}\" Can you help?"
 msgstr ""
@@ -6259,6 +6281,9 @@ msgstr "Score de conformité {score} %. Prochaine analyse due le {due}."
 #, python-brace-format
 msgid "Gap score {score}%. The yearly check is due."
 msgstr "Score de conformité {score} %. L'analyse annuelle est due."
+
+msgid "Gap score: weighted share of the items in place"
+msgstr "Score de conformité : part pondérée des points en place"
 
 msgid ""
 "General authorisation, the provider tells us of changes (OPDo art. 7 "
@@ -6337,6 +6362,9 @@ msgstr "Bonne pratique ({n})"
 
 msgid "Good practice and evidence for a Security measure."
 msgstr "Bonne pratique et preuve pour une mesure de sécurité."
+
+msgid "Good practice gaps"
+msgstr "Écarts de bonne pratique"
 
 msgid "Good practice under the FADP"
 msgstr "Bonne pratique selon la LPD"
@@ -7230,6 +7258,9 @@ msgstr "Italie"
 msgid "Italy"
 msgstr "Italie"
 
+msgid "Item"
+msgstr "Point"
+
 msgid "Japan"
 msgstr "Japon"
 
@@ -7832,6 +7863,9 @@ msgstr ""
 "Les messages sont stockés dans Castrum DPO, hébergé en Suisse, et seuls "
 "votre organisation et l'équipe DPO peuvent les lire."
 
+msgid "Method"
+msgstr "Méthode"
+
 msgid "Method and name are required"
 msgstr "Le moyen et le nom sont obligatoires"
 
@@ -8310,6 +8344,9 @@ msgstr ""
 
 msgid "No gap analysis approved yet."
 msgstr "Aucune analyse des écarts approuvée pour l'instant."
+
+msgid "No gaps found."
+msgstr "Aucun écart trouvé."
 
 msgid "No gaps found. Well done: keep it up and repeat the check in a year."
 msgstr ""
@@ -9130,6 +9167,9 @@ msgstr "Seule une AIPD approuvée reçoit une nouvelle version"
 
 msgid "Only an approved document can be confirmed"
 msgstr "Seul un document approuvé peut être confirmé"
+
+msgid "Only an approved gap analysis can be exported"
+msgstr "Seule une analyse des écarts approuvée peut être exportée"
 
 msgid ""
 "Only for US companies certified under the Swiss-US Data Privacy "
@@ -10427,6 +10467,12 @@ msgstr "Versions approuvées remplacées ou archivées, conservées comme preuve
 msgid "Reply letter (draft)"
 msgstr "Lettre de réponse (brouillon)"
 
+msgid "Report (PDF)"
+msgstr "Rapport (PDF)"
+
+msgid "Report (Word)"
+msgstr "Rapport (Word)"
+
 msgid "Report an incident"
 msgstr "Signaler un incident"
 
@@ -10605,6 +10651,9 @@ msgstr "Résultat"
 
 msgid "Results"
 msgstr "Résultats"
+
+msgid "Results by theme"
+msgstr "Résultats par thème"
 
 #, python-brace-format
 msgid "Results confirmed by {confirmed_by} on {value} (rules {value2})"
@@ -10912,6 +10961,9 @@ msgstr "Indiquez à qui s'adresse la politique."
 
 msgid "Say why you change the protection level"
 msgstr "Indiquez pourquoi vous changez le niveau de protection"
+
+msgid "Score"
+msgstr "Score"
 
 msgid "Section saved."
 msgstr "Section enregistrée."
@@ -12339,6 +12391,24 @@ msgid "The requester has been informed"
 msgstr "Le requérant a été informé"
 
 msgid ""
+"The results are those of the day of approval. Automatic checks were read "
+"from the other pages of Castrum DPO; the other items were answered by the"
+" organisation. Fixed rules give the priority: Critical for a legal duty "
+"whose wilful breach is a criminal offence on complaint (FADP art. 60 and "
+"art. 61), Important for another legal duty, Good practice otherwise. "
+"Score: Critical counts 3, Important 2, Good practice 1; Partly counts "
+"half, Not sure counts nothing."
+msgstr ""
+"Les résultats sont ceux du jour de l'approbation. Les vérifications "
+"automatiques ont été lues dans les autres pages de Castrum DPO ; les "
+"autres points ont été répondus par l'organisation. Des règles fixes "
+"donnent la priorité : Critique pour un devoir légal dont la violation "
+"intentionnelle est punissable sur plainte (art. 60 et art. 61 LPD), "
+"Important pour un autre devoir légal, Bonne pratique sinon. Score : "
+"Critique compte 3, Important 2, Bonne pratique 1 ; En partie compte pour "
+"moitié, Pas sûr ne compte pas."
+
+msgid ""
 "The rules must be taken into account from the planning stage, when "
 "changes are still cheap."
 msgstr ""
@@ -12445,6 +12515,9 @@ msgstr ""
 #, python-brace-format
 msgid "The yearly gap analysis is due on {due}."
 msgstr "L'analyse des écarts annuelle est due le {due}."
+
+msgid "Theme"
+msgstr "Thème"
 
 msgid ""
 "There is no number in the law. Answer these questions; the tool gives a "
@@ -12687,6 +12760,14 @@ msgstr ""
 
 msgid "This report has already been handled"
 msgstr "Ce signalement a déjà été traité"
+
+msgid ""
+"This report is a self-assessment, not a certification and not legal "
+"advice. Questions that need judgement go to the data protection adviser."
+msgstr ""
+"Ce rapport est une auto-évaluation, ni une certification ni un conseil "
+"juridique. Les questions qui demandent une appréciation vont au "
+"conseiller à la protection des données."
 
 msgid "This service provider handles personal data for you."
 msgstr "Ce prestataire traite des données personnelles pour vous."
@@ -13270,6 +13351,9 @@ msgstr ""
 
 msgid "Valid until"
 msgstr "Valable jusqu'au"
+
+msgid "Value"
+msgstr "Valeur"
 
 msgid "Vaud LPrD"
 msgstr "LPrD vaudoise"
@@ -15524,6 +15608,10 @@ msgid "{new_reports} new incident report(s) from staff to look at: tab Reports."
 msgstr ""
 "{new_reports} nouveau(x) signalement(s) d'incident du personnel à "
 "examiner : onglet Signalements."
+
+#, python-brace-format
+msgid "{ok} of {total}"
+msgstr "{ok} sur {total}"
 
 #, python-brace-format
 msgid "{ok} of {total} in place"

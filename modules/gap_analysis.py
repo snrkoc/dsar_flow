@@ -14,6 +14,7 @@ import streamlit as st
 
 import gap
 import gap_catalogue as gc
+import gap_export
 import i18n
 import storage
 import ui
@@ -63,6 +64,38 @@ def found(result: gap.Result) -> str:
     if result.reason:
         text += " (" + result.reason + ")"
     return text
+
+
+def report_file(check_id: int, kind: str):
+    """The PDF or Word report of an approved check, built only when the person clicks."""
+    def fetch() -> bytes:
+        conn = storage.connect()  # runs on its own thread
+        try:
+            check = storage.get_gap_check(conn, org_id, check_id)
+            org = storage.get_organisation(conn, org_id)
+            report = gap_export.build(check, dict(org), storage.document_language(org))
+        finally:
+            conn.close()
+        return gap_export.to_pdf(report) if kind == "pdf" else gap_export.to_docx(report)
+    return fetch
+
+
+def report_buttons(check: dict, key: str) -> None:
+    """Download the report of an approved check as PDF and as Word (each download logged)."""
+    lang = storage.document_language(storage.get_organisation(db, org_id))
+    stem = gap_export.file_name(gap_export.GapReport(
+        "", check["ref"], "", "", "", 0, lang, None), "").rstrip(".")
+    left, right, _rest = st.columns([1.2, 1.2, 3])
+    left.download_button(_("Report (PDF)"), report_file(check["id"], "pdf"),
+                         file_name=f"{stem}.pdf", mime="application/pdf",
+                         icon=":material/picture_as_pdf:", key=wkey(f"gap_pdf_{key}"),
+                         on_click=ui.log_export, args=(f"gap analysis {check['ref']} (PDF)",),
+                         use_container_width=True)
+    right.download_button(
+        _("Report (Word)"), report_file(check["id"], "docx"), file_name=f"{stem}.docx",
+        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        icon=":material/description:", key=wkey(f"gap_docx_{key}"), on_click=ui.log_export,
+        args=(f"gap analysis {check['ref']} (Word)",), use_container_width=True)
 
 
 def flash(text: str) -> None:
@@ -340,6 +373,7 @@ def results_view() -> None:
                 ref=check["ref"], score=check["score"], who=check["approved_by"],
                 day=day(check["approved_at"]), critical=check["counts"].get("critical", 0),
                 important=check["counts"].get("important", 0)))
+            report_buttons(check, f"h{check['id']}")
 
 
 def start() -> None:
@@ -355,8 +389,11 @@ def start() -> None:
 def buttons(is_draft: bool, results: list) -> None:
     """Continue / start, approve and discard, for an Org Admin or Editor."""
     if not may_edit:
+        if not is_draft:
+            report_buttons(latest, "latest")
         return
     if not is_draft:
+        report_buttons(latest, "latest")
         due = gap.next_due(latest["approved_at"]) if latest else None
         label = (_("Start the yearly check") if due and due <= date.today()
                  else _("Start a new check"))

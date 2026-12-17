@@ -79,6 +79,7 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `audit_report.py`: compliance report PDF (draft, approval, stored with SHA-256)
 - `registre_export.py`: RoPA as Excel (CNIL layout) and PDF
 - `dpia_export.py`, `consent_export.py`: Markdown / PDF (fpdf2)
+- `gap_export.py`: report of an approved gap analysis as PDF (fpdf2) and Word (python-docx)
 - `library_export.py`: Word drafts of the library templates (python-docx)
 
 ### Mail, intake and AI

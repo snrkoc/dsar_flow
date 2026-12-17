@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 16:04+0000\n"
+"POT-Creation-Date: 2026-12-17 20:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1661,6 +1661,9 @@ msgstr ""
 msgid "Almost certain"
 msgstr ""
 
+msgid "Already in place"
+msgstr ""
+
 #, python-brace-format
 msgid "Already in place ({n})"
 msgstr ""
@@ -1849,6 +1852,9 @@ msgid "Appendix A: Legal references and method"
 msgstr ""
 
 msgid "Appendix B: Record of processing activities"
+msgstr ""
+
+msgid "Appendix: the answers given"
 msgstr ""
 
 msgid "Applicable law"
@@ -3042,6 +3048,9 @@ msgstr ""
 msgid "Critical ({n})"
 msgstr ""
 
+msgid "Critical and important gaps"
+msgstr ""
+
 msgid "Critical gaps"
 msgstr ""
 
@@ -4093,6 +4102,11 @@ msgstr ""
 msgid "Edit the text"
 msgstr ""
 
+msgid ""
+"Editable copy. The official version is the PDF of the approved gap "
+"analysis."
+msgstr ""
+
 msgid "Embedded videos or maps (YouTube, Vimeo, Google Maps)"
 msgstr ""
 
@@ -5096,6 +5110,9 @@ msgid ""
 " ticked in advance."
 msgstr ""
 
+msgid "Found"
+msgstr ""
+
 msgid "Found in your RoPA"
 msgstr ""
 
@@ -5354,6 +5371,9 @@ msgstr ""
 msgid "Gap analysis approved: score {score}%. Next check in 12 months."
 msgstr ""
 
+msgid "Gap analysis report"
+msgstr ""
+
 #, python-brace-format
 msgid "Gap analysis: we are not sure about \"{question}\" Can you help?"
 msgstr ""
@@ -5374,6 +5394,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Gap score {score}%. The yearly check is due."
+msgstr ""
+
+msgid "Gap score: weighted share of the items in place"
 msgstr ""
 
 msgid ""
@@ -5446,6 +5469,9 @@ msgid "Good practice ({n})"
 msgstr ""
 
 msgid "Good practice and evidence for a Security measure."
+msgstr ""
+
+msgid "Good practice gaps"
 msgstr ""
 
 msgid "Good practice under the FADP"
@@ -6186,6 +6212,9 @@ msgstr ""
 msgid "Italy"
 msgstr ""
 
+msgid "Item"
+msgstr ""
+
 msgid "Japan"
 msgstr ""
 
@@ -6717,6 +6746,9 @@ msgid ""
 "organisation and the DPO team can read them."
 msgstr ""
 
+msgid "Method"
+msgstr ""
+
 msgid "Method and name are required"
 msgstr ""
 
@@ -7135,6 +7167,9 @@ msgid ""
 msgstr ""
 
 msgid "No gap analysis approved yet."
+msgstr ""
+
+msgid "No gaps found."
 msgstr ""
 
 msgid "No gaps found. Well done: keep it up and repeat the check in a year."
@@ -7846,6 +7881,9 @@ msgid "Only an approved DPIA gets a new version"
 msgstr ""
 
 msgid "Only an approved document can be confirmed"
+msgstr ""
+
+msgid "Only an approved gap analysis can be exported"
 msgstr ""
 
 msgid ""
@@ -8984,6 +9022,12 @@ msgstr ""
 msgid "Reply letter (draft)"
 msgstr ""
 
+msgid "Report (PDF)"
+msgstr ""
+
+msgid "Report (Word)"
+msgstr ""
+
 msgid "Report an incident"
 msgstr ""
 
@@ -9143,6 +9187,9 @@ msgid "Result"
 msgstr ""
 
 msgid "Results"
+msgstr ""
+
+msgid "Results by theme"
 msgstr ""
 
 #, python-brace-format
@@ -9434,6 +9481,9 @@ msgid "Say who the notice is for."
 msgstr ""
 
 msgid "Say why you change the protection level"
+msgstr ""
+
+msgid "Score"
 msgstr ""
 
 msgid "Section saved."
@@ -10591,6 +10641,16 @@ msgid "The requester has been informed"
 msgstr ""
 
 msgid ""
+"The results are those of the day of approval. Automatic checks were read "
+"from the other pages of Castrum DPO; the other items were answered by the"
+" organisation. Fixed rules give the priority: Critical for a legal duty "
+"whose wilful breach is a criminal offence on complaint (FADP art. 60 and "
+"art. 61), Important for another legal duty, Good practice otherwise. "
+"Score: Critical counts 3, Important 2, Good practice 1; Partly counts "
+"half, Not sure counts nothing."
+msgstr ""
+
+msgid ""
 "The rules must be taken into account from the planning stage, when "
 "changes are still cheap."
 msgstr ""
@@ -10671,6 +10731,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "The yearly gap analysis is due on {due}."
+msgstr ""
+
+msgid "Theme"
 msgstr ""
 
 msgid ""
@@ -10852,6 +10915,11 @@ msgid ""
 msgstr ""
 
 msgid "This report has already been handled"
+msgstr ""
+
+msgid ""
+"This report is a self-assessment, not a certification and not legal "
+"advice. Questions that need judgement go to the data protection adviser."
 msgstr ""
 
 msgid "This service provider handles personal data for you."
@@ -11370,6 +11438,9 @@ msgid ""
 msgstr ""
 
 msgid "Valid until"
+msgstr ""
+
+msgid "Value"
 msgstr ""
 
 msgid "Vaud LPrD"
@@ -13363,6 +13434,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{new_reports} new incident report(s) from staff to look at: tab Reports."
+msgstr ""
+
+#, python-brace-format
+msgid "{ok} of {total}"
 msgstr ""
 
 #, python-brace-format
