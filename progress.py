@@ -10,9 +10,10 @@ from datetime import date, datetime
 import audit
 import dashboard
 import incidents as inc
+import library as lib
 import wizard_rules as wr
 import i18n
-from i18n import N_
+from i18n import N_, pgettext
 
 MEMBERS_PAGE = "modules/members.py"
 ORG_PAGE = "modules/ropa.py"
@@ -158,6 +159,10 @@ def urgent_items(data: dict, now: datetime = None) -> list:
         if days <= dashboard.DUE_SOON_DAYS:
             items.append(Urgent(i18n.fmt(N_('Request from {requester}'), requester=case['requester']), _days_text(days),
                                 dashboard.PAGES["requests"], overdue=days < 0))
+    for row in lib.urgent(dashboard.library_rows(data, today) or []):
+        items.append(Urgent(i18n.fmt(N_('Document: {label}'), label=row.label),
+                            pgettext("urgent", "review overdue"),
+                            dashboard.PAGES["library"], overdue=True))
     return items
 
 

@@ -32,6 +32,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+import i18n
 import registre_check as rc
 from i18n import N_, pgettext
 
@@ -384,6 +385,15 @@ class Row:
     def in_order(self) -> bool:
         return self.status in IN_ORDER
 
+    @property
+    def label(self) -> str:
+        """Title for other pages: the person's title, or the type (and the provider)."""
+        if self.document:
+            return self.document["title"]
+        if self.processor:
+            return i18n.fmt(N_("{label}: {name}"), label=self.title, name=self.processor["name"])
+        return self.title
+
 
 def _row(document: dict, need: str, today: date, processor: dict = None) -> Row:
     kind = BY_KEY.get(document["doc_type"]) or BY_KEY["other"]
@@ -457,9 +467,9 @@ def score(row_list: list) -> tuple:
 
 
 def urgent(row_list: list) -> list:
-    """Rows for the dashboard's urgent list: required documents missing, reviews overdue."""
-    return [r for r in row_list if (r.status == MISSING and r.need == REQUIRED)
-            or (r.status == OVERDUE and r.need != NOT_NEEDED)]
+    """Rows for the dashboard's urgent list: reviews overdue (a date has passed). Missing
+    documents are not deadlines: the Document library card on the dashboard counts them."""
+    return [r for r in row_list if r.status == OVERDUE and r.need != NOT_NEEDED]
 
 
 def due_soon(row_list: list) -> list:
@@ -471,3 +481,25 @@ def evidence_for(measure: str, row_list: list) -> list:
     """Approved documents (or the training row) that are evidence for a Security measure."""
     types = {t.key for t in TYPES if t.measure == measure}
     return [r for r in row_list if r.doc_type in types and r.in_order]
+
+
+def dashboard_status(row_list: list) -> tuple:
+    """(status, detail) for the dashboard: "todo", "check" or "done"."""
+    done, total = score(row_list)
+    missing = sum(1 for r in row_list if r.status == MISSING and r.need == REQUIRED)
+    overdue = sum(1 for r in row_list if r.status == OVERDUE and r.need != NOT_NEEDED)
+    if missing or overdue:
+        return "todo", i18n.fmt(N_("{done} of {total} needed documents in order; {missing} "
+                                   "required missing, {overdue} review(s) overdue."),
+                                done=done, total=total, missing=missing, overdue=overdue)
+    if done < total:
+        return "check", i18n.fmt(N_("{done} of {total} needed documents in order."),
+                                 done=done, total=total)
+    return "done", i18n.fmt(N_("All {total} needed documents in order."), total=total)
+
+
+def suggest_signed(processor: dict, document) -> bool:
+    """True when an approved agreement is in the library but Processors and transfers does not
+    say "Signed" yet: the page suggests the change, a person confirms it."""
+    return bool(document and document.get("current")
+                and processor.get("contract_status") != "signed")

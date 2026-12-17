@@ -141,7 +141,7 @@ class RowsTest(unittest.TestCase):
     def test_urgent(self):
         docs = [document(1, "dp_policy", "2025-01-10", "2026-01-10")]
         found = lib.rows(context(gdpr="yes", processors=[(1, "X")]), docs, [], TODAY)
-        self.assertEqual({r.key for r in lib.urgent(found)}, {"doc-1", "dpa-1"})
+        self.assertEqual({r.key for r in lib.urgent(found)}, {"doc-1"})  # missing DPA: no date
 
     def test_sorted_open_first(self):
         docs = [document(1, "security_policy", "2026-11-03", "2027-11-03")]

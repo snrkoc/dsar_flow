@@ -99,5 +99,40 @@ class LibraryPageTest(unittest.TestCase):
         self.assertIn("Manquant", texts)
 
 
+    def approved_dpa(self, doc_type="dpa"):
+        db = storage.connect()
+        kwargs = {"processor_id": self.proc} if doc_type == "dpa" else {}
+        doc_id = storage.add_library_document(db, self.org, "demo", doc_type, "Agreement",
+                                              "a.pdf", PDF, **kwargs)
+        storage.approve_library_version(db, self.org, doc_id, "demo")
+        db.close()
+
+    def test_processor_page_suggests_signed(self):
+        self.approved_dpa()
+        app = apptest_login.app(APP)
+        app.run()
+        app.switch_page("modules/processors.py")
+        app.run()
+        app.selectbox(key=self.key("dp_open")).set_value(self.proc).run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("DOC-001, version 1", " ".join(c.value for c in app.caption))
+        app.button(key=self.key(f"dp_dpa_sign_{self.proc}")).click().run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        db = storage.connect()
+        self.assertEqual(storage.get_processor(db, self.org, self.proc)["contract_status"],
+                         "signed")
+        db.close()
+
+    def test_security_page_shows_evidence(self):
+        self.approved_dpa("breach_procedure")
+        app = apptest_login.app(APP)
+        app.run()
+        app.switch_page("modules/security.py")
+        app.run()
+        self.assertFalse(app.exception, [e.value for e in app.exception])
+        self.assertIn("Evidence in the Document library: DOC-001 v1",
+                      " ".join(c.value for c in app.caption))
+
+
 if __name__ == "__main__":
     unittest.main()

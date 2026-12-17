@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 import consent_forms as cf
 import dpia as dp
 import incidents as inc
+import library as lib
 import notices
 import processors as pr
 import security as sec
@@ -25,7 +26,7 @@ PAGES = {"wizard": "modules/wizard.py", "ropa": "modules/ropa.py",
          "processors": "modules/processors.py", "notices": "modules/privacy_notices.py",
          "requests": "modules/requests.py", "incidents": "modules/incidents.py",
          "security": "modules/security.py", "dpia": "modules/dpia.py",
-         "consent": "modules/consent_forms.py"}
+         "consent": "modules/consent_forms.py", "library": "modules/documents.py"}
 
 
 @dataclass
@@ -65,6 +66,7 @@ def collect(conn, org_id: str) -> dict:
         "dpia": storage.dpia_overview(conn, org_id),
         "consent": storage.consent_overview(conn, org_id),
         "members": storage.list_members(conn, org_id),
+        "library": storage.library_context(conn, org_id),
     }
 
 
@@ -203,7 +205,19 @@ def areas(data: dict, now: datetime = None) -> list:
     if data.get("consent"):  # only when an activity relies on consent (FADP art. 6 para. 6)
         status, detail = cf.dashboard_status(data["consent"])
         result.append(Area("consent", N_("Consent forms"), status, detail, PAGES["consent"]))
+    rows = library_rows(data, today)
+    if rows is not None:  # Document library (OPDo art. 5; FADP art. 9 para. 1)
+        status, detail = lib.dashboard_status(rows)
+        result.append(Area("library", N_("Document library"), status, detail, PAGES["library"]))
     return sorted(result, key=lambda area: STATUS_ORDER[area.status])
+
+
+def library_rows(data: dict, today: date):
+    """The Document library table (library.Row list), or None when the data has none."""
+    context = data.get("library")
+    if context is None:
+        return None
+    return lib.rows(context, context["documents"], context["sessions"], today)
 
 
 def dpia_area(data: dict):

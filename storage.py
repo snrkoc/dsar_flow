@@ -3289,6 +3289,14 @@ def library_template_data(conn, org_id: str) -> dict:
             "activities": list_activities(conn, org_id),
             "processors": list_processors(conn, org_id)}
 
+def library_dpa(conn, org_id: str, processor_id: int):
+    """The data processing agreement of a processor in the library (the approved one first),
+    or None."""
+    found = [d for d in list_library_documents(conn, org_id)
+             if d["doc_type"] == "dpa" and d["processor_id"] == processor_id]
+    found.sort(key=lambda d: (d["current"] is None, d["id"]))
+    return found[0] if found else None
+
 def library_may_edit(conn, org_id: str, user_id: str) -> bool:
     """Org Admin and DPO / Editor upload, approve and archive (anyone while sign-in is off)."""
     return not access.enforced(conn) or access.can(conn, org_id, user_id, "edit")

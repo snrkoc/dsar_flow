@@ -39,6 +39,7 @@ import dashboard
 import deadlines
 import dpia as dp
 import incidents as inc
+import library as lib
 import notices
 import processors as pr
 import progress
@@ -69,7 +70,7 @@ INK, MUTED, RULE, BRAND = (17, 24, 39), (107, 114, 128), (229, 231, 235), (30, 5
 SECTION_AREAS = {"profile": ("profile",), "ropa": ("ropa",), "processors": ("processors",),
                  "notices": ("privacy_notice", "cookie_notice"), "security": ("security",),
                  "dpia": ("dpia",), "consent": ("consent",), "requests": ("requests",),
-                 "incidents": ("incidents",)}
+                 "incidents": ("incidents",), "library": ("library",)}
 
 REQUEST_TYPES = {"access": N_("Access"), "rectification": N_("Rectification"),
                  "erasure": N_("Erasure"), "objection": N_("Objection"),
@@ -89,6 +90,8 @@ REFERENCES = [
     (N_("FADP art. 22 and 23; OPDo art. 14; GDPR art. 35 and 36"),
      N_("Data protection impact assessment and consultation")),
     (N_("FADP art. 6 para. 6 and 7; GDPR art. 7"), N_("Consent")),
+    (N_("OPDo art. 5 para. 1 to 3; GDPR art. 24 para. 2"),
+     N_("Processing regulation and internal data protection policies")),
     (N_("FADP art. 25 para. 7; GDPR art. 12 para. 3"), N_("Deadline to answer a request (30 days, "
      "one month under the GDPR)")),
     (N_("FADP art. 24; OPDo art. 15; GDPR art. 33 and 34"), N_("Data security breaches: notice and "
@@ -440,6 +443,48 @@ def _consent(data: dict):
     return section
 
 
+def _library(data: dict):
+    """Internal documents: what is needed and in order, approved versions with their
+    fingerprint, training sessions in the period. Titles typed by people are left out (they
+    could name someone): type, reference and provider only."""
+    rows = dashboard.library_rows(data, data["now"].date())
+    if rows is None:
+        return None
+    section = Section("library", N_("Document library"),
+                      basis=N_("OPDo art. 5 para. 1 to 3; FADP art. 9 para. 1; "
+                               "GDPR art. 24 para. 2"))
+    done, total = lib.score(rows)
+    numbers = lib.counts(rows)
+    start, end = data["start"], data["end"]
+    sessions = [s for s in data["library"]["sessions"] if in_period(s["day"], start, end)]
+    section.facts = [(N_("Needed documents in order"),
+                      i18n.fmt(N_("{done} of {total}"), done=done, total=total)),
+                     (N_("Reviews due or overdue"), str(numbers["review"])),
+                     (N_("Training sessions in the period"),
+                      i18n.fmt(N_("{sessions} ({people} people)"), sessions=len(sessions),
+                               people=sum(s["participants"] for s in sessions)))]
+    table = []
+    for row in rows:
+        current = (row.document or {}).get("current")
+        if not current:
+            continue
+        kind = lib.BY_KEY.get(row.doc_type, lib.BY_KEY["other"])
+        name = (i18n.fmt(N_("{label}: {name}"), label=kind.label, name=row.processor["name"])
+                if row.processor else kind.label)
+        table.append((row.document["ref"], name, f"v{current['version_no']}",
+                      current["approved_at"][:10], row.document.get("next_review") or "-",
+                      current["sha256"][:12]))
+    if table:
+        section.tables.append(Table((N_("Ref"), N_("Document"), N_("Version"), N_("Approved"),
+                                     N_("Next review"), N_("SHA-256")), table,
+                                    (20, 62, 14, 26, 26, 32)))
+    else:
+        section.empty = N_("No approved document in the library yet.")
+    section.bullets = [i18n.fmt(N_("Missing: {label}"), label=r.label) for r in rows
+                       if r.status == lib.MISSING and r.need in (lib.REQUIRED, lib.TO_CHECK)][:8]
+    return section
+
+
 def _requests(data: dict) -> Section:
     start, end = data["start"], data["end"]
     section = Section("requests", N_("Requests from people (DSAR)"),
@@ -617,7 +662,7 @@ def build(data: dict, generated_by: str, now: datetime = None, status: str = DRA
                          if a.status in (dashboard.TODO, dashboard.CHECK)]
     status_of = {a.key: a.status for a in area_list}
     sections = [_profile(data), _ropa(data), _processors(data), _notices(data),
-                _security(data), _dpia(data), _consent(data), _requests(data),
+                _security(data), _dpia(data), _consent(data), _library(data), _requests(data),
                 _incidents(data), _activity_log(data), _action_plan(report.open_items)]
     for section in sections:
         if section is not None:

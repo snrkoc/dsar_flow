@@ -13,6 +13,8 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
+import i18n
+import library as lib
 import registre_check as rc
 import security as sec
 import security_catalogue as sc
@@ -201,6 +203,13 @@ def need_dialog(activity_id: int) -> None:
             st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
+def evidence_label(row) -> str:
+    """"DOC-003 v2" for a document, "training of 05.09.2026" for the training log."""
+    if row.document:
+        return f"{row.document['ref']} v{row.document['current']['version_no']}"
+    return _("training of {on}").format(on=i18n.format_date(row.last_training, ui_lang.lang()))
+
+
 def measure_rows(area: str, row_list: list, prefix: str) -> None:
     """One area as a list: open first, done muted, pencil opens the pop-up."""
     with st.container(key=f"sec_head_{prefix}_{area}"):
@@ -216,6 +225,10 @@ def measure_rows(area: str, row_list: list, prefix: str) -> None:
             if row["activity_ids"]:
                 cols[0].caption(_("Applies to: {activities}").format(activities=", ".join(
                     activity_names.get(i, str(i)) for i in row["activity_ids"])))
+            proof = lib.evidence_for(row["key"], library_rows)
+            if proof:
+                cols[0].caption(_("Evidence in the Document library: {items}").format(
+                    items=", ".join(evidence_label(item) for item in proof)))
             cols[1].markdown(_(LEVEL_BADGES.get(row["level"], "")))
             cols[2].markdown(plain(row["owner"]) if row["owner"] else _(":gray[-]"))
             cols[3].markdown(_(STATUS_BADGES[row["status"]]))
@@ -247,6 +260,7 @@ with st.container(border=True, key="reg_box"):
     custom = storage.list_security_custom(db, org_id)
     rows = ui_lang.tr(sec.rows(context, storage.security_answers(db, org_id), custom))
     counts = sec.progress(rows)
+    library_rows = storage.library_rows(db, org_id)
     found = ui_lang.tr(sec.warnings(context, rows))
 
     st.markdown(_('Data controller: **{plain}**').format(plain=plain(org['name'])))

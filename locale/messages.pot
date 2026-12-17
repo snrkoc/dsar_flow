@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 09:28+0000\n"
+"POT-Creation-Date: 2026-12-17 09:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -165,6 +165,9 @@ msgid ""
 msgstr ""
 
 msgid "**Data found (register of processing activities)**"
+msgstr ""
+
+msgid "**Data processing agreement in the Document library**"
 msgstr ""
 
 msgid ""
@@ -1538,6 +1541,10 @@ msgstr ""
 msgid "All {total} essential measures in place."
 msgstr ""
 
+#, python-brace-format
+msgid "All {total} needed documents in order."
+msgstr ""
+
 msgid "Allemagne"
 msgstr ""
 
@@ -1572,6 +1579,11 @@ msgstr ""
 msgid ""
 "An approved DPIA is kept while the processing lasts and two years after "
 "it ends (OPDo art. 14)."
+msgstr ""
+
+msgid ""
+"An approved agreement is in the Document library, but the status above is"
+" not \"Signed\"."
 msgstr ""
 
 msgid "An organisation needs at least one Org Admin"
@@ -3504,6 +3516,10 @@ msgstr ""
 msgid "Document the incident in this register"
 msgstr ""
 
+#, python-brace-format
+msgid "Document: {label}"
+msgstr ""
+
 msgctxt "menu"
 msgid "Documents"
 msgstr ""
@@ -3959,6 +3975,10 @@ msgid "Evidence"
 msgstr ""
 
 msgid "Evidence (what shows it is done)"
+msgstr ""
+
+#, python-brace-format
+msgid "Evidence in the Document library: {items}"
 msgstr ""
 
 msgid "Evidence link"
@@ -6124,6 +6144,10 @@ msgstr ""
 msgid "Missing (required or recommended)"
 msgstr ""
 
+#, python-brace-format
+msgid "Missing: {label}"
+msgstr ""
+
 msgid "Mistake by staff or a volunteer (deleted, published by error)"
 msgstr ""
 
@@ -6266,6 +6290,9 @@ msgstr ""
 msgid "Needed"
 msgstr ""
 
+msgid "Needed documents in order"
+msgstr ""
+
 msgid ""
 "Needed only if the data goes to a country that is not in OPDo annex 1 "
 "(FADP art. 16 para. 2, art. 17)."
@@ -6386,6 +6413,9 @@ msgstr ""
 msgid "No activity with children."
 msgstr ""
 
+msgid "No approved document in the library yet."
+msgstr ""
+
 msgid "No approved report yet."
 msgstr ""
 
@@ -6411,6 +6441,11 @@ msgid "No contact where people can send their requests."
 msgstr ""
 
 msgid "No contract yet"
+msgstr ""
+
+msgid ""
+"No copy stored yet. Keep the signed agreement (or the provider's online "
+"terms as PDF) in the Document library."
 msgstr ""
 
 msgid ""
@@ -6994,6 +7029,12 @@ msgstr ""
 msgid "OPDo art. 5 para. 1 to 3"
 msgstr ""
 
+msgid "OPDo art. 5 para. 1 to 3; FADP art. 9 para. 1; GDPR art. 24 para. 2"
+msgstr ""
+
+msgid "OPDo art. 5 para. 1 to 3; GDPR art. 24 para. 2"
+msgstr ""
+
 msgid "OPDo explanatory report, art. 24"
 msgstr ""
 
@@ -7218,6 +7259,9 @@ msgid "Open invitations"
 msgstr ""
 
 msgid "Open now"
+msgstr ""
+
+msgid "Open the Document library"
 msgstr ""
 
 msgid "Open the RoPA"
@@ -7718,6 +7762,9 @@ msgid "Processing ended"
 msgstr ""
 
 msgid "Processing regulation"
+msgstr ""
+
+msgid "Processing regulation and internal data protection policies"
 msgstr ""
 
 msgid "Processors and transfers"
@@ -8355,6 +8402,9 @@ msgstr ""
 msgid "Reviewed: still valid"
 msgstr ""
 
+msgid "Reviews due or overdue"
+msgstr ""
+
 msgid "Risk"
 msgstr ""
 
@@ -8440,6 +8490,9 @@ msgid "Running"
 msgstr ""
 
 msgid "Russia"
+msgstr ""
+
+msgid "SHA-256"
 msgstr ""
 
 msgid "SMS to the registered phone number"
@@ -8754,6 +8807,9 @@ msgstr ""
 msgid "Set screen lock to 5 minutes or less with a PIN or password."
 msgstr ""
 
+msgid "Set the status to Signed"
+msgstr ""
+
 msgid ""
 "Set tools so that data is shared with as few people as possible by "
 "default."
@@ -9042,6 +9098,9 @@ msgid ""
 msgstr ""
 
 msgid "Status"
+msgstr ""
+
+msgid "Status set to Signed."
 msgstr ""
 
 #, python-brace-format
@@ -9990,6 +10049,9 @@ msgid "Training session deleted."
 msgstr ""
 
 msgid "Training session saved."
+msgstr ""
+
+msgid "Training sessions in the period"
 msgstr ""
 
 msgid "Treasurer or accounting"
@@ -11656,6 +11718,10 @@ msgstr ""
 msgid "retention: {retention}"
 msgstr ""
 
+msgctxt "urgent"
+msgid "review overdue"
+msgstr ""
+
 msgid "security incident: document it, nothing to notify"
 msgstr ""
 
@@ -11711,6 +11777,10 @@ msgstr ""
 
 msgctxt "decision"
 msgid "to review"
+msgstr ""
+
+#, python-brace-format
+msgid "training of {on}"
 msgstr ""
 
 #, python-brace-format
@@ -11951,6 +12021,16 @@ msgid "{done} of {total} in order"
 msgstr ""
 
 #, python-brace-format
+msgid "{done} of {total} needed documents in order."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{done} of {total} needed documents in order; {missing} required missing, "
+"{overdue} review(s) overdue."
+msgstr ""
+
+#, python-brace-format
 msgid "{done} of {total} questions answered"
 msgstr ""
 
@@ -12078,6 +12158,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{key} saved."
+msgstr ""
+
+#, python-brace-format
+msgid "{label}: {name}"
 msgstr ""
 
 #, python-brace-format
@@ -12249,6 +12333,10 @@ msgid "{ref} deleted."
 msgstr ""
 
 #, python-brace-format
+msgid "{ref} is waiting for approval."
+msgstr ""
+
+#, python-brace-format
 msgid ""
 "{ref} must be reviewed: its review date has passed or the activity "
 "changed in the RoPA since approval."
@@ -12299,6 +12387,10 @@ msgid "{ref} “{name}”: no data categories recorded."
 msgstr ""
 
 #, python-brace-format
+msgid "{ref}, version {version}, approved on {on} by {by}."
+msgstr ""
+
+#, python-brace-format
 msgid "{ref}: name the legitimate interest."
 msgstr ""
 
@@ -12324,6 +12416,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{section} · :red[{count} missing]"
+msgstr ""
+
+#, python-brace-format
+msgid "{sessions} ({people} people)"
 msgstr ""
 
 #, python-brace-format

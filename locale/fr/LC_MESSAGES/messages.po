@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 09:28+0000\n"
+"POT-Creation-Date: 2026-12-17 09:37+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -199,6 +199,9 @@ msgstr ""
 
 msgid "**Data found (register of processing activities)**"
 msgstr "**Données trouvées (registre des activités de traitement)**"
+
+msgid "**Data processing agreement in the Document library**"
+msgstr "**Contrat de sous-traitance dans la Bibliothèque de documents**"
 
 msgid ""
 "**Data processors of this activity** :gray[(FADP art. 9, details in "
@@ -1836,6 +1839,10 @@ msgstr "Toutes les versions ({count})"
 msgid "All {total} essential measures in place."
 msgstr "Les {total} mesures essentielles sont en place."
 
+#, python-brace-format
+msgid "All {total} needed documents in order."
+msgstr "Les {total} documents nécessaires sont en ordre."
+
 msgid "Allemagne"
 msgstr "Allemagne"
 
@@ -1880,6 +1887,13 @@ msgid ""
 msgstr ""
 "Une AIPD approuvée est conservée pendant toute la durée du traitement et "
 "deux ans après sa fin (art. 14 OPDo)."
+
+msgid ""
+"An approved agreement is in the Document library, but the status above is"
+" not \"Signed\"."
+msgstr ""
+"Un contrat approuvé se trouve dans la Bibliothèque de documents, mais le "
+"statut ci-dessus n'est pas « Signé »."
 
 msgid "An organisation needs at least one Org Admin"
 msgstr "Une organisation a besoin d'au moins un Org Admin"
@@ -4126,6 +4140,10 @@ msgstr "Documenter l'incident"
 msgid "Document the incident in this register"
 msgstr "Documenter l'incident dans ce registre"
 
+#, python-brace-format
+msgid "Document: {label}"
+msgstr "Document : {label}"
+
 msgctxt "menu"
 msgid "Documents"
 msgstr "Documents"
@@ -4653,6 +4671,10 @@ msgstr "Preuve"
 
 msgid "Evidence (what shows it is done)"
 msgstr "Preuve (ce qui montre que c'est fait)"
+
+#, python-brace-format
+msgid "Evidence in the Document library: {items}"
+msgstr "Preuves dans la Bibliothèque de documents : {items}"
 
 msgid "Evidence link"
 msgstr "Lien vers la preuve"
@@ -7115,6 +7137,10 @@ msgstr "Manquant"
 msgid "Missing (required or recommended)"
 msgstr "Manquants (obligatoires ou recommandés)"
 
+#, python-brace-format
+msgid "Missing: {label}"
+msgstr "Manquant : {label}"
+
 msgid "Mistake by staff or a volunteer (deleted, published by error)"
 msgstr "Erreur du personnel ou d'un bénévole (supprimé, publié par erreur)"
 
@@ -7273,6 +7299,9 @@ msgstr "Personne physique"
 msgid "Needed"
 msgstr "Besoin"
 
+msgid "Needed documents in order"
+msgstr "Documents nécessaires en ordre"
+
 msgid ""
 "Needed only if the data goes to a country that is not in OPDo annex 1 "
 "(FADP art. 16 para. 2, art. 17)."
@@ -7409,6 +7438,9 @@ msgstr ""
 msgid "No activity with children."
 msgstr "Aucune activité avec des enfants."
 
+msgid "No approved document in the library yet."
+msgstr "Aucun document approuvé dans la bibliothèque pour l'instant."
+
 msgid "No approved report yet."
 msgstr "Pas encore de rapport approuvé."
 
@@ -7437,6 +7469,13 @@ msgstr "Aucun contact où les personnes peuvent envoyer leurs demandes."
 
 msgid "No contract yet"
 msgstr "Pas encore de contrat"
+
+msgid ""
+"No copy stored yet. Keep the signed agreement (or the provider's online "
+"terms as PDF) in the Document library."
+msgstr ""
+"Aucune copie enregistrée. Conservez le contrat signé (ou les conditions "
+"en ligne du prestataire en PDF) dans la Bibliothèque de documents."
 
 msgid ""
 "No data processing agreement yet: the law asks for a contract (or a law) "
@@ -8111,6 +8150,12 @@ msgstr "art. 4, al. 4 et 5, OPDo (appliqué par choix) ; art. 5, par. 2, RGPD"
 msgid "OPDo art. 5 para. 1 to 3"
 msgstr "art. 5, al. 1 à 3, OPDo"
 
+msgid "OPDo art. 5 para. 1 to 3; FADP art. 9 para. 1; GDPR art. 24 para. 2"
+msgstr "art. 5, al. 1 à 3, OPDo ; art. 9, al. 1, LPD ; art. 24, par. 2, RGPD"
+
+msgid "OPDo art. 5 para. 1 to 3; GDPR art. 24 para. 2"
+msgstr "art. 5, al. 1 à 3, OPDo ; art. 24, par. 2, RGPD"
+
 msgid "OPDo explanatory report, art. 24"
 msgstr "Rapport explicatif de l'OPDo, art. 24"
 
@@ -8401,6 +8446,9 @@ msgstr "Invitations en attente"
 
 msgid "Open now"
 msgstr "Ouverts actuellement"
+
+msgid "Open the Document library"
+msgstr "Ouvrir la Bibliothèque de documents"
 
 msgid "Open the RoPA"
 msgstr "Ouvrir le registre"
@@ -8965,6 +9013,9 @@ msgstr "Fin du traitement"
 
 msgid "Processing regulation"
 msgstr "Règlement de traitement"
+
+msgid "Processing regulation and internal data protection policies"
+msgstr "Règlement de traitement et politiques internes de protection des données"
 
 msgid "Processors and transfers"
 msgstr "Sous-traitants et communication à l'étranger"
@@ -9659,6 +9710,9 @@ msgstr "Relire votre registre"
 msgid "Reviewed: still valid"
 msgstr "Révisé : toujours valable"
 
+msgid "Reviews due or overdue"
+msgstr "Révisions à faire ou en retard"
+
 msgid "Risk"
 msgstr "Risque"
 
@@ -9747,6 +9801,9 @@ msgstr "En cours"
 
 msgid "Russia"
 msgstr "Russie"
+
+msgid "SHA-256"
+msgstr "SHA-256"
 
 msgid "SMS to the registered phone number"
 msgstr "SMS au numéro de téléphone enregistré"
@@ -10095,6 +10152,9 @@ msgid "Set screen lock to 5 minutes or less with a PIN or password."
 msgstr ""
 "Réglez le verrouillage de l'écran à 5 minutes ou moins avec un code PIN "
 "ou un mot de passe."
+
+msgid "Set the status to Signed"
+msgstr "Mettre le statut sur Signé"
 
 msgid ""
 "Set tools so that data is shared with as few people as possible by "
@@ -10452,6 +10512,9 @@ msgstr ""
 
 msgid "Status"
 msgstr "Statut"
+
+msgid "Status set to Signed."
+msgstr "Statut mis sur Signé."
 
 #, python-brace-format
 msgid "Still to send: {titles}"
@@ -11655,6 +11718,9 @@ msgstr "Séance de formation supprimée."
 
 msgid "Training session saved."
 msgstr "Séance de formation enregistrée."
+
+msgid "Training sessions in the period"
+msgstr "Sessions de formation dans la période"
 
 msgid "Treasurer or accounting"
 msgstr "Trésorier ou comptabilité"
@@ -13526,6 +13592,10 @@ msgstr "obligatoire"
 msgid "retention: {retention}"
 msgstr "conservation : {retention}"
 
+msgctxt "urgent"
+msgid "review overdue"
+msgstr "révision en retard"
+
 msgid "security incident: document it, nothing to notify"
 msgstr "incident de sécurité : à documenter, rien à annoncer"
 
@@ -13584,6 +13654,10 @@ msgstr "à vérifier"
 msgctxt "decision"
 msgid "to review"
 msgstr "à revoir"
+
+#, python-brace-format
+msgid "training of {on}"
+msgstr "formation du {on}"
 
 #, python-brace-format
 msgid "unknown legal form: {legal_form}"
@@ -13848,6 +13922,18 @@ msgid "{done} of {total} in order"
 msgstr "{done} sur {total} en ordre"
 
 #, python-brace-format
+msgid "{done} of {total} needed documents in order."
+msgstr "{done} documents nécessaires sur {total} en ordre."
+
+#, python-brace-format
+msgid ""
+"{done} of {total} needed documents in order; {missing} required missing, "
+"{overdue} review(s) overdue."
+msgstr ""
+"{done} documents nécessaires sur {total} en ordre ; {missing} "
+"obligatoire(s) manquant(s), {overdue} révision(s) en retard."
+
+#, python-brace-format
 msgid "{done} of {total} questions answered"
 msgstr "{done} question(s) sur {total} répondue(s)"
 
@@ -13995,6 +14081,10 @@ msgstr "{key} doit être du texte"
 #, python-brace-format
 msgid "{key} saved."
 msgstr "{key} enregistré."
+
+#, python-brace-format
+msgid "{label}: {name}"
+msgstr "{label} : {name}"
 
 #, python-brace-format
 msgid "{legal_form} · {address} · {role} ({ref}), details in the Organisation tab"
@@ -14203,6 +14293,10 @@ msgid "{ref} deleted."
 msgstr "{ref} supprimé."
 
 #, python-brace-format
+msgid "{ref} is waiting for approval."
+msgstr "{ref} attend une approbation."
+
+#, python-brace-format
 msgid ""
 "{ref} must be reviewed: its review date has passed or the activity "
 "changed in the RoPA since approval."
@@ -14261,6 +14355,10 @@ msgid "{ref} “{name}”: no data categories recorded."
 msgstr "{ref} « {name} » : aucune catégorie de données enregistrée."
 
 #, python-brace-format
+msgid "{ref}, version {version}, approved on {on} by {by}."
+msgstr "{ref}, version {version}, approuvé le {on} par {by}."
+
+#, python-brace-format
 msgid "{ref}: name the legitimate interest."
 msgstr "{ref} : nommez l'intérêt légitime."
 
@@ -14287,6 +14385,10 @@ msgstr "{rows} activité avec un formulaire prêt."
 #, python-brace-format
 msgid "{section} · :red[{count} missing]"
 msgstr "{section} · :red[{count} manquant(s)]"
+
+#, python-brace-format
+msgid "{sessions} ({people} people)"
+msgstr "{sessions} ({people} personnes)"
 
 #, python-brace-format
 msgid ""

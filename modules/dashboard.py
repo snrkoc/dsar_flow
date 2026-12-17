@@ -23,7 +23,7 @@ BADGES = {dashboard.TODO: "red", dashboard.CHECK: "orange", dashboard.DONE: "gre
 ICONS = {"profile": "fact_check", "ropa": "menu_book", "processors": "hub",
          "privacy_notice": "article", "cookie_notice": "cookie", "requests": "mail",
          "incidents": "warning", "security": "shield", "dpia": "query_stats",
-         "consent": "draw"}
+         "consent": "draw", "library": "folder_open"}
 PER_ROW = 4
 
 db = storage.connect()

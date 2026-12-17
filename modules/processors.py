@@ -14,6 +14,8 @@ import pandas as pd
 import streamlit as st
 
 import accounts
+import i18n
+import library as lib
 import processors as pr
 import registre_check as rc
 import storage
@@ -68,6 +70,42 @@ def open_selected_row(processor_ids: list) -> None:
     rows = st.session_state[wkey("dp_table")].selection.rows
     if rows:
         st.session_state["dp_open_next"] = processor_ids[rows[0]]
+
+
+def dpa_box(processor: dict) -> None:
+    """The agreement of this processor kept in the Document library (FADP art. 9 para. 1)."""
+    document = storage.library_dpa(db, org_id, processor["id"])
+    with st.container(border=True, key=wkey(f"dp_dpa_{processor['id']}")):
+        st.markdown(_("**Data processing agreement in the Document library**"))
+        if document is None:
+            st.caption(_("No copy stored yet. Keep the signed agreement (or the provider's "
+                         "online terms as PDF) in the Document library."))
+        elif document["current"]:
+            current = document["current"]
+            st.caption(_("{ref}, version {version}, approved on {on} by {by}.").format(
+                ref=document["ref"], version=current["version_no"],
+                on=i18n.format_date(current["approved_at"], ui_lang.lang()),
+                by=current["approved_by"]))
+        else:
+            st.caption(_("{ref} is waiting for approval.").format(ref=document["ref"]))
+        if lib.suggest_signed(processor, document) and storage.library_may_edit(db, org_id,
+                                                                               actor):
+            st.info(_("An approved agreement is in the Document library, but the status above "
+                      "is not \"Signed\"."), icon=":material/lightbulb:")
+            if st.button(_("Set the status to Signed"), key=wkey(f"dp_dpa_sign_{processor['id']}"),
+                         icon=":material/check:"):
+                try:
+                    storage.update_processor(
+                        db, org_id, processor["id"], actor, contract_status="signed",
+                        contract_date=processor["contract_date"]
+                        or document["current"]["approved_at"][:10])
+                    flash("saved", _("Status set to Signed."))
+                    st.rerun()
+                except ValueError as error:
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)),
+                             icon=":material/error:")
+        st.page_link("modules/documents.py", label=_("Open the Document library"),
+                     icon=":material/arrow_forward:")
 
 
 def date_value(text: str):
@@ -325,6 +363,9 @@ with st.container(border=True, key="reg_box"):
                     st.rerun()
                 except ValueError as error:
                     st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
+
+            if chosen != "new":
+                dpa_box(current)
 
             if chosen != "new" and current["activity_ids"]:
                 st.markdown(_("**Used in the RoPA**"))
