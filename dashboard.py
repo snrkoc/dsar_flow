@@ -21,12 +21,14 @@ TODO, CHECK, DONE, SOON = "todo", "check", "done", "soon"
 STATUS_LABELS = {TODO: N_("To do"), CHECK: N_("To check"), DONE: N_("In order"), SOON: N_("Coming soon")}
 STATUS_ORDER = {TODO: 0, CHECK: 1, DONE: 2, SOON: 3}
 DUE_SOON_DAYS = 7
+NOT_COUNTED = ("gap",)  # areas shown as a card but kept out of the dashboard % (gap: own score)
 
 PAGES = {"wizard": "modules/wizard.py", "ropa": "modules/ropa.py",
          "processors": "modules/processors.py", "notices": "modules/privacy_notices.py",
          "requests": "modules/requests.py", "incidents": "modules/incidents.py",
          "security": "modules/security.py", "dpia": "modules/dpia.py",
-         "consent": "modules/consent_forms.py", "library": "modules/documents.py"}
+         "consent": "modules/consent_forms.py", "library": "modules/documents.py",
+         "gap": "modules/gap_analysis.py"}
 
 
 @dataclass
@@ -68,6 +70,7 @@ def collect(conn, org_id: str) -> dict:
         "members": storage.list_members(conn, org_id),
         "library": storage.library_context(conn, org_id),
         "template_items": storage.list_template_items(conn, org_id),
+        "gap": storage.latest_gap_check(conn, org_id),
     }
 
 
@@ -210,6 +213,10 @@ def areas(data: dict, now: datetime = None) -> list:
     if rows is not None:  # Document library (OPDo art. 5; FADP art. 9 para. 1)
         status, detail = lib.dashboard_status(rows)
         result.append(Area("library", N_("Document library"), status, detail, PAGES["library"]))
+    if "gap" in data:  # yearly gap analysis; its own score, not counted in the dashboard %
+        import gap  # gap reads dashboard.collect, so it is imported here
+        status, detail = gap.dashboard_status(data["gap"], today)
+        result.append(Area("gap", N_("Gap analysis"), status, detail, PAGES["gap"]))
     return sorted(result, key=lambda area: STATUS_ORDER[area.status])
 
 
@@ -298,5 +305,5 @@ def next_step(data: dict, now: datetime = None) -> Step:
 
 def score(area_list: list) -> tuple:
     """(areas in order, areas counted); "coming soon" areas are not counted."""
-    counted = [a for a in area_list if a.status != SOON]
+    counted = [a for a in area_list if a.status != SOON and a.key not in NOT_COUNTED]
     return sum(a.status == DONE for a in counted), len(counted)

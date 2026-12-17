@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 13:11+0000\n"
+"POT-Creation-Date: 2026-12-17 16:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -74,6 +74,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "\"{title}\" relies on measures not fully in place: {names}."
+msgstr ""
+
+#, python-brace-format
+msgid "#### {number}. {title}"
 msgstr ""
 
 msgid "'From:' line or message text is missing"
@@ -442,6 +446,12 @@ msgid "**{plain}** :orange-badge[not in Processors and transfers yet]"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"**{ref}**: {score}%, approved by {who} on {day} ({critical} critical, "
+"{important} important gaps)"
+msgstr ""
+
+#, python-brace-format
 msgid ", applies from {effective_date}"
 msgstr ""
 
@@ -451,6 +461,10 @@ msgstr ""
 
 #, python-brace-format
 msgid ", replaced {on}"
+msgstr ""
+
+#, python-brace-format
+msgid ", {n} not answered"
 msgstr ""
 
 msgid ""
@@ -1008,6 +1022,19 @@ msgstr ""
 msgid ":{value}-badge[{value2}]"
 msgstr ""
 
+msgid ""
+"<div class=\"casebar\">Action plan<span class=\"casebar-note\">most "
+"important first</span></div>"
+msgstr ""
+
+msgid ""
+"<div class=\"casebar\">Already known from your tool<span class=\"casebar-"
+"note\">not asked again</span></div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Approve</div>"
+msgstr ""
+
 #, python-brace-format
 msgid "<div class=\"casebar\">Case {case_id}: {requester}</div>"
 msgstr ""
@@ -1022,6 +1049,17 @@ msgid "<div class=\"casebar\">DPO inbox</div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Document library</div>"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"<div class=\"casebar\">Gap analysis {ref}<span class=\"casebar-"
+"note\">Started {day}</span></div>"
+msgstr ""
+
+msgid ""
+"<div class=\"casebar\">Gap analysis<span class=\"casebar-note\">Do you "
+"really do what the law asks? Once a year.</span></div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Get started</div>"
@@ -1071,6 +1109,9 @@ msgstr ""
 msgid "<div class=\"casebar\">Setup wizard</div>"
 msgstr ""
 
+msgid "<div class=\"casebar\">So far</div>"
+msgstr ""
+
 msgid "<div class=\"casebar\">Today</div>"
 msgstr ""
 
@@ -1084,6 +1125,9 @@ msgid "<div class=\"casebar\">What the rules found</div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Where you stand</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Your first gap analysis</div>"
 msgstr ""
 
 #, python-brace-format
@@ -1159,6 +1203,19 @@ msgid ""
 "abroad."
 msgstr ""
 
+msgid ""
+"A backup that cannot be restored does not protect you against loss or a "
+"ransomware attack."
+msgstr ""
+
+msgid "A breach procedure with named people is approved"
+msgstr ""
+
+msgid ""
+"A breach with a high risk must be reported to the FDPIC as soon as "
+"possible. That only works if people report it inside at once."
+msgstr ""
+
 msgid "A business that sells goods or services"
 msgstr ""
 
@@ -1201,6 +1258,9 @@ msgstr ""
 msgid "A device, file or paper was lost or stolen"
 msgstr ""
 
+msgid "A draft waits for approval in the Document library."
+msgstr ""
+
 msgid "A few months"
 msgstr ""
 
@@ -1214,6 +1274,9 @@ msgid "A field is too long or contains control characters"
 msgstr ""
 
 msgid "A foreign authority or provider accesses data stored abroad"
+msgstr ""
+
+msgid "A gap analysis is already in progress: continue it first"
 msgstr ""
 
 msgid "A laptop is stolen; a file is overwritten; a provider closes."
@@ -1262,6 +1325,16 @@ msgid ""
 "you want to reach them."
 msgstr ""
 
+msgid ""
+"A request can reach anyone (front desk, a volunteer, social media). It "
+"must quickly reach the person who answers it."
+msgstr ""
+
+msgid ""
+"A retention period on paper is not enough: old member, donor or applicant"
+" data must actually go."
+msgstr ""
+
 msgid "A rule could not decide this on its own."
 msgstr ""
 
@@ -1272,13 +1345,26 @@ msgid "A service provider does not protect the data"
 msgstr ""
 
 msgid ""
+"A service provider may only handle data for you under a contract (or a "
+"law). Wilfully using a processor without one is a criminal offence."
+msgstr ""
+
+msgid ""
 "A short entry in Processors and transfers. Add the contract and the other"
 " details there later."
+msgstr ""
+
+msgid "A short procedure for access requests is approved"
 msgstr ""
 
 msgid ""
 "A short session each year (phishing, passwords, how to report a breach) "
 "is evidence for Security measure G2 (GDPR art. 39 para. 1 let. b)."
+msgstr ""
+
+msgid ""
+"A short yearly look keeps the measures up to date. This gap analysis can "
+"be that yearly look."
 msgstr ""
 
 msgid "A stolen password alone is then not enough to get in."
@@ -1296,6 +1382,9 @@ msgid "A volunteer opens files they do not need; an account is hacked."
 msgstr ""
 
 msgid "A whole list is sent to a partner; an e-mail goes to the wrong person."
+msgstr ""
+
+msgid "A written procedure helps when the usual person is away."
 msgstr ""
 
 msgid "AVS number"
@@ -1530,6 +1619,10 @@ msgstr ""
 msgid "Aid refused because of an outdated file."
 msgstr ""
 
+#, python-brace-format
+msgid "All ({n})"
+msgstr ""
+
 msgid "All activities based on consent"
 msgstr ""
 
@@ -1547,7 +1640,15 @@ msgid "All versions ({count})"
 msgstr ""
 
 #, python-brace-format
+msgid "All {total} checked."
+msgstr ""
+
+#, python-brace-format
 msgid "All {total} essential measures in place."
+msgstr ""
+
+#, python-brace-format
+msgid "All {total} have an agreement."
 msgstr ""
 
 #, python-brace-format
@@ -1558,6 +1659,10 @@ msgid "Allemagne"
 msgstr ""
 
 msgid "Almost certain"
+msgstr ""
+
+#, python-brace-format
+msgid "Already in place ({n})"
 msgstr ""
 
 #, python-brace-format
@@ -1572,6 +1677,9 @@ msgid ""
 msgstr ""
 
 msgid "Amounts and dates of donations, bank details"
+msgstr ""
+
+msgid "An Org Admin or Editor starts and approves the gap analysis."
 msgstr ""
 
 msgid "An account was hacked, or a suspicious e-mail or link was opened"
@@ -1593,6 +1701,11 @@ msgstr ""
 msgid ""
 "An approved agreement is in the Document library, but the status above is"
 " not \"Signed\"."
+msgstr ""
+
+msgid ""
+"An approved notice only helps if people can find it when you collect "
+"their data."
 msgstr ""
 
 msgid "An organisation needs at least one Org Admin"
@@ -1617,6 +1730,12 @@ msgid "Answer"
 msgstr ""
 
 msgid "Answer Yes, Partly or No"
+msgstr ""
+
+msgid "Answer every question first (Not sure is an answer too)"
+msgstr ""
+
+msgid "Answer every question to approve (Not sure is an answer too)."
 msgstr ""
 
 msgid "Answer first whether personal data is affected"
@@ -1706,6 +1825,9 @@ msgstr ""
 msgid "Answered, results not confirmed yet"
 msgstr ""
 
+msgid "Answers are saved as you go. You can stop and continue later."
+msgstr ""
+
 msgid "Answers from the setup wizard"
 msgstr ""
 
@@ -1716,6 +1838,11 @@ msgid "Answers saved. See the risk level at the top."
 msgstr ""
 
 msgid "Any other proof: board decision, letter from the FDPIC, audit report."
+msgstr ""
+
+msgid ""
+"Anyone may ask whether you process their data. The answer is due within "
+"30 days."
 msgstr ""
 
 msgid "Appendix A: Legal references and method"
@@ -1762,6 +1889,9 @@ msgstr ""
 msgid "Approve as {who}"
 msgstr ""
 
+msgid "Approve the gap analysis"
+msgstr ""
+
 msgid "Approve the report (Next step) to record how it is delivered."
 msgstr ""
 
@@ -1791,12 +1921,19 @@ msgid ""
 "{review_date}. This version is locked."
 msgstr ""
 
+#, python-brace-format
+msgid "Approved by {who} on {day}. Next check due {due}."
+msgstr ""
+
 msgid "Approved documents"
 msgstr ""
 
 msgid ""
 "Approved documents kept by their own page. Open the page to read or "
 "download them."
+msgstr ""
+
+msgid "Approved in the Document library."
 msgstr ""
 
 msgid "Approved on"
@@ -1809,6 +1946,9 @@ msgid "Approved versions are kept as evidence: archive the document instead"
 msgstr ""
 
 msgid "Approved, but the delivery method is not recorded."
+msgstr ""
+
+msgid "Approved, but the review is overdue."
 msgstr ""
 
 msgid "Approved. The next review date is set."
@@ -2056,6 +2196,11 @@ msgid ""
 " in Switzerland, reduces the risk."
 msgstr ""
 
+msgid ""
+"Before you start a new project or tool, do you check data protection "
+"first?"
+msgstr ""
+
 msgid "Being handled"
 msgstr ""
 
@@ -2184,6 +2329,9 @@ msgid "Can you see who changed which data and when (history, logs)?"
 msgstr ""
 
 msgid "Canada"
+msgstr ""
+
+msgid "Cancel"
 msgstr ""
 
 msgid "Cannot scan? Enter this key in the app by hand:"
@@ -2365,6 +2513,9 @@ msgstr ""
 msgid "Check the people who supervise"
 msgstr ""
 
+msgid "Check transfers"
+msgstr ""
+
 msgid "Check whether a DPIA is needed"
 msgstr ""
 
@@ -2455,6 +2606,9 @@ msgid "Choose how the request came in"
 msgstr ""
 
 msgid "Choose one or more RoPA activities"
+msgstr ""
+
+msgid "Choose or create an organisation in the top bar first."
 msgstr ""
 
 msgid "Choose or type a country"
@@ -2717,6 +2871,9 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
+msgid "Continue the check"
+msgstr ""
+
 msgid "Contract"
 msgstr ""
 
@@ -2780,6 +2937,9 @@ msgstr ""
 msgid ""
 "Could the processing stop people from using a right, a service or a "
 "contract?"
+msgstr ""
+
+msgid "Could you find all data about one person within 30 days?"
 msgstr ""
 
 msgid ""
@@ -2873,6 +3033,20 @@ msgid "Criminal or administrative prosecution or sanctions"
 msgstr ""
 
 msgid "Criminal record extracts"
+msgstr ""
+
+msgid "Critical"
+msgstr ""
+
+#, python-brace-format
+msgid "Critical ({n})"
+msgstr ""
+
+msgid "Critical gaps"
+msgstr ""
+
+#, python-brace-format
+msgid "Critical: {title}"
 msgstr ""
 
 msgid "Croatia"
@@ -2984,6 +3158,9 @@ msgstr ""
 msgid "Data abroad"
 msgstr ""
 
+msgid "Data breaches"
+msgstr ""
+
 msgid "Data controller"
 msgstr ""
 
@@ -3017,10 +3194,30 @@ msgstr ""
 msgid "Data controller: {name}"
 msgstr ""
 
+msgid "Data is corrected or deleted when someone asks"
+msgstr ""
+
+msgid "Data is kept correct and up to date"
+msgstr ""
+
 msgid "Data is kept longer than needed"
 msgstr ""
 
+msgid "Data is really deleted or anonymised when the retention period ends"
+msgstr ""
+
 msgid "Data is shared more than needed"
+msgstr ""
+
+msgid ""
+"Data may go to a country without adequate protection only with a "
+"safeguard such as the standard contractual clauses. Wilfully disclosing "
+"without one is a criminal offence."
+msgstr ""
+
+msgid ""
+"Data must be deleted or anonymised as soon as it is no longer needed. You"
+" can only do that if you know how long you keep it."
 msgstr ""
 
 msgid ""
@@ -3108,6 +3305,9 @@ msgid ""
 " the risks, link the measures and approve."
 msgstr ""
 
+msgid "Data protection is checked before a new project or tool starts"
+msgstr ""
+
 msgid "Data protection officer"
 msgstr ""
 
@@ -3126,6 +3326,11 @@ msgid ""
 "Data security breaches: register, risk assessment, and who must be told "
 "by when: the FDPIC, EU authorities, the people affected or your data "
 "controller."
+msgstr ""
+
+msgid ""
+"Data security must fit the risk. Wilfully ignoring the minimum "
+"requirements of the ordinance is a criminal offence."
 msgstr ""
 
 msgid "Data stored in"
@@ -3329,7 +3534,17 @@ msgid ""
 "C-673/17 Planet49, 1 October 2019"
 msgstr ""
 
+msgid "Discard draft"
+msgstr ""
+
+msgid "Discard this draft and all its answers?"
+msgstr ""
+
 msgid "Disclosed abroad"
+msgstr ""
+
+#, python-brace-format
+msgid "Disclosed abroad without a safeguard: {names}."
 msgstr ""
 
 msgid "Disclosed or possibly disclosed abroad"
@@ -3494,9 +3709,17 @@ msgstr ""
 msgid "Do you keep accounts with names in them (invoices, payments)?"
 msgstr ""
 
+msgid "Do you keep data correct and up to date?"
+msgstr ""
+
 msgid ""
 "Do you keep this sensitive information about many people, regularly, and "
 "not only in a few single cases?"
+msgstr ""
+
+msgid ""
+"Do you know every online tool that staff and volunteers use with personal"
+" data?"
 msgstr ""
 
 msgid ""
@@ -3637,6 +3860,9 @@ msgstr ""
 msgid "Does the GDPR change anything?"
 msgstr ""
 
+msgid "Does the board or management look at data protection at least once a year?"
+msgstr ""
+
 msgid ""
 "Does the organisation combine data to assess essential aspects of "
 "people's personality automatically (high-risk profiling, FADP art. 5 let."
@@ -3723,6 +3949,9 @@ msgstr ""
 msgid "Draft deleted."
 msgstr ""
 
+msgid "Draft discarded."
+msgstr ""
+
 msgid "Draft from template"
 msgstr ""
 
@@ -3735,6 +3964,10 @@ msgid "Draft notice for the requester (copy it; the tool sends nothing):"
 msgstr ""
 
 msgid "Draft the record from a description :violet-badge[:material/info: Uses AI]"
+msgstr ""
+
+#, python-brace-format
+msgid "Draft {ref}, not approved yet"
 msgstr ""
 
 msgid "Draft, not approved"
@@ -4016,6 +4249,12 @@ msgstr ""
 msgid "Event organisation"
 msgstr ""
 
+msgid "Every activity has a retention period"
+msgstr ""
+
+msgid "Every activity has a retention period."
+msgstr ""
+
 msgid "Every activity is checked; approved DPIAs are up to date."
 msgstr ""
 
@@ -4033,7 +4272,16 @@ msgid ""
 "countries in your privacy notice (FADP art. 19 para. 4)."
 msgstr ""
 
+msgid "Every data processor has a processing agreement"
+msgstr ""
+
+msgid "Every disclosure abroad has a safeguard"
+msgstr ""
+
 msgid "Every draft reviewed."
+msgstr ""
+
+msgid "Every high-risk activity has an impact assessment"
 msgstr ""
 
 msgid "Everything in order for now. Check again when something changes."
@@ -4126,6 +4374,9 @@ msgstr ""
 msgid "FADP art. 10 para. 3 let. d"
 msgstr ""
 
+msgid "FADP art. 12 para. 1 and 2"
+msgstr ""
+
 msgid "FADP art. 12 para. 1 and 2; OPDo art. 24; GDPR art. 30 para. 1 and 4"
 msgstr ""
 
@@ -4150,6 +4401,9 @@ msgstr ""
 msgid "FADP art. 12 para. 2 let. d"
 msgstr ""
 
+msgid "FADP art. 12 para. 2 let. e"
+msgstr ""
+
 msgid "FADP art. 12 para. 2 let. f"
 msgstr ""
 
@@ -4166,6 +4420,12 @@ msgid "FADP art. 16 and 17, OPDo art. 8 and annex 1"
 msgstr ""
 
 msgid "FADP art. 16 and 19 para. 4"
+msgstr ""
+
+msgid "FADP art. 16 para. 1"
+msgstr ""
+
+msgid "FADP art. 16 para. 1 and 2"
 msgstr ""
 
 msgid "FADP art. 16 para. 1 and 2; FADP art. 17"
@@ -4199,6 +4459,9 @@ msgid "FADP art. 19 para. 1 and 2; GDPR art. 13 and 14"
 msgstr ""
 
 msgid "FADP art. 19 para. 1 and 2; GDPR art. 13 and 14; LTC art. 45c"
+msgstr ""
+
+msgid "FADP art. 19 para. 1 and 3"
 msgstr ""
 
 msgid "FADP art. 19 para. 2"
@@ -4356,6 +4619,9 @@ msgstr ""
 msgid "FADP art. 25"
 msgstr ""
 
+msgid "FADP art. 25 para. 1"
+msgstr ""
+
 msgid "FADP art. 25 para. 7; GDPR art. 12 para. 3"
 msgstr ""
 
@@ -4366,6 +4632,9 @@ msgid "FADP art. 31 para. 1"
 msgstr ""
 
 msgid "FADP art. 31 para. 1 and 2"
+msgstr ""
+
+msgid "FADP art. 32 para. 1 and 2"
 msgstr ""
 
 msgid "FADP art. 49 para. 3; art. 50 para. 1 let. a"
@@ -4449,7 +4718,16 @@ msgstr ""
 msgid "FADP art. 6 para. 7; FDPIC cookie guide v1.1, ch. 3.10"
 msgstr ""
 
+msgid "FADP art. 60 para. 1 let. b"
+msgstr ""
+
+msgid "FADP art. 61 let. a"
+msgstr ""
+
 msgid "FADP art. 61 let. a and b"
+msgstr ""
+
+msgid "FADP art. 61 let. b"
 msgstr ""
 
 msgid "FADP art. 61 let. c"
@@ -4458,7 +4736,13 @@ msgstr ""
 msgid "FADP art. 7"
 msgstr ""
 
+msgid "FADP art. 7 para. 1"
+msgstr ""
+
 msgid "FADP art. 7 para. 1 to 3"
+msgstr ""
+
+msgid "FADP art. 7 para. 3"
 msgstr ""
 
 msgid "FADP art. 8"
@@ -4468,6 +4752,9 @@ msgid "FADP art. 8 para. 1"
 msgstr ""
 
 msgid "FADP art. 8 para. 1 and 2; OPDo art. 1 para. 1 to 4"
+msgstr ""
+
+msgid "FADP art. 8 para. 1 and 3"
 msgstr ""
 
 msgid "FADP art. 8 para. 1; OPDo art. 1 para. 4 let. b (cost of implementation)"
@@ -4669,6 +4956,14 @@ msgid ""
 "admission."
 msgstr ""
 
+msgid "For example a free survey tool, a shared drive or a chat group."
+msgstr ""
+
+msgid ""
+"For example a list of donors, participants or volunteers from a partner "
+"organisation."
+msgstr ""
+
 msgid ""
 "For example all members of a large association, or many records per "
 "person."
@@ -4677,6 +4972,11 @@ msgstr ""
 msgid ""
 "For example automatic scoring that decides who gets a service, a loan or "
 "a job interview."
+msgstr ""
+
+msgid ""
+"For example before a new member app, a photo campaign or a new cloud "
+"service."
 msgstr ""
 
 msgid ""
@@ -4702,6 +5002,18 @@ msgstr ""
 msgid ""
 "For example matching your member list with a donor list or with data "
 "bought from another organisation."
+msgstr ""
+
+msgid "For example one item on the agenda of a board meeting."
+msgstr ""
+
+msgid "For example the secretary general, a board member or an external DPO."
+msgstr ""
+
+msgid "For example, member addresses are corrected when someone moves."
+msgstr ""
+
+msgid "For example: the secretary forwards it to the president the same day."
 msgstr ""
 
 msgid ""
@@ -4779,6 +5091,11 @@ msgstr ""
 msgid "Form settings"
 msgstr ""
 
+msgid ""
+"Forms and tools should ask only for what is needed, and nothing should be"
+" ticked in advance."
+msgstr ""
+
 msgid "Found in your RoPA"
 msgstr ""
 
@@ -4786,6 +5103,11 @@ msgid "Foundation"
 msgstr ""
 
 msgid "France"
+msgstr ""
+
+msgid ""
+"Free tools set up by a volunteer (surveys, file sharing, chat) are "
+"processors too, and often store data abroad."
 msgstr ""
 
 msgid "French"
@@ -4838,7 +5160,13 @@ msgstr ""
 msgid "GDPR answer must be yes, no or unsure"
 msgstr ""
 
+msgid "GDPR art. 12 para. 3"
+msgstr ""
+
 msgid "GDPR art. 13 and 14"
+msgstr ""
+
+msgid "GDPR art. 13 para. 1"
 msgstr ""
 
 msgid "GDPR art. 13 para. 1 let. c, art. 14 para. 1 let. c"
@@ -4850,10 +5178,28 @@ msgstr ""
 msgid "GDPR art. 13 para. 2 let. a"
 msgstr ""
 
+msgid "GDPR art. 14 para. 1"
+msgstr ""
+
+msgid "GDPR art. 16"
+msgstr ""
+
+msgid "GDPR art. 17 para. 1"
+msgstr ""
+
+msgid "GDPR art. 24 para. 1"
+msgstr ""
+
 msgid "GDPR art. 24 para. 2"
 msgstr ""
 
+msgid "GDPR art. 25 para. 1"
+msgstr ""
+
 msgid "GDPR art. 25 para. 1 and 2"
+msgstr ""
+
+msgid "GDPR art. 25 para. 2"
 msgstr ""
 
 msgid "GDPR art. 27 para. 1"
@@ -4863,6 +5209,9 @@ msgid "GDPR art. 27 para. 2 let. a"
 msgstr ""
 
 msgid "GDPR art. 28 para. 1"
+msgstr ""
+
+msgid "GDPR art. 28 para. 3"
 msgstr ""
 
 msgid "GDPR art. 3"
@@ -4891,10 +5240,16 @@ msgstr ""
 msgid "GDPR art. 3, 13 and 14"
 msgstr ""
 
+msgid "GDPR art. 30 para. 1"
+msgstr ""
+
 msgid "GDPR art. 30 para. 1, 2 and 5"
 msgstr ""
 
 msgid "GDPR art. 30 para. 5"
+msgstr ""
+
+msgid "GDPR art. 32 para. 1"
 msgstr ""
 
 msgid "GDPR art. 32 para. 1 let. a"
@@ -4921,6 +5276,9 @@ msgstr ""
 msgid "GDPR art. 33 para. 3"
 msgstr ""
 
+msgid "GDPR art. 33 para. 5"
+msgstr ""
+
 msgid "GDPR art. 34"
 msgstr ""
 
@@ -4931,6 +5289,9 @@ msgid "GDPR art. 34 para. 3 let. a"
 msgstr ""
 
 msgid "GDPR art. 34 para. 3 let. b"
+msgstr ""
+
+msgid "GDPR art. 35 para. 1"
 msgstr ""
 
 msgid "GDPR art. 35 para. 2"
@@ -4952,6 +5313,15 @@ msgid "GDPR art. 37 para. 1 let. b and c"
 msgstr ""
 
 msgid "GDPR art. 39 para. 1 let. b"
+msgstr ""
+
+msgid "GDPR art. 46 para. 1"
+msgstr ""
+
+msgid "GDPR art. 5 para. 1 let. d"
+msgstr ""
+
+msgid "GDPR art. 5 para. 1 let. e"
 msgstr ""
 
 msgid "GDPR art. 5 para. 2; art. 24 para. 1"
@@ -4978,6 +5348,32 @@ msgid ""
 msgstr ""
 
 msgid "Gap analysis"
+msgstr ""
+
+#, python-brace-format
+msgid "Gap analysis approved: score {score}%. Next check in 12 months."
+msgstr ""
+
+#, python-brace-format
+msgid "Gap analysis: we are not sure about \"{question}\" Can you help?"
+msgstr ""
+
+msgid "Gap score"
+msgstr ""
+
+msgid "Gap score (draft)"
+msgstr ""
+
+#, python-brace-format
+msgid "Gap score {score}%, {critical} critical gap(s) open."
+msgstr ""
+
+#, python-brace-format
+msgid "Gap score {score}%. Next check due {due}."
+msgstr ""
+
+#, python-brace-format
+msgid "Gap score {score}%. The yearly check is due."
 msgstr ""
 
 msgid ""
@@ -5010,6 +5406,9 @@ msgstr ""
 msgid "Gibraltar"
 msgstr ""
 
+msgid "Give a short reason, then save."
+msgstr ""
+
 msgid "Give the DPIA a title"
 msgstr ""
 
@@ -5039,13 +5438,29 @@ msgstr ""
 msgid "Go to step {value}"
 msgstr ""
 
+msgid "Good practice"
+msgstr ""
+
+#, python-brace-format
+msgid "Good practice ({n})"
+msgstr ""
+
 msgid "Good practice and evidence for a Security measure."
+msgstr ""
+
+msgid "Good practice under the FADP"
+msgstr ""
+
+msgid "Good practice under the FADP; GDPR art. 24 para. 1"
 msgstr ""
 
 msgid "Good practice."
 msgstr ""
 
 msgid "Good practice: it shows staff and volunteers the rules."
+msgstr ""
+
+msgid "Governance and staff"
 msgstr ""
 
 msgid "Grant support access"
@@ -5186,6 +5601,10 @@ msgstr ""
 msgid "Hint: {value}"
 msgstr ""
 
+#, python-brace-format
+msgid "History ({n} approved)"
+msgstr ""
+
 msgid "Home"
 msgstr ""
 
@@ -5303,6 +5722,11 @@ msgstr ""
 msgid "I have read the draft and approve the report"
 msgstr ""
 
+msgid ""
+"I have read the results and the answers are correct to the best of my "
+"knowledge."
+msgstr ""
+
 msgid "I have read this version and approve it"
 msgstr ""
 
@@ -5379,6 +5803,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"If someone asks for a copy of their data, does your staff know who "
+"handles it?"
+msgstr ""
+
+msgid ""
 "If the GDPR applies to you, the EU authority's own list of processing "
 "that needs a DPIA also counts, the necessity and proportionality must be "
 "assessed, and a high residual risk means consulting the EU authority "
@@ -5405,6 +5834,16 @@ msgid "Impact assessment"
 msgstr ""
 
 msgid "Importance"
+msgstr ""
+
+msgid "Important"
+msgstr ""
+
+#, python-brace-format
+msgid "Important ({n})"
+msgstr ""
+
+msgid "Important gaps"
 msgstr ""
 
 msgid "Imported, to confirm"
@@ -5605,6 +6044,9 @@ msgstr ""
 msgid "Is one copy kept separately (offline or in another place)?"
 msgstr ""
 
+msgid "Is one named person responsible for data protection in your organisation?"
+msgstr ""
+
 msgid "Is personal data affected?"
 msgstr ""
 
@@ -5673,6 +6115,9 @@ msgid "Is work data kept out of private accounts and private chat apps?"
 msgstr ""
 
 msgid "Is working from home secured (two-step login, firewall on home computers)?"
+msgstr ""
+
+msgid "Is your privacy notice published where people see it?"
 msgstr ""
 
 msgid "Islande"
@@ -5913,6 +6358,10 @@ msgstr ""
 msgid "Last confirmed check: {value}"
 msgstr ""
 
+#, python-brace-format
+msgid "Last session: {day}."
+msgstr ""
+
 msgid "Last sign-in"
 msgstr ""
 
@@ -5925,6 +6374,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Last: {on}"
+msgstr ""
+
+msgid "Latest check"
 msgstr ""
 
 #, python-brace-format
@@ -6090,6 +6542,9 @@ msgid ""
 msgstr ""
 
 msgid "Lock the office and the cabinets with member or client files."
+msgstr ""
+
+msgid "Log a session"
 msgstr ""
 
 msgid "Log intact"
@@ -6487,6 +6942,9 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
+msgid "New projects and DPIA"
+msgstr ""
+
 msgid "New request"
 msgstr ""
 
@@ -6500,6 +6958,9 @@ msgid "Newsletter subscribers"
 msgstr ""
 
 msgid "Newsletter subscription"
+msgstr ""
+
+msgid "Next check due"
 msgstr ""
 
 msgid "Next deadline"
@@ -6517,6 +6978,9 @@ msgid "Next review: **{on}** {badge}"
 msgstr ""
 
 msgid "Next step"
+msgstr ""
+
+msgid "Next theme"
 msgstr ""
 
 msgid "No"
@@ -6566,10 +7030,19 @@ msgid ""
 " or create a new entry."
 msgstr ""
 
+msgid "No activity was found to need an impact assessment."
+msgstr ""
+
 msgid "No activity with children."
 msgstr ""
 
 msgid "No approved document in the library yet."
+msgstr ""
+
+msgid "No approved gap analysis yet."
+msgstr ""
+
+msgid "No approved privacy notice yet."
 msgstr ""
 
 msgid "No approved report yet."
@@ -6584,6 +7057,12 @@ msgstr ""
 msgid ""
 "No authority needs to be consulted. Approve the DPIA and review it when "
 "the processing changes."
+msgstr ""
+
+msgid "No breach notice is overdue"
+msgstr ""
+
+msgid "No breach notice is overdue."
 msgstr ""
 
 #, python-brace-format
@@ -6620,12 +7099,18 @@ msgid ""
 "storage, e-mail, accounting, newsletter, member software, IT support."
 msgstr ""
 
+msgid "No data processor recorded."
+msgstr ""
+
 msgid ""
 "No data processor recorded. Most organisations use at least an e-mail or "
 "cloud service."
 msgstr ""
 
 msgid "No disclosure abroad recorded."
+msgstr ""
+
+msgid "No disclosure abroad without a safeguard."
 msgstr ""
 
 msgid "No e-mail or phone of the organisation is recorded."
@@ -6647,6 +7132,12 @@ msgid ""
 "No full record needed? Describe each activity here in a few words. It is "
 "saved in the RoPA as a draft entry, where you can complete it later. Data"
 " processors and countries abroad go in Processors and transfers."
+msgstr ""
+
+msgid "No gap analysis approved yet."
+msgstr ""
+
+msgid "No gaps found. Well done: keep it up and repeat the check in a year."
 msgstr ""
 
 msgid "No incident in the period."
@@ -6686,6 +7177,9 @@ msgstr ""
 msgid "No open invitations."
 msgstr ""
 
+msgid "No open request is past its deadline."
+msgstr ""
+
 msgid "No open request."
 msgstr ""
 
@@ -6717,6 +7211,9 @@ msgid ""
 msgstr ""
 
 msgid "No processing activity recorded yet."
+msgstr ""
+
+msgid "No questions in this theme: everything comes from your other pages."
 msgstr ""
 
 msgid ""
@@ -6760,6 +7257,9 @@ msgid ""
 "(FADP art. 12 para. 3)."
 msgstr ""
 
+msgid "No session logged in the last 12 months."
+msgstr ""
+
 msgid "No sign of a high risk in your answers. The check is kept as evidence."
 msgstr ""
 
@@ -6789,6 +7289,9 @@ msgstr ""
 msgid "No such file"
 msgstr ""
 
+msgid "No such gap analysis"
+msgstr ""
+
 msgid "No such incident in this organisation"
 msgstr ""
 
@@ -6809,6 +7312,9 @@ msgid "No suggestion available, choose the type yourself. ({error})"
 msgstr ""
 
 msgid "No support access is open."
+msgstr ""
+
+msgid "No training session logged yet."
 msgstr ""
 
 msgid "No user given for the organisation"
@@ -6902,6 +7408,12 @@ msgstr ""
 msgid "Not answered yet"
 msgstr ""
 
+msgid "Not answered yet in Security measures."
+msgstr ""
+
+msgid "Not answered yet."
+msgstr ""
+
 #, python-brace-format
 msgid "Not approved: {error}"
 msgstr ""
@@ -6941,6 +7453,9 @@ msgstr ""
 msgid "Not for us"
 msgstr ""
 
+msgid "Not found in the Document library."
+msgstr ""
+
 msgid ""
 "Not if the GDPR applies to you. The GDPR asks for a notice for **any "
 "risk**, not only a high risk, within 72 hours. Without an establishment "
@@ -6958,6 +7473,9 @@ msgstr ""
 msgid ""
 "Not in OPDo annex 1: a safeguard (FADP art. 16 para. 2) or a derogation "
 "(art. 17) is needed."
+msgstr ""
+
+msgid "Not in the Document library yet."
 msgstr ""
 
 msgid ""
@@ -6984,6 +7502,9 @@ msgid "Not needed"
 msgstr ""
 
 msgid "Not needed for you"
+msgstr ""
+
+msgid "Not needed for you."
 msgstr ""
 
 msgid "Not rated"
@@ -7056,6 +7577,9 @@ msgstr ""
 msgid "Nothing changed, so nothing was saved."
 msgstr ""
 
+msgid "Nothing in this group."
+msgstr ""
+
 msgid "Nothing is sent by itself. Send a question when you are ready."
 msgstr ""
 
@@ -7082,6 +7606,11 @@ msgid "Notices overdue"
 msgstr ""
 
 msgid "Notices sent"
+msgstr ""
+
+msgid ""
+"Notices to the FDPIC (and where needed to the people concerned) have "
+"deadlines."
 msgstr ""
 
 #, python-brace-format
@@ -7137,6 +7666,9 @@ msgstr ""
 msgid "OPDo art. 15 para. 4; GDPR art. 33 para. 5"
 msgstr ""
 
+msgid "OPDo art. 18 para. 1"
+msgstr ""
+
 msgid "OPDo art. 24"
 msgstr ""
 
@@ -7147,6 +7679,9 @@ msgid "OPDo art. 24 let. a and b"
 msgstr ""
 
 msgid "OPDo art. 24 let. b"
+msgstr ""
+
+msgid "OPDo art. 3"
 msgstr ""
 
 msgid "OPDo art. 3 para. 1 let. a"
@@ -7242,12 +7777,24 @@ msgstr ""
 msgid "On which legal basis (GDPR)?"
 msgstr ""
 
+msgid "On your website, on the membership and donation forms, at events."
+msgstr ""
+
 msgid "Once a year, restore one folder and check that it opens."
+msgstr ""
+
+msgid ""
+"Once a year: do you really do what the law asks? Checks what the tool "
+"knows, asks the rest, and lists the gaps by importance with one button "
+"each to fix them."
 msgstr ""
 
 msgid ""
 "One form can collect several consents, for example a membership form with"
 " newsletter and photos."
+msgstr ""
+
+msgid "One named person is responsible for data protection"
 msgstr ""
 
 msgid "One page with the rules makes them known and lets you show what you do."
@@ -7388,6 +7935,12 @@ msgstr ""
 msgid "Open DPIA"
 msgstr ""
 
+msgid "Open Document library"
+msgstr ""
+
+msgid "Open Incidents"
+msgstr ""
+
 msgid "Open Platform"
 msgstr ""
 
@@ -7398,6 +7951,9 @@ msgid "Open Processors"
 msgstr ""
 
 msgid "Open Processors and transfers"
+msgstr ""
+
+msgid "Open Requests"
 msgstr ""
 
 msgid "Open RoPA"
@@ -7671,6 +8227,10 @@ msgstr ""
 msgid "Partly"
 msgstr ""
 
+msgctxt "gap"
+msgid "Partly"
+msgstr ""
+
 msgid "Partly in place"
 msgstr ""
 
@@ -7707,6 +8267,9 @@ msgstr ""
 msgid "People and rules"
 msgstr ""
 
+msgid "People are told when you get their data from someone else"
+msgstr ""
+
 msgid "People cannot be identified from the data."
 msgstr ""
 
@@ -7739,6 +8302,17 @@ msgstr ""
 msgid "People informed"
 msgstr ""
 
+msgid ""
+"People may ask that wrong data be corrected and, in many cases, that data"
+" be deleted."
+msgstr ""
+
+msgid ""
+"People must be told who you are, why you collect their data and who "
+"receives it. Wilfully failing to inform is a criminal offence (fine up to"
+" CHF 250,000)."
+msgstr ""
+
 msgid "People must know that what they see stays inside the organisation."
 msgstr ""
 
@@ -7746,8 +8320,21 @@ msgstr ""
 msgid "People who depend on you (subordination): {people}."
 msgstr ""
 
+msgid ""
+"People who know the rules make fewer mistakes (wrong recipient, weak "
+"password, phishing)."
+msgstr ""
+
+msgid ""
+"People who see personal data should only use it for their task and keep "
+"it confidential."
+msgstr ""
+
 #, python-brace-format
 msgid "People with access to **{name}**."
+msgstr ""
+
+msgid "People's rights"
 msgstr ""
 
 msgid "Period"
@@ -7948,6 +8535,14 @@ msgid "Processing regulation"
 msgstr ""
 
 msgid "Processing regulation and internal data protection policies"
+msgstr ""
+
+msgid ""
+"Processing that may bring a high risk for people needs an impact "
+"assessment first."
+msgstr ""
+
+msgid "Processors and abroad"
 msgstr ""
 
 msgid "Processors and transfers"
@@ -8283,6 +8878,9 @@ msgstr ""
 msgid "Records (open to review)"
 msgstr ""
 
+msgid "Records and retention"
+msgstr ""
+
 msgid "Recovery codes"
 msgstr ""
 
@@ -8488,6 +9086,9 @@ msgid ""
 "deadline, identity check, decision, answer and journal."
 msgstr ""
 
+msgid "Requests from people are answered within 30 days"
+msgstr ""
+
 msgid "Require two-step verification for all members"
 msgstr ""
 
@@ -8535,7 +9136,13 @@ msgstr ""
 msgid "Responsible person (e.g. president, director)"
 msgstr ""
 
+msgid "Restoring a backup was tested in the last 12 months"
+msgstr ""
+
 msgid "Result"
+msgstr ""
+
+msgid "Results"
 msgstr ""
 
 #, python-brace-format
@@ -8684,6 +9291,9 @@ msgstr ""
 msgid "Run the association's bodies as its statutes require"
 msgstr ""
 
+msgid "Run your first gap analysis (about 15 minutes)."
+msgstr ""
+
 msgid "Running"
 msgstr ""
 
@@ -8808,6 +9418,9 @@ msgstr ""
 msgid "Say in a few words why this measure is not relevant"
 msgstr ""
 
+msgid "Say in a few words why this question is not relevant"
+msgstr ""
+
 msgid "Say in a few words why you do not do a DPIA"
 msgstr ""
 
@@ -8836,6 +9449,26 @@ msgstr ""
 msgid "Security measure"
 msgstr ""
 
+#, python-brace-format
+msgid "Security measure {key}: in place."
+msgstr ""
+
+#, python-brace-format
+msgid "Security measure {key}: not answered yet."
+msgstr ""
+
+#, python-brace-format
+msgid "Security measure {key}: not in place."
+msgstr ""
+
+#, python-brace-format
+msgid "Security measure {key}: not relevant for you."
+msgstr ""
+
+#, python-brace-format
+msgid "Security measure {key}: partly done, to confirm or due for review."
+msgstr ""
+
 msgid "Security measures"
 msgstr ""
 
@@ -8843,6 +9476,9 @@ msgid "Security measures (TOMs)"
 msgstr ""
 
 msgid "Security measures (let. f)"
+msgstr ""
+
+msgid "Security measures not answered yet."
 msgstr ""
 
 msgid "Security measures that reduce this risk"
@@ -8856,6 +9492,9 @@ msgstr ""
 msgid ""
 "Security records say {parts}. Check that this was true for the data in "
 "this incident before you answer."
+msgstr ""
+
+msgid "See the results"
 msgstr ""
 
 msgid "See your dashboard and your next steps"
@@ -9171,6 +9810,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Someone must make sure the rules are applied, from the planning of a "
+"project onwards. Without a named person, nobody does it."
+msgstr ""
+
+msgid ""
 "Someone outside your organisation who handles personal data **for you and"
 " on your instructions**, as a service. You decide why the data is used "
 "and how: you are the data controller. Typical examples: an IT company "
@@ -9231,12 +9875,26 @@ msgstr ""
 msgid "Staff"
 msgstr ""
 
+msgid ""
+"Staff and volunteers had a short data protection session in the last 12 "
+"months"
+msgstr ""
+
+msgid "Staff and volunteers have signed a confidentiality undertaking"
+msgstr ""
+
 msgid "Staff and volunteers in charge of the support"
+msgstr ""
+
+msgid "Staff and volunteers know how to report a suspected breach"
 msgstr ""
 
 msgid ""
 "Staff and volunteers often work from home, on networks and devices you do"
 " not control."
+msgstr ""
+
+msgid "Staff know who handles a request for a copy of data"
 msgstr ""
 
 msgid "Staff management"
@@ -9253,6 +9911,9 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
+msgid "Start a new check"
+msgstr ""
+
 msgid "Start a new version"
 msgstr ""
 
@@ -9262,6 +9923,12 @@ msgid ""
 msgstr ""
 
 msgid "Start the DPIA"
+msgstr ""
+
+msgid "Start the gap analysis"
+msgstr ""
+
+msgid "Start the yearly check"
 msgstr ""
 
 msgid "Start with e-mail and the tool that holds the most personal data."
@@ -9676,6 +10343,9 @@ msgstr ""
 msgid "The automatic inbox check failed: {error}"
 msgstr ""
 
+msgid "The board or management looks at data protection once a year"
+msgstr ""
+
 msgid ""
 "The built-in protection of Windows and macOS is enough for most small "
 "teams."
@@ -9764,6 +10434,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "The due date {due} is a weekend: plan to answer the working day before."
+msgstr ""
+
+msgid ""
+"The duty to inform also applies when the data does not come from the "
+"person (for example a list of participants from a partner)."
+msgstr ""
+
+msgid "The essential security measures are in place"
 msgstr ""
 
 msgid "The evidence link must start with https://"
@@ -9861,6 +10539,9 @@ msgstr ""
 msgid "The postal address of the organisation is missing."
 msgstr ""
 
+msgid "The privacy notice is published where people see it"
+msgstr ""
+
 msgid "The processing includes high-risk profiling."
 msgstr ""
 
@@ -9890,6 +10571,12 @@ msgstr ""
 msgid "The reason is too long or contains control characters"
 msgstr ""
 
+msgid ""
+"The record lists what you do with personal data. Small organisations with"
+" low risk may be exempt, but the record is still the basis of every other"
+" page."
+msgstr ""
+
 msgid "The register is empty."
 msgstr ""
 
@@ -9901,6 +10588,16 @@ msgid ""
 msgstr ""
 
 msgid "The requester has been informed"
+msgstr ""
+
+msgid ""
+"The rules must be taken into account from the planning stage, when "
+"changes are still cheap."
+msgstr ""
+
+msgid ""
+"The score and the gaps are those of the day of approval; the other "
+"sections show the state on the day of the report."
 msgstr ""
 
 msgid ""
@@ -9945,6 +10642,15 @@ msgstr ""
 msgid "The title is too long (at most {max_title} characters)"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The tool already knows a lot from your other pages (RoPA, processors, "
+"security measures, documents...). It checks those by itself and asks you "
+"only what it cannot know: about **{questions} questions** in 8 themes, "
+"about 15 minutes. You get a score, the gaps sorted by importance and one "
+"button per gap to fix it."
+msgstr ""
+
 msgid "The two new passwords are not the same."
 msgstr ""
 
@@ -9961,6 +10667,10 @@ msgid ""
 "The website deals with sensitive subjects or its cookies build profiles "
 "across websites: ask for express consent (opt-in) before setting non-"
 "essential cookies."
+msgstr ""
+
+#, python-brace-format
+msgid "The yearly gap analysis is due on {due}."
 msgstr ""
 
 msgid ""
@@ -9982,6 +10692,14 @@ msgid ""
 "backups). The provider is a data processor: check its contract and where "
 "the data goes, in the tab Processors and transfers. A foreign provider "
 "may mean a disclosure abroad."
+msgstr ""
+
+msgid "Think of old member lists, applications, e-mails and paper files."
+msgstr ""
+
+msgid ""
+"Think of the member list, e-mails, Excel files, the accounting tool and "
+"paper files."
 msgstr ""
 
 msgid ""
@@ -10063,6 +10781,9 @@ msgstr ""
 msgid ""
 "This form was approved and may have been signed: set it to \"no longer "
 "used\" instead of deleting it"
+msgstr ""
+
+msgid "This gap analysis is approved and can no longer be changed"
 msgstr ""
 
 msgid "This incident is already closed"
@@ -10178,6 +10899,9 @@ msgstr ""
 msgid "To"
 msgstr ""
 
+msgid "To answer a request you must search every place where data is kept."
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "To appoint a data protection adviser (DPO), contact Alpine Legal Cyber: "
@@ -10185,6 +10909,17 @@ msgid ""
 msgstr ""
 
 msgid "To check"
+msgstr ""
+
+#, python-brace-format
+msgid "To check (country not known or foreign provider): {names}."
+msgstr ""
+
+#, python-brace-format
+msgid "To check ({n})"
+msgstr ""
+
+msgid "To check with the DPO"
 msgstr ""
 
 msgid "To check with your DPO"
@@ -10256,6 +10991,9 @@ msgid "Training session saved."
 msgstr ""
 
 msgid "Training sessions in the period"
+msgstr ""
+
+msgid "Transparency"
 msgstr ""
 
 msgid "Treasurer or accounting"
@@ -10375,6 +11113,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Unknown activity fields: {sorted}"
+msgstr ""
+
+msgid "Unknown answer"
 msgstr ""
 
 msgid "Unknown answer about personal data"
@@ -10518,6 +11259,9 @@ msgstr ""
 msgid "Unknown value in {key}"
 msgstr ""
 
+msgid "Unless you must keep it, for example accounting records."
+msgstr ""
+
 msgid "Unlikely"
 msgstr ""
 
@@ -10657,6 +11401,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Version {version} approved by {approved_by} on {value}"
+msgstr ""
+
+#, python-brace-format
+msgid "Version {version} approved."
 msgstr ""
 
 #, python-brace-format
@@ -10952,10 +11700,18 @@ msgstr ""
 msgid "When must we notify the FDPIC?"
 msgstr ""
 
+msgid "When someone asks you to correct or delete their data, do you do it?"
+msgstr ""
+
 msgid ""
 "When the breach **likely leads to a high risk** for the people, as soon "
 "as possible. Below that, there is no duty, but you must still document "
 "the incident. This tool sets an internal target of 24 hours."
+msgstr ""
+
+msgid ""
+"When the retention period ends, do you really delete or anonymise the "
+"data?"
 msgstr ""
 
 msgid ""
@@ -10972,6 +11728,11 @@ msgid ""
 "19). The drafts are filled from your RoPA and your data processors: "
 "answer the open questions, read the draft, approve it, then publish it "
 "yourself."
+msgstr ""
+
+msgid ""
+"When you get personal data from someone else, do you tell the people "
+"concerned?"
 msgstr ""
 
 msgid ""
@@ -11049,6 +11810,11 @@ msgid "Who can see what"
 msgstr ""
 
 msgid ""
+"Who decides, who informs the FDPIC and the people concerned, and where "
+"the breach is documented."
+msgstr ""
+
+msgid ""
 "Who did what, newest first. The log cannot be changed: each line is "
 "chained to the one before. Kept at least one year."
 msgstr ""
@@ -11114,6 +11880,9 @@ msgid "Why do these laws apply?"
 msgstr ""
 
 msgid "Why does the form say “Needs update”?"
+msgstr ""
+
+msgid "Why does this not apply to you?"
 msgstr ""
 
 msgid "Why is it not a personal data breach?"
@@ -11207,6 +11976,9 @@ msgid ""
 "then print and sign."
 msgstr ""
 
+msgid "Wrong data can harm people (a letter to an old address, a wrong amount)."
+msgstr ""
+
 msgid "Wrong or old data leads to a wrong decision"
 msgstr ""
 
@@ -11214,6 +11986,9 @@ msgid "Yes"
 msgstr ""
 
 msgid "Yes, at least in part"
+msgstr ""
+
+msgid "Yes, discard"
 msgstr ""
 
 msgid ""
@@ -11265,7 +12040,13 @@ msgstr ""
 msgid "You are the only member."
 msgstr ""
 
+msgid "You can find all data about one person within 30 days"
+msgstr ""
+
 msgid "You can untick what you do not do, and remove any draft later."
+msgstr ""
+
+msgid "You checked that every data processor keeps the data secure"
 msgstr ""
 
 msgid "You checked your text: hide this warning."
@@ -11273,6 +12054,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "You chose “Other”: describe the other {what}"
+msgstr ""
+
+msgid "You collect only the data you need, with privacy-friendly default settings"
 msgstr ""
 
 msgid ""
@@ -11301,6 +12085,9 @@ msgstr ""
 msgid "You keep {what} in {names}. Still needed: {gaps}."
 msgstr ""
 
+msgid "You know every online tool used with personal data"
+msgstr ""
+
 msgid ""
 "You manage customers and licences here. You do not see their data: a "
 "customer's Org Admin can open time-limited support access in Members."
@@ -11314,6 +12101,11 @@ msgid ""
 " months (three for complex cases) and charges a fee. A private "
 "organisation can instead consult its own data protection adviser, if it "
 "has appointed one under FADP art. 10."
+msgstr ""
+
+msgid ""
+"You must make sure the provider can guarantee data security, for example "
+"with its security page or a certification."
 msgstr ""
 
 msgid "You offer goods or services, paid or free, to people in the EU."
@@ -11367,6 +12159,10 @@ msgid "Your answer"
 msgstr ""
 
 #, python-brace-format
+msgid "Your answer: {answer}"
+msgstr ""
+
+#, python-brace-format
 msgid "Your data concerned: {data}."
 msgstr ""
 
@@ -11414,7 +12210,13 @@ msgstr ""
 msgid "Your password, to turn it off"
 msgstr ""
 
+msgid "Your privacy notice is approved and up to date"
+msgstr ""
+
 msgid "Your question"
+msgstr ""
+
+msgid "Your record of processing activities is complete and up to date"
 msgstr ""
 
 #, python-brace-format
@@ -12081,6 +12883,16 @@ msgid "{added} new request(s) added."
 msgstr ""
 
 #, python-brace-format
+msgid "{answered} of {total} questions answered"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{answered} of {total} questions answered. {auto} automatic checks read "
+"from your other pages."
+msgstr ""
+
+#, python-brace-format
 msgid "{capitalize} is too long"
 msgstr ""
 
@@ -12150,11 +12962,27 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid "{count} activity(ies) in the record."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} change(s) since version {version}."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} draft activity(ies) to review."
+msgstr ""
+
+#, python-brace-format
 msgid "{count} draft entry(ies) added. Open each one to adapt it."
 msgstr ""
 
 #, python-brace-format
 msgid "{count} draft(s) to keep, change or remove, on the Dashboard."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} incident(s) with a notice past its deadline."
 msgstr ""
 
 #, python-brace-format
@@ -12166,7 +12994,23 @@ msgid "{count} new"
 msgstr ""
 
 #, python-brace-format
+msgid "{count} of {total} activity(ies) without a retention period: {names}."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} of {total} not checked: {names}."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} of {total} without an agreement: {names}."
+msgstr ""
+
+#, python-brace-format
 msgid "{count} open"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} open request(s) past the deadline."
 msgstr ""
 
 #, python-brace-format
@@ -12308,6 +13152,14 @@ msgid ""
 "{foreign} text(s) entered in the RoPA or on this page seem not to be in "
 "{value}: {shown}{more}. Give the wording for the notice under Texts in "
 "the notice language."
+msgstr ""
+
+#, python-brace-format
+msgid "{found} Source: {source}."
+msgstr ""
+
+#, python-brace-format
+msgid "{found} · {source} · {refs}"
 msgstr ""
 
 #, python-brace-format
@@ -12514,6 +13366,10 @@ msgid "{new_reports} new incident report(s) from staff to look at: tab Reports."
 msgstr ""
 
 #, python-brace-format
+msgid "{ok} of {total} in place"
+msgstr ""
+
+#, python-brace-format
 msgid "{open} open · {partly} partly · {review} review due · {confirm} to confirm"
 msgstr ""
 
@@ -12625,6 +13481,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "{ref} “{name}”: no data categories recorded."
+msgstr ""
+
+#, python-brace-format
+msgid "{ref}, approved"
+msgstr ""
+
+#, python-brace-format
+msgid "{ref}, approved by {who} on {day}"
 msgstr ""
 
 #, python-brace-format

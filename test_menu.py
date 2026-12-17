@@ -9,7 +9,7 @@ class MenuTest(unittest.TestCase):
     def test_every_menu_page_is_in_exactly_one_section(self):
         pages = menu.all_pages()
         self.assertEqual(len(pages), len(set(pages)))
-        self.assertEqual(len(pages), 11)
+        self.assertEqual(len(pages), 12)
 
     def test_every_role_page_except_home_and_account_pages_is_in_a_section(self):
         outside = {"home", "members", "account", "report-request", "incidents"}
@@ -28,7 +28,7 @@ class MenuTest(unittest.TestCase):
 
     def test_viewer_has_no_setup_wizard(self):
         shown = menu.sections_for(access.PAGES["viewer"])
-        self.assertEqual(shown[0].pages, ("dashboard",))
+        self.assertEqual(shown[0].pages, ("dashboard", "gap-analysis"))
         self.assertEqual(len(shown), 5)
 
     def test_empty_sections_are_dropped(self):

@@ -45,6 +45,23 @@ def collect(conn, today: date = None, org_id: str = None) -> list:
     return sorted(items, key=lambda item: (ORDER[item["level"]], item["case_id"]))
 
 
+def gap_due(conn, today: date = None, org_id: str = None) -> list:
+    """Organisations whose yearly gap analysis is due within 30 days or overdue."""
+    import gap  # gap reads dashboard, which reads storage
+    today = today or date.today()
+    orgs = [storage.get_organisation(conn, org_id)] if org_id else \
+        storage.list_organisations(conn)
+    items = []
+    for org in orgs:
+        latest = storage.latest_gap_check(conn, org["id"])
+        if gap.due_soon(latest, today):
+            items.append({"org_id": org["id"], "org": org["name"],
+                          "text": i18n.fmt(N_("The yearly gap analysis is due on {due}."),
+                                           due=i18n.format_date(gap.next_due(
+                                               latest["approved_at"])))})
+    return items
+
+
 def digest(items: list) -> str:
     if not items:
         return "No reminders."
@@ -55,4 +72,6 @@ def digest(items: list) -> str:
 if __name__ == "__main__":
     connection = storage.connect()
     print(digest(collect(connection)))
+    for item in gap_due(connection):
+        print(f"[CHECK] {item['org']}: {item['text']}")
     connection.close()

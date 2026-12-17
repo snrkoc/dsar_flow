@@ -142,6 +142,7 @@ def can_open(page_file: str) -> bool:
     url = {"modules/privacy_notices.py": "privacy-notices",
            "modules/consent_forms.py": "consent-forms",
            "modules/dpo_inbox.py": "dpo-inbox",
+           "modules/gap_analysis.py": "gap-analysis",
            "modules/report_request.py": "report-request"}.get(
         page_file, page_file.removeprefix("modules/").removesuffix(".py"))
     return url in paths or (url == "home" and "" in paths)
@@ -409,6 +410,51 @@ def ring(percent: int, caption: str) -> None:
     st.markdown(
         _('<div class="ring"><svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="{percent}% in order"><circle cx="50" cy="50" r="42" fill="none" stroke="#e5e7eb" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="{colour}" stroke-width="10" stroke-linecap="round" stroke-dasharray="{value:.1f} {length:.1f}" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle" font-size="20" font-weight="700" fill="#111827">{percent}%</text><text x="50" y="64" text-anchor="middle" font-size="9" fill="#6b7280">in order</text></svg><div class="ring-caption">{escape}</div></div>').format(percent=percent, colour=colour, value=length * percent / 100, length=length, escape=html.escape(caption)),
         unsafe_allow_html=True)
+
+
+def pill(label: str, tone: str = "gray") -> str:
+    """HTML of a small status pill (tone: a key of TONES); put it in st.markdown with
+    unsafe_allow_html. The label is escaped."""
+    background, text, border = TONES.get(tone, TONES["gray"])
+    return (f'<span class="pill" style="background:{background};color:{text};border-color:'
+            f'{border}">{html.escape(str(label))}</span>')
+
+
+def bar_tiles(items: list) -> None:
+    """A grid of tiles, each with a title, a percentage bar and a short note.
+    items: (title, percent, note, tone) with tone a key of TONES."""
+    cells = []
+    for title, percent, note, tone in items:
+        percent = max(0, min(100, int(percent)))
+        colour = TONES.get(tone, TONES["gray"])[1]
+        cells.append(f'<div class="bar-tile"><div class="bar-title">{html.escape(title)}</div>'
+                     f'<div class="bar-track"><div class="bar-fill" style="width:{percent}%;'
+                     f'background:{colour}"></div></div><div class="bar-note">'
+                     f'<b style="color:{colour}">{percent}%</b> · {html.escape(note)}</div></div>')
+    st.markdown(f'<div class="bar-grid">{"".join(cells)}</div>', unsafe_allow_html=True)
+
+
+def history_bars(points: list) -> None:
+    """Small column chart of past scores, oldest first. points: (label, percent)."""
+    cells = []
+    for label, percent in points:
+        percent = max(0, min(100, int(percent)))
+        tone = "green" if percent >= 80 else ("orange" if percent >= 40 else "red")
+        cells.append(f'<div class="hist-col"><div class="hist-val">{percent}%</div>'
+                     f'<div class="hist-bar" style="height:{max(4, percent * 0.6):.0f}px;'
+                     f'background:{TONES[tone][1]}"></div><div class="hist-label">'
+                     f'{html.escape(label)}</div></div>')
+    st.markdown(f'<div class="hist">{"".join(cells)}</div>', unsafe_allow_html=True)
+
+
+def stepper(steps: list) -> None:
+    """A row of numbered steps. steps: (label, state) with state "done", "current" or "todo"."""
+    cells = []
+    for number, (label, state) in enumerate(steps, start=1):
+        mark = "✓" if state == "done" else str(number)
+        cells.append(f'<div class="step step-{state}"><span class="step-dot">{mark}</span>'
+                     f'<span class="step-label">{html.escape(label)}</span></div>')
+    st.markdown(f'<div class="stepper">{"".join(cells)}</div>', unsafe_allow_html=True)
 
 
 def onboarding_box(steps: list, progress_module, key: str) -> None:

@@ -19,6 +19,9 @@ MODULES = [
     ("modules/wizard.py", N_("Setup wizard"),
      N_("Plain yes/no questions, about one hour: drafts your record, your data processors and "
      "your privacy notice, for you to check and confirm."), True),
+    ("modules/gap_analysis.py", N_("Gap analysis"),
+     N_("Once a year: do you really do what the law asks? Checks what the tool knows, asks the "
+     "rest, and lists the gaps by importance with one button each to fix them."), True),
     ("modules/ropa.py", N_("RoPA"),
      N_("Record of processing activities: check whether a record is required, then describe "
      "each activity, its data, recipients and transfers abroad."), True),

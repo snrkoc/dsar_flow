@@ -95,6 +95,7 @@ def connect(path: str = "dsar.db") -> sqlite3.Connection:
     _create_audit_report_tables(conn)
     _create_library_tables(conn)
     _create_template_tables(conn)
+    _create_gap_tables(conn)
     if conn.execute("SELECT 1 FROM cases WHERE org_id IS NULL LIMIT 1").fetchone():
         with conn:  # cases made before organisations existed belong to the demo organisation
             conn.execute("UPDATE cases SET org_id = ? WHERE org_id IS NULL", (demo_org_id(conn),))
@@ -3404,6 +3405,162 @@ def review_template_item(conn, org_id: str, item_id: int, actor: str, status: st
                      "WHERE id = ?", (status, _now(), actor, item["id"]))
         _registre_log(conn, org_id, actor, f"template {item['template']}: {item['kind']} "
                       f"{item['item_key']} reviewed ({status})")
+
+
+# --- Gap analysis (gap.py, gap_catalogue.py) ---------------------------------------------------
+# One draft check at a time per organisation; answers are saved as the person goes. A named Org
+# Admin or Editor approves: the results are then computed once more from the live data and kept
+# as a frozen snapshot with the score. Approved checks are never changed. Every change goes to
+# registre_events and the central audit log.
+
+def _create_gap_tables(conn) -> None:
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS gap_checks (
+               id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL, ref TEXT NOT NULL,
+               status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL,
+               created_by TEXT NOT NULL, approved_by TEXT, approved_at TEXT,
+               score INTEGER, counts TEXT, snapshot TEXT, rule_version TEXT NOT NULL,
+               UNIQUE (org_id, ref))""")
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS gap_answers (
+               org_id TEXT NOT NULL, check_id INTEGER NOT NULL, item_key TEXT NOT NULL,
+               answer TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
+               updated_at TEXT NOT NULL, updated_by TEXT NOT NULL,
+               PRIMARY KEY (check_id, item_key))""")
+
+
+def _gap_dict(conn, row) -> dict:
+    check = dict(row)
+    check["counts"] = json.loads(check["counts"]) if check.get("counts") else {}
+    check["snapshot"] = json.loads(check["snapshot"]) if check.get("snapshot") else []
+    check["answers"] = {
+        a["item_key"]: {"answer": a["answer"], "reason": a["reason"],
+                        "updated_by": a["updated_by"], "updated_at": a["updated_at"]}
+        for a in conn.execute("SELECT * FROM gap_answers WHERE check_id = ?", (check["id"],))}
+    return check
+
+
+def get_gap_check(conn, org_id: str, check_id: int) -> dict:
+    row = conn.execute("SELECT * FROM gap_checks WHERE org_id = ? AND id = ?",
+                       (org_id, check_id)).fetchone()
+    if row is None:
+        raise ValueError(N_("No such gap analysis"))
+    return _gap_dict(conn, row)
+
+
+def gap_draft(conn, org_id: str):
+    """The check being answered, or None."""
+    row = conn.execute("SELECT * FROM gap_checks WHERE org_id = ? AND status = 'draft' "
+                       "ORDER BY id DESC LIMIT 1", (org_id,)).fetchone()
+    return _gap_dict(conn, row) if row else None
+
+
+def list_gap_checks(conn, org_id: str) -> list:
+    """Approved checks, newest first."""
+    get_organisation(conn, org_id)
+    rows = conn.execute("SELECT * FROM gap_checks WHERE org_id = ? AND status = 'approved' "
+                        "ORDER BY approved_at DESC, id DESC", (org_id,)).fetchall()
+    return [_gap_dict(conn, row) for row in rows]
+
+
+def latest_gap_check(conn, org_id: str):
+    checks = list_gap_checks(conn, org_id)
+    return checks[0] if checks else None
+
+
+def start_gap_check(conn, org_id: str, actor: str, today: date = None) -> int:
+    """A new draft check. Only one draft at a time."""
+    actor = _require_actor(actor)
+    get_organisation(conn, org_id)
+    if gap_draft(conn, org_id):
+        raise ValueError(N_("A gap analysis is already in progress: continue it first"))
+    import gap  # gap imports dashboard, which imports this module
+    year = (today or date.today()).year
+    count = conn.execute("SELECT COUNT(*) FROM gap_checks WHERE org_id = ? AND ref LIKE ?",
+                         (org_id, f"GA-{year}-%")).fetchone()[0]
+    ref = f"GA-{year}-{count + 1:02d}"
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO gap_checks (org_id, ref, created_at, created_by, rule_version) "
+            "VALUES (?, ?, ?, ?, ?)", (org_id, ref, _now(), actor, gap.RULE_VERSION))
+        _registre_log(conn, org_id, actor, f"gap analysis {ref} started")
+    return cursor.lastrowid
+
+
+def _gap_open_draft(conn, org_id: str, check_id: int) -> dict:
+    check = get_gap_check(conn, org_id, check_id)
+    if check["status"] != "draft":
+        raise ValueError(N_("This gap analysis is approved and can no longer be changed"))
+    return check
+
+
+def save_gap_answer(conn, org_id: str, check_id: int, actor: str, key: str, answer: str,
+                    reason: str = "") -> None:
+    """Save (or change) the answer to one question of the draft check."""
+    import gap
+    actor = _require_actor(actor)
+    check = _gap_open_draft(conn, org_id, check_id)
+    key, answer, reason = gap.check_answer(key, answer, reason)
+    with conn:
+        conn.execute(
+            "INSERT INTO gap_answers (org_id, check_id, item_key, answer, reason, updated_at, "
+            "updated_by) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (check_id, item_key) DO "
+            "UPDATE SET answer = excluded.answer, reason = excluded.reason, "
+            "updated_at = excluded.updated_at, updated_by = excluded.updated_by",
+            (org_id, check_id, key, answer, reason, _now(), actor))
+        _registre_log(conn, org_id, actor, f"gap analysis {check['ref']} answer {key}: {answer}")
+
+
+def discard_gap_draft(conn, org_id: str, check_id: int, actor: str) -> None:
+    """Delete a check that was never approved, with its answers."""
+    actor = _require_actor(actor)
+    check = _gap_open_draft(conn, org_id, check_id)
+    with conn:
+        conn.execute("DELETE FROM gap_answers WHERE check_id = ?", (check_id,))
+        conn.execute("DELETE FROM gap_checks WHERE id = ?", (check_id,))
+        _registre_log(conn, org_id, actor, f"gap analysis {check['ref']} discarded")
+
+
+def gap_results(conn, org_id: str, check: dict = None, now: datetime = None) -> list:
+    """Results of a check: the frozen snapshot of an approved one, else computed live from the
+    modules and the draft's answers."""
+    import dashboard
+    import gap
+    if check and check["status"] == "approved":
+        return gap.from_snapshot(check["snapshot"])
+    return gap.evaluate(dashboard.collect(conn, org_id), (check or {}).get("answers") or {},
+                        now)
+
+
+def approve_gap_check(conn, org_id: str, check_id: int, actor: str,
+                      now: datetime = None) -> int:
+    """A named Org Admin or Editor approves the draft: results computed once more from the live
+    data, kept as a frozen snapshot with the score. Returns the score."""
+    import gap
+    actor = _require_actor(actor)
+    access.check(conn, org_id, actor, "edit")  # before any work, also for a refused person
+    check = _gap_open_draft(conn, org_id, check_id)
+    results = gap_results(conn, org_id, check, now)
+    if not gap.ready_to_approve(results):
+        raise ValueError(N_("Answer every question first (Not sure is an answer too)"))
+    score = gap.score(results)
+    counts = gap.counts(results)
+    with conn:
+        conn.execute(
+            "UPDATE gap_checks SET status = 'approved', approved_by = ?, approved_at = ?, "
+            "score = ?, counts = ?, snapshot = ?, rule_version = ? WHERE id = ?",
+            (accounts.signature(conn, actor, org_id), _now(), score,
+             json.dumps(counts), json.dumps(gap.to_snapshot(results), ensure_ascii=False),
+             gap.RULE_VERSION, check_id))
+        _registre_log(conn, org_id, actor, f"gap analysis {check['ref']} approved (score "
+                      f"{score}%, {counts['critical']} critical, {counts['important']} "
+                      f"important gaps)")
+    return score
+
+
+def gap_may_edit(conn, org_id: str, user_id: str) -> bool:
+    """Org Admin and DPO / Editor answer and approve (anyone while sign-in is off)."""
+    return not access.enforced(conn) or access.can(conn, org_id, user_id, "edit")
 
 
 if __name__ == "__main__":

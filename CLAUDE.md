@@ -18,7 +18,7 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `ui.py`: small shared UI helpers (incl. `ui.dataframe` / `ui.data_editor`, which translate table columns)
 - `ui_lang.py`: language of the browser session (`from ui_lang import _`, `ui_lang.tr`, `ui_lang.err`)
 - `modules/`: one file per page
-  - `home.py`, `dashboard.py`, `wizard.py` (setup wizard)
+  - `home.py`, `dashboard.py`, `wizard.py` (setup wizard), `gap_analysis.py` (yearly gap analysis)
   - `requests.py` (data subject access requests), `report_request.py` (staff pass on a request)
   - `ropa.py` (record of processing activities), `processors.py` (processors and disclosure abroad)
   - `privacy_notices.py`, `consent_forms.py`, `dpia.py`, `security.py`, `incidents.py`
@@ -39,6 +39,8 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `wizard_rules.py`, `wizard_flow.py`, `wizard_apply.py`: setup wizard rules, questions/progress,
   applying confirmed results as drafts in the other modules
 - `progress.py`, `dashboard.py`: onboarding checklist, urgent deadlines, next step
+- `gap.py` + `gap_catalogue.py`: gap analysis rules (priority, score, action plan, yearly repeat) and
+  its fixed themes, questions and automatic checks read from the other modules
 - `sector_templates.py`: sector starter packs (Swiss association): pre-ticked activities, legal
   bases, consent forms and library drafts; `storage.template_items` keeps their review
 - `menu.py`: the five top menu sections and their pages, filtered by role

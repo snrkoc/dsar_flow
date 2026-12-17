@@ -41,13 +41,13 @@ NEEDS = {
 
 # Pages (menu entries) per role. Reporter pages are the two submission forms.
 PAGES = {
-    "admin": {"home", "dashboard", "wizard", "ropa", "processors", "privacy-notices",
+    "admin": {"home", "dashboard", "wizard", "gap-analysis", "ropa", "processors", "privacy-notices",
               "requests", "incidents", "security", "dpia", "consent-forms", "documents",
               "members", "account"},
-    "editor": {"home", "dashboard", "wizard", "ropa", "processors", "privacy-notices",
+    "editor": {"home", "dashboard", "wizard", "gap-analysis", "ropa", "processors", "privacy-notices",
                "requests", "incidents", "security", "dpia", "consent-forms", "documents",
                "members", "account"},
-    "viewer": {"home", "dashboard", "ropa", "processors", "privacy-notices", "requests",
+    "viewer": {"home", "dashboard", "gap-analysis", "ropa", "processors", "privacy-notices", "requests",
                "incidents", "security", "dpia", "consent-forms", "documents", "account"},
     "reporter": {"incidents", "report-request", "account"},
 }

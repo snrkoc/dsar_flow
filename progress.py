@@ -167,7 +167,8 @@ def percent_in_order(area_list: list) -> int:
 
 
 def status_counts(area_list: list) -> dict:
-    return {status: sum(area.status == status for area in area_list)
+    counted = [a for a in area_list if a.key not in dashboard.NOT_COUNTED]
+    return {status: sum(area.status == status for area in counted)
             for status in (dashboard.TODO, dashboard.CHECK, dashboard.DONE)}
 
 

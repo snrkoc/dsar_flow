@@ -126,9 +126,26 @@ body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a po
 .stat-label {font-size:.82rem; color:#374151;}
 .ring {display:flex; flex-direction:column; align-items:center;}
 .ring-caption {font-size:.8rem; color:#6b7280; margin-top:.1rem;}
-.st-key-dash_status, .st-key-dash_urgent, .st-key-dash_start, .st-key-home_start, .st-key-dash_recent, .st-key-wiz_summary {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+.pill {display:inline-block; border:1px solid; border-radius:999px; padding:0 .55rem; font-size:.75rem; font-weight:600; line-height:1.45rem; margin-right:.25rem; white-space:nowrap;}
+.bar-grid {display:grid; grid-template-columns:repeat(auto-fill, minmax(12rem, 1fr)); gap:.6rem; margin:.2rem 0 .6rem;}
+.bar-tile {border:1px solid #e5e7eb; border-radius:10px; padding:.55rem .8rem; background:#fff;}
+.bar-title {font-size:.88rem; font-weight:600; color:#1f2937; margin-bottom:.35rem;}
+.bar-track {height:6px; border-radius:3px; background:#e5e7eb; overflow:hidden;}
+.bar-fill {height:6px; border-radius:3px;}
+.bar-note {font-size:.78rem; color:#6b7280; margin-top:.3rem;}
+.hist {display:flex; align-items:flex-end; gap:.7rem; min-height:90px;}
+.hist-col {display:flex; flex-direction:column; align-items:center; font-size:.72rem; color:#6b7280;}
+.hist-bar {width:1.6rem; border-radius:4px 4px 0 0;}
+.hist-val {font-weight:600; color:#374151;}
+.stepper {display:flex; flex-wrap:wrap; gap:.35rem .9rem; margin:.2rem 0 .8rem;}
+.step {display:flex; align-items:center; gap:.35rem; font-size:.82rem; color:#6b7280;}
+.step-dot {display:inline-flex; width:1.45rem; height:1.45rem; border-radius:50%; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; border:1px solid #d1d5db; background:#fff;}
+.step-done .step-dot {background:#15803d; border-color:#15803d; color:#fff;}
+.step-current .step-dot {background:#1d4ed8; border-color:#1d4ed8; color:#fff;}
+.step-current .step-label {color:#1e3a8a; font-weight:600;}
+.st-key-dash_status, .st-key-dash_urgent, .st-key-dash_start, .st-key-home_start, .st-key-dash_recent, .st-key-wiz_summary, .st-key-gap_summary, .st-key-gap_plan, .st-key-gap_known, .st-key-gap_side, .st-key-gap_approve {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
 .st-key-dash_urgent {border-left:4px solid #b91c1c;}
-[class*="st-key-wiz_group"] {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
+[class*="st-key-wiz_group"], [class*="st-key-gap_q_"] {padding:0 1rem 1rem; overflow:hidden; background:#fff;}
 [class*="st-key-dash_card"] {background:#fff;}
 [class*="st-key-dash_card"] [data-testid="stPageLink"] a p {font-weight:600; color:#1e3a8a;}
 </style>""", unsafe_allow_html=True)
@@ -146,6 +163,7 @@ HOME = st.Page("modules/home.py", title=_("Home"), url_path="home", default=True
 ALL_PAGES = [
     st.Page("modules/dashboard.py", title=_("Dashboard"), url_path="dashboard"),
     st.Page("modules/wizard.py", title=_("Setup wizard"), url_path="wizard"),
+    st.Page("modules/gap_analysis.py", title=_("Gap analysis"), url_path="gap-analysis"),
     st.Page("modules/ropa.py", title=_("RoPA"), url_path="ropa"),
     st.Page("modules/processors.py", title=_("Processors and transfers"), url_path="processors"),
     st.Page("modules/privacy_notices.py", title=_("Privacy notices"), url_path="privacy-notices"),

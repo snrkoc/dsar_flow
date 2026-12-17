@@ -38,6 +38,8 @@ import consent_forms as cf
 import dashboard
 import deadlines
 import dpia as dp
+import gap
+import gap_catalogue as gc
 import incidents as inc
 import library as lib
 import notices
@@ -70,7 +72,7 @@ INK, MUTED, RULE, BRAND = (17, 24, 39), (107, 114, 128), (229, 231, 235), (30, 5
 SECTION_AREAS = {"profile": ("profile",), "ropa": ("ropa",), "processors": ("processors",),
                  "notices": ("privacy_notice", "cookie_notice"), "security": ("security",),
                  "dpia": ("dpia",), "consent": ("consent",), "requests": ("requests",),
-                 "incidents": ("incidents",), "library": ("library",)}
+                 "incidents": ("incidents",), "library": ("library",), "gap": ("gap",)}
 
 REQUEST_TYPES = {"access": N_("Access"), "rectification": N_("Rectification"),
                  "erasure": N_("Erasure"), "objection": N_("Objection"),
@@ -485,6 +487,35 @@ def _library(data: dict):
     return section
 
 
+def _gap(data: dict):
+    """The latest approved gap analysis: score, gaps by priority, open Critical items."""
+    if "gap" not in data:
+        return None
+    section = Section("gap", N_("Gap analysis"),
+                      basis=N_("Good practice under the FADP; GDPR art. 24 para. 1"))
+    latest = data["gap"]
+    if not latest:
+        section.empty = N_("No gap analysis approved yet.")
+        return section
+    counts = latest.get("counts") or {}
+    section.facts = [
+        (N_("Latest check"), i18n.fmt(N_("{ref}, approved by {who} on {day}"), ref=latest["ref"],
+                                      who=latest["approved_by"],
+                                      day=(latest["approved_at"] or "")[:10])),
+        (N_("Gap score"), f"{latest['score']}%"),
+        (N_("Critical gaps"), str(counts.get("critical", 0))),
+        (N_("Important gaps"), str(counts.get("important", 0))),
+        (N_("To check with the DPO"), str(counts.get("to_check", 0))),
+        (N_("Next check due"), str(gap.next_due(latest["approved_at"]) or "-"))]
+    results = gap.from_snapshot(latest.get("snapshot") or [])
+    section.bullets = [i18n.fmt(N_("Critical: {title}"), title=r.item.title)
+                       for r in gap.action_plan(results)
+                       if r.priority == gc.CRITICAL and r.result in gap.GAPS][:8]
+    section.paragraphs.append(N_("The score and the gaps are those of the day of approval; the "
+                                 "other sections show the state on the day of the report."))
+    return section
+
+
 def _requests(data: dict) -> Section:
     start, end = data["start"], data["end"]
     section = Section("requests", N_("Requests from people (DSAR)"),
@@ -662,7 +693,7 @@ def build(data: dict, generated_by: str, now: datetime = None, status: str = DRA
                          if a.status in (dashboard.TODO, dashboard.CHECK)]
     status_of = {a.key: a.status for a in area_list}
     sections = [_profile(data), _ropa(data), _processors(data), _notices(data),
-                _security(data), _dpia(data), _consent(data), _library(data), _requests(data),
+                _security(data), _dpia(data), _consent(data), _library(data), _gap(data), _requests(data),
                 _incidents(data), _activity_log(data), _action_plan(report.open_items)]
     for section in sections:
         if section is not None:

@@ -19,7 +19,7 @@ class Section:
 
 
 SECTIONS = (
-    Section("overview", pgettext("menu", "Overview"), ("dashboard", "wizard")),
+    Section("overview", pgettext("menu", "Overview"), ("dashboard", "wizard", "gap-analysis")),
     Section("records", pgettext("menu", "Records"), ("ropa", "processors", "dpia")),
     Section("documents", pgettext("menu", "Documents"),
             ("privacy-notices", "consent-forms", "documents")),
