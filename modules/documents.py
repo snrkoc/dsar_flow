@@ -60,8 +60,7 @@ def day(value) -> str:
 def row_title(row: lib.Row) -> str:
     if row.document:
         return row.document["title"]
-    title = _(row.title)
-    return f"{title}: {row.processor['name']}" if row.processor else title
+    return str(ui_lang.tr(row.label))
 
 
 def downloader(org: str, user: str, version_id: int):
@@ -130,7 +129,9 @@ def upload_form(key: str, doc_type: str = None, processor_id: int = None,
         if document is None:
             if lib.BY_KEY[doc_type].per_processor:
                 name = dict((p["id"], p["name"]) for p in storage.list_processors(db, org_id))
-                title = title if title != default else f"{default}: {name[processor_id]}"
+                title = title if title != default else str(ui_lang.tr(i18n.fmt(
+                    N_("{label}: {name}"), label=lib.BY_KEY[doc_type].label,
+                    name=name[processor_id])))
             storage.add_library_document(db, org_id, actor, doc_type, title, upload.name,
                                          upload.getvalue(), processor_id=processor_id,
                                          note=note, review_months=months)
