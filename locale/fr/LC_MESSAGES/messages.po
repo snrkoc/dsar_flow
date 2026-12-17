@@ -1,0 +1,96 @@
+# French translations for Castrum DPO.
+# Copyright (C) 2026 Alpine Legal Cyber
+# This file is distributed under the same license as the Castrum DPO
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Castrum DPO\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 00:18+0000\n"
+"PO-Revision-Date: 2026-12-17 00:17+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: Alpine Legal Cyber\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
+"1000000 == 0 ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "Consent forms"
+msgstr "Formulaires de consentement"
+
+msgid "DPIA"
+msgstr "AIPD"
+
+msgid "DPO inbox"
+msgstr "Boîte de réception DPO"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid ""
+"Documents such as privacy notices and consent forms have their own "
+"language, chosen in each document."
+msgstr ""
+"Les documents comme la politique de confidentialité et les formulaires de"
+" consentement ont leur propre langue, choisie dans chaque document."
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Incidents"
+msgstr "Incidents"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Language of the screens"
+msgstr "Langue des écrans"
+
+msgid "Language of the screens and of the e-mails Castrum DPO sends you."
+msgstr "Langue des écrans et des e-mails que Castrum DPO vous envoie."
+
+msgid "Members"
+msgstr "Membres"
+
+msgid "My account"
+msgstr "Mon compte"
+
+msgid "Pass on a request"
+msgstr "Transmettre une demande"
+
+msgid "Platform"
+msgstr "Plateforme"
+
+msgid "Privacy notices"
+msgstr "Politique de confidentialité"
+
+msgid "Processors and transfers"
+msgstr "Sous-traitants et communication à l'étranger"
+
+msgid "Report an incident"
+msgstr "Signaler un incident"
+
+msgid "Requests"
+msgstr "Droit d'accès"
+
+msgid "RoPA"
+msgstr "Registre"
+
+msgid "Security"
+msgstr "Sécurité"
+
+msgid "Setup wizard"
+msgstr "Assistant de démarrage"
+
+#, python-brace-format
+msgid "Signed in as {name}"
+msgstr "Connecté en tant que {name}"
+

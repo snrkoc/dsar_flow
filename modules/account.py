@@ -10,13 +10,15 @@ import auth
 import auth_ui
 import storage
 import ui
+import ui_lang
+from ui_lang import _
 
 db = storage.connect()
 user_id = ui.current_user()
 user = auth.get_user(db, user_id)
 
 with st.container(border=True, key="reg_box"):
-    st.markdown('<div class="casebar">My account</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="casebar">{_("My account")}</div>', unsafe_allow_html=True)
     if user is None:
         st.info("No account.", icon=":material/info:")
         st.stop()
@@ -26,8 +28,9 @@ with st.container(border=True, key="reg_box"):
     if flags:
         st.caption(" · ".join(flags))
 
-    name_tab, password_tab, twofa_tab, orgs_tab, delete_tab = st.tabs([
-        ":material/badge: Name", ":material/password: Password",
+    name_tab, lang_tab, password_tab, twofa_tab, orgs_tab, delete_tab = st.tabs([
+        ":material/badge: Name", ":material/translate: " + _("Language"),
+        ":material/password: Password",
         ":material/verified_user: Two-step verification",
         ":material/apartment: My organisations", ":material/person_remove: Delete my account"])
     with name_tab:
@@ -40,6 +43,12 @@ with st.container(border=True, key="reg_box"):
                     st.rerun()
                 except ValueError as error:
                     st.error(f"Not saved: {error}", icon=":material/error:")
+
+    with lang_tab:
+        st.markdown(_("Language of the screens and of the e-mails Castrum DPO sends you."))
+        ui_lang.switch("acc_lang")
+        st.caption(_("Documents such as privacy notices and consent forms have their own "
+                     "language, chosen in each document."))
 
     with password_tab:
         st.caption(f"At least {auth.MIN_PASSWORD} characters. After the change, you sign in "

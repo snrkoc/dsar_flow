@@ -5,6 +5,7 @@ import streamlit as st
 import access
 import auth
 import mailer
+import ui_lang
 
 SESSION_KEYS = ("auth", "user", "auth_step", "auth_user", "auth_codes")
 
@@ -13,6 +14,8 @@ def _box(title: str):
     left, middle, right = st.columns([1, 1.3, 1])
     box = middle.container(border=True, key="auth_box")
     box.markdown(f'<div class="casebar">{title}</div>', unsafe_allow_html=True)
+    with box.container(key="auth_lang", width="content"):  # EN / FR before sign-in
+        ui_lang.switch("lang_login")
     return box
 
 

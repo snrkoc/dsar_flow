@@ -1,0 +1,92 @@
+# Translations template for Castrum DPO.
+# Copyright (C) 2026 Alpine Legal Cyber
+# This file is distributed under the same license as the Castrum DPO
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Castrum DPO\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 00:18+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "Consent forms"
+msgstr ""
+
+msgid "DPIA"
+msgstr ""
+
+msgid "DPO inbox"
+msgstr ""
+
+msgid "Dashboard"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid ""
+"Documents such as privacy notices and consent forms have their own "
+"language, chosen in each document."
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Incidents"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language of the screens"
+msgstr ""
+
+msgid "Language of the screens and of the e-mails Castrum DPO sends you."
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid "My account"
+msgstr ""
+
+msgid "Pass on a request"
+msgstr ""
+
+msgid "Platform"
+msgstr ""
+
+msgid "Privacy notices"
+msgstr ""
+
+msgid "Processors and transfers"
+msgstr ""
+
+msgid "Report an incident"
+msgstr ""
+
+msgid "Requests"
+msgstr ""
+
+msgid "RoPA"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Setup wizard"
+msgstr ""
+
+#, python-brace-format
+msgid "Signed in as {name}"
+msgstr ""
+

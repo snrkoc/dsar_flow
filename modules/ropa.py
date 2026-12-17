@@ -13,6 +13,7 @@ from functools import partial
 import streamlit as st
 
 import accounts
+import i18n
 import localities
 import processors as pr
 import registre_ai
@@ -243,6 +244,12 @@ def organisation_form(key: str, org=None) -> dict:
             "EU representative (only if the GDPR applies and there is no EU office)",
             org.get("eu_representative") or "", key=f"{key}_eu_rep"),
     })
+    languages = list(i18n.LANGUAGES)
+    values["document_language"] = left.selectbox(
+        "Language of documents", languages, format_func=i18n.LANGUAGES.get,
+        key=f"{key}_doclang", index=languages.index(storage.document_language(org)),
+        help="Default language of the privacy notice, consent forms, letters and reports. "
+             "Each document can still be made in another language.")
     answers = list(ANSWERS)
     values["gdpr_applies"] = right.selectbox(
         "Does the GDPR apply?", answers, format_func=ANSWERS.get, key=f"{key}_gdpr",

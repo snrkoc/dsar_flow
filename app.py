@@ -11,6 +11,8 @@ import auth_ui
 import registre_check
 import storage
 import ui
+import ui_lang
+from ui_lang import _
 
 st.set_page_config(page_title="Castrum DPO", page_icon=":material/shield:", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -57,6 +59,12 @@ st.markdown("""<style>
     border-radius:.5rem; padding:.1rem .6rem; max-width:13rem;}
 .st-key-activeorg [data-testid="stPopoverButton"] p {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.85rem;}
 .st-key-signin [data-testid="stIconMaterial"] {font-size:1.6rem;}
+.st-key-langswitch button {min-height:0; padding:.1rem .45rem; background:transparent;
+    border-color:rgba(255,255,255,.45) !important;}
+.st-key-langswitch button p {color:#dbeafe !important; font-size:.8rem;}
+.st-key-langswitch button[aria-checked="true"] {background:rgba(255,255,255,.2);}
+.st-key-langswitch button[aria-checked="true"] p {color:#fff !important; font-weight:600;}
+.st-key-auth_lang {margin:-.4rem 0 .2rem auto;}
 .st-key-topnav .st-key-brand [data-testid="stPageLink"] a p {color:#fff !important; font-weight:700 !important;
     font-size:1.25rem !important; letter-spacing:.02em; margin-right:1.2rem;}
 [class*="st-key-home_card"] {background:#fff;}
@@ -105,32 +113,35 @@ body:has([role="dialog"]) .st-key-dpo_help {display:none;}  /* hidden while a po
 </style>""", unsafe_allow_html=True)
 
 
+DB = storage.connect()
+ui_lang.settle(DB)  # language of the sign-in screens: browser or the EN / FR switch
+USER = auth_ui.gate(DB, storage)  # sign-in screens; stops here until signed in
+ui_lang.settle(DB, USER)  # after sign-in: the language saved on the account
+
 # Top bar: the brand on the left, then one plain link per module (no buttons).
 # Which links a person gets depends on their role in the chosen organisation (access.py).
-HOME = st.Page("modules/home.py", title="Home", url_path="home", default=True)
+HOME = st.Page("modules/home.py", title=_("Home"), url_path="home", default=True)
 ALL_PAGES = [
-    st.Page("modules/dashboard.py", title="Dashboard", url_path="dashboard"),
-    st.Page("modules/wizard.py", title="Setup wizard", url_path="wizard"),
-    st.Page("modules/ropa.py", title="RoPA", url_path="ropa"),
-    st.Page("modules/processors.py", title="Processors and transfers", url_path="processors"),
-    st.Page("modules/privacy_notices.py", title="Privacy notices", url_path="privacy-notices"),
-    st.Page("modules/requests.py", title="Requests", url_path="requests"),
-    st.Page("modules/incidents.py", title="Incidents", url_path="incidents"),
-    st.Page("modules/security.py", title="Security", url_path="security"),
-    st.Page("modules/dpia.py", title="DPIA", url_path="dpia"),
-    st.Page("modules/consent_forms.py", title="Consent forms", url_path="consent-forms"),
-    st.Page("modules/documents.py", title="Documents", url_path="documents"),
+    st.Page("modules/dashboard.py", title=_("Dashboard"), url_path="dashboard"),
+    st.Page("modules/wizard.py", title=_("Setup wizard"), url_path="wizard"),
+    st.Page("modules/ropa.py", title=_("RoPA"), url_path="ropa"),
+    st.Page("modules/processors.py", title=_("Processors and transfers"), url_path="processors"),
+    st.Page("modules/privacy_notices.py", title=_("Privacy notices"), url_path="privacy-notices"),
+    st.Page("modules/requests.py", title=_("Requests"), url_path="requests"),
+    st.Page("modules/incidents.py", title=_("Incidents"), url_path="incidents"),
+    st.Page("modules/security.py", title=_("Security"), url_path="security"),
+    st.Page("modules/dpia.py", title=_("DPIA"), url_path="dpia"),
+    st.Page("modules/consent_forms.py", title=_("Consent forms"), url_path="consent-forms"),
+    st.Page("modules/documents.py", title=_("Documents"), url_path="documents"),
 ]
 # Pages reached from the user menu, not shown in the top bar.
-MEMBERS = st.Page("modules/members.py", title="Members", url_path="members")
-ACCOUNT = st.Page("modules/account.py", title="My account", url_path="account")
-PLATFORM = st.Page("modules/platform.py", title="Platform", url_path="platform")
-DPO_INBOX = st.Page("modules/dpo_inbox.py", title="DPO inbox", url_path="dpo-inbox")
-REPORT_REQUEST = st.Page("modules/report_request.py", title="Pass on a request",
+MEMBERS = st.Page("modules/members.py", title=_("Members"), url_path="members")
+ACCOUNT = st.Page("modules/account.py", title=_("My account"), url_path="account")
+PLATFORM = st.Page("modules/platform.py", title=_("Platform"), url_path="platform")
+DPO_INBOX = st.Page("modules/dpo_inbox.py", title=_("DPO inbox"), url_path="dpo-inbox")
+REPORT_REQUEST = st.Page("modules/report_request.py", title=_("Pass on a request"),
                          url_path="report-request")
 
-DB = storage.connect()
-USER = auth_ui.gate(DB, storage)  # sign-in screens; stops here until signed in
 ui.settle_org(DB, storage)
 ROLE = access.role(DB, ui.current_org(), USER["id"])
 EXTRA = [ACCOUNT]
@@ -139,7 +150,7 @@ if USER["platform_admin"]:
 if storage.is_dpo_staff(DB, USER["id"]):  # the DPO team answers the clients here
     EXTRA.append(DPO_INBOX)
 if ROLE == "reporter":  # a reporter only sees the two report forms
-    PAGES = [st.Page("modules/incidents.py", title="Report an incident", url_path="incidents",
+    PAGES = [st.Page("modules/incidents.py", title=_("Report an incident"), url_path="incidents",
                      default=True), REPORT_REQUEST]
     HOME = PAGES[0]
     navigation = st.navigation([*PAGES, *EXTRA], position="hidden")
@@ -166,11 +177,13 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
                 st.page_link(page, label=page.title)
     with st.container(key="account", horizontal=True, width="content", gap="small",
                       vertical_alignment="center"):
+        with st.container(key="langswitch", width="content"):  # EN / FR, saved on the account
+            ui_lang.switch("lang_top")
         with st.container(key="activeorg", width="content"):  # which organisation; switch
             ui.org_switcher(DB, storage)
         with st.container(key="signin", width="content"):
             with st.popover("", icon=":material/account_circle:", type="tertiary",
-                            help=f"Signed in as {USER['name']}"):
+                            help=_("Signed in as {name}").format(name=USER["name"])):
                 ui.user_menu(DB, storage, registre_check.LEGAL_FORMS, USER, ROLE)
 ui.access_banners(DB, ROLE)  # support access open, licence suspended, read only
 ui.dpo_help(DB, storage, ROLE)  # before the page: a page may stop early

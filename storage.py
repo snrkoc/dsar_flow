@@ -14,6 +14,7 @@ import consent_forms as cf
 import incidents as inc
 import dpia
 import dpia_catalogue
+import i18n
 import localities
 import processors as pr
 import registre_check as rc
@@ -519,7 +520,8 @@ CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ORG_FIELDS = ("name", "legal_form", "uid_number", "address", "postcode", "town", "canton",
               "country", "contact_email", "contact_phone", "responsible_name", "adviser_name",
-              "adviser_email", "adviser_company", "role", "gdpr_applies", "eu_representative")
+              "adviser_email", "adviser_company", "role", "gdpr_applies", "eu_representative",
+              "document_language")
 # Activity fields stored as JSON lists (or list of dicts for data_categories and transfers)
 ACTIVITY_LIST_FIELDS = ("sub_purposes", "data_subjects", "data_categories", "sensitive",
                         "recipients", "security", "transfers", "joint_controllers",
@@ -544,7 +546,8 @@ def _create_registre_tables(conn) -> None:
                created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"""
     )
     org_columns = [row["name"] for row in conn.execute("PRAGMA table_info(organisations)")]
-    for column in ("responsible_name", "adviser_company", "owner"):  # added later
+    for column in ("responsible_name", "adviser_company", "owner",
+                   "document_language"):  # added later
         if column not in org_columns:
             conn.execute(f"ALTER TABLE organisations ADD COLUMN {column} TEXT")
     # Each organisation belongs to one user; data made before users existed is the demo's.
@@ -670,6 +673,8 @@ def _check_org_fields(fields: dict) -> dict:
         raise ValueError("Unknown role")
     if "gdpr_applies" in clean and clean["gdpr_applies"] not in (rc.YES, rc.NO, rc.UNSURE):
         raise ValueError("GDPR answer must be yes, no or unsure")
+    if clean.get("document_language") and clean["document_language"] not in i18n.LANGUAGES:
+        raise ValueError("Unknown language of documents")
     return clean
 
 
@@ -919,6 +924,14 @@ def delete_organisation(conn, org_id: str, actor: str, typed_name: str) -> dict:
         _registre_log(conn, org_id, actor, f"organisation deleted: {org['name']} ({summary})",
                       need=None)
     return removed
+
+
+def document_language(org) -> str:
+    """Default language of the documents an organisation sends out (notices, consent forms,
+    letters, reports): its own choice, else French for a French-speaking canton, else English.
+    Each document can still have its own language."""
+    org = dict(org or {})
+    return org.get("document_language") or i18n.document_default(org.get("canton"))
 
 
 def get_organisation(conn, org_id: str):
