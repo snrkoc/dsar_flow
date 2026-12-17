@@ -62,6 +62,24 @@ Then create the first account: `python -m tools.create_admin` (or `python -m too
 
 Tests: `python3 -m unittest -v` (the PDF tests need `pip install pypdf`)
 
+### The new app (React + FastAPI, being built page by page)
+
+The new interface replaces the Streamlit screens step by step; until a page is moved it
+shows a note and the page still works in the Streamlit app (same database). It needs
+Node.js (LTS, e.g. `brew install node`).
+
+```bash
+cd web && npm ci && npm run build && cd ..                      # once, and after changes
+CASTRUM_SECURE_COOKIES=0 uvicorn api.main:app --port 8000      # http://localhost:8000
+```
+
+`CASTRUM_SECURE_COOKIES=0` only on your own computer over plain http; on a server the
+cookies stay Secure (HTTPS). For working on the screens: run the API as above and
+`cd web && npm run dev` (http://localhost:5173, forwards `/api` to port 8000).
+
+Tests of the new app: `cd web && npm test` (components) and `npm run e2e` (browser, after
+`npm run build`; uses its own synthetic database). The Python tests cover the API.
+
 ### Optional: connect a Gmail test mailbox
 
 Use a new, dedicated mailbox and synthetic requests only.

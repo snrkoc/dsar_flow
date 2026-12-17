@@ -1,0 +1,305 @@
+
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-17 22:09+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#. js-lingui-explicit-id
+msgid "6-digit code from the app"
+msgstr "Code à 6 chiffres de l'application"
+
+#. js-lingui-explicit-id
+msgid "A data protection officer of our team answers your question. Write to us:"
+msgstr "Un DPO de notre équipe répond à votre question. Écrivez-nous :"
+
+#. js-lingui-explicit-id
+msgid "Accept the invitation"
+msgstr "Accepter l'invitation"
+
+#. js-lingui-explicit-id
+msgid "Ask your DPO"
+msgstr "Demander à votre DPO"
+
+#. js-lingui-explicit-id
+msgid "Back to sign in"
+msgstr "Retour à la connexion"
+
+#. js-lingui-explicit-id
+msgid "Choose a new password"
+msgstr "Choisissez un nouveau mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Code"
+msgstr "Code"
+
+#. js-lingui-explicit-id
+msgid "Consent forms"
+msgstr "Formulaires de consentement"
+
+#. js-lingui-explicit-id
+msgid "Continue"
+msgstr "Continuer"
+
+#. js-lingui-explicit-id
+msgid "DPIA"
+msgstr "AIPD"
+
+#. js-lingui-explicit-id
+msgid "DPO inbox"
+msgstr "Boîte de réception DPO"
+
+#. js-lingui-explicit-id
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+#. js-lingui-explicit-id
+msgid "Data flow map"
+msgstr "Carte des flux de données"
+
+#. js-lingui-explicit-id
+msgid "Document library"
+msgstr "Bibliothèque de documents"
+
+#. js-lingui-explicit-id
+msgid "E-mail"
+msgstr "E-mail"
+
+#. js-lingui-explicit-id
+msgid "Enter the 6-digit code from your authenticator app, or one of your recovery codes."
+msgstr "Saisissez le code à 6 chiffres de votre application d'authentification, ou l'un de vos codes de récupération."
+
+#. js-lingui-explicit-id
+msgid "Enter the e-mail of your account. If it exists, we send a link to choose a new password."
+msgstr "Saisissez l'e-mail de votre compte. S'il existe, nous envoyons un lien pour choisir un nouveau mot de passe."
+
+#. js-lingui-explicit-id
+msgid "Forgot your password?"
+msgstr "Mot de passe oublié ?"
+
+#. js-lingui-explicit-id
+msgid "Gap analysis"
+msgstr "Analyse des écarts"
+
+#. js-lingui-explicit-id
+msgid "Go to sign in"
+msgstr "Aller à la connexion"
+
+#. js-lingui-explicit-id
+msgid "Home"
+msgstr "Accueil"
+
+#. js-lingui-explicit-id
+msgid "I have saved them"
+msgstr "Je les ai enregistrés"
+
+#. js-lingui-explicit-id
+msgid "If an account exists for this e-mail, a link is on its way."
+msgstr "Si un compte existe pour cet e-mail, un lien est en route."
+
+#. js-lingui-explicit-id
+msgid "Incidents"
+msgstr "Incidents"
+
+#. js-lingui-explicit-id
+msgid "Invitation"
+msgstr "Invitation"
+
+#. js-lingui-explicit-id
+msgid "Keep these recovery codes in a safe place. Each one works once if you lose your phone. They are shown only now."
+msgstr "Conservez ces codes de récupération en lieu sûr. Chacun fonctionne une fois si vous perdez votre téléphone. Ils ne sont affichés que maintenant."
+
+#. js-lingui-explicit-id
+msgid "Main menu"
+msgstr "Menu principal"
+
+#. js-lingui-explicit-id
+msgid "Members"
+msgstr "Membres"
+
+#. js-lingui-explicit-id
+msgid "My account"
+msgstr "Mon compte"
+
+#. js-lingui-explicit-id
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+#. js-lingui-explicit-id
+msgid "No account exists yet. Create the platform administrator first, in a terminal in the project folder:"
+msgstr "Aucun compte n'existe encore. Créez d'abord l'administrateur de la plateforme, dans un terminal dans le dossier du projet :"
+
+#. js-lingui-explicit-id
+msgid "Page not available"
+msgstr "Page non disponible"
+
+#. js-lingui-explicit-id
+msgid "Pass on a request"
+msgstr "Transmettre une demande"
+
+#. js-lingui-explicit-id
+msgid "Password"
+msgstr "Mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Password saved. Sign in with it now."
+msgstr "Mot de passe enregistré. Connectez-vous maintenant avec celui-ci."
+
+#. js-lingui-explicit-id
+msgid "Platform"
+msgstr "Plateforme"
+
+#. js-lingui-explicit-id
+msgid "Privacy notices"
+msgstr "Politique de confidentialité"
+
+#. js-lingui-explicit-id
+msgid "Processors and transfers"
+msgstr "Sous-traitants et communication à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "QR code for the authenticator app"
+msgstr "Code QR pour l'application d'authentification"
+
+#. js-lingui-explicit-id
+msgid "Recovery codes"
+msgstr "Codes de récupération"
+
+#. js-lingui-explicit-id
+msgid "Repeat the new password"
+msgstr "Répétez le nouveau mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Repeat the password"
+msgstr "Répétez le mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Requests"
+msgstr "Droit d'accès"
+
+#. js-lingui-explicit-id
+msgid "RoPA"
+msgstr "Registre"
+
+#. js-lingui-explicit-id
+msgid "Save the password"
+msgstr "Enregistrer le mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Security measures"
+msgstr "Mesures de sécurité"
+
+#. js-lingui-explicit-id
+msgid "Send the link"
+msgstr "Envoyer le lien"
+
+#. js-lingui-explicit-id
+msgid "Set up two-step verification"
+msgstr "Configurer la vérification en deux étapes"
+
+#. js-lingui-explicit-id
+msgid "Setup wizard"
+msgstr "Assistant de démarrage"
+
+#. js-lingui-explicit-id
+msgid "Show the code"
+msgstr "Afficher le code"
+
+#. js-lingui-explicit-id
+msgid "Sign in"
+msgstr "Se connecter"
+
+#. js-lingui-explicit-id
+msgid "Sign in to Castrum DPO"
+msgstr "Se connecter à Castrum DPO"
+
+#. js-lingui-explicit-id
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+#. js-lingui-explicit-id
+msgid "The chat with your DPO moves to the new app with the other pages."
+msgstr "La discussion avec votre DPO passe dans la nouvelle application avec les autres pages."
+
+#. js-lingui-explicit-id
+msgid "The two passwords are not the same."
+msgstr "Les deux mots de passe ne sont pas identiques."
+
+#. js-lingui-explicit-id
+msgid "This page is moving to the new app"
+msgstr "Cette page passe dans la nouvelle application"
+
+#. js-lingui-explicit-id
+msgid "Turn on"
+msgstr "Activer"
+
+#. js-lingui-explicit-id
+msgid "Two-step verification"
+msgstr "Vérification en deux étapes"
+
+#. js-lingui-explicit-id
+msgid "Two-step verification is on."
+msgstr "La vérification en deux étapes est activée."
+
+#. js-lingui-explicit-id
+msgid "Until it is ready here, use this page in the current app. Your data is the same in both."
+msgstr "En attendant, utilisez cette page dans l'application actuelle. Vos données sont les mêmes dans les deux."
+
+#. js-lingui-explicit-id
+msgid "Welcome! Sign in with your e-mail and password."
+msgstr "Bienvenue ! Connectez-vous avec votre e-mail et votre mot de passe."
+
+#. js-lingui-explicit-id
+msgid "Your account needs two-step verification. Install an authenticator app (for example on your phone), scan the code below, then enter the 6-digit code it shows."
+msgstr "Votre compte exige la vérification en deux étapes. Installez une application d'authentification (par exemple sur votre téléphone), scannez le code ci-dessous, puis saisissez le code à 6 chiffres qu'elle affiche."
+
+#. js-lingui-explicit-id
+msgid "Your name"
+msgstr "Votre nom"
+
+#. js-lingui-explicit-id
+msgid "Your password"
+msgstr "Votre mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Your role in this organisation does not include this page."
+msgstr "Votre rôle dans cette organisation ne comprend pas cette page."
+
+#. js-lingui-explicit-id
+msgid "Your session has ended. Please sign in again."
+msgstr "Votre session est terminée. Veuillez vous reconnecter."
+
+#. js-lingui-explicit-id
+msgid "menu.documents"
+msgstr "Documents"
+
+#. js-lingui-explicit-id
+msgid "menu.events"
+msgstr "Demandes et incidents"
+
+#. js-lingui-explicit-id
+msgid "menu.overview"
+msgstr "Vue d'ensemble"
+
+#. js-lingui-explicit-id
+msgid "menu.records"
+msgstr "Registres"
+
+#. js-lingui-explicit-id
+msgid "menu.security"
+msgstr "Sécurité"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{inviter} invites you to {organisation}."
+msgstr "{inviter} vous invite à rejoindre {organisation}."
+

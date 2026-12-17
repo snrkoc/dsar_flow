@@ -26,6 +26,20 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - Settings from the environment: `CASTRUM_DB`, `CASTRUM_SECURE_COOKIES`
 - Tests: `test_api_*.py` (FastAPI TestClient under `unittest`)
 
+### React app (`web/`, TypeScript; replaces the Streamlit screens page by page)
+
+- Vite + React + Mantine (theme: option A navy/light in `web/src/theme.ts`, 5 status colours),
+  TanStack Query, React Router (url paths as in Streamlit), Lingui (PO files)
+- `src/api.ts` (fetch with CSRF header, `ApiError`), `src/shell/` (top bar, 5 sections with
+  drop-down, organisation, EN | FR, user menu), `src/auth/` (sign-in screens),
+  `src/components/` (StatusPill, CountCard, Box, PageHeader, AskDpoButton), `src/pages/`
+- Texts: `i18n._("English text")` (plain calls, no macros); after changing texts:
+  `cd web && npm run extract`, then `python -m tools.web_translations` (copies French from the
+  Python catalogue), fill in the rest in `web/locale/fr/messages.po` (`test_web_i18n.py`)
+- No CDN, fonts bundled (`@fontsource/inter`), strict Content-Security-Policy from the API
+- Tests: `npm test` (Vitest), `npm run e2e` (Playwright, synthetic DB from `web/e2e/seed.py`)
+- npm packages pinned exactly (`package.json` + `package-lock.json`)
+
 ### UI layer (Streamlit)
 
 - `app.py`: entry point (`streamlit run app.py`), sign-in gate, top menu by role (sections from

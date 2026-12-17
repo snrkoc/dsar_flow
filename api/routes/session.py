@@ -71,6 +71,20 @@ def me(user=Depends(deps.signed_in_user), conn: sqlite3.Connection = Depends(dep
               organisations=[] if must_set_up else organisations)
 
 
+class Language(BaseModel):
+    """A language of the app: "en" or "fr"."""
+
+    language: str
+
+
+@router.put("/me/language", response_model=Language)
+def set_language(body: Language, user=Depends(deps.signed_in_user),
+                 conn: sqlite3.Connection = Depends(deps.get_db)) -> Language:
+    """Saves the language of the screens and of the e-mails sent to the user."""
+    auth.set_language(conn, user["id"], body.language)
+    return Language(language=body.language)
+
+
 @router.get("/orgs/{org_id}/access", response_model=OrgAccess)
 def org_access(org_id: str, role: str = Depends(deps.org_access(None))) -> OrgAccess:
     """Role and allowed pages in the organisation; the menu sections hold only those pages."""

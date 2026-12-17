@@ -5,10 +5,12 @@ their own database. The interactive API pages (/docs, /redoc) are off: they load
 a foreign CDN. The schema stays at /api/openapi.json for generating the TypeScript types.
 """
 import secrets
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.responses import FileResponse, JSONResponse
 
 import i18n
 from i18n import N_
@@ -17,6 +19,14 @@ from api import cookies, deps, errors, settings as api_settings
 from api.routes import auth as auth_routes, session
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"  # `npm run build` output
+
+# Only our own files: no foreign scripts, fonts, images or connections (data stays in CH).
+# Inline styles are allowed because the component library sets style attributes.
+CONTENT_SECURITY_POLICY = ("default-src 'self'; script-src 'self'; style-src 'self' "
+                           "'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+                           "connect-src 'self'; object-src 'none'; base-uri 'self'; "
+                           "form-action 'self'; frame-ancestors 'none'")
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -24,6 +34,7 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "same-origin",
     "Cross-Origin-Opener-Policy": "same-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": CONTENT_SECURITY_POLICY,
 }
 
 
@@ -43,7 +54,24 @@ def csrf_problem(request: Request):
     return None
 
 
-def create_app(settings: api_settings.Settings = None) -> FastAPI:
+def serve_web(app: FastAPI, dist: Path) -> None:
+    """Serve the built React app from `dist`: its files as they are, and index.html for
+    every other path that is not /api (the React router decides the page)."""
+    dist = dist.resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web_file(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise StarletteHTTPException(404)
+        target = (dist / path).resolve()
+        if path and target.is_file() and target.is_relative_to(dist):
+            cache = "public, max-age=31536000, immutable" if path.startswith("assets/") \
+                else "no-cache"
+            return FileResponse(target, headers={"Cache-Control": cache})
+        return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+def create_app(settings: api_settings.Settings = None, web_dist: Path = None) -> FastAPI:
     """A new API application using `settings` (default: from the environment)."""
     app = FastAPI(title="Castrum DPO API", version="0.1.0", docs_url=None, redoc_url=None,
                   openapi_url="/api/openapi.json")
@@ -70,6 +98,9 @@ def create_app(settings: api_settings.Settings = None) -> FastAPI:
 
     app.include_router(session.router)
     app.include_router(auth_routes.router)
+    dist = web_dist or WEB_DIST
+    if (dist / "index.html").is_file():  # after `npm run build`; tests pass their own folder
+        serve_web(app, dist)
     return app
 
 

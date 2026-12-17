@@ -30,7 +30,8 @@ class ApiTestCase(unittest.TestCase):
         storage.add_member(db, self.org, "rex", "reporter", "ada")
         storage.add_member(db, self.org, "vic", "viewer", "ada")
         db.close()
-        self.client = TestClient(create_app(settings.Settings(db_path=self.path)),
+        no_web = Path(self.tmp.name) / "no-web"  # API only, even after `npm run build`
+        self.client = TestClient(create_app(settings.Settings(db_path=self.path), web_dist=no_web),
                                  base_url="https://testserver")  # Secure cookies need https
 
     def tearDown(self):
@@ -63,8 +64,10 @@ class FoundationTest(ApiTestCase):
         self.assertEqual(answer.headers["cache-control"], "no-store")
 
     def test_no_cdn_docs_but_schema(self):
-        self.assertEqual(self.client.get("/docs").status_code, 404)
-        self.assertEqual(self.client.get("/redoc").status_code, 404)
+        for path in ("/docs", "/redoc"):
+            answer = self.client.get(path)
+            self.assertEqual(answer.status_code, 404)
+            self.assertNotIn("swagger", answer.text.lower())
         schema = self.client.get("/api/openapi.json").json()
         self.assertIn("/api/me", schema["paths"])
 
@@ -159,6 +162,58 @@ class OrgAccessTest(ApiTestCase):
     def test_unknown_need_is_a_programming_error(self):
         with self.assertRaises(ValueError):
             deps.org_access("everything")
+
+
+class LanguageTest(ApiTestCase):
+    def test_saved_language_is_used_for_messages(self):
+        self.sign_in_as("eve")
+        answer = self.send("PUT", "/api/me/language", json={"language": "fr"})
+        self.assertEqual(answer.json(), {"language": "fr"})
+        self.assertEqual(self.client.get("/api/me").json()["language"], "fr")
+        refused = self.send("PUT", "/api/me/language", json={"language": "de"})
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(refused.json()["error"]["message"], "Langue inconnue")
+
+
+class WebFilesTest(unittest.TestCase):
+    """The built React app, served by the API from one folder."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        dist = root / "dist"
+        (dist / "assets").mkdir(parents=True)
+        (dist / "index.html").write_text("<html>app</html>")
+        (dist / "assets" / "app.js").write_text("console.log(1)")
+        (root / "secret.txt").write_text("outside")
+        self.client = TestClient(create_app(settings.Settings(db_path=str(root / "t.db")),
+                                            web_dist=dist), base_url="https://testserver")
+
+    def tearDown(self):
+        self.client.close()
+        self.tmp.cleanup()
+
+    def test_files_and_page_paths(self):
+        self.assertEqual(self.client.get("/").text, "<html>app</html>")
+        self.assertEqual(self.client.get("/ropa").text, "<html>app</html>")  # React route
+        asset = self.client.get("/assets/app.js")
+        self.assertEqual(asset.text, "console.log(1)")
+        self.assertIn("immutable", asset.headers["cache-control"])
+
+    def test_api_paths_never_get_the_page(self):
+        answer = self.client.get("/api/unknown")
+        self.assertEqual(answer.status_code, 404)
+        self.assertEqual(answer.json()["error"]["code"], "not_found")
+
+    def test_no_file_outside_the_folder(self):
+        for path in ("/../secret.txt", "/%2e%2e/secret.txt", "/assets/../../secret.txt"):
+            self.assertNotIn("outside", self.client.get(path).text, path)
+
+    def test_content_security_policy(self):
+        policy = self.client.get("/").headers["content-security-policy"]
+        self.assertIn("default-src 'self'", policy)
+        self.assertIn("frame-ancestors 'none'", policy)
+        self.assertNotIn("http", policy)  # no foreign host allowed
 
 
 class AuditChainTest(unittest.TestCase):
