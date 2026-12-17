@@ -14,7 +14,8 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 
 - `app.py`: entry point (`streamlit run app.py`), sign-in gate, top menu by role, page routing
 - `auth_ui.py`: sign-in, 2FA code and set-up, forgotten password, reset and invitation links
-- `ui.py`: small shared UI helpers
+- `ui.py`: small shared UI helpers (incl. `ui.dataframe` / `ui.data_editor`, which translate table columns)
+- `ui_lang.py`: language of the browser session (`from ui_lang import _`, `ui_lang.tr`, `ui_lang.err`)
 - `modules/`: one file per page
   - `home.py`, `dashboard.py`, `wizard.py` (setup wizard)
   - `requests.py` (data subject access requests), `report_request.py` (staff pass on a request)
@@ -57,9 +58,17 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `platform_admin.py`: customer organisations, first Org Admin, licences
 - `support.py`: human DPO support, message checks
 
+### Languages (English and French)
+
+- `i18n.py` (no Streamlit): gettext with an explicit language, `N_`, `pgettext`, `fmt` (LazyText),
+  `Joined`, `translated`, `legal_ref` / `find_refs`, Swiss dates and numbers, French spacing
+- `glossary.py`: fixed English-French glossary; `locale/fr/LC_MESSAGES/messages.po` (read with Babel, no .mo)
+- Documents and e-mails use the organisation's document language (`storage.document_language`)
+
 ### Exports
 
-- `report.py`: access report PDF
+- `report.py`: access report PDF (French only)
+- `audit_report.py`: compliance report PDF (draft, approval, stored with SHA-256)
 - `registre_export.py`: RoPA as Excel (CNIL layout) and PDF
 - `dpia_export.py`, `consent_export.py`: Markdown / PDF (fpdf2)
 
@@ -78,8 +87,17 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 ## Coding
 
 - PEP 8, type hints on functions, a docstring on every module and public function
-- Code, comments, identifiers and all UI text in English (exports for the requester may be in French
-  where the template says so)
+- Code, comments and identifiers in English. UI texts are written in English as gettext msgids and
+  translated into French in `messages.po`:
+  - screens (`modules/*.py`): `_("English text")`; modules imported once (`ui.py`, backend) mark texts
+    with `N_()` / `pgettext()` and translate them where they are shown
+  - texts with values: one template with named placeholders (`i18n.fmt(N_("... {x} ..."), x=...)`),
+    never pieces joined with `+`
+  - never use a status code ("open", "done", "other") as a plain msgid; use `pgettext(context, text)`
+  - never call `gettext.install` (one Streamlit process serves many users)
+- After changing UI texts: `pybabel extract -F babel.cfg --no-location --sort-output -o locale/messages.pot .`,
+  `pybabel update -i locale/messages.pot -d locale -l fr --no-fuzzy-matching --ignore-obsolete`,
+  then fill in the French of the new empty entries (`test_i18n.py` fails otherwise)
 - New logic goes into a non-Streamlit module with its own tests, never into `modules/` or `app.py`
 
 ## Tests
@@ -105,11 +123,13 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 
 ## Legal
 
-- Never write "nLPD". Use **FADP** (and OPDo for the ordinance, GDPR for the EU regulation).
+- Never write "nLPD". Use **FADP** (and OPDo for the ordinance, GDPR for the EU regulation);
+  in French: LPD, OPDo, RGPD, PFPDT.
   The stored value `"nLPD"` in the `law` field of old cases is a legacy key; do not use it in new
   text, UI or code paths
 - Cite in full: law + article + paragraph + letter, e.g. "FADP art. 25 para. 2 let. b",
-  "GDPR art. 17 para. 1 let. a"
+  "GDPR art. 17 para. 1 let. a"; French as on Fedlex/EUR-Lex: "art. 25, al. 2, let. b, LPD",
+  "art. 17, par. 1, point a), RGPD"
 - Rules decide, AI only drafts, a named person approves. AI output is never a decision
 - No data leaves Switzerland: no foreign cloud APIs or providers for customer data; AI runs locally
 
