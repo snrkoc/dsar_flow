@@ -3245,6 +3245,50 @@ def library_rows(conn, org_id: str, today: date = None) -> list:
                         today or date.today())
 
 
+def library_module_outputs(conn, org_id: str) -> list:
+    """Approved documents the other modules keep (compliance reports, privacy and cookie notice
+    versions, DPIA and consent form versions), newest first, read-only: the library lists them
+    with a link to their page and stores nothing twice."""
+    get_organisation(conn, org_id)
+    found = []
+    for row in conn.execute("SELECT number, approved_by, approved_at FROM audit_reports WHERE "
+                            "org_id = ?", (org_id,)):
+        found.append({"label": i18n.fmt(N_("Compliance report {number}"), number=row["number"]),
+                      "page": "modules/dashboard.py", "approved_by": row["approved_by"],
+                      "approved_at": row["approved_at"]})
+    kinds = {"privacy": N_("Privacy notice, version {version}"),
+             "cookie": N_("Cookie notice, version {version}")}
+    for row in conn.execute("SELECT kind, version, approved_by, approved_at FROM notice_versions "
+                            "WHERE org_id = ?", (org_id,)):
+        found.append({"label": i18n.fmt(kinds.get(row["kind"], kinds["privacy"]),
+                                        version=row["version"]),
+                      "page": "modules/privacy_notices.py", "approved_by": row["approved_by"],
+                      "approved_at": row["approved_at"]})
+    for row in conn.execute("SELECT d.ref, d.title, v.version, v.approved_by, v.approved_at FROM "
+                            "dpia_versions v JOIN dpias d ON d.id = v.dpia_id AND d.org_id = "
+                            "v.org_id WHERE v.org_id = ?", (org_id,)):
+        found.append({"label": i18n.fmt(N_("DPIA {ref} {title}, version {version}"),
+                                        ref=row["ref"], title=row["title"],
+                                        version=row["version"]),
+                      "page": "modules/dpia.py", "approved_by": row["approved_by"],
+                      "approved_at": row["approved_at"]})
+    for row in conn.execute("SELECT f.ref, f.title, v.version, v.approved_by, v.approved_at FROM "
+                            "consent_form_versions v JOIN consent_forms f ON f.id = v.form_id "
+                            "AND f.org_id = v.org_id WHERE v.org_id = ?", (org_id,)):
+        found.append({"label": i18n.fmt(N_("Consent form {ref} {title}, version {version}"),
+                                        ref=row["ref"], title=row["title"],
+                                        version=row["version"]),
+                      "page": "modules/consent_forms.py", "approved_by": row["approved_by"],
+                      "approved_at": row["approved_at"]})
+    return sorted(found, key=lambda item: item["approved_at"] or "", reverse=True)
+
+
+def library_template_data(conn, org_id: str) -> dict:
+    """What a template draft is filled with: organisation, RoPA activities, processors."""
+    return {"org": dict(get_organisation(conn, org_id)),
+            "activities": list_activities(conn, org_id),
+            "processors": list_processors(conn, org_id)}
+
 def library_may_edit(conn, org_id: str, user_id: str) -> bool:
     """Org Admin and DPO / Editor upload, approve and archive (anyone while sign-in is off)."""
     return not access.enforced(conn) or access.can(conn, org_id, user_id, "edit")

@@ -24,7 +24,7 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
   - `privacy_notices.py`, `consent_forms.py`, `dpia.py`, `security.py`, `incidents.py`
   - `account.py` (My account), `members.py` (members, roles, invitations), `platform.py` (tool owner)
   - `dpo_inbox.py` (human DPO team answers clients)
-  - `diagnostic.py`, `documents.py` (planned, placeholders)
+  - `documents.py` (Document library), `diagnostic.py` (planned, placeholder)
 
 ### Rules (fixed, no AI, no Streamlit)
 
@@ -41,11 +41,13 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `progress.py`, `dashboard.py`: onboarding checklist, urgent deadlines, next step
 - `menu.py`: the five top menu sections and their pages, filtered by role
 - `identity.py`: match a request to the (synthetic) customer database
+- `library.py`: document library: which internal documents are needed, statuses, review dates,
+  upload checks
 
 ### Catalogues and fixed texts (templates)
 
 - `registre_catalogue.py`, `dpia_catalogue.py`, `security_catalogue.py`, `tools_catalogue.py`
-- `notice_texts.py`, `consent_texts.py`, `letters.py` (fixed letter wording)
+- `notice_texts.py`, `consent_texts.py`, `library_texts.py`, `letters.py` (fixed letter wording)
 - `localities.py` + `data/swiss_localities.csv`: Swiss postcodes and cantons (offline)
 - `data/*.csv`: synthetic CRM, billing, support, processing and lexicon data
 
@@ -73,6 +75,7 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `audit_report.py`: compliance report PDF (draft, approval, stored with SHA-256)
 - `registre_export.py`: RoPA as Excel (CNIL layout) and PDF
 - `dpia_export.py`, `consent_export.py`: Markdown / PDF (fpdf2)
+- `library_export.py`: Word drafts of the library templates (python-docx)
 
 ### Mail, intake and AI
 

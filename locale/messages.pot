@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 09:21+0000\n"
+"POT-Creation-Date: 2026-12-17 09:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,17 @@ msgstr ""
 msgid "(from step 2)"
 msgstr ""
 
+msgid ""
+"**1. Get the draft.** A Word file filled with your organisation's data. "
+"Complete the parts in yellow [brackets] and have it checked."
+msgstr ""
+
 msgid "**1. The service**"
+msgstr ""
+
+msgid ""
+"**2. Upload the final version.** It is saved as a draft until a named "
+"person approves it."
 msgstr ""
 
 msgid "**2. Where the data is**"
@@ -107,6 +117,12 @@ msgid "**Approve**"
 msgstr ""
 
 msgid "**Approved reports**"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"**Approved version {version}** · {file}  \n"
+":gray[Approved by {by} on {on} · SHA-256 {sha}...]"
 msgstr ""
 
 msgid "**Cancel a deletion**"
@@ -340,6 +356,12 @@ msgid "**Used in the RoPA**"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"**Version {version} waiting for approval** · {file}  \n"
+":gray[Uploaded by {by} on {on} · SHA-256 {sha}...]"
+msgstr ""
+
+#, python-brace-format
 msgid "**Version {version}** :gray[· approved by {plain} on {value}]"
 msgstr ""
 
@@ -356,6 +378,9 @@ msgid ""
 "\"Former user\".\n"
 "- Approvals you signed for an organisation (DPIA, notices, consent forms)"
 " keep your name: they belong to that organisation's records."
+msgstr ""
+
+msgid "**What you need**"
 msgstr ""
 
 msgid ""
@@ -404,6 +429,12 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"**{on}** · {topic}  \n"
+":gray[{audience} · {people} people]"
+msgstr ""
+
+#, python-brace-format
 msgid "**{plain}** :orange-badge[not in Processors and transfers yet]"
 msgstr ""
 
@@ -413,6 +444,10 @@ msgstr ""
 
 #, python-brace-format
 msgid ", reference {plain}"
+msgstr ""
+
+#, python-brace-format
+msgid ", replaced {on}"
 msgstr ""
 
 msgid ""
@@ -575,6 +610,12 @@ msgid ":blue-badge[Optional]"
 msgstr ""
 
 msgid ":blue-badge[info]"
+msgstr ""
+
+msgid ":gray-badge[Draft]"
+msgstr ""
+
+msgid ":gray-badge[New version waiting]"
 msgstr ""
 
 msgid ":gray-badge[No longer used]"
@@ -903,6 +944,9 @@ msgstr ""
 msgid ":red-badge[High]"
 msgstr ""
 
+msgid ":red-badge[Missing]"
+msgstr ""
+
 msgid ":red-badge[Needs update]"
 msgstr ""
 
@@ -931,6 +975,9 @@ msgid ":red-badge[Review due]"
 msgstr ""
 
 msgid ":red-badge[Review needed]"
+msgstr ""
+
+msgid ":red-badge[Review overdue]"
 msgstr ""
 
 msgid ":red-badge[To do]"
@@ -966,6 +1013,9 @@ msgid "<div class=\"casebar\">DPIA</div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">DPO inbox</div>"
+msgstr ""
+
+msgid "<div class=\"casebar\">Document library</div>"
 msgstr ""
 
 msgid "<div class=\"casebar\">Get started</div>"
@@ -1214,6 +1264,11 @@ msgid ""
 " details there later."
 msgstr ""
 
+msgid ""
+"A short session each year (phishing, passwords, how to report a breach) "
+"is evidence for Security measure G2 (GDPR art. 39 para. 1 let. b)."
+msgstr ""
+
 msgid "A stolen password alone is then not enough to get in."
 msgstr ""
 
@@ -1361,6 +1416,9 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
+msgid "Add a document"
+msgstr ""
+
 msgid ""
 "Add a postal address or a contact e-mail of the organisation: people must"
 " know who asks for their consent."
@@ -1387,10 +1445,16 @@ msgstr ""
 msgid "Add selected as draft entries"
 msgstr ""
 
+msgid "Add session"
+msgstr ""
+
 msgid "Add the full RoPA record as an appendix"
 msgstr ""
 
 msgid "Add the reference (tracking number, receipt)"
+msgstr ""
+
+msgid "Add the service provider in Processors and transfers first."
 msgstr ""
 
 msgid "Add to Security as planned"
@@ -1464,6 +1528,10 @@ msgid ""
 "All incidents of the organisation, including those not notified, with the"
 " reason. Show it to the FDPIC or an EU authority if they ask (OPDo art. "
 "15 para. 4; GDPR art. 33 para. 5)."
+msgstr ""
+
+#, python-brace-format
+msgid "All versions ({count})"
 msgstr ""
 
 #, python-brace-format
@@ -1702,6 +1770,14 @@ msgid ""
 "{review_date}. This version is locked."
 msgstr ""
 
+msgid "Approved documents"
+msgstr ""
+
+msgid ""
+"Approved documents kept by their own page. Open the page to read or "
+"download them."
+msgstr ""
+
 msgid "Approved on"
 msgstr ""
 
@@ -1712,6 +1788,23 @@ msgid "Approved versions are kept as evidence: archive the document instead"
 msgstr ""
 
 msgid "Approved, but the delivery method is not recorded."
+msgstr ""
+
+msgid "Approved. The next review date is set."
+msgstr ""
+
+msgid ""
+"Archive a document you no longer use (for example a contract that has "
+"ended). Approved versions stay readable as evidence; nothing is deleted."
+msgstr ""
+
+msgid "Archive this document"
+msgstr ""
+
+msgid "Archived versions"
+msgstr ""
+
+msgid "Archived."
 msgstr ""
 
 msgid "Archiving or destruction of documents"
@@ -1853,6 +1946,9 @@ msgid ""
 msgstr ""
 
 msgid "Attendance data used to check on staff; member data used for marketing."
+msgstr ""
+
+msgid "Attendance sheet (optional)"
 msgstr ""
 
 msgid "Audit entry without action"
@@ -2269,6 +2365,9 @@ msgstr ""
 msgid "Choose a delivery method"
 msgstr ""
 
+msgid "Choose a file first."
+msgstr ""
+
 msgid "Choose a new password"
 msgstr ""
 
@@ -2385,9 +2484,6 @@ msgstr ""
 msgid "Collect membership fees"
 msgstr ""
 
-msgid "Collects the files the other modules produce."
-msgstr ""
-
 msgid ""
 "Combining data from several sources to assess essential aspects of a "
 "person (work, money, health, behaviour, movements)."
@@ -2418,6 +2514,10 @@ msgid "Compliance report"
 msgstr ""
 
 msgid "Compliance report (PDF)"
+msgstr ""
+
+#, python-brace-format
+msgid "Compliance report {number}"
 msgstr ""
 
 #, python-brace-format
@@ -2499,6 +2599,10 @@ msgid "Consent"
 msgstr ""
 
 msgid "Consent (GDPR art. 6 para. 1 let. a)"
+msgstr ""
+
+#, python-brace-format
+msgid "Consent form {ref} {title}, version {version}"
 msgstr ""
 
 msgid "Consent forms"
@@ -2586,6 +2690,10 @@ msgid "Conversation of **{name}**. {storage_note}"
 msgstr ""
 
 msgid "Cookie notice"
+msgstr ""
+
+#, python-brace-format
+msgid "Cookie notice, version {version}"
 msgstr ""
 
 #, python-brace-format
@@ -2775,6 +2883,10 @@ msgid "DPIA to do"
 msgstr ""
 
 msgid "DPIA to start"
+msgstr ""
+
+#, python-brace-format
+msgid "DPIA {ref} {title}, version {version}"
 msgstr ""
 
 msgid "DPO / Editor"
@@ -2982,6 +3094,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Data: {category}"
+msgstr ""
+
+msgid "Date"
 msgstr ""
 
 msgid "Date is in the future"
@@ -3194,6 +3309,11 @@ msgid "Do not leave files on desks overnight."
 msgstr ""
 
 msgid ""
+"Do not upload files about individual people (member files, ID copies): "
+"the library is for the organisation's own documents."
+msgstr ""
+
+msgid ""
 "Do not wait until you are sure: report now. Do not delete anything, and "
 "do not try to investigate on your own. The data protection contact will "
 "follow up."
@@ -3372,6 +3492,9 @@ msgstr ""
 msgid "Do you work with suppliers and keep their contact persons?"
 msgstr ""
 
+msgid "Document"
+msgstr ""
+
 msgid "Document library"
 msgstr ""
 
@@ -3484,6 +3607,9 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
+msgid "Download Word draft"
+msgstr ""
+
 msgid "Download as text"
 msgstr ""
 
@@ -3518,6 +3644,9 @@ msgstr ""
 msgid "Draft deleted."
 msgstr ""
 
+msgid "Draft from template"
+msgstr ""
+
 msgid "Draft notice for the requester (copy it; the tool sends nothing):"
 msgstr ""
 
@@ -3528,6 +3657,9 @@ msgid "Draft, not approved"
 msgstr ""
 
 msgid "Drafts become your record once you set them to Active."
+msgstr ""
+
+msgid "Drafts waiting for approval"
 msgstr ""
 
 msgid "Draw up contracts"
@@ -3881,9 +4013,6 @@ msgid "Export PDF"
 msgstr ""
 
 msgid "Exports and downloads"
-msgstr ""
-
-msgid "Exports of the record and other modules"
 msgstr ""
 
 msgid ""
@@ -4367,6 +4496,9 @@ msgstr ""
 msgid "Fiduciary; host of the management software"
 msgstr ""
 
+msgid "File (PDF, Word, Excel, OpenDocument, PNG or JPG, at most 10 MB)"
+msgstr ""
+
 msgid "Files are locked or a ransom message appeared"
 msgstr ""
 
@@ -4757,6 +4889,9 @@ msgstr ""
 msgid "Germany"
 msgstr ""
 
+msgid "Get a Word draft from the template, then upload it"
+msgstr ""
+
 msgid "Gibraltar"
 msgstr ""
 
@@ -5043,6 +5178,9 @@ msgid "I don't know how to answer: \"{text}\""
 msgstr ""
 
 msgid "I have read the draft and approve the report"
+msgstr ""
+
+msgid "I have read this version and approve it"
 msgstr ""
 
 msgid "I have saved them"
@@ -5587,6 +5725,9 @@ msgstr ""
 msgid "Language of documents"
 msgstr ""
 
+msgid "Language of the document"
+msgstr ""
+
 msgid "Language of the notice"
 msgstr ""
 
@@ -5620,6 +5761,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Last updated {replace} by {plain}"
+msgstr ""
+
+#, python-brace-format
+msgid "Last: {on}"
 msgstr ""
 
 #, python-brace-format
@@ -5976,6 +6121,9 @@ msgstr ""
 msgid "Missing"
 msgstr ""
 
+msgid "Missing (required or recommended)"
+msgstr ""
+
 msgid "Mistake by staff or a volunteer (deleted, published by error)"
 msgstr ""
 
@@ -6009,6 +6157,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Move to {target}"
+msgstr ""
+
+msgid "Moves the review date on, keeps the same file."
 msgstr ""
 
 msgid "Must we tell the people affected?"
@@ -6112,6 +6263,9 @@ msgstr ""
 msgid "Natural person"
 msgstr ""
 
+msgid "Needed"
+msgstr ""
+
 msgid ""
 "Needed only if the data goes to a country that is not in OPDo annex 1 "
 "(FADP art. 16 para. 2, art. 17)."
@@ -6173,6 +6327,10 @@ msgid "Next deadline: {duty}, {due} ({countdown})"
 msgstr ""
 
 msgid "Next review"
+msgstr ""
+
+#, python-brace-format
+msgid "Next review: **{on}** {badge}"
 msgstr ""
 
 msgid "Next step"
@@ -6383,6 +6541,9 @@ msgid ""
 " role Reporter (user menu, Members)."
 msgstr ""
 
+msgid "No review date"
+msgstr ""
+
 msgid "No risk"
 msgstr ""
 
@@ -6505,6 +6666,9 @@ msgid "None of these"
 msgstr ""
 
 msgid "None recorded yet."
+msgstr ""
+
+msgid "None yet."
 msgstr ""
 
 msgid "Normal"
@@ -6739,6 +6903,9 @@ msgid "Now, and keep it updated"
 msgstr ""
 
 msgid "Number"
+msgstr ""
+
+msgid "Number of people"
 msgstr ""
 
 msgid "OPDo annex 1; FADP art. 16 para. 2 let. d"
@@ -7522,6 +7689,10 @@ msgid ""
 "data processors, so what you tell people matches what you do."
 msgstr ""
 
+#, python-brace-format
+msgid "Privacy notice, version {version}"
+msgstr ""
+
 msgid ""
 "Privacy notice: settings filled in, draft ready to read in Privacy "
 "notices."
@@ -7553,6 +7724,9 @@ msgid "Processors and transfers"
 msgstr ""
 
 msgid "Produce anonymised statistics"
+msgstr ""
+
+msgid "Produced by other modules"
 msgstr ""
 
 msgid "Profiling or automatic decisions treat people unfairly"
@@ -7828,6 +8002,12 @@ msgid ""
 "arrives."
 msgstr ""
 
+msgid ""
+"Record the session, not the people: date, topic, group and number. Keep "
+"the signed attendance sheet as a document of type Training record if you "
+"have one."
+msgstr ""
+
 msgid "Record verification"
 msgstr ""
 
@@ -7959,6 +8139,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Replaced by version {version}"
+msgstr ""
+
+msgid "Replaced or archived approved versions, kept as evidence."
 msgstr ""
 
 msgid "Reply letter (draft)"
@@ -8147,10 +8330,19 @@ msgstr ""
 msgid "Review due"
 msgstr ""
 
+msgid "Review due in 30 days or overdue"
+msgstr ""
+
+msgid "Review every"
+msgstr ""
+
 msgid "Review needed"
 msgstr ""
 
 msgid "Review overdue"
+msgstr ""
+
+msgid "Review recorded."
 msgstr ""
 
 #, python-brace-format
@@ -8158,6 +8350,9 @@ msgid "Review the draft activity \"{name}\" in the RoPA."
 msgstr ""
 
 msgid "Review your record (RoPA)"
+msgstr ""
+
+msgid "Reviewed: still valid"
 msgstr ""
 
 msgid "Risk"
@@ -8287,6 +8482,9 @@ msgstr ""
 msgid "Save answers"
 msgstr ""
 
+msgid "Save as draft"
+msgstr ""
+
 msgid "Save data processor"
 msgstr ""
 
@@ -8318,6 +8516,9 @@ msgid "Save the password"
 msgstr ""
 
 msgid "Save time"
+msgstr ""
+
+msgid "Saved as a draft. Click Open on its row to approve it."
 msgstr ""
 
 msgid "Saved in the RoPA as a draft entry, where you can complete it later."
@@ -8544,6 +8745,9 @@ msgstr ""
 msgid "Service"
 msgstr ""
 
+msgid "Service provider"
+msgstr ""
+
 msgid "Set for review"
 msgstr ""
 
@@ -8556,6 +8760,9 @@ msgid ""
 msgstr ""
 
 msgid "Set up two-step verification"
+msgstr ""
+
+msgid "Settings"
 msgstr ""
 
 msgid "Settings must be a dictionary"
@@ -9041,12 +9248,6 @@ msgid ""
 "a public announcement is made instead"
 msgstr ""
 
-msgid "Templates (processing agreement, notices, letters)"
-msgstr ""
-
-msgid "Templates and records"
-msgstr ""
-
 msgid "Temporary agency staff"
 msgstr ""
 
@@ -9376,9 +9577,6 @@ msgstr ""
 msgid "The number of people cannot be negative"
 msgstr ""
 
-msgid "The organisation's data protection documents in one place."
-msgstr ""
-
 msgid ""
 "The organisation's rules for handling personal data, known to staff and "
 "volunteers."
@@ -9576,6 +9774,9 @@ msgstr ""
 msgid "This document is archived"
 msgstr ""
 
+msgid "This document no longer exists."
+msgstr ""
+
 msgid ""
 "This entry probably contains sensitive data (FADP art. 5 let. c). You "
 "decide; the choice is recorded in the journal.\n"
@@ -9755,6 +9956,9 @@ msgstr ""
 msgid "Too late: notice must be given before the due date"
 msgstr ""
 
+msgid "Topic"
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Total counted: **{total}** collaborators (threshold {threshold}; members "
@@ -9773,7 +9977,19 @@ msgstr ""
 msgid "Traceability and detection"
 msgstr ""
 
+msgid "Training log"
+msgstr ""
+
 msgid "Training record"
+msgstr ""
+
+msgid "Training session"
+msgstr ""
+
+msgid "Training session deleted."
+msgstr ""
+
+msgid "Training session saved."
 msgstr ""
 
 msgid "Treasurer or accounting"
@@ -9841,6 +10057,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Type and law not confirmed for {age} days."
+msgstr ""
+
+msgid "Type of document"
 msgstr ""
 
 msgid "Type of service"
@@ -10048,6 +10267,12 @@ msgstr ""
 msgid "Updated"
 msgstr ""
 
+msgid "Upload"
+msgstr ""
+
+msgid "Upload a new version"
+msgstr ""
+
 msgid "Urgent"
 msgstr ""
 
@@ -10166,9 +10391,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Version {version}: approved by {plain} on {value}, residual risk {lower}"
-msgstr ""
-
-msgid "Versions with dates"
 msgstr ""
 
 msgid "Very high"
@@ -10592,6 +10814,9 @@ msgstr ""
 msgid "Who signs for a child?"
 msgstr ""
 
+msgid "Who took part"
+msgstr ""
+
 msgid "Whole organisation"
 msgstr ""
 
@@ -10882,6 +11107,11 @@ msgstr ""
 msgid "Your forms"
 msgstr ""
 
+msgid ""
+"Your internal data protection documents, what is still missing and when "
+"to review them. Privacy and cookie notices are in Privacy notices."
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Your message seems to contain {items}. Remove it if the DPO does not need"
@@ -11003,6 +11233,14 @@ msgstr ""
 
 msgctxt "inbox"
 msgid "answered"
+msgstr ""
+
+#, python-brace-format
+msgid "approved {on}"
+msgstr ""
+
+#, python-brace-format
+msgid "approved {on} by {by}"
 msgstr ""
 
 msgid "art. 30 para. 5"
@@ -11183,6 +11421,9 @@ msgid "e.g. membership, then 2 years"
 msgstr ""
 
 msgid "e.g. password changed, IT provider called"
+msgstr ""
+
+msgid "e.g. phishing, passwords, how to report a breach"
 msgstr ""
 
 msgid "e.g. photos of events, membership cards"
@@ -11489,6 +11730,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "vulnerable people: {people}"
+msgstr ""
+
+msgid "waiting for approval"
 msgstr ""
 
 msgid "waits for an answer"
@@ -11869,6 +12113,10 @@ msgid "{missing} question(s) still open, in step(s) {join}."
 msgstr ""
 
 #, python-brace-format
+msgid "{months} months"
+msgstr ""
+
+#, python-brace-format
 msgid "{names} and {more} more"
 msgstr ""
 
@@ -12190,7 +12438,14 @@ msgstr ""
 msgid "· from activities based on consent"
 msgstr ""
 
+msgid "· none yet"
+msgstr ""
+
 msgid "· title, activities, questions"
+msgstr ""
+
+#, python-brace-format
+msgid "· {count} sessions, last {on}"
 msgstr ""
 
 #, python-brace-format
