@@ -23,6 +23,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_
 
 db = storage.connect()
 
@@ -83,7 +84,7 @@ def save(fields: dict, incident_id: int, message: str) -> None:
         flash(message if changed else _("Nothing changed, so nothing was saved."))
         st.rerun()
     except ValueError as error:
-        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def open_selected_row(incident_ids: list) -> None:
@@ -126,10 +127,10 @@ def report_form(key: str) -> None:
                 report = storage.get_report(db, org_id, report_id)
                 outcome = alerts.send_report_alert(org, report)
                 storage.set_report_alert(db, org_id, report_id, outcome)
-                flash(f"Report {report['ref']} sent to the data protection contact. Thank you.")
+                flash(_('Report {ref} sent to the data protection contact. Thank you.').format(ref=report['ref']))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def report_table(reports: list, with_reporter: bool) -> None:
@@ -143,25 +144,27 @@ def report_table(reports: list, with_reporter: bool) -> None:
     def mute_done(row):
         return ["color:#9ca3af" if row["Status"] != "New" else ""] * len(row)
 
-    st.dataframe(pd.DataFrame(rows).style.apply(mute_done, axis=1), hide_index=True,
+    ui.dataframe(pd.DataFrame(rows).style.apply(mute_done, axis=1), hide_index=True,
                  width="stretch")
 
 
 def triage(report: dict, incidents: list) -> None:
     """The DPO's three choices for one new report."""
     st.markdown(f"**{plain(report['what'])}**")
-    details = [("Kind", inc.REPORT_KINDS[report["kind"]][0]),
-               ("Noticed", show_time(report["noticed_at"])),
-               ("Started", show_time(report["started_at"])),
-               ("Data or systems", report["systems"] or "-"),
-               ("Personal data", inc.PERSONAL_DATA[report["personal_data"]]),
-               ("People (about)", report["people_count"] if report["people_count"] is not None
+    details = [(N_("Kind"), _(inc.REPORT_KINDS[report["kind"]][0])),
+               (N_("Noticed"), show_time(report["noticed_at"])),
+               (N_("Started"), show_time(report["started_at"])),
+               (N_("Data or systems"), report["systems"] or "-"),
+               (N_("Personal data"), _(inc.PERSONAL_DATA[report["personal_data"]])),
+               (N_("People (about)"), report["people_count"] if report["people_count"] is not None
                 else "-"),
-               ("Done so far", report["actions_taken"] or "-"),
-               ("Ticket", report["external_ticket"] or "-"),
-               ("Reported by", f"{report['reporter']} on {show_time(report['reported_at'])}"),
-               ("E-mail alert", report["alert"] or "-")]
-    st.markdown("\n".join(f"- {name}: {plain(value)}" for name, value in details))
+               (N_("Done so far"), report["actions_taken"] or "-"),
+               (N_("Ticket"), report["external_ticket"] or "-"),
+               (N_("Reported by"), _("{who} on {time}").format(who=report["reporter"],
+                                                          time=show_time(report["reported_at"]))),
+               (N_("E-mail alert"), report["alert"] or "-")]
+    st.markdown("\n".join(_("- {name}: {value}").format(name=_(name), value=plain(value))
+                          for name, value in details))
     st.caption(_("The deadlines start when the reporter noticed the incident: staff knowing "
                "means the organisation knows."))
     left, middle, right = st.columns(3)
@@ -170,10 +173,10 @@ def triage(report: dict, incidents: list) -> None:
         try:
             new_id = storage.triage_report(db, org_id, report["id"], actor, "create")
             st.session_state["inc_open_next"] = new_id
-            flash(f"Incident created from {report['ref']}. Complete it in the tab Incidents.")
+            flash(_('Incident created from {ref}. Complete it in the tab Incidents.').format(ref=report['ref']))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     open_ones = {i["id"]: f"{i['ref']} · {i['title']}" for i in incidents
                  if i["status"] == "open"}
     with middle.popover(_("Add to an incident"), icon=":material/link:",
@@ -184,10 +187,10 @@ def triage(report: dict, incidents: list) -> None:
             try:
                 storage.triage_report(db, org_id, report["id"], actor, "merge",
                                       incident_id=target)
-                flash(f"{report['ref']} added to the incident.")
+                flash(_('{ref} added to the incident.').format(ref=report['ref']))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     with right.popover(_("Not a data breach"), icon=":material/block:"):
         reason = st.text_area(_("Why is it not a personal data breach?"),
                               key=wkey(f"inc_rpt_reason_{report['id']}"), height=70)
@@ -195,10 +198,10 @@ def triage(report: dict, incidents: list) -> None:
             try:
                 storage.triage_report(db, org_id, report["id"], actor, "not_breach",
                                       reason=reason)
-                flash(f"{report['ref']} recorded as not a personal data breach.")
+                flash(_('{ref} recorded as not a personal data breach.').format(ref=report['ref']))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 LEVEL_STYLE = {inc.NONE: ("#ecfdf5", "#047857", "#a7f3d0"),
@@ -260,13 +263,16 @@ def risk_banner(current: dict, level: str, rows: list, sent: list) -> None:
     key = "unknown" if unknown else level
     background, color, border = LEVEL_STYLE[key if not no_data else inc.NONE]
     if no_data:
-        label, sub = "NO PERSONAL DATA", "security incident: document it, nothing to notify"
+        label = _("No personal data").upper()
+        sub = _("security incident: document it, nothing to notify")
     else:
-        label = inc.RISK_LEVELS[level].upper()
-        sub = (f"confirmed by {current['confirmed_by']} on {show_time(current['confirmed_at'])}"
-               if current["risk_confirmed"] else "suggested by the rules, to confirm")
+        label = _(inc.RISK_LEVELS[level]).upper()
+        sub = (_("confirmed by {who} on {time}").format(who=current["confirmed_by"],
+                                                         time=show_time(current["confirmed_at"]))
+               if current["risk_confirmed"] else _("suggested by the rules, to confirm"))
         if unknown:
-            sub += " · personal data not known yet: the deadlines run anyway"
+            sub = _("{status} · personal data not known yet: the deadlines run anyway").format(
+                status=sub)
     due = inc.next_deadline(current, org, sent, now)
     nxt = ""
     if due and current["status"] == "open":
@@ -274,14 +280,17 @@ def risk_banner(current: dict, level: str, rows: list, sent: list) -> None:
                     key=lambda d: d["due"])
         late = due < now
         nxt = (f'<div class="next" style="color:{"#b91c1c" if late else color}">'
-               f'{"Overdue" if late else "Next deadline"}: {short_title(first)}, '
-               f'{due:%d.%m.%Y %H:%M} ({inc.countdown(due, now)})</div>')
+               + html.escape((_("Overdue: {duty}, {due} ({countdown})") if late else
+                              _("Next deadline: {duty}, {due} ({countdown})")).format(
+                   duty=short_title(first), due=f"{due:%d.%m.%Y %H:%M}",
+                   countdown=_(inc.countdown(due, now))))
+               + '</div>')
     chips = ""
     for duty in rows:
         if duty["kind"] == inc.OTHER:
             continue
         mark, chip_color, chip_bg = CHIP[chip_state(duty, sent)]
-        extra = (f" · {inc.countdown(duty['due'], now)}"
+        extra = (f" · {_(inc.countdown(duty['due'], now))}"
                  if duty["due"] and chip_state(duty, sent) in ("open", "overdue") else "")
         chips += (f'<span class="inc-chip" style="color:{chip_color}; background:{chip_bg}">'
                   f'{mark} {html.escape(short_title(duty))}{extra}</span>')
@@ -308,9 +317,9 @@ def risk_banner(current: dict, level: str, rows: list, sent: list) -> None:
 
 
 def confirm_popover(current: dict, suggested: str) -> None:
-    label = ("Change the risk level" if current["risk_confirmed"]
-             else f"Confirm: {inc.RISK_LEVELS[suggested].lower()}")
-    with st.popover(_(label), icon=":material/verified:",
+    label = (_("Change the risk level") if current["risk_confirmed"]
+             else _("Confirm: {level}").format(level=_(inc.RISK_LEVELS[suggested]).lower()))
+    with st.popover(label, icon=":material/verified:",
                     type="secondary" if current["risk_confirmed"] else "primary"):
         with st.form(wkey(f"inc_confirm_{current['id']}"), border=False):
             levels = list(inc.RISK_LEVELS)
@@ -327,7 +336,7 @@ def confirm_popover(current: dict, suggested: str) -> None:
                     flash(_("Risk level confirmed."))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def progress_box(chosen: int, states: list) -> None:
@@ -353,19 +362,18 @@ def duty_card(chosen: int, number: int, duty: dict, current: dict, sent: list,
         if duty["due"] and state != "done":
             colour = "red" if state == "overdue" or duty["due"] - now < timedelta(hours=24) \
                 else "orange"
-            right.markdown(_(':{colour}[**{countdown}**]  \n:gray[by {due:%d.%m.%Y %H:%M}]').format(colour=colour, countdown=inc.countdown(duty['due'], now), due=duty['due']))
+            right.markdown(_(':{colour}[**{countdown}**]  \n:gray[by {due:%d.%m.%Y %H:%M}]').format(colour=colour, countdown=_(inc.countdown(duty['due'], now)), due=duty['due']))
         else:
             right.markdown(f":gray[{plain(duty['deadline_text'])}]")
         done = [n for n in sent if n["duty"] == inc.duty_key(duty)]
         for n in done:
-            left.markdown(f":material/check: {'Follow-up' if n['follow_up'] else 'Sent'} "
-                          f"{show_time(n['sent_at'])} by {plain(accounts.who(db, n['actor']))}, "
-                          f"{inc.CHANNELS[n['channel']].lower()}"
-                          + (f", reference {plain(n['reference'])}" if n["reference"] else ""))
+            left.markdown(_(':material/check: {value} {show_time} by {plain}, {lower}').format(value=_('Follow-up') if n['follow_up'] else _('Sent'), show_time=show_time(n['sent_at']), plain=plain(accounts.who(db, n['actor'])), lower=_(inc.CHANNELS[n['channel']]).lower())
+                          + (_(', reference {plain}').format(plain=plain(n['reference'])) if n["reference"] else ""))
         buttons = st.columns([1.2, 1.4, 6], gap="small")
         with buttons[0].popover(_("Open draft"), icon=":material/description:"):
             text = st.text_area(_("Draft (edit it, then send it yourself)"),
-                                inc.draft(duty, current, org), height=320,
+                                inc.draft(duty, current, org, storage.document_language(org)),
+                                height=320,
                                 key=wkey(f"inc_draft_{chosen}_{number}"), disabled=closed)
             st.download_button(_("Download as text"), text.encode("utf-8"),
                                file_name=f"{current['ref']}_{inc.duty_key(duty)}.txt",
@@ -374,7 +382,7 @@ def duty_card(chosen: int, number: int, duty: dict, current: dict, sent: list,
                                args=(f"incident notice {current['ref']}",))
         if closed:
             return
-        with buttons[1].popover("Follow-up sent" if done else _("Mark as sent"),
+        with buttons[1].popover(_("Follow-up sent") if done else _("Mark as sent"),
                                 icon=":material/send:"):
             with st.form(wkey(f"inc_sent_{chosen}_{number}"), border=False):
                 sent_at = when_inputs(_("Sent on"), now.isoformat(timespec="minutes"),
@@ -392,7 +400,7 @@ def duty_card(chosen: int, number: int, duty: dict, current: dict, sent: list,
                         flash(_("Notice recorded."))
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def show_incident(chosen: int) -> None:
@@ -402,10 +410,8 @@ def show_incident(chosen: int) -> None:
     closed = current["status"] == "closed"
     level = inc.risk_level(current)
     suggested, reasons = ui_lang.tr(inc.suggest_risk(current))
-    st.caption(f"Recorded by {plain(accounts.who(db, current['reported_by']) or '-')} · "
-               f"last updated {show_time(current['updated_at'])} by "
-               f"{plain(accounts.who(db, current['updated_by']))}"
-               + (f" · closed, kept until {current['retain_until']}" if closed else ""))
+    st.caption(_('Recorded by {plain} · last updated {show_time} by {plain2}').format(plain=plain(accounts.who(db, current['reported_by']) or '-'), show_time=show_time(current['updated_at']), plain2=plain(accounts.who(db, current['updated_by'])))
+               + (_(' · closed, kept until {retain_until}').format(retain_until=current['retain_until']) if closed else ""))
     if closed:
         st.info(_("This incident is closed and read-only (OPDo art. 15 para. 4: kept for at "
                 "least two years)."), icon=":material/lock:")
@@ -509,7 +515,7 @@ def show_incident(chosen: int) -> None:
             records = right.number_input(_("About how many records or files?"), min_value=0,
                                          value=current["records_count"], step=1)
             st.markdown(_("Where do the people affected live?"))
-            countries = st.data_editor(
+            countries = ui.data_editor(
                 pd.DataFrame(current["countries"] or [{"country": inc.SWITZERLAND,
                                                        "people": None}],
                              columns=["country", "people"]),
@@ -545,9 +551,9 @@ def show_incident(chosen: int) -> None:
                       "eu_establishment": establishment}, chosen, "Step 2 saved.")
 
     # Step 3 ------------------------------------------------------------------------------
-    note = ("not needed" if current["personal_data"] == inc.NO else
-            inc.RISK_LEVELS[level] + (" confirmed" if current["risk_confirmed"]
-                                      else " suggested, to confirm"))
+    note = (_("not needed") if current["personal_data"] == inc.NO else
+            (_("{level} confirmed") if current["risk_confirmed"]
+             else _("{level} suggested, to confirm")).format(level=_(inc.RISK_LEVELS[level])))
     with card(f"risk_{chosen}", _("3. Risk for the people"), note, expanded=is_open(2)):
         if current["personal_data"] == inc.NO:
             st.markdown(_("No personal data: no risk assessment needed."))
@@ -562,10 +568,11 @@ def show_incident(chosen: int) -> None:
                     left, right = st.columns([3, 2], vertical_alignment="center")
                     saved = current["risk_answers"].get(key)
                     effect = inc.answer_effect(key, saved) if saved else ""
-                    marks = {"up": " :red[↑ raises the risk]",
-                             "down": " :green[↓ lowers the risk]"}.get(effect, "")
-                    origin = " :gray[(from step 2)]" if key in given and not saved else ""
-                    left.markdown(f"{question}{marks}{origin}")
+                    marks = {"up": " :red[" + _("↑ raises the risk") + "]",
+                             "down": " :green[" + _("↓ lowers the risk") + "]"}.get(effect, "")
+                    origin = (" :gray[" + _("(from step 2)") + "]"
+                              if key in given and not saved else "")
+                    left.markdown(f"{_(question)}{marks}{origin}")
                     answers[key] = right.segmented_control(
                         _(question), keys, format_func=ui_lang.labels(inc.ANSWERS),
                         default=saved or given.get(key, inc.UNSURE), label_visibility="collapsed",
@@ -652,8 +659,9 @@ def show_incident(chosen: int) -> None:
                 if st.button(_("Set for review"), key=wkey(f"inc_sec_review_{chosen}"),
                              type="primary"):
                     storage.mark_security_review(db, org_id, actor, pick,
-                                                 f"after incident {current['ref']}")
-                    flash(f"{pick} set for review in Security.")
+                                                 _("after incident {ref}").format(
+                                                     ref=current["ref"]))
+                    flash(_('{pick} set for review in Security.').format(pick=pick))
                     st.rerun()
         if not closed:
             st.caption(_("Closing makes the incident read-only. It is kept for at least two "
@@ -662,14 +670,14 @@ def show_incident(chosen: int) -> None:
                          icon=":material/lock:"):
                 try:
                     storage.close_incident(db, org_id, chosen, actor)
-                    flash(f"{current['ref']} closed.")
+                    flash(_('{ref} closed.').format(ref=current['ref']))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not closed: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not closed: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with card(f"journal_{chosen}", _("Journal"), expanded=False):
-        st.dataframe(pd.DataFrame([{"When": show_time(e["at"]), "Who": accounts.who(db, e["actor"]),
-                                    "What": accounts.humanize(db, e["action"])}
+        ui.dataframe(pd.DataFrame([{N_("When"): show_time(e["at"]), N_("Who"): accounts.who(db, e["actor"]),
+                                    N_("What"): accounts.humanize(db, e["action"])}
                                    for e in storage.list_incident_events(db, org_id,
                                                                          chosen)]),
                      hide_index=True, width="stretch")
@@ -751,22 +759,22 @@ with st.container(border=True, key="reg_box"):
 
             ordered = sorted(incidents, key=sort_key)
             table = pd.DataFrame([{
-                "Ref": i["ref"], "Discovered": show_time(i["discovered_at"]),
-                "Incident": i["title"],
-                "Personal data": inc.PERSONAL_DATA[i["personal_data"]],
-                "Risk": "-" if i["personal_data"] == inc.NO else
-                inc.RISK_LEVELS[inc.risk_level(i)] + ("" if i["risk_confirmed"] else " (to confirm)"),
-                "Next deadline": inc.countdown(inc.next_deadline(i, org, notices[i["id"]], now), now)
+                N_("Ref"): i["ref"], N_("Discovered"): show_time(i["discovered_at"]),
+                N_("Incident"): i["title"],
+                N_("Personal data"): inc.PERSONAL_DATA[i["personal_data"]],
+                N_("Risk"): "-" if i["personal_data"] == inc.NO else
+                _(inc.RISK_LEVELS[inc.risk_level(i)]) + ("" if i["risk_confirmed"] else _(" (to confirm)")),
+                N_("Next deadline"): _(inc.countdown(inc.next_deadline(i, org, notices[i["id"]], now), now))
                 if i["status"] == "open" else "-",
-                "Status": inc.STATUSES[i["status"]],
+                N_("Status"): inc.STATUSES[i["status"]],
             } for i in ordered])
 
             urgent = {i["ref"]: (lambda due: due is not None and due - now < timedelta(hours=24))(
                 inc.next_deadline(i, org, notices[i["id"]], now)) for i in ordered
                 if i["status"] == "open"}
-            risk_colours = {inc.RISK_LEVELS[inc.HIGH]: "background:#fef2f2; color:#b91c1c",
-                            inc.RISK_LEVELS[inc.RISK]: "background:#fff7ed; color:#c2410c",
-                            inc.RISK_LEVELS[inc.NONE]: "background:#ecfdf5; color:#047857"}
+            risk_colours = {_(inc.RISK_LEVELS[inc.HIGH]): "background:#fef2f2; color:#b91c1c",
+                            _(inc.RISK_LEVELS[inc.RISK]): "background:#fff7ed; color:#c2410c",
+                            _(inc.RISK_LEVELS[inc.NONE]): "background:#ecfdf5; color:#047857"}
 
             def mute_closed(row):
                 if row["Status"] == "Closed":
@@ -783,7 +791,7 @@ with st.container(border=True, key="reg_box"):
                         styles.append("")
                 return styles
 
-            st.dataframe(table.style.apply(mute_closed, axis=1), hide_index=True,
+            ui.dataframe(table.style.apply(mute_closed, axis=1), hide_index=True,
                          width="stretch", key=wkey("inc_table"), selection_mode="single-row",
                          on_select=partial(open_selected_row, [i["id"] for i in ordered]))
             st.caption(_("Open incidents first, the most urgent at the top. Tick the box at the "
@@ -827,10 +835,10 @@ with st.container(border=True, key="reg_box"):
                                                           reported_by=actor)
                             st.session_state["inc_open_next"] = new_id
                             ref = storage.get_incident(db, org_id, new_id)["ref"]
-                            flash(f"Incident recorded as {ref}. Complete it step by step below.")
+                            flash(_('Incident recorded as {ref}. Complete it step by step below.').format(ref=ref))
                             st.rerun()
                         except ValueError as error:
-                            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         else:
             show_incident(chosen)
 
@@ -840,18 +848,18 @@ with st.container(border=True, key="reg_box"):
                     "(OPDo art. 15 para. 4; GDPR art. 33 para. 5)."))
         if incidents:
             register = pd.DataFrame([{
-                "Ref": i["ref"], "Discovered": show_time(i["discovered_at"]),
-                "Incident": i["title"], "What happened": ", ".join(
+                N_("Ref"): i["ref"], N_("Discovered"): show_time(i["discovered_at"]),
+                N_("Incident"): i["title"], N_("What happened"): ", ".join(
                     inc.EFFECTS[e] for e in i["effects"]),
-                "Personal data": inc.PERSONAL_DATA[i["personal_data"]],
-                "People (about)": i["people_count"],
-                "Risk confirmed": inc.RISK_LEVELS.get(i["risk_confirmed"], "-"),
-                "Why": i["risk_reason"] or "",
-                "Notices sent": "; ".join(f"{n['title']} ({n['sent_at'][:10]})"
+                N_("Personal data"): inc.PERSONAL_DATA[i["personal_data"]],
+                N_("People (about)"): i["people_count"],
+                N_("Risk confirmed"): inc.RISK_LEVELS.get(i["risk_confirmed"], "-"),
+                N_("Why"): i["risk_reason"] or "",
+                N_("Notices sent"): "; ".join(f"{n['title']} ({n['sent_at'][:10]})"
                                           for n in notices[i["id"]]) or "None",
-                "Measures": i["measures"] or "", "Status": inc.STATUSES[i["status"]],
-                "Kept until": i["retain_until"] or "-"} for i in incidents])
-            st.dataframe(register, hide_index=True, width="stretch")
+                N_("Measures"): i["measures"] or "", N_("Status"): inc.STATUSES[i["status"]],
+                N_("Kept until"): i["retain_until"] or "-"} for i in incidents])
+            ui.dataframe(register, hide_index=True, width="stretch")
             st.download_button(_("Download the register (CSV)"),
                                register.to_csv(index=False).encode("utf-8"),
                                file_name=f"incident_register_{date.today()}.csv",

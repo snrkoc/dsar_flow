@@ -23,6 +23,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_, pgettext
 
 
 def law_label(law: str) -> str:
@@ -60,9 +61,8 @@ def auto_inbox_check():
     chosen = autocheck.get_check_time(connection)
     connection.close()
     mailbox = mailfetch.settings()
-    st.caption(f"Automatic check every day at {chosen:%H:%M} while this page is open. "
-               "Last check: " + (checked.replace("T", " ") if checked else "not yet")
-               + ". " + (f"Mailbox: {mailbox['user']}." if mailbox
+    st.caption(_('Automatic check every day at {chosen:%H:%M} while this page is open. Last check: ').format(chosen=chosen) + (checked.replace("T", " ") if checked else _("not yet"))
+               + ". " + (_('Mailbox: {user}.').format(user=mailbox['user']) if mailbox
                          else _("No mailbox connected (inbox folder only).")))
 
 
@@ -114,7 +114,7 @@ def due_badge(case):
     if days_left < 0:
         return f":red-badge[overdue {-days_left} d]"
     if days_left == 0:
-        return ":red-badge[due today]"
+        return ":red-badge[" + _("due today") + "]"
     return f":{'orange' if days_left <= 5 else 'green'}-badge[" + _("{days} d left").format(days=days_left) + "]"
 
 
@@ -143,9 +143,9 @@ if page == "new":
             try:
                 st.session_state["suggestion"] = (message, ai.classify(message))
             except ValueError as error:
-                st.error(str(error))
+                st.error(ui_lang.err(error))
             except Exception as error:  # model not running or not installed
-                st.warning(_('No suggestion available, choose the type yourself. ({error})').format(error=error))
+                st.warning(_('No suggestion available, choose the type yourself. ({error})').format(error=ui_lang.err(error)))
         suggested = None
         stored = st.session_state.get("suggestion")
         if stored and stored[0] == message:  # ignore a suggestion made for an older text
@@ -164,7 +164,7 @@ if page == "new":
             if st.form_submit_button(_("Register request")):
                 try:
                     if request_type is None:
-                        raise ValueError("Choose a request type")
+                        raise ValueError(_("Choose a request type"))
                     new_id = storage.add_case(db, requester, received, law, request_type,
                                               suggested, message=message.strip() or None,
                                               channel=channel, org_id=org_id)
@@ -175,7 +175,7 @@ if page == "new":
                     st.session_state["page"] = "cases"
                     st.rerun()
                 except ValueError as error:
-                    st.error(str(error))
+                    st.error(ui_lang.err(error))
     db.close()
     st.stop()
 
@@ -204,11 +204,11 @@ with left:
         st.markdown(_('<div class="casebar">Today</div>'), unsafe_allow_html=True)
         metric_left, metric_right = st.columns(2)
         focus = st.session_state.get("focus")
-        for column, key, count, label in ((metric_left, "all", overview["open"], "Open"),
+        for column, key, count, label in ((metric_left, "all", overview["open"], _(pgettext("status", "Open"))),
                                           (metric_right, "overdue", overview["overdue"],
-                                           "Overdue"),
+                                           _("Overdue")),
                                           (metric_left, "soon", overview["soon"],
-                                           "Due in 5 days")):
+                                           _("Due in 5 days"))):
             column.button(f"**{count}**  \n{label}", key=f"tile_{key}", width="stretch",
                           on_click=set_focus, args=(key,),
                           type="primary" if (focus or "all") == key else "secondary")
@@ -226,7 +226,7 @@ with left:
             with st.container(height=min(90 * len(alerts), 420), border=False):
                 for alert in alerts:
                     st.markdown(f"{badges[alert['level']]} **{alert['requester']}** "
-                                f"(#{alert['case_id']})  \n{alert['text']}")
+                                f"(#{alert['case_id']})  \n{_(alert['text'])}")
 
 # ---- right: case detail
 with right:
@@ -236,18 +236,18 @@ with right:
         st.markdown(_('<div class="casebar">Requests ({cases})</div>').format(cases=len(cases)), unsafe_allow_html=True)
         if cases:
             table = pd.DataFrame([{
-                "#": c["id"], "Requester": c["requester"],
-                "Stage": "done" if c["stage_number"] == 6 else
+                "#": c["id"], N_("Requester"): c["requester"],
+                N_("Stage"): pgettext("stage", "done") if c["stage_number"] == 6 else
                          f"{c['stage_number']} {storage.STAGES[c['stage_number'] - 1]}",
-                "Status": c["status"], "Type": c["request_type"], "Law": law_label(c["law"]),
-                "Due": c["due"], "Days left": "" if c["days_left"] is None else str(c["days_left"])} for c in shown])
+                N_("Status"): c["status"], N_("Type"): c["request_type"], N_("Law"): law_label(c["law"]),
+                N_("Due"): c["due"], N_("Days left"): "" if c["days_left"] is None else str(c["days_left"])} for c in shown])
             paint = {c["id"]: matches_focus(c, focus) for c in shown}
             highlighted = table.style.apply(
                 lambda row: ["background-color: #dbeafe; font-weight: 600"
                              if row["#"] == case_id else
                              ("background-color: #fef3c7" if paint[row["#"]] else "")
                              for _cell in row], axis=1)
-            st.dataframe(highlighted, hide_index=True, key=table_key,
+            ui.dataframe(highlighted, hide_index=True, key=table_key,
                          on_select=lambda: open_selected_case([c["id"] for c in shown],
                                                               table_key),
                          selection_mode="single-row", width="stretch",
@@ -281,10 +281,10 @@ with right:
                 st.info(_("No new messages."))
             else:
                 if added:
-                    st.success(f"{len(added)} new request{'s' if len(added) != 1 else ''} added."
+                    st.success(_('{added} new request(s) added.').format(added=len(added))
                                + "".join(f"\n- {line}" for line in added))
                 if problems:
-                    st.error("Problems:" + "".join(f"\n- {line}" for line in problems))
+                    st.error(_("Problems:") + "".join(f"\n- {line}" for line in problems))
     if not cases:
         st.info(_("No cases yet. Add one with the button above."))
         db.close()
@@ -311,7 +311,7 @@ with right:
         st.markdown(f":blue-badge[{current}] :gray-badge[{case['request_type']}] "
                     f":gray-badge[{law_label(case['law'])}] "
                     + (f":gray-badge[{_(storage.CHANNELS[case['channel']])}] "
-                       if case.get("channel") else "") + f"{due_badge(case)} :gray-badge[due {case['due']}]")
+                       if case.get("channel") else "") + _('{due_badge} :gray-badge[due {due}]').format(due_badge=due_badge(case), due=case['due']))
         for column, (i, name) in zip(st.columns(5), enumerate(storage.STAGES, 1)):
             mark = "✓ " if i < number else ("● " if i == number else "")
             column.button(f"{mark}{STAGE_ICONS[i - 1]} {name}", key=f"stage_{i}",
@@ -346,7 +346,7 @@ with right:
                         storage.set_status(db, case_id, target, actor)
                         st.rerun()
                     except ValueError as error:
-                        st.error(str(error))
+                        st.error(ui_lang.err(error))
 
         # ================= stage 1: Enregistrer
         if view == 1:
@@ -357,7 +357,7 @@ with right:
                     text = case["message"] or intake.find_processed_message(
                         case_id, case["requester"], case["received"])
                     # st.text shows the message as plain text: links or formatting stay inactive
-                    st.text(text or "No message saved for this case.")
+                    st.text(text or _("No message saved for this case."))
                     if case["identity"]:
                         st.success(_('Identity verified: {identity}').format(identity=case['identity']))
                     else:
@@ -374,7 +374,7 @@ with right:
                                     storage.verify_identity(db, case_id, method, verifier)
                                     st.rerun()
                                 except ValueError as error:
-                                    st.error(str(error))
+                                    st.error(ui_lang.err(error))
                     with st.expander(_("Acknowledgement of receipt")):
                         st.caption(_("Confirms the date, the deadline and that the answer is free. "
                                    "Copy this text; the tool sends nothing."))
@@ -396,7 +396,7 @@ with right:
                                 storage.confirm_case(db, case_id, kind, case_law, confirmer)
                                 st.rerun()
                             except ValueError as error:
-                                st.error(str(error))
+                                st.error(ui_lang.err(error))
                     else:
                         st.success(_('Confirmed: **{request_type}**, law {law_label}, due {due}.').format(request_type=case['request_type'], law_label=law_label(case['law']), due=case['due']))
                     if not case["identity"] and not case["needs_review"]:
@@ -424,20 +424,21 @@ with right:
                             storage.link_customer(db, case_id, chosen, linker)
                             st.rerun()
                         except ValueError as error:
-                            st.error(str(error))
+                            st.error(ui_lang.err(error))
                 else:
                     entries = report.register()
-                    st.dataframe([
-                        {"source": report.SOURCES[s], "records": len(rows),
-                         "where": entries[s]["location"], "retention": entries[s]["retention"],
-                         "processor": entries[s]["processor"], "security": entries[s]["security"]}
+                    ui.dataframe([
+                        {N_("Source"): report.SOURCES[s], N_("Records"): len(rows),
+                         N_("Where"): entries[s]["location"], N_("Retention"): entries[s]["retention"],
+                         N_("Data processor"): entries[s]["processor"],
+                         N_("Security"): entries[s]["security"]}
                         for s, rows in records.items()], hide_index=True)
-                    st.caption(_("The security column is internal and never appears in the report."))
+                    st.caption(_("The Security column is internal and never appears in the report."))
                     with st.expander(_("Records (open to review)")):
                         for source, rows in records.items():
                             if rows:
                                 st.write(f"**{report.SOURCES[source]}**")
-                                st.dataframe(rows, hide_index=True)
+                                ui.dataframe(rows, hide_index=True)
                     if notes_found:
                         with st.expander(_('Internal notes ({notes_found}): review before deciding').format(notes_found=len(notes_found)), expanded=not case["decision"]):
                             st.caption(_("Not in the report unless you answer fully and confirm "
@@ -468,8 +469,8 @@ with right:
                             case["decision"]]
                         ground_text = dict((g[0], g[1]) for g in storage.GROUNDS).get(
                             case["decision_ground"])
-                        st.success(f"Recorded: **{label}**"
-                                   + (f". Ground: {ground_text}. Reason: {case['decision_note']}"
+                        st.success(_('Recorded: **{label}**').format(label=label)
+                                   + (_('. Ground: {ground_text}. Reason: {decision_note}').format(ground_text=ground_text, decision_note=case['decision_note'])
                                       if ground_text else ""))
                     if ready and current == "new":
                         st.info(_("Move the case to in_review (Next step) before deciding."))
@@ -502,14 +503,14 @@ with right:
                         if st.button(_("Record decision")):
                             try:
                                 if choice == "full" and held_back and not include:
-                                    raise ValueError("Confirm that the internal notes name no one "
-                                                     "else, or choose a partial answer")
+                                    raise ValueError(_("Confirm that the internal notes name no one "
+                                                       "else, or choose a partial answer"))
                                 storage.record_decision(db, case_id, choice, ground, note, decider,
                                                         include_internal=include,
                                                         checklist=checked)
                                 st.rerun()
                             except ValueError as error:
-                                st.error(str(error))
+                                st.error(ui_lang.err(error))
             with panel_right:
                 if held_back:
                     st.warning(_('{held_back} internal note(s) are left out of the report. Full answer: confirm they name no one else. If they do, choose a partial answer.').format(held_back=held_back))
@@ -530,7 +531,7 @@ with right:
                         st.caption(_("French report with purpose, retention, origin, data processor, "
                                    "recipients and a lexicon of the terms used."))
                         st.download_button(
-                            "Download PDF" if approved else _("Download draft PDF"),
+                            _("Download PDF") if approved else _("Download draft PDF"),
                             data=report.build_pdf(case, case["customer_id"], approved),
                             file_name=f"case{case_id}_{'report' if approved else 'draft'}.pdf",
                             mime="application/pdf",
@@ -567,7 +568,7 @@ with right:
                                                                 sender)
                                         st.rerun()
                                     except ValueError as error:
-                                        st.error(str(error))
+                                        st.error(ui_lang.err(error))
                 elif ready and case["decision"]:
                     st.info(_("Approve the report (Next step) to record how it is delivered."))
             if ready and case["decision"]:
@@ -607,18 +608,18 @@ with right:
                 if st.button(_("Save extension")):
                     try:
                         if not told:
-                            raise ValueError("Inform the requester first")
+                            raise ValueError(_("Inform the requester first"))
                         storage.extend_case(db, case_id, new_due, reason, extender)
                         st.rerun()
                     except ValueError as error:
-                        st.error(str(error))
+                        st.error(ui_lang.err(error))
 
         with st.expander(_("Audit log"), expanded=False):
             events = [dict(row, actor=accounts.who(db, row["actor"]),
                            action=accounts.humanize(db, row["action"]))
                       for row in storage.list_events(db, case_id)]
             if events:
-                st.dataframe(events, hide_index=True)
+                ui.dataframe(events, hide_index=True)
             else:
                 st.write(_("No entries for this case."))
 

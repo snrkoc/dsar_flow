@@ -95,7 +95,7 @@ if recent:
     with st.container(border=True, key="dash_recent"):
         st.markdown(_('<div class="casebar">Recent activity</div>'), unsafe_allow_html=True)
         for when, what, who in recent:
-            st.markdown(f":gray[{html.escape(when)}] &nbsp; {what}"
+            st.markdown(_(':gray[{escape}] &nbsp; {what}').format(escape=html.escape(when), what=what)
                         + (f" :gray[({who})]" if who else ""))
 
 # 6. Help and report
@@ -128,7 +128,7 @@ def _report_dialog(org_id: str) -> None:
                 report_, pdf = audit_report.draft(conn, org_id, user, start, end, fiches)
                 st.session_state["rep_draft_pdf"] = (pdf, audit_report.file_name(report_))
             except ValueError as error:
-                st.error(_('Not created: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not created: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         if st.session_state.get("rep_draft_pdf"):
             pdf, name = st.session_state["rep_draft_pdf"]
             st.download_button(_("Download draft"), pdf, file_name=name, mime="application/pdf",
@@ -148,7 +148,7 @@ def _report_dialog(org_id: str) -> None:
                         st.success(_('Report {number} approved and saved.').format(number=saved['number']),
                                    icon=":material/check_circle:")
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     reports = storage.list_audit_reports(conn, org_id)
     st.markdown(_("**Approved reports**"))
     if not reports:

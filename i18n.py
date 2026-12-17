@@ -87,13 +87,32 @@ class _Catalogue:
                 if forms and all(forms):
                     self.plurals[tuple(message.id)] = forms
             elif message.string:
-                self.messages[message.id] = message.string
+                key = (message.context, message.id) if message.context else message.id
+                self.messages[key] = message.string
 
 
 @lru_cache(maxsize=None)
 def catalogue(lang: str) -> _Catalogue:
     """The translations of a language, read once per process."""
     return _Catalogue(normalise(lang))
+
+
+class InContext(str):
+    """An English text that has another meaning elsewhere ("Open" the status, not the button):
+    it keeps its context, so the French translation for this meaning is found."""
+
+    def __new__(cls, context: str, text: str):
+        marked = super().__new__(cls, text)
+        marked.context = context
+        return marked
+
+    def __reduce__(self):
+        return (InContext, (self.context, str(self)))
+
+
+def pgettext(context: str, text: str) -> str:
+    """Marks a text that needs a context, like N_(); gettext() translates it later."""
+    return InContext(context, text)
 
 
 class LazyText(str):
@@ -111,15 +130,17 @@ class LazyText(str):
 
 
 class Joined(str):
-    """Texts joined with a separator, each translatable later: Joined("; ", parts)."""
+    """Texts joined with a separator, each translatable later: Joined("; ", parts).
+    lower=True writes each part in lower case (labels used inside a sentence)."""
 
-    def __new__(cls, separator: str, parts: list):
-        text = super().__new__(cls, separator.join(parts))
-        text.separator, text.parts = separator, list(parts)
+    def __new__(cls, separator: str, parts: list, lower: bool = False):
+        parts = list(parts)
+        text = super().__new__(cls, separator.join(p.lower() if lower else p for p in parts))
+        text.separator, text.parts, text.lower_parts = separator, parts, lower
         return text
 
     def __reduce__(self):
-        return (Joined, (self.separator, self.parts))
+        return (Joined, (self.separator, self.parts, self.lower_parts))
 
 
 def fmt(template: str, **values) -> "LazyText":
@@ -134,10 +155,15 @@ def gettext(text: str, lang: str) -> str:
     if lang == DEFAULT or not text or not isinstance(text, str):
         return text  # numbers, tables and other values pass through unchanged
     if isinstance(text, Joined):
-        return text.separator.join(gettext(part, lang) for part in text.parts)
+        parts = (gettext(part, lang) for part in text.parts)
+        return gettext(text.separator, lang).join(
+            part.lower() if text.lower_parts else part for part in parts)
     if isinstance(text, LazyText):
         values = {key: translated(value, lang) for key, value in text.values.items()}
         return gettext(text.template, lang).format(**values)
+    if isinstance(text, InContext):
+        found = catalogue(lang).messages.get((text.context, str(text)))
+        return punctuate(found, lang) if found else str(text)
     found = catalogue(lang).messages.get(text)
     return punctuate(found, lang) if found else text
 
@@ -223,7 +249,9 @@ _FR_REF = re.compile(r"(?i:art)\. (?P<art>\d+[a-z]?)"
                      r"(?:, 2e phrase)?"
                      r"(?:,? (?:let\. (?P<let>[a-z])\b(?: (?:et|à) [a-z]\b)*"
                      r"|points? (?P<point>[a-z])\)(?: (?:et|à) [a-z]\))*|point \d+))?"
-                     r"(?:(?:,? et|,? à| ou) (?:\d+[a-z]?|[a-z]\b\)?))*"  # "art. 22 et 23 LPD", "let. b et c"
+                     r"(?:, ch\. \d+(?: (?:et|à) \d+)*)?"  # "let. c, ch. 3 et 4"
+                     r"(?:(?:,? et|,? à| ou|,) (?:(?:al|par)\. \d+|\d+[a-z]?(?:, (?:al|par)\. \d+)?"
+                     r"|[a-z]\b\)?))*"  # "art. 22 et 23 LPD", "let. b et c", "art. 3, 13 et 14"
                      r"(?:,? (?P<law>" + "|".join(_FR_NAMES) + r")\b)?")
 # French references must use commas between the parts: "art. 26, al. 1, let. a, LPD".
 FRENCH_STYLE_PROBLEM = re.compile(r"art\. \d+[a-z]? (?:al|par)\.|(?:al|par)\. \d+ (?:let|point)\b"

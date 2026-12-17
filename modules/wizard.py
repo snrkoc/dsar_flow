@@ -56,7 +56,7 @@ def save(to: int) -> None:
     try:
         storage.save_wizard(db, org_id, user, st.session_state["wiz_answers"], to)
     except ValueError as error:
-        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         return
     go(to)
 
@@ -159,12 +159,12 @@ with st.container(border=True, key="wiz_box"):
         with st.container(border=True, key="wiz_summary"):
             st.markdown(_('<div class="casebar">What the rules found</div>'),
                         unsafe_allow_html=True)
-            ui.stat_tiles([(counts[progress.REQUIRED], "Required", "red"),
-                           (counts[progress.TO_CHECK], "To check with your DPO", "orange"),
-                           (counts[progress.GOOD_TO_KNOW], "Recommended or good to know",
+            ui.stat_tiles([(counts[progress.REQUIRED], _("Required"), "red"),
+                           (counts[progress.TO_CHECK], _("To check with your DPO"), "orange"),
+                           (counts[progress.GOOD_TO_KNOW], _("Recommended or good to know"),
                             "blue"),
-                           (counts[progress.NOT_NEEDED], "Not needed", "gray")])
-            st.markdown("**Laws** " + " ".join(
+                           (counts[progress.NOT_NEEDED], _("Not needed"), "gray")])
+            st.markdown(_("**Laws** ") + " ".join(
                 f":{LAW_BADGES.get(status, 'gray')}-badge[{name}: "
                 f"{ui_lang.tr(wr.STATUS_LABELS).get(status, status)}]"
                 for name, status in progress.law_badges(findings)))
@@ -199,11 +199,11 @@ with st.container(border=True, key="wiz_box"):
                                            icon=":material/support_agent:"):
                             try:
                                 storage.add_support_message(
-                                    db, org_id, user, f"Setup wizard: {question}")
+                                    db, org_id, user, _("Setup wizard: {question}").format(question=question))
                                 sent.append(question)
                                 st.rerun()
                             except ValueError as error:
-                                st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
+                                st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
                     elif row.action_page and ui.can_open(row.action_page):
                         action.page_link(row.action_page, label=_(row.action_label),
                                          icon=":material/arrow_forward:")
@@ -225,11 +225,11 @@ with st.container(border=True, key="wiz_box"):
                                       icon=":material/send:"):
                         try:
                             storage.add_support_message(
-                                db, org_id, user, f"Setup wizard: {text}")
+                                db, org_id, user, _("Setup wizard: {question}").format(question=text))
                             sent.append(text)
                             st.rerun()
                         except ValueError as error:
-                            st.error(_('Not sent: {error}').format(error=error), icon=":material/error:")
+                            st.error(_('Not sent: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
         todo = wa.plan(answers, storage.list_activities(db, org_id),
                        storage.list_processors(db, org_id),
@@ -237,7 +237,7 @@ with st.container(border=True, key="wiz_box"):
         with st.container(border=True, key="wiz_plan"):
             st.markdown(_("**Drafts to create**"))
             if todo["activities"]:
-                st.markdown("RoPA, as drafts: " + ", ".join(d["name"] for d in
+                st.markdown(_("RoPA, as drafts: ") + ", ".join(d["name"] for d in
                                                             todo["activities"]))
             if todo["processors"]:
                 st.markdown(_("Data processors: {names}").format(names=", ".join(_(t["name"]) for t in
@@ -259,7 +259,7 @@ with st.container(border=True, key="wiz_box"):
             try:
                 created = wa.apply(db, org_id, user, answers)
             except ValueError as error:
-                st.error(_('Not done: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not done: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
             else:
                 st.session_state["wiz_created"] = created
                 st.rerun()

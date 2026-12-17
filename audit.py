@@ -12,6 +12,7 @@ Design choices (OPDo art. 4 para. 4 and 5, applied by choice):
 - entries are kept at least one year (RETENTION_DAYS); nothing here deletes them.
 """
 import hashlib
+from i18n import N_
 import json
 import os
 from datetime import datetime
@@ -63,7 +64,7 @@ def record(conn, action: str, user_id: str = None, org_id: str = None, obj: str 
     belongs to a business change; otherwise it commits on its own."""
     action = (action or "").strip()
     if not action:
-        raise ValueError("Audit entry without action")
+        raise ValueError(N_("Audit entry without action"))
     entry = {"at": at or _now(), "user_id": user_id, "user_name": user_name, "role": role,
              "org_id": org_id, "action": action[:500], "object": obj, "support": int(support)}
     last = conn.execute(f"SELECT hash FROM {SCHEMA}.audit_log ORDER BY id DESC LIMIT 1"

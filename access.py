@@ -208,12 +208,12 @@ def grant_support(conn, org_id: str, actor: str, mode: str, hours: int, reason: 
     """The Org Admin lets Castrum support into the organisation for a limited time."""
     check(conn, org_id, actor, "admin")
     if mode not in SUPPORT_MODES:
-        raise ValueError("Choose read only or read and edit")
+        raise ValueError(N_("Choose read only or read and edit"))
     if hours not in SUPPORT_HOURS:
-        raise ValueError("Choose how long support may have access")
+        raise ValueError(N_("Choose how long support may have access"))
     reason = (reason or "").strip()
     if not reason:
-        raise ValueError("Write why support needs access")
+        raise ValueError(N_("Write why support needs access"))
     now = now or _now()
     with conn:
         conn.execute("UPDATE support_grants SET ended_at = ?, ended_by = ? WHERE org_id = ? "
@@ -248,7 +248,7 @@ def set_licence(conn, org_id: str, status: str, actor: str, plan: str = None) ->
     if not is_platform_admin(conn, actor):
         raise AccessDenied("Only the platform administrator can change a licence")
     if status not in LICENCE_STATUS:
-        raise ValueError("Unknown licence status")
+        raise ValueError(N_("Unknown licence status"))
     with conn:
         conn.execute("INSERT INTO org_licences (org_id, plan, status, since) VALUES "
                      "(?, COALESCE(?, 'standard'), ?, ?) ON CONFLICT(org_id) DO UPDATE SET "

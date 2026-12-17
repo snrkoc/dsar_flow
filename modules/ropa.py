@@ -14,6 +14,7 @@ import streamlit as st
 
 import accounts
 import i18n
+from i18n import N_
 import localities
 import processors as pr
 import registre_ai
@@ -37,7 +38,7 @@ STATUS_TEXT = {
 }
 DECISION_LABELS = {rc.REQUIRED: _("Record required"), rc.EXEMPT: _("Exempt"),
                    rc.TO_REVIEW: _("To review"), rc.OUT_OF_SCOPE: _("Out of scope")}
-ANSWERS = {rc.NO: "No", rc.YES: "Yes", rc.UNSURE: "Not sure"}
+ANSWERS = {rc.NO: _("No"), rc.YES: _("Yes"), rc.UNSURE: _("Not sure")}
 HINT_TEXT = {
     "no": _("No sensitive data selected: no large-scale sensitive processing."),
     "unlikely": _("Sensitive data only in isolated cases: usually not large scale."),
@@ -282,7 +283,8 @@ def draft_register(org, activities, actor) -> None:
                     ai_keys = registre_ai.suggest_activities(description, org["legal_form"])
                     note = ""
                 except registre_ai.AIUnavailable as error:
-                    ai_keys, note = [], f"{error}. These suggestions come from keyword rules only."
+                    ai_keys, note = [], _("{error}. These suggestions come from keyword rules only.").format(
+                        error=ui_lang.err(error))
             previous = st.session_state.get("reg_draft", {})
             st.session_state["reg_draft"] = {"org": org["id"], "ai": ai_keys, "rules": rules,
                                              "note": note, "round": previous.get("round", 0) + 1}
@@ -307,9 +309,9 @@ def draft_register(org, activities, actor) -> None:
             selected.append(key)
         notes = []
         if present:
-            notes.append("already in the record")
+            notes.append(_("already in the record"))
         elif sources:
-            notes.append("suggested by " + " and ".join(sources))
+            notes.append(_("suggested by {sources}").format(sources=_(" and ").join(sources)))
         if entry.get("check_sensitive"):
             notes.append("check for sensitive data")
         if notes:
@@ -328,7 +330,7 @@ def draft_register(org, activities, actor) -> None:
                   .format(count=len(selected)))
             st.rerun()
         except ValueError as error:
-            st.error(str(error))
+            st.error(ui_lang.err(error))
 
 
 def sensitive_flags(activity, actor) -> None:
@@ -345,11 +347,11 @@ def sensitive_flags(activity, actor) -> None:
     if mark.button(_("Mark as sensitive"), key=f"reg_flag_mark_{activity['id']}"):
         change = {"sensitive": [k for k in rc.SENSITIVE_CATEGORIES
                                 if k in activity["sensitive"] or k in flags]}
-        message = "Marked as sensitive data."
+        message = _("Marked as sensitive data.")
     elif dismiss.button(_("Not sensitive"), key=f"reg_flag_dismiss_{activity['id']}"):
         change = {"sensitive_dismissed": [k for k in rc.SENSITIVE_CATEGORIES
                                           if k in activity["sensitive_dismissed"] or k in flags]}
-        message = "Recorded as not sensitive."
+        message = _("Recorded as not sensitive.")
     else:
         return
     try:
@@ -357,7 +359,7 @@ def sensitive_flags(activity, actor) -> None:
         flash("activity", message)
         st.rerun()
     except ValueError as error:
-        st.error(str(error))
+        st.error(ui_lang.err(error))
 
 
 def summary(org_id: str, activities: list) -> None:
@@ -385,13 +387,15 @@ with st.container(border=True, key="reg_box"):
     org = storage.get_organisation(db, org_id)
     top_left, top_right = st.columns([3, 2])
     top_left.markdown(f"#### {plain(org['name'])}")
-    top_left.caption(rc.LEGAL_FORMS.get(org["legal_form"], org["legal_form"]) + " · "
-                     + (plain(storage.controller_line(org).split(", ", 1)[1])
-                        if ", " in storage.controller_line(org) else "address not entered yet")
-                     + f" · {rc.ROLES[org['role'] or 'controller'].lower()} (FADP art. 12 "
-                     + {"controller": "para. 2 let. a", "processor": "para. 3"}.get(
-                         org["role"], "para. 2 let. a and para. 3") + "), details in the "
-                       "Organisation tab")
+    role_ref = {"controller": N_("FADP art. 12 para. 2 let. a"),
+                "processor": N_("FADP art. 12 para. 3")}.get(
+        org["role"], N_("FADP art. 12 para. 2 let. a and para. 3"))
+    top_left.caption(_("{legal_form} · {address} · {role} ({ref}), details in the Organisation "
+                       "tab").format(
+        legal_form=_(rc.LEGAL_FORMS.get(org["legal_form"], org["legal_form"])),
+        address=(plain(storage.controller_line(org).split(", ", 1)[1])
+                 if ", " in storage.controller_line(org) else _("address not entered yet")),
+        role=_(rc.ROLES[org["role"] or "controller"]).lower(), ref=_(role_ref)))
     actor = ui.current_user()  # recorded in the journal with every change
     top_right.caption(_('Changes are recorded in the journal as **{plain}**.').format(plain=plain(actor)))
     activities = storage.list_activities(db, org_id)
@@ -523,11 +527,10 @@ with st.container(border=True, key="reg_box"):
                             db, org_id, actor, int(year), counts, sensitive, profiling,
                             set(excluded), gdpr_answers["art9"], gdpr_answers["occasional"],
                             gdpr_answers["risk"], decision, note)
-                        flash("check", f"Check saved: {DECISION_LABELS[decision].lower()} "
-                                       f"({int(year)}).")
+                        flash("check", _('Check saved: {lower} ({year}).').format(lower=DECISION_LABELS[decision].lower(), year=int(year)))
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
                 show_flash("check")
                 st.caption(_(rc.LEGAL_REFERENCES))
                 if last:
@@ -538,16 +541,16 @@ with st.container(border=True, key="reg_box"):
         show_flash("activities")
         if activities:
             table = pd.DataFrame([{
-                "Ref": a["ref"], "Activity": a["name"], "Purpose": a["purpose"],
-                "Sensitive": "yes" if a["sensitive"] else (
-                    "to check" if registre_ai.open_flags(a) else "no"),
-                "Abroad": ", ".join(
-                    f"{t['country']} ({rc.ADEQUACY_LABELS[rc.adequacy(t['country'])[0]].lower()})"
+                N_("Ref"): a["ref"], N_("Activity"): a["name"], N_("Purpose"): a["purpose"],
+                N_("Sensitive"): N_("yes") if a["sensitive"] else (
+                    N_("to check") if registre_ai.open_flags(a) else N_("no")),
+                N_("Abroad"): ", ".join(
+                    f"{t['country']} ({_(rc.ADEQUACY_LABELS[rc.adequacy(t['country'])[0]]).lower()})"
                     for t in a["transfers"]) or "-",
-                "Status": rc.ACTIVITY_STATUSES[a["status"]], "Created": a["created_at"][:10],
-                "Updated": a["updated_at"][:10],
+                N_("Status"): rc.ACTIVITY_STATUSES[a["status"]], N_("Created"): a["created_at"][:10],
+                N_("Updated"): a["updated_at"][:10],
             } for a in activities])
-            st.dataframe(table, hide_index=True, width="stretch", key=wkey("reg_table"),
+            ui.dataframe(table, hide_index=True, width="stretch", key=wkey("reg_table"),
                          selection_mode="single-row",
                          on_select=partial(open_selected_row, [a["id"] for a in activities]))
             st.caption(_("Tick the box at the start of a row to open that activity below."))
@@ -559,15 +562,16 @@ with st.container(border=True, key="reg_box"):
         check = storage.latest_register_check(db, org_id)
         stamp = date.today().isoformat()
         security_rows = storage.security_rows(db, org_id)  # let. f comes from Security
-        exported = [dict(a, security_text=sec.ropa_text(security_rows, a["id"]))
+        doc_lang = storage.document_language(org)
+        exported = [dict(a, security_text=sec.ropa_text(security_rows, a["id"], doc_lang))
                     for a in activities]
         tools[0].download_button(
-            _("Export Excel"), registre_export.to_xlsx(org, exported, check),
+            _("Export Excel"), registre_export.to_xlsx(org, exported, check, doc_lang),
             file_name=f"ropa_{stamp}.xlsx", key="reg_export_xlsx", width="stretch",
             icon=":material/table_view:",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             on_click=ui.log_export, args=("RoPA Excel",))
-        tools[1].download_button(_("Export PDF"), registre_export.to_pdf(org, exported, check),
+        tools[1].download_button(_("Export PDF"), registre_export.to_pdf(org, exported, check, doc_lang),
                                  file_name=f"ropa_{stamp}.pdf", mime="application/pdf",
                                  key="reg_export_pdf", width="stretch",
                                  icon=":material/picture_as_pdf:",
@@ -583,7 +587,7 @@ with st.container(border=True, key="reg_box"):
                 flash("activity", _("Example added. Adapt it to your organisation."))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         if tools[3].button(_("New activity"), key="reg_new", width="stretch", icon=":material/add:"):
             st.session_state["reg_activity_next"] = "new"
             st.rerun()
@@ -605,7 +609,7 @@ with st.container(border=True, key="reg_box"):
         current = (storage.get_activity(db, org_id, chosen) if chosen != "new"
                    else dict(EMPTY_ACTIVITY))
 
-        entry_title = ("New activity" if chosen == "new"
+        entry_title = (_("New activity") if chosen == "new"
                        else f"{current['ref']} · {current['name']}")
         entry_note = "" if chosen == "new" else rc.ACTIVITY_STATUSES[current["status"]]
         with card(f"reg_entry_{chosen}", entry_title, entry_note):
@@ -654,18 +658,18 @@ with st.container(border=True, key="reg_box"):
                     subjects_note = st.text_input(_("Details on the people"),
                                                   current["data_subjects_note"] or "")
                     category_rows = pd.DataFrame(
-                        [{"Category": rc.DATA_CATEGORIES[row["category"]],
-                          "Description": row.get("description", ""),
-                          "Retention": row.get("retention", "")}
+                        [{N_("Category"): rc.DATA_CATEGORIES[row["category"]],
+                          N_("Description"): row.get("description", ""),
+                          N_("Retention"): row.get("retention", "")}
                          for row in current["data_categories"]],
                         columns=["Category", "Description", "Retention"])
                     st.caption(_("Categories of personal data and how long they are kept. Click the "
                                "empty row to add one."))
-                    edited_categories = st.data_editor(
+                    edited_categories = ui.data_editor(
                         category_rows, num_rows="dynamic", hide_index=True, width="stretch",
-                        column_config={"Category": st.column_config.SelectboxColumn(
+                        column_config={N_("Category"): st.column_config.SelectboxColumn(
                             options=list(rc.DATA_CATEGORIES.values()), required=True),
-                            "Retention": st.column_config.TextColumn(
+                            N_("Retention"): st.column_config.TextColumn(
                                 help=_("Period or criteria, if possible (let. e)"))})
                     sensitive_data = st.multiselect(
                         _("Sensitive data (FADP art. 5 let. c)"), list(rc.SENSITIVE_CATEGORIES.values()),
@@ -676,14 +680,14 @@ with st.container(border=True, key="reg_box"):
                                "they appear under “Data processors of this activity” at the end "
                                "of this entry, linked to Processors and transfers."))
                     recipient_rows = pd.DataFrame(
-                        [{"Type": rc.RECIPIENTS[row["type"]], "Description": row.get("detail", "")}
+                        [{N_("Type"): rc.RECIPIENTS[row["type"]], N_("Description"): row.get("detail", "")}
                          for row in current["recipients"]], columns=["Type", "Description"])
-                    edited_recipients = st.data_editor(
+                    edited_recipients = ui.data_editor(
                         recipient_rows, num_rows="dynamic", hide_index=True, width="stretch",
                         column_config={
-                            "Type": st.column_config.SelectboxColumn(
+                            N_("Type"): st.column_config.SelectboxColumn(
                                 options=list(rc.RECIPIENTS.values()), required=True),
-                            "Description": st.column_config.TextColumn(
+                            N_("Description"): st.column_config.TextColumn(
                                 help=_("Who exactly, e.g. the committee, a newsletter provider in "
                                      "Switzerland"))})
                     recipients_note = st.text_input(_("General note on recipients (optional)"),
@@ -699,13 +703,13 @@ with st.container(border=True, key="reg_box"):
                                    countries=", ".join(_(c) for c in rc.ADEQUATE_COUNTRIES_EN)))
                     st.caption(_(rc.NOT_ADEQUATE_HELP))
                     transfer_rows = pd.DataFrame(
-                        [{"Recipient": row.get("recipient", ""), "Country": row["country"],
-                          "Safeguard": rc.SAFEGUARDS[row["safeguard"]], "Note": row.get("note", "")}
+                        [{N_("Recipient"): row.get("recipient", ""), N_("Country"): row["country"],
+                          N_("Safeguard"): rc.SAFEGUARDS[row["safeguard"]], N_("Note"): row.get("note", "")}
                          for row in current["transfers"]],
                         columns=["Recipient", "Country", "Safeguard", "Note"])
-                    edited_transfers = st.data_editor(
+                    edited_transfers = ui.data_editor(
                         transfer_rows, num_rows="dynamic", hide_index=True, width="stretch",
-                        column_config={"Safeguard": st.column_config.SelectboxColumn(
+                        column_config={N_("Safeguard"): st.column_config.SelectboxColumn(
                             options=list(rc.SAFEGUARDS.values()), required=True)})
                     for row in current["transfers"]:
                         status_key, adequacy_note = ui_lang.tr(rc.adequacy(row["country"]))
@@ -779,17 +783,17 @@ with st.container(border=True, key="reg_box"):
                         new_id = storage.add_activity(db, org_id, actor, name, purpose, **fields)
                         st.session_state["reg_activity_next"] = new_id
                         ref = storage.get_activity(db, org_id, new_id)["ref"]
-                        flash("activity_saved", f"Activity saved as {ref}.")
+                        flash("activity_saved", _('Activity saved as {ref}.').format(ref=ref))
                     else:
                         before = storage.get_activity(db, org_id, chosen)["updated_at"]
                         storage.update_activity(db, org_id, chosen, actor, name=name,
                                                 purpose=purpose, **fields)
                         changed = storage.get_activity(db, org_id, chosen)["updated_at"] != before
-                        flash("activity_saved", f"{current['ref']} saved." if changed
+                        flash("activity_saved", _('{ref} saved.').format(ref=current['ref']) if changed
                               else _("Nothing changed, so nothing was saved."))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
             if chosen != "new":
                 processor_links(current)
@@ -806,16 +810,16 @@ with st.container(border=True, key="reg_box"):
                     flash("organisation", _("Organisation saved."))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
         st.caption(_("Members, a new organisation and deleting this one: user menu, top right "
                    "of the bar."))
 
     with tab_log:
         events = storage.list_registre_events(db, org_id)
-        st.dataframe(pd.DataFrame([dict(event, actor=accounts.who(db, event["actor"]),
+        ui.dataframe(pd.DataFrame([dict(event, actor=accounts.who(db, event["actor"]),
                                        action=accounts.humanize(db, event["action"]))
                                    for event in reversed(events)],
                                   columns=["at", "actor", "action"]).rename(
-                         columns={"at": "When", "actor": "Who", "action": "What"}),
+                         columns={"at": N_("When"), "actor": N_("Who"), "action": N_("What")}),
                      hide_index=True, width="stretch")

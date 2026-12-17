@@ -1,5 +1,6 @@
 """Suggest a request type with a local model. A person always makes the final decision."""
 import json
+from i18n import N_
 
 import ollama
 
@@ -31,7 +32,7 @@ SCHEMA = {
 def classify(text: str, chat=ollama.chat) -> str:
     """Return one of LABELS, or 'unclear' if the model's answer cannot be used."""
     if not text.strip():
-        raise ValueError("Request text is empty")
+        raise ValueError(N_("Request text is empty"))
     response = chat(
         model=MODEL,
         messages=[

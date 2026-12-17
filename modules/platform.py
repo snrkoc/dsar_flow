@@ -17,6 +17,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_, pgettext
 
 db = storage.connect()
 user = ui.current_user()
@@ -41,11 +42,11 @@ with st.container(border=True, key="reg_box"):
 
     lines = platform_admin.overview(db, user)
     with orgs_tab:
-        st.dataframe(pd.DataFrame([{
-            "Organisation": line["name"], "Licence": access.LICENCE_STATUS[line["status"]],
-            "Members": line["members"], "Org Admins": line["admins"],
-            "Open invitations": line["invited"], "Last sign-in": show_time(line["last_sign_in"]),
-            "Support access": "open" if line["support_open"] else ""} for line in lines]),
+        ui.dataframe(pd.DataFrame([{
+            N_("Organisation"): line["name"], N_("Licence"): access.LICENCE_STATUS[line["status"]],
+            N_("Members"): line["members"], N_("Org Admins"): line["admins"],
+            N_("Open invitations"): line["invited"], N_("Last sign-in"): show_time(line["last_sign_in"]),
+            N_("Support access"): pgettext("access", "open") if line["support_open"] else ""} for line in lines]),
             hide_index=True, width="stretch")
         if lines:
             names = {line["org_id"]: line["name"] for line in lines}
@@ -61,14 +62,14 @@ with st.container(border=True, key="reg_box"):
                         access.set_licence(db, org_id, status, user)
                         if email.strip():
                             token = platform_admin.invite_first_admin(db, user, org_id, email)
-                            url = mailer.invitation_mail(email.strip().lower(), names[org_id],
-                                                         access.ROLES["admin"],
-                                                         auth.display_name(db, user), token,
-                                                         auth.INVITE_DAYS)
+                            url = mailer.invitation_mail(
+                                email.strip().lower(), names[org_id], access.ROLES["admin"],
+                                auth.display_name(db, user), token, auth.INVITE_DAYS,
+                                storage.document_language(storage.get_organisation(db, org_id)))
                             st.caption(_('Test mode: invitation link {url}').format(url=url))
                         st.toast(_("Saved."), icon=":material/check_circle:")
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with new_tab:
         with st.form("plat_new", border=False, clear_on_submit=True):
@@ -82,22 +83,22 @@ with st.container(border=True, key="reg_box"):
                 try:
                     org_id, token = platform_admin.create_customer(db, user, name, form, email,
                                                                    status)
-                    url = mailer.invitation_mail(email.strip().lower(), name.strip(),
-                                                 access.ROLES["admin"],
-                                                 auth.display_name(db, user), token,
-                                                 auth.INVITE_DAYS)
+                    url = mailer.invitation_mail(
+                        email.strip().lower(), name.strip(), access.ROLES["admin"],
+                        auth.display_name(db, user), token, auth.INVITE_DAYS,
+                        storage.document_language(storage.get_organisation(db, org_id)))
                     st.success(_('{strip} created; invitation sent to {strip2}.').format(strip=name.strip(), strip2=email.strip()),
                                icon=":material/check_circle:")
                     st.caption(_('Test mode (no e-mail provider yet): invitation link {url}').format(url=url))
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     users = auth.list_users(db)
     with staff_tab:
         staff = [u for u in users if u["castrum_dpo"] and u["status"] != "closed"]
-        st.dataframe(pd.DataFrame([{"Name": u["name"], "E-mail": u["email"],
-                                    "2FA": "On" if u["totp_secret"] else "Not yet",
-                                    "Active": "yes" if u["active"] else "no"} for u in staff]),
+        ui.dataframe(pd.DataFrame([{N_("Name"): u["name"], N_("E-mail"): u["email"],
+                                    N_("2FA"): N_("On") if u["totp_secret"] else N_("Not yet"),
+                                    N_("Active"): N_("yes") if u["active"] else N_("no")} for u in staff]),
                      hide_index=True, width="stretch")
         with st.form("plat_staff", border=True, clear_on_submit=True):
             st.markdown(_("**New Castrum DPO account**"))
@@ -111,10 +112,10 @@ with st.container(border=True, key="reg_box"):
                     platform_admin.create_staff(db, user, staff_email, staff_name)
                     token = auth.request_reset(db, staff_email)
                     url = mailer.reset_mail(staff_email.strip().lower(), token,
-                                            auth.RESET_MINUTES)
+                                            auth.RESET_MINUTES, ui_lang.lang())
                     st.caption(_('Test mode: link to choose a password {url}').format(url=url))
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         if staff and lines:
             with st.form("plat_link", border=True):
                 st.markdown(_("**Link a Castrum DPO to a customer** (the customer bought DPO "
@@ -130,23 +131,23 @@ with st.container(border=True, key="reg_box"):
                         platform_admin.link_castrum_dpo(db, user, org_id, dpo)
                         st.toast(_("Linked as DPO / Editor."), icon=":material/check_circle:")
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with accounts_tab:
         member_of = platform_admin.memberships(db, user)
         everyone = accounts.accounts_overview(db)
-        st.dataframe(pd.DataFrame([{"Name": u["name"], "E-mail": u["email"] or "",
-                                    "Organisations": member_of.get(u["id"], ""),
-                                    "Platform admin": "yes" if u["platform_admin"] else "",
-                                    "Castrum DPO": "yes" if u["castrum_dpo"] else "",
-                                    "2FA": "On" if u["totp_secret"] else "Off",
-                                    "Last sign-in": show_time(u["last_login_at"]),
-                                    "State": accounts.STATUS[u["status"]] + (
+        ui.dataframe(pd.DataFrame([{N_("Name"): u["name"], N_("E-mail"): u["email"] or "",
+                                    N_("Organisations"): member_of.get(u["id"], ""),
+                                    N_("Platform admin"): N_("yes") if u["platform_admin"] else "",
+                                    N_("Castrum DPO"): N_("yes") if u["castrum_dpo"] else "",
+                                    N_("2FA"): N_("On") if u["totp_secret"] else N_("Off"),
+                                    N_("Last sign-in"): show_time(u["last_login_at"]),
+                                    N_("State"): _(accounts.STATUS[u["status"]]) + (
                                         "" if u["status"] != "active" or u["active"]
-                                        else " (disabled)"),
-                                    "Next step": (f"closed on {u['closes_at'][:10]}"
+                                        else _(" (disabled)")),
+                                    N_("Next step"): (_("closed on {date}").format(date=u["closes_at"][:10])
                                                   if u["status"] == "pending" else
-                                                  f"name deleted on {u['purge_after'][:10]}"
+                                                  _("name deleted on {date}").format(date=u["purge_after"][:10])
                                                   if u["status"] == "closed" else "")}
                                    for u in everyone]),
                      hide_index=True, width="stretch")
@@ -163,7 +164,7 @@ with st.container(border=True, key="reg_box"):
                         auth.set_active(db, picked, active == "enabled", user)
                         st.toast(_("Saved."), icon=":material/check_circle:")
                     except ValueError as error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
             with st.form("plat_delete", border=True, clear_on_submit=True):
                 st.markdown(_("**Delete an account**"))
                 st.caption(_('Sign-in stops at once and the person leaves every organisation. After {grace_days} days the sign-in data is deleted; the name is kept {value} years for the logs, then deleted. Only for a request of the person or a closed contract. You can cancel during the first {grace_days} days.').format(grace_days=accounts.GRACE_DAYS, value=accounts.RETENTION_DAYS // 365))
@@ -179,8 +180,8 @@ with st.container(border=True, key="reg_box"):
                             st.success(_('Deletion started; the account closes on {closes}.').format(closes=closes),
                                        icon=":material/check_circle:")
                         except ValueError as error:
-                            st.error(_('Not deleted: {error}').format(error=error), icon=":material/error:")
-        pending = {u["id"]: f"{u['name']} (closes on {u['closes_at'][:10]})"
+                            st.error(_('Not deleted: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
+        pending = {u["id"]: _("{name} (closes on {date})").format(name=u["name"], date=u["closes_at"][:10])
                    for u in everyone if u["status"] == "pending"}
         if pending:
             with st.form("plat_cancel", border=True):
@@ -193,14 +194,14 @@ with st.container(border=True, key="reg_box"):
                         st.toast(_("Deletion cancelled."), icon=":material/check_circle:")
                         st.rerun()
                     except ValueError as error:
-                        st.error(_('Not done: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not done: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
     with log_tab:
         st.caption(_("Sign-ins, accounts and licences. Actions inside an organisation are in that "
                    "organisation's Members page."))
-        st.dataframe(pd.DataFrame([{"When": show_time(e["at"]),
-                                    "Who": auth.display_name(db, e["user_id"]),
-                                    "What": accounts.humanize(db, e["action"]),
-                                    "Object": accounts.humanize(db, e["object"] or "")}
+        ui.dataframe(pd.DataFrame([{N_("When"): show_time(e["at"]),
+                                    N_("Who"): auth.display_name(db, e["user_id"]),
+                                    N_("What"): accounts.humanize(db, e["action"]),
+                                    N_("Object"): accounts.humanize(db, e["object"] or "")}
                                    for e in audit.entries(db, platform_only=True, limit=300)]),
                      hide_index=True, width="stretch")

@@ -92,7 +92,7 @@ def _password_screen(db, had_session: bool) -> None:
             try:
                 user_id = auth.check_password_step(db, email, password)
             except auth.AuthError as error:
-                st.error(str(error), icon=":material/error:")
+                st.error(ui_lang.err(error), icon=":material/error:")
             else:
                 user = auth.get_user(db, user_id)
                 if auth.needs_second_factor(db, user):
@@ -157,7 +157,7 @@ def totp_panel(db, user_id: str, key: str, on_done: str = None) -> None:
         try:
             codes = auth.confirm_totp(db, user_id, code)
         except auth.AuthError as error:
-            st.error(str(error), icon=":material/error:")
+            st.error(ui_lang.err(error), icon=":material/error:")
             return
         for suffix in ("secret", "uri"):
             st.session_state.pop(f"{key}_{suffix}", None)
@@ -199,7 +199,8 @@ def _forgot_screen(db) -> None:
         if submitted:
             token = auth.request_reset(db, email)
             if token:
-                url = mailer.reset_mail(email.strip().lower(), token, auth.RESET_MINUTES)
+                url = mailer.reset_mail(email.strip().lower(), token, auth.RESET_MINUTES,
+                                        ui_lang.lang())
                 st.session_state["dev_link"] = url
             st.success(_("If an account exists for this e-mail, a link is on its way."),
                        icon=":material/mail:")
@@ -240,7 +241,7 @@ def _reset_screen(db, token: str) -> None:
                 try:
                     auth.reset_password(db, token, first)
                 except auth.AuthError as error:
-                    st.error(str(error), icon=":material/error:")
+                    st.error(ui_lang.err(error), icon=":material/error:")
                 else:
                     st.success(_("Password saved. Sign in with it now."),
                                icon=":material/check_circle:")
@@ -281,7 +282,7 @@ def _invitation_screen(db, storage, token: str) -> None:
             try:
                 joined = storage.accept_invitation(db, token, name, password)
             except ValueError as error:
-                st.error(str(error), icon=":material/error:")
+                st.error(ui_lang.err(error), icon=":material/error:")
                 return
             st.session_state["org_next"] = joined["org_id"]
             st.success(_("Welcome! Sign in with your e-mail and password."),

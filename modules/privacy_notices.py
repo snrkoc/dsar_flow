@@ -24,6 +24,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_
 
 db = storage.connect()
 
@@ -120,7 +121,7 @@ def save(kind: str, settings: dict, area: str, log_note: str = "") -> None:
               else _("Nothing changed, so nothing was saved."))
         st.rerun()
     except ValueError as error:
-        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def set_language(kind: str, org_id: str, actor: str, org: dict) -> None:
@@ -143,7 +144,7 @@ def save_edits(kind: str, settings: dict, edited: dict, message: str) -> None:
         flash(f"draft_{kind}", message)
         st.rerun()
     except ValueError as error:
-        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def edit_area(kind: str, generated: dict, notice: dict, settings: dict) -> None:
@@ -196,7 +197,7 @@ def draft_panel(kind: str, generated: dict, settings: dict) -> None:
         languages = list(nx.LANGUAGES)
         language.selectbox(
             _("Language of the notice"), languages,
-            index=languages.index(nt.notice_language(settings)),
+            index=languages.index(nt.notice_language(settings, org)),
             format_func=lambda code: _("Notice in {language}").format(language=_(nx.LANGUAGES[code])),
             key=wkey(f"nt_lang_{kind}"), on_change=set_language, label_visibility="collapsed",
             args=(kind, org_id, actor, org),
@@ -229,11 +230,10 @@ def draft_panel(kind: str, generated: dict, settings: dict) -> None:
                 try:
                     number = storage.approve_notice(db, org_id, kind, actor, body, note,
                                                     settings["effective_date"])
-                    flash(f"draft_{kind}", f"Version {number} approved. Publish it yourself, "
-                          "for example on your website.")
+                    flash(f"draft_{kind}", _('Version {number} approved. Publish it yourself, for example on your website.').format(number=number))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         changed = nt.changed_since(latest["approved_at"], activities, processors) \
             if latest and kind == nt.PRIVACY and latest["body"] != body else []
         if changed:
@@ -297,7 +297,7 @@ def progress_steps(kind: str, rows: list, generated: dict, settings: dict) -> No
                   "done" if complete else "current"),
                  (_("2. Read the draft"), _("on the right, in the language of the notice"),
                   "done" if approved else "current" if complete else "todo"),
-                 ("3. Approve and publish", "button Approve, then publish it yourself",
+                 (_("3. Approve and publish"), _("button Approve, then publish it yourself"),
                   "done" if approved else "todo")]
         icons = {"done": ":material/check_circle:", "current": ":material/arrow_circle_right:",
                  "todo": ":material/radio_button_unchecked:"}
@@ -324,11 +324,11 @@ def texts_card(kind: str, notice: dict, settings: dict) -> None:
         if not originals:
             st.markdown(_(":green-badge[In order] No typed text seems to be in another language."))
             return
-        rows = pd.DataFrame([{"Text as typed": o, "Text in the notice": stored.get(o, "")}
+        rows = pd.DataFrame([{N_("Text as typed"): o, N_("Text in the notice"): stored.get(o, "")}
                              for o in originals],
-                            columns=["Text as typed", "Text in the notice"])
+                            columns=[N_("Text as typed"), N_("Text in the notice")])
         with st.form(wkey(f"nt_texts_form_{kind}"), border=False):
-            edited = st.data_editor(
+            edited = ui.data_editor(
                 rows, hide_index=True, width="stretch", key=wkey(f"nt_texts_{kind}"),
                 disabled=["Text as typed"], num_rows="fixed")
             submitted = st.form_submit_button(_("Save texts"), type="primary",
@@ -409,7 +409,7 @@ def fix_dialog(title: str, fixes: list, where: str, kind: str) -> None:
     data processors, notice settings), so nothing is typed twice and the page stays open."""
     global db
     db = storage.connect()  # the pop-up reruns on its own, in another thread than the page
-    st.markdown(f"**{plain(title)}**")
+    st.markdown(f"**{plain(_(title))}**")
     by_id = {a["id"]: a for a in activities}
     processor_by_id = {p["id"]: p for p in processors}
     changes = []  # (description, function to save)
@@ -428,16 +428,16 @@ def fix_dialog(title: str, fixes: list, where: str, kind: str) -> None:
                   else _("Nothing changed, so nothing was saved."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 CONSENT_LABELS = {
     "consent_where": (_("Where are the consents kept?"),
-                      "e.g. in the newsletter tool, the cookie banner tool, signed forms"),
+                      _("e.g. in the newsletter tool, the cookie banner tool, signed forms")),
     "consent_withdraw": (_("How can people withdraw their consent?"),
-                         "e.g. link in every newsletter, e-mail to info@..."),
+                         _("e.g. link in every newsletter, e-mail to info@...")),
     "consent_proof": (_("How can you show that a person consented?"),
-                      "e.g. the tool keeps date and time of each sign-up")}
+                      _("e.g. the tool keeps date and time of each sign-up"))}
 
 
 def fix_fields(item: dict, number: int, by_id: dict, processor_by_id: dict):
@@ -446,8 +446,8 @@ def fix_fields(item: dict, number: int, by_id: dict, processor_by_id: dict):
     fields, record_id = item["fields"], item["id"]
     if item["type"] == "org":
         values = {}
-        labels = {"address": "Street and number", "postcode": "Postcode", "town": "Town",
-                  "contact_email": "E-mail", "contact_phone": "Phone"}
+        labels = {"address": N_("Street and number"), "postcode": N_("Postcode"), "town": N_("Town"),
+                  "contact_email": N_("E-mail"), "contact_phone": N_("Phone")}
         if "gdpr_applies" in fields:
             options = list(nt.ANSWERS)
             values["gdpr_applies"] = st.radio(
@@ -527,7 +527,7 @@ def fix_fields(item: dict, number: int, by_id: dict, processor_by_id: dict):
                 new_rows = [known.get(c, {"category": c, "description": "", "retention": ""})
                             for c in update["categories"]]
             if (update.get("retention") or "").strip() and not new_rows:
-                raise ValueError("choose the data this period applies to")
+                raise ValueError(_("choose the data this period applies to"))
             if (update.get("retention") or "").strip():
                 new_rows = [dict(r, retention=r.get("retention") or update["retention"].strip())
                             for r in new_rows]
@@ -682,8 +682,8 @@ def where_link(column, where: str, fixes: list, title: str, kind: str, key: str)
     the page or card where the point is answered."""
     if not where:
         return
-    label = ("This page, Website and cookies" if kind == nt.COOKIES and where == nt.WHERE_HERE
-             else where)
+    label = (_("This page, Website and cookies") if kind == nt.COOKIES and where == nt.WHERE_HERE
+             else _(where))
     if column.button("", key=wkey(key), type="tertiary", icon=":material/edit:",
                      help=_('Fill in here · {label}').format(label=label) if fixes else _('Open {label}').format(label=label)):
         if fixes:
@@ -702,6 +702,9 @@ def checklist_view(kind: str, rows: list, leftovers: list) -> None:
         checklist_rows(kind, rows, leftovers)
 
 
+OTHER_POINTS = N_("Other points")
+
+
 def checklist_rows(kind: str, rows: list, leftovers: list) -> None:
     with st.container(key=f"nt_head_{kind}"):
         for column, header in zip(st.columns(WIDTHS), (_("Question"), _("Status"), "")):
@@ -710,28 +713,28 @@ def checklist_rows(kind: str, rows: list, leftovers: list) -> None:
     groups = [(row["question"], row["status"] == "open", row["detail"], row["where"],
                row["fixes"], row["findings"]) for row in ordered]
     if leftovers:
-        groups.append(("Other points", any(f["level"] != nt.INFO for f in leftovers), "", "",
+        groups.append((OTHER_POINTS, any(f["level"] != nt.INFO for f in leftovers), "", "",
                        [], leftovers))
     for number, (question, is_open, detail, where, fixes, findings) in enumerate(groups):
         muted = "" if is_open else "m"
         with st.container(key=f"nt_row{muted}_{kind}_{number}"):
             left, right, middle = st.columns(WIDTHS)
-            left.markdown(f"**{plain(question)}**" if is_open else f":gray[{plain(question)}]")
+            left.markdown(f"**{plain(_(question))}**" if is_open else f":gray[{plain(_(question))}]")
             if is_open and not findings:  # e.g. the scope: nothing below, the link is here
                 if detail:
-                    left.caption(_(plain(detail)))
+                    left.caption(plain(_(detail)))
                 where_link(middle, where, fixes, question, kind, f"nt_go_{kind}_{number}")
-            elif not is_open and where and question != "Other points":
+            elif not is_open and where and question != OTHER_POINTS:
                 where_link(middle, where, [], question, kind, f"nt_go_{kind}_{number}")
             right.markdown(_(":orange-badge[Open]") if is_open
                            else _(":green[:material/check: Answered]")
-                           if question != "Other points" else _(":gray[Notes]"))
+                           if question != OTHER_POINTS else _(":gray[Notes]"))
         shown = findings if is_open else [f for f in findings if f["level"] == nt.INFO]
         for sub, item in enumerate(shown):
             with st.container(key=f"nt_sub{muted}_{kind}_{number}_{sub}"):
                 left, right, middle = st.columns(WIDTHS)
-                left.markdown(_(plain(item["text"])))
-                left.caption(_(plain(item["reference"])))
+                left.markdown(plain(_(item["text"])))
+                left.caption(plain(_(item["reference"])))
                 where_link(middle, item["where"], item.get("fixes", []), item["text"], kind,
                            f"nt_go_{kind}_{number}_{sub}")
                 right.markdown(_(FINDING_BADGES[item["level"]]))
@@ -771,11 +774,10 @@ def add_activity_card(has_activities: bool) -> None:
                                       "retention": retention.strip()} for c in categories],
                     recipients=[{"type": r, "detail": ""} for r in recipients])
                 ref = storage.get_activity(db, org_id, activity_id)["ref"]
-                flash("add_activity", f"Activity saved in the RoPA as {ref}. The draft below "
-                      "is updated.")
+                flash("add_activity", _('Activity saved in the RoPA as {ref}. The draft below is updated.').format(ref=ref))
                 st.rerun()
             except ValueError as error:
-                st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 with st.container(border=True, key="reg_box"):
@@ -857,7 +859,7 @@ with st.container(border=True, key="reg_box"):
                                               placeholder=_("e.g. www.association.ch"))
                     contact = right.text_input(
                         _("Contact for data protection requests"), s["contact"],
-                        placeholder=org["contact_email"] or "e-mail or postal address",
+                        placeholder=org["contact_email"] or _("e-mail or postal address"),
                         help=_("Empty: the e-mail of the organisation is used."))
                     keys = list(nt.ANSWERS)
                     other = st.radio(_("Do you also receive data about people from others (a "
@@ -938,17 +940,17 @@ with st.container(border=True, key="reg_box"):
                     st.caption(_("One row per cookie or tool. Find them with your web agency, a "
                                "cookie scanner or the developer tools of your browser."))
                     rows = pd.DataFrame([{
-                        "Name": c["name"], "Provider": c["provider"],
-                        "Category": nt.COOKIE_CATEGORIES.get(c["category"], ""),
-                        "Purpose": c["purpose"], "Kept for": c["duration"],
-                        "Provider country": c["country"]}
+                        N_("Name"): c["name"], N_("Provider"): c["provider"],
+                        N_("Category"): nt.COOKIE_CATEGORIES.get(c["category"], ""),
+                        N_("Purpose"): c["purpose"], N_("Kept for"): c["duration"],
+                        N_("Provider country"): c["country"]}
                         for c in nt.clean_cookie_rows(s["cookies"])],
-                        columns=["Name", "Provider", "Category", "Purpose", "Kept for",
-                                 "Provider country"])
-                    edited = st.data_editor(
+                        columns=[N_("Name"), N_("Provider"), N_("Category"), N_("Purpose"),
+                                 N_("Kept for"), N_("Provider country")])
+                    edited = ui.data_editor(
                         rows, num_rows="dynamic", hide_index=True, width="stretch",
                         key=wkey("nt_cookie_rows"),
-                        column_config={"Category": st.column_config.SelectboxColumn(
+                        column_config={N_("Category"): st.column_config.SelectboxColumn(
                             options=list(nt.COOKIE_CATEGORIES.values()), required=True)})
                     refuse = st.multiselect(_("How visitors can refuse non-essential cookies"),
                                             list(nt.REFUSE_METHODS),
@@ -963,8 +965,8 @@ with st.container(border=True, key="reg_box"):
                         st.markdown(_(":blue-badge[GDPR applies] Opt-in is preselected. You can still "
                                     "choose opt-out, with a reason that is kept in the journal."))
                     opt_out_reason = st.text_input(
-                        _("Reason for opt-out") + (" (required, the GDPR applies)" if gdpr
-                                                else " (optional)"), s["opt_out_reason"],
+                        _("Reason for opt-out") + (_(" (required, the GDPR applies)") if gdpr
+                                                else _(" (optional)")), s["opt_out_reason"],
                         placeholder=_("e.g. the website does not address visitors in the EU"))
                     st.info(_(nt.CONSENT_HELP), icon=":material/info:")
                     keys = list(nt.ANSWERS)
@@ -993,7 +995,7 @@ with st.container(border=True, key="reg_box"):
                     error = nt.opt_out_error(org, model, opt_out_reason)
                     reason = opt_out_reason.strip() if model == "opt_out" else ""
                     if error:
-                        st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                        st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
                     else:
                         save(nt.COOKIES, {
                             **s, "website": website.strip(), "cookies": cookies, "refuse": refuse,
@@ -1020,18 +1022,18 @@ with st.container(border=True, key="reg_box"):
             if not versions:
                 st.caption(_("No approved version yet."))
                 continue
-            st.dataframe(pd.DataFrame([{
-                "Version": v["version"],
-                "Status": "Current" if i == 0 else f"Replaced by version {versions[i - 1]['version']}",
-                "Applies from": nt._date_text(v["effective_date"] or v["approved_at"][:10],
+            ui.dataframe(pd.DataFrame([{
+                N_("Version"): v["version"],
+                N_("Status"): N_("Current") if i == 0 else _("Replaced by version {version}").format(version=versions[i - 1]["version"]),
+                N_("Applies from"): nt._date_text(v["effective_date"] or v["approved_at"][:10],
                                               date.today()),
-                "Approved on": v["approved_at"][:16].replace("T", " "),
-                "Approved by": v["approved_by"], "Note": v["note"] or "",
+                N_("Approved on"): v["approved_at"][:16].replace("T", " "),
+                N_("Approved by"): v["approved_by"], N_("Note"): v["note"] or "",
             } for i, v in enumerate(versions)]), hide_index=True, width="stretch")
             for version in versions:
                 title = (f"Version {version['version']} · approved {version['approved_at'][:10]}"
                          f" by {version['approved_by']}")
-                with st.expander(_(plain(title))):
+                with st.expander(plain(_(title))):
                     if version["note"]:
                         st.caption(_('Note: {plain}').format(plain=plain(version['note'])))
                     st.download_button(_("Markdown"), version["body"],

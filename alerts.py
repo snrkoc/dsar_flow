@@ -12,6 +12,9 @@ import os
 import smtplib
 from email.message import EmailMessage
 
+import i18n
+from i18n import N_
+
 
 def configured(env=None) -> bool:
     env = os.environ if env is None else env
@@ -23,15 +26,18 @@ def recipient(org: dict) -> str:
 
 
 def message(org: dict, report: dict, sender: str, to: str) -> EmailMessage:
+    """The alert e-mail, in the organisation's document language."""
+    lang = org.get("document_language") or i18n.document_default(org.get("canton"))
+    t = lambda text: i18n.gettext(text, lang)  # noqa: E731
     mail = EmailMessage()
-    mail["Subject"] = f"Castrum DPO: new incident report {report['ref']}"
+    mail["Subject"] = t(N_("Castrum DPO: new incident report {ref}")).format(ref=report["ref"])
     mail["From"], mail["To"] = sender, to
-    mail.set_content(
-        f"A new incident report ({report['ref']}) was received for {org['name']}.\n"
-        f"Noticed on: {report['noticed_at'][:16].replace('T', ' ')}\n\n"
-        "Deadlines may already be running. Open Castrum DPO, module Incidents, tab Reports, "
-        "to read it and decide.\n\n"
-        "This e-mail holds no details of the incident on purpose.")
+    mail.set_content(t(N_(
+        "A new incident report ({ref}) was received for {name}.\nNoticed on: {noticed}\n\n"
+        "Deadlines may already be running. Open Castrum DPO, module Incidents, tab Reports, to "
+        "read it and decide.\n\nThis e-mail holds no details of the incident on purpose.")).format(
+            ref=report["ref"], name=org["name"],
+            noticed=report["noticed_at"][:16].replace("T", " ")))
     return mail
 
 
@@ -39,10 +45,10 @@ def send_report_alert(org: dict, report: dict, env=None, smtp=smtplib.SMTP) -> s
     """Send the alert if configured; returns what happened, for the journal."""
     env = os.environ if env is None else env
     if not configured(env):
-        return "no e-mail alert: not configured"
+        return N_("no e-mail alert: not configured")
     to = recipient(org)
     if not to:
-        return "no e-mail alert: no contact e-mail for the organisation"
+        return N_("no e-mail alert: no contact e-mail for the organisation")
     try:
         with smtp(env["DSAR_ALERT_SMTP_HOST"], int(env.get("DSAR_ALERT_SMTP_PORT", "587")),
                   timeout=15) as server:
@@ -50,6 +56,6 @@ def send_report_alert(org: dict, report: dict, env=None, smtp=smtplib.SMTP) -> s
             if env.get("DSAR_ALERT_SMTP_USER"):
                 server.login(env["DSAR_ALERT_SMTP_USER"], env.get("DSAR_ALERT_SMTP_PASSWORD", ""))
             server.send_message(message(org, report, env["DSAR_ALERT_FROM"], to))
-        return f"e-mail alert sent to {to}"
+        return i18n.fmt(N_('e-mail alert sent to {to}'), to=to)
     except (OSError, smtplib.SMTPException) as error:
-        return f"e-mail alert failed: {type(error).__name__}"
+        return i18n.fmt(N_('e-mail alert failed: {name}'), name=type(error).__name__)

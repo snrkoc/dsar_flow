@@ -2,8 +2,8 @@
 
 Every sentence that appears on a printed form is written here and reviewed by a person; the
 tool only fills in the organisation's own data from the RoPA, the organisation profile and
-Processors and transfers. No AI. English only for now; a French version ("fr") comes with the
-French interface. The forms speak to the person who signs, in plain words, without legal
+Processors and transfers. No AI. English and French; the French wording must be proofread by a
+professional before the pilot (design decision D6). The forms speak to the person who signs, in plain words, without legal
 references: the references are shown to the organisation in the tab (consent_forms.py).
 """
 from i18n import N_
@@ -59,6 +59,61 @@ TEXTS = {
         "draft_version": "draft",
         "footer": "{title} - version {version} - page {page}",
     },
+    "fr": {
+        "intro": ("{org} souhaite utiliser certaines de vos données personnelles pour les buts "
+                  "décrits ci-dessous. Nous ne le faisons que si vous êtes d'accord. Veuillez lire "
+                  "ce formulaire et cocher les cases avec lesquelles vous êtes d'accord."),
+        "who": "Qui vous le demande",
+        "contact": "Contact pour vos questions sur vos données\u00a0: {contact}",
+        "adviser": "Conseiller à la protection des données\u00a0: {adviser}",
+        "what_for": "Dans quel but",
+        "what_data": "Quelles données",
+        "sensitive_line": "Y compris des données sensibles\u00a0: {items}.",
+        "who_receives": "Qui reçoit les données",
+        "only_us": "Uniquement notre propre équipe.",
+        "processors": "Prestataires qui traitent les données pour nous\u00a0: {names}.",
+        "abroad": "Les données sont aussi communiquées vers\u00a0: {countries}.",
+        "abroad_safeguard": "{country} ({protection})",
+        "adequate": "un pays dont la protection est reconnue adéquate par la Suisse",
+        "safeguarded": "protégées par des clauses contractuelles ou d'autres garanties",
+        "how_long": "Combien de temps nous gardons les données",
+        "agree_box": "J'accepte\u00a0: {item}.",
+        "agree_purpose": "J'accepte que {org} utilise mes données dans ce but\u00a0: {purpose}.",
+        "explicit_box": ("J'accepte expressément que {org} utilise dans ce but les données "
+                         "sensibles suivantes me concernant\u00a0: {items}."),
+        "explicit_box_minor": ("J'accepte expressément que {org} utilise dans ce but les "
+                               "données sensibles suivantes me concernant ou concernant mon "
+                               "enfant\u00a0: {items}."),
+        "your_choice": "Votre choix et vos droits",
+        "voluntary": ("Votre consentement est libre. Vous pouvez cocher certaines cases et en "
+                      "laisser d'autres vides. Si vous ne cochez pas une case, nous n'utilisons "
+                      "pas vos données dans ce but."),
+        "withdraw": ("Vous pouvez retirer votre consentement à tout moment, aussi facilement "
+                     "que vous l'avez donné\u00a0: {how}. Le retrait ne rend pas illicite "
+                     "l'utilisation antérieure de vos données."),
+        "rights": ("Vous pouvez nous demander à tout moment quelles données nous détenons sur "
+                   "vous, et nous demander de les rectifier ou de les effacer."),
+        "notice": ("Plus d'informations sur la manière dont nous utilisons les données "
+                   "personnelles\u00a0: {where}."),
+        "signature": "Signature",
+        "name_line": "Prénom et nom",
+        "place_date": "Lieu et date",
+        "sign_line": "Signature",
+        "minor_title": "Si la personne est un enfant ou un jeune",
+        "minor_text": ("Un parent ou un autre représentant légal signe pour un enfant. Un jeune "
+                       "capable de comprendre la portée de ce formulaire signe également."),
+        "child_name": "Nom de l'enfant ou du jeune",
+        "child_sign": ("Signature de l'enfant ou du jeune (s'il est capable de comprendre le "
+                       "formulaire)"),
+        "parent_name": "Nom du parent ou du représentant légal",
+        "parent_sign": "Signature du parent ou du représentant légal",
+        "office_title": "Pour l'organisation",
+        "office_text": ("Reçu le ............ par ............ Conserver ce formulaire ici\u00a0: "
+                        "{where}."),
+        "draft_mark": "PROJET - pas encore approuvé",
+        "draft_version": "projet",
+        "footer": "{title} - version {version} - page {page}",
+    },
 }
 
 # Plain words for the RoPA categories (the form speaks to the person, not to the organisation).
@@ -71,6 +126,17 @@ SENSITIVE_WORDS = {
         "biometric": "biometric data (for example a fingerprint or face scan)",
         "prosecution": "data on criminal or administrative proceedings or sanctions",
         "social_aid": "data on social assistance measures",
+    },
+    "fr": {
+        "beliefs": ("des données sur les opinions ou activités religieuses, philosophiques, "
+                    "politiques ou syndicales"),
+        "health": ("des données sur la santé, la sphère intime ou l'appartenance à une race ou "
+                   "à une ethnie"),
+        "genetic": "des données génétiques",
+        "biometric": ("des données biométriques (par exemple une empreinte digitale ou un scan "
+                      "du visage)"),
+        "prosecution": "des données sur des poursuites ou sanctions pénales et administratives",
+        "social_aid": "des données sur des mesures d'aide sociale",
     },
 }
 

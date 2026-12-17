@@ -9,7 +9,7 @@ BOX = "☐"
 
 def _latin(text) -> str:
     replacements = {"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "…": "...",
-                    "·": "-", "≥": ">=", "≤": "<="}
+                    "·": "-", "≥": ">=", "≤": "<=", "œ": "oe", "Œ": "OE", "\u202f": " "}
     text = "".join(replacements.get(ch, ch) for ch in str(text))
     return text.encode("latin-1", "replace").decode("latin-1")  # limit of built-in fonts
 

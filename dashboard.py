@@ -13,6 +13,7 @@ import notices
 import processors as pr
 import security as sec
 import storage
+import i18n
 from i18n import N_
 
 TODO, CHECK, DONE, SOON = "todo", "check", "done", "soon"
@@ -112,9 +113,8 @@ def areas(data: dict, now: datetime = None) -> list:
     else:
         waiting = open_dpo_results(data)
         result.append(Area("profile", N_("Organisation profile"), CHECK if waiting else DONE,
-                           f"Waiting for your DPO: {', '.join(waiting)}." if waiting else
-                           f"Confirmed by {wizard['confirmed_by']} on "
-                           f"{(wizard['confirmed_at'] or '')[:10]}.", PAGES["wizard"]))
+                           i18n.fmt(N_('Waiting for your DPO: {join}.'), join=', '.join(waiting)) if waiting else
+                           i18n.fmt(N_('Confirmed by {confirmed_by} on {value}.'), confirmed_by=wizard['confirmed_by'], value=(wizard['confirmed_at'] or '')[:10]), PAGES["wizard"]))
 
     # RoPA
     activities = data["activities"]
@@ -125,13 +125,16 @@ def areas(data: dict, now: datetime = None) -> list:
     elif drafts:
         sensitive = [a for a in drafts if a.get("sensitive")]
         result.append(Area("ropa", N_("Record of processing activities"), TODO,
-                           f"{len(drafts)} draft activit{'y' if len(drafts) == 1 else 'ies'} "
-                           "to review" + (f", {len(sensitive)} with sensitive data"
-                                          if sensitive else "") + ".", PAGES["ropa"]))
+                           i18n.fmt(N_("{drafts} draft activity(ies) to review, {sensitive} with sensitive "
+                              "data."), drafts=len(drafts), sensitive=len(sensitive))
+                           if sensitive else
+                           i18n.fmt(N_("{drafts} draft activity(ies) to review."),
+                                    drafts=len(drafts)), PAGES["ropa"]))
     else:
         result.append(Area("ropa", N_("Record of processing activities"), DONE,
-                           f"{len(activities)} activit{'y' if len(activities) == 1 else 'ies'} "
-                           "in the record.", PAGES["ropa"]))
+                           i18n.fmt(N_("{activities} activity in the record.") if len(activities) == 1
+                                    else N_("{activities} activities in the record."),
+                                    activities=len(activities)), PAGES["ropa"]))
 
     # Processors and transfers
     levels = [pr.summary(pr.assess(p, data["org"].get("gdpr_applies") or "unsure"))
@@ -143,8 +146,8 @@ def areas(data: dict, now: datetime = None) -> list:
                            "e-mail or cloud service."), PAGES["processors"]))
     else:
         status = TODO if actions else (CHECK if checks else DONE)
-        detail = (f"{actions} need action, {checks} to check." if actions or checks else
-                  f"{len(data['processors'])} data processors in order.")
+        detail = (i18n.fmt(N_('{actions} need action, {checks} to check.'), actions=actions, checks=checks) if actions or checks else
+                  i18n.fmt(N_('{processors} data processors in order.'), processors=len(data['processors'])))
         result.append(Area("processors", N_("Processors and transfers"), status, detail,
                            PAGES["processors"]))
 
@@ -157,7 +160,7 @@ def areas(data: dict, now: datetime = None) -> list:
         changed = notices.changed_since(versions[0]["approved_at"], activities,
                                         data["processors"])
         result.append(Area("privacy_notice", N_("Privacy notice"), CHECK if changed else DONE,
-                           f"{len(changed)} change(s) since version {versions[0]['version']}."
+                           i18n.fmt(N_('{changed} change(s) since version {version}.'), changed=len(changed), version=versions[0]['version'])
                            if changed else f"Version {versions[0]['version']} approved.",
                            PAGES["notices"]))
 
@@ -178,15 +181,15 @@ def areas(data: dict, now: datetime = None) -> list:
     soon = [c for c in cases if c.get("due") and
             date.fromisoformat(c["due"]) <= today + timedelta(days=DUE_SOON_DAYS)]
     result.append(Area("requests", N_("Requests from people"), TODO if soon else DONE,
-                       f"{len(cases)} open, {len(soon)} due within {DUE_SOON_DAYS} days."
+                       i18n.fmt(N_('{cases} open, {soon} due within {due_soon_days} days.'), cases=len(cases), soon=len(soon), due_soon_days=DUE_SOON_DAYS)
                        if cases else N_("No open request."), PAGES["requests"]))
     deadlines = incident_deadlines(data, now)
     if deadlines:
         due, incident = deadlines[0]
-        detail = f"{incident['title']}: next notice {inc.countdown(due, now)}."
+        detail = i18n.fmt(N_('{title}: next notice {countdown}.'), title=incident['title'], countdown=inc.countdown(due, now))
     else:
-        detail = (f"{len(data['incidents'])} open incident(s), no notice due."
-                  if data["incidents"] else "No open incident.")
+        detail = (i18n.fmt(N_('{incidents} open incident(s), no notice due.'), incidents=len(data['incidents']))
+                  if data["incidents"] else N_("No open incident."))
     result.append(Area("incidents", "Incidents", TODO if deadlines else
                        (CHECK if data["incidents"] else DONE), detail, PAGES["incidents"]))
 
@@ -216,7 +219,7 @@ def dpia_area(data: dict):
         return None
     status, detail = dp.dashboard_status(rows)
     if not started:
-        status, detail = TODO, ("The setup wizard found a possible high risk: check which "
+        status, detail = TODO, N_("The setup wizard found a possible high risk: check which "
                                 "activities need an impact assessment.")
     return Area("dpia", N_("Impact assessment"), status, detail, PAGES["dpia"])
 
@@ -228,11 +231,10 @@ def next_step(data: dict, now: datetime = None) -> Step:
     deadlines = incident_deadlines(data, now)
     if deadlines:
         due, incident = deadlines[0]
-        return Step(f"Send the notice for the incident \"{incident['title']}\" "
-                    f"({inc.countdown(due, now)}).", PAGES["incidents"], N_("A legal deadline runs."))
+        return Step(i18n.fmt(N_('Send the notice for the incident "{title}" ({countdown}).'), title=incident['title'], countdown=inc.countdown(due, now)), PAGES["incidents"], N_("A legal deadline runs."))
     cases = sorted((c for c in open_cases(data) if c.get("due")), key=lambda c: c["due"])
     if cases and date.fromisoformat(cases[0]["due"]) <= today + timedelta(days=DUE_SOON_DAYS):
-        return Step(f"Answer the request of {cases[0]['requester']} (due {cases[0]['due']}).",
+        return Step(i18n.fmt(N_('Answer the request of {requester} (due {due}).'), requester=cases[0]['requester'], due=cases[0]['due']),
                     PAGES["requests"], N_("A legal deadline runs."))
     wizard = data.get("wizard")
     if not wizard or wizard["status"] != "confirmed":
@@ -240,12 +242,12 @@ def next_step(data: dict, now: datetime = None) -> Step:
                     N_("It drafts your record, processors and privacy notice."))
     waiting = open_dpo_results(data)
     if waiting:
-        return Step(f"Ask your DPO about: {waiting[0]}.", PAGES["wizard"],
+        return Step(i18n.fmt(N_('Ask your DPO about: {value}.'), value=waiting[0]), PAGES["wizard"],
                     N_("A rule could not decide this on its own."))
     drafts = sorted((a for a in data["activities"] if a.get("status") == "draft"),
                     key=lambda a: not a.get("sensitive"))
     if drafts:
-        return Step(f"Review the draft activity \"{drafts[0]['name']}\" in the RoPA.",
+        return Step(i18n.fmt(N_('Review the draft activity "{name}" in the RoPA.'), name=drafts[0]['name']),
                     PAGES["ropa"], N_("Sensitive data first.") if drafts[0].get("sensitive")
                     else N_("Drafts become your record once you set them to Active."))
     gdpr = data["org"].get("gdpr_applies") or "unsure"
@@ -267,7 +269,7 @@ def next_step(data: dict, now: datetime = None) -> Step:
         status, detail = sec.dashboard_status(security_rows)
         if status == TODO:
             return Step(N_("Complete the security checklist."), PAGES["security"],
-                        detail + N_(" (FADP art. 8)"))
+                        i18n.fmt(N_("{detail} (FADP art. 8)"), detail=detail))
     area = dpia_area(data)
     if area and area.status == TODO:
         return Step(area.detail, PAGES["dpia"], N_("FADP art. 22 para. 1"))

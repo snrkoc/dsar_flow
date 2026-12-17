@@ -2,7 +2,9 @@
 from datetime import date
 
 import deadlines
+import i18n
 import storage
+from i18n import N_
 
 ORDER = {"overdue": 0, "today": 1, "soon": 2, "action": 3, "info": 4}
 
@@ -22,29 +24,24 @@ def collect(conn, today: date = None, org_id: str = None) -> list:
         status = case["status"]
         if status in storage.OPEN:
             if left < 0:
-                add(case, "overdue", f"Overdue by {-left} day(s) (due {due}). Answer now and "
-                    "document why it is late.")
+                add(case, "overdue", i18n.fmt(N_('Overdue by {value} day(s) (due {due}). Answer now and document why it is late.'), value=-left, due=due))
             elif left == 0:
-                add(case, "today", f"DUE TODAY ({due}). Answer today, or tell the requester "
-                    "about a later date before the day ends and record the extension.")
+                add(case, "today", i18n.fmt(N_('DUE TODAY ({due}). Answer today, or tell the requester about a later date before the day ends and record the extension.'), due=due))
             elif left == 1:
-                add(case, "soon", f"Due TOMORROW ({due}). Finish the decision and the "
-                    "delivery today if you can.")
+                add(case, "soon", i18n.fmt(N_('Due TOMORROW ({due}). Finish the decision and the delivery today if you can.'), due=due))
             elif left <= 5:
-                add(case, "soon", f"Due in {left} day(s) ({due}). If more time is needed, tell "
-                    "the requester before the due date and record the extension.")
+                add(case, "soon", i18n.fmt(N_('Due in {left} day(s) ({due}). If more time is needed, tell the requester before the due date and record the extension.'), left=left, due=due))
             if left >= 0 and deadlines.is_weekend(due):
-                add(case, "soon", f"The due date {due} is a weekend: plan to answer the "
-                    "working day before.")
+                add(case, "soon", i18n.fmt(N_('The due date {due} is a weekend: plan to answer the working day before.'), due=due))
             if case["needs_review"] and age >= 2:
-                add(case, "action", f"Type and law not confirmed for {age} days.")
+                add(case, "action", i18n.fmt(N_('Type and law not confirmed for {age} days.'), age=age))
             elif not case["needs_review"] and not case["identity"] and age >= 3:
-                add(case, "action", f"Identity still not verified after {age} days.")
+                add(case, "action", i18n.fmt(N_('Identity still not verified after {age} days.'), age=age))
             if (status == "approved" and case["request_type"] == "access"
                     and not case["delivery"]):
-                add(case, "action", "Approved, but the delivery method is not recorded.")
+                add(case, "action", N_("Approved, but the delivery method is not recorded."))
         elif status == "sent":
-            add(case, "info", "Answer sent. Close the case to record the processing time.")
+            add(case, "info", N_("Answer sent. Close the case to record the processing time."))
     return sorted(items, key=lambda item: (ORDER[item["level"]], item["case_id"]))
 
 

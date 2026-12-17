@@ -7,6 +7,7 @@ Messages written in the tool stay in our own database (hosted in Switzerland), l
 organisation and the user. No outside messenger is used, so no customer data leaves Switzerland.
 E-mail and phone are offered as plain links: the tool sends nothing by itself.
 """
+import i18n
 import re
 from urllib.parse import quote
 from i18n import N_
@@ -51,10 +52,9 @@ def clean_message(text: str) -> str:
     """The message as it will be stored; raises ValueError if it cannot be sent."""
     text = _CONTROL.sub("", (text or "").replace("\r\n", "\n")).strip()
     if not text:
-        raise ValueError("Write your message first")
+        raise ValueError(N_("Write your message first"))
     if len(text) > MAX_LENGTH:
-        raise ValueError(f"The message is too long ({len(text)} characters, at most "
-                         f"{MAX_LENGTH}). Split it in two, or send it by e-mail")
+        raise ValueError(i18n.fmt(N_('The message is too long ({text} characters, at most {max_length}). Split it in two, or send it by e-mail'), text=len(text), max_length=MAX_LENGTH))
     return text
 
 

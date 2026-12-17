@@ -20,6 +20,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_, pgettext
 
 db = storage.connect()
 
@@ -161,14 +162,14 @@ def edit_dialog(key: str) -> None:
                 local, org_id, actor, key, answer=answer, owner=owner,
                 review_date=review.isoformat() if review else "", evidence=evidence,
                 evidence_link=link, activity_ids=scope, reason=reason, note=note)
-            flash(f"{key} saved.")
+            flash(_('{key} saved.').format(key=key))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
     if row["custom"]:
         if st.button(_("Delete this custom measure"), icon=":material/delete:", type="tertiary"):
             storage.delete_security_custom(local, org_id, actor, key)
-            flash(f"{key} deleted.")
+            flash(_('{key} deleted.').format(key=key))
             st.rerun()
 
 
@@ -197,7 +198,7 @@ def need_dialog(activity_id: int) -> None:
             flash(_("Protection need saved."))
             st.rerun()
         except ValueError as error:
-            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
 
 def measure_rows(area: str, row_list: list, prefix: str) -> None:
@@ -235,8 +236,7 @@ with st.container(border=True, key="reg_box"):
     # First visit: the old RoPA tick boxes become answers "to confirm" (once, logged).
     imported = storage.import_ropa_security(db, org_id, actor)
     if imported and (imported["answers"] or imported["custom"]):
-        flash(f"{len(imported['answers']) + len(imported['custom'])} measure(s) taken over "
-              "from your RoPA. Confirm each one (marked To confirm).")
+        flash(_('{value} measure(s) taken over from your RoPA. Confirm each one (marked To confirm).').format(value=len(imported['answers']) + len(imported['custom'])))
     message = st.session_state.pop("sec_flash", None)
     if message:
         st.toast(_(message), icon=":material/check_circle:")
@@ -295,15 +295,15 @@ with st.container(border=True, key="reg_box"):
         for line in (tiles[:4], tiles[4:]):
             for column, tile in zip(st.columns(4), line):
                 with column.container(key=f"sec_tile_{tile['state']}_{tile['area']}"):
-                    law = " :red-badge[law]" if tile["law_gap"] else ""
+                    law = " :red-badge[" + _(pgettext("badge", "law")) + "]" if tile["law_gap"] else ""
                     st.markdown(f"<div class='sec-tile-title'>{tile['area']}. "
                                 f"{tile['title']}</div>", unsafe_allow_html=True)
                     st.markdown(f"<div class='sec-tile-count'>{tile['done']}"
                                 f"<span>/{tile['total']}</span></div>", unsafe_allow_html=True)
                     note = ", ".join(part for part in (
                         _("{count} open").format(count=tile['open']) if tile["open"] else "",
-                        f"{tile['partly']} partly or to confirm" if tile["partly"] else "")
-                        if part) or "all in place"
+                        _("{count} partly or to confirm").format(count=tile["partly"]) if tile["partly"] else "")
+                        if part) or _("all in place")
                     st.markdown(f":gray[{note}]{law}")
                     if st.button(_("Hide") if picked == tile["area"] else _("Show"),
                                  key=wkey(f"sec_go_area_{tile['area']}"), type="tertiary",
@@ -339,10 +339,10 @@ with st.container(border=True, key="reg_box"):
             if added:
                 try:
                     new_key = storage.add_security_custom(db, org_id, actor, title, area)
-                    flash(f"{new_key} added. Answer it in its area.")
+                    flash(_('{new_key} added. Answer it in its area.').format(new_key=new_key))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
         buffer = io.StringIO()
         writer = csv.writer(buffer)
         writer.writerow(sec.CSV_HEADER)
@@ -360,13 +360,13 @@ with st.container(border=True, key="reg_box"):
         if not lines:
             st.info(_("No processing activity in the RoPA yet."), icon=":material/info:")
         else:
-            st.dataframe(pd.DataFrame([{
-                "Activity": f"{line['activity']['ref']} · {line['activity']['name']}",
-                "Protection need": sec.NEED_LABELS[line["level"]]
+            ui.dataframe(pd.DataFrame([{
+                N_("Activity"): f"{line['activity']['ref']} · {line['activity']['name']}",
+                N_("Protection need"): sec.NEED_LABELS[line["level"]]
                 + (" (changed)" if line["override"] else ""),
-                "Why": "; ".join(line["reasons"]) if not line["override"]
+                N_("Why"): "; ".join(line["reasons"]) if not line["override"]
                 else line["override"]["reason"],
-                "Measures in place": len(sec.activity_measures(rows, line["activity"]["id"])),
+                N_("Measures in place"): len(sec.activity_measures(rows, line["activity"]["id"])),
             } for line in lines]), hide_index=True, width="stretch")
             left, right = st.columns([3, 1], vertical_alignment="bottom")
             chosen = left.selectbox(_("Change the protection need of"), [

@@ -22,6 +22,8 @@ Design (approved 16 December 2026):
 No Streamlit here, so another frontend can reuse it.
 """
 import hashlib
+import i18n
+from i18n import N_, pgettext
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -50,7 +52,7 @@ import wizard_rules as wr
 REPORT_VERSION = "2026-12-16"
 DEFAULT_MONTHS = 12
 DRAFT, APPROVED = "draft", "approved"
-TITLE = "Data protection compliance report"
+TITLE = N_("Data protection compliance report")
 FONT_DIR = Path(__file__).parent / "fonts"
 FONT = "DejaVu"
 LOG_LIST_LIMIT = 20
@@ -69,28 +71,29 @@ SECTION_AREAS = {"profile": ("profile",), "ropa": ("ropa",), "processors": ("pro
                  "dpia": ("dpia",), "consent": ("consent",), "requests": ("requests",),
                  "incidents": ("incidents",)}
 
-REQUEST_TYPES = {"access": "Access", "rectification": "Rectification", "erasure": "Erasure",
-                 "objection": "Objection", "portability": "Data portability"}
+REQUEST_TYPES = {"access": N_("Access"), "rectification": N_("Rectification"),
+                 "erasure": N_("Erasure"), "objection": N_("Objection"),
+                 "portability": N_("Data portability")}
 
 REFERENCES = [
-    ("GDPR art. 5 para. 2; art. 24 para. 1", "Accountability: being able to demonstrate "
-     "compliance (where the GDPR applies)"),
-    ("FADP art. 49 para. 3; art. 50 para. 1 let. a", "The FDPIC may ask for all information, "
-     "documents and records of processing activities in an investigation"),
-    ("FADP art. 12 para. 1 and 2; OPDo art. 24; GDPR art. 30 para. 1 and 4",
-     "Record of processing activities, exemption for small organisations, shown on request"),
-    ("FADP art. 9; art. 16 and 17; OPDo art. 7 and 8", "Data processors and disclosure abroad"),
-    ("FADP art. 19 para. 1 and 2; GDPR art. 13 and 14", "Duty to inform (privacy notice)"),
-    ("LTC art. 45c", "Cookies and similar techniques on websites"),
-    ("FADP art. 8; OPDo art. 1 to 5", "Data security (technical and organisational measures)"),
-    ("FADP art. 22 and 23; OPDo art. 14; GDPR art. 35 and 36",
-     "Data protection impact assessment and consultation"),
-    ("FADP art. 6 para. 6 and 7; GDPR art. 7", "Consent"),
-    ("FADP art. 25 para. 7; GDPR art. 12 para. 3", "Deadline to answer a request (30 days, "
-     "one month under the GDPR)"),
-    ("FADP art. 24; OPDo art. 15; GDPR art. 33 and 34", "Data security breaches: notice and "
-     "documentation"),
-    ("OPDo art. 4 para. 4 and 5", "Logging (applied by choice to this tool's audit log)"),
+    (N_("GDPR art. 5 para. 2; art. 24 para. 1"), N_("Accountability: being able to demonstrate "
+     "compliance (where the GDPR applies)")),
+    (N_("FADP art. 49 para. 3; art. 50 para. 1 let. a"), N_("The FDPIC may ask for all information, "
+     "documents and records of processing activities in an investigation")),
+    (N_("FADP art. 12 para. 1 and 2; OPDo art. 24; GDPR art. 30 para. 1 and 4"),
+     N_("Record of processing activities, exemption for small organisations, shown on request")),
+    (N_("FADP art. 9; art. 16 and 17; OPDo art. 7 and 8"), N_("Data processors and disclosure abroad")),
+    (N_("FADP art. 19 para. 1 and 2; GDPR art. 13 and 14"), N_("Duty to inform (privacy notice)")),
+    (N_("LTC art. 45c"), N_("Cookies and similar techniques on websites")),
+    (N_("FADP art. 8; OPDo art. 1 to 5"), N_("Data security (technical and organisational measures)")),
+    (N_("FADP art. 22 and 23; OPDo art. 14; GDPR art. 35 and 36"),
+     N_("Data protection impact assessment and consultation")),
+    (N_("FADP art. 6 para. 6 and 7; GDPR art. 7"), N_("Consent")),
+    (N_("FADP art. 25 para. 7; GDPR art. 12 para. 3"), N_("Deadline to answer a request (30 days, "
+     "one month under the GDPR)")),
+    (N_("FADP art. 24; OPDo art. 15; GDPR art. 33 and 34"), N_("Data security breaches: notice and "
+     "documentation")),
+    (N_("OPDo art. 4 para. 4 and 5"), N_("Logging (applied by choice to this tool's audit log)")),
 ]
 
 
@@ -134,6 +137,7 @@ class Report:
     open_items: list = field(default_factory=list)   # (area title, status, detail)
     sections: list = field(default_factory=list)     # Section
     fiches: list = field(default_factory=list)       # (heading, [(label, value)])
+    lang: str = i18n.DEFAULT                         # the organisation's document language
 
     @property
     def approved(self) -> bool:
@@ -150,7 +154,7 @@ def default_period(today: date = None) -> tuple:
 
 def check_period(start: date, end: date) -> tuple:
     if start > end:
-        raise ValueError("The start of the period must be before its end")
+        raise ValueError(N_("The start of the period must be before its end"))
     return start, end
 
 
@@ -193,7 +197,8 @@ def collect(conn, org_id: str, start: date, end: date, include_fiches: bool = Fa
     data["answers"] = {c["id"]: storage.answer_summary(conn, c["id"]) for c in data["all_cases"]}
     if include_fiches:
         rows = data["security"]
-        data["fiches"] = [dict(a, security_text=sec.ropa_text(rows, a["id"]))
+        data["fiches"] = [dict(a, security_text=sec.ropa_text(
+            rows, a["id"], storage.document_language(data["org"])))
                           for a in data["activities"] if a.get("status") != "retired"]
     return data
 
@@ -215,7 +220,7 @@ def _area_detail(area, data: dict, now: datetime) -> str:
         deadlines_ = dashboard.incident_deadlines(data, now)
         if deadlines_:
             due, incident = deadlines_[0]
-            return f"{incident['ref']}: next notice {inc.countdown(due, now)}."
+            return i18n.fmt(N_('{ref}: next notice {countdown}.'), ref=incident['ref'], countdown=inc.countdown(due, now))
     return area.detail
 
 
@@ -223,33 +228,30 @@ def _urgent(data: dict, now: datetime) -> list:
     """Legal deadlines running, with references only (no names)."""
     found = []
     for due, incident in dashboard.incident_deadlines(data, now):
-        found.append(f"Incident {incident['ref']}: a notice is due "
-                     f"{inc.countdown(due, now)}.")
+        found.append(i18n.fmt(N_('Incident {ref}: a notice is due {countdown}.'), ref=incident['ref'], countdown=inc.countdown(due, now)))
     today = now.date()
     for case in sorted(dashboard.open_cases(data), key=lambda c: c.get("due") or ""):
         if not case.get("due"):
             continue
         days = (date.fromisoformat(case["due"]) - today).days
         if days <= dashboard.DUE_SOON_DAYS:
-            when = (f"overdue by {_plural(-days, 'day')}" if days < 0 else
-                    "due today" if days == 0 else f"due in {_plural(days, 'day')}")
-            found.append(f"Request no. {case['id']}: the answer is {when} ({case['due']}).")
+            when = (i18n.fmt(N_('overdue by {plural}'), plural=_plural(-days, 'day')) if days < 0 else
+                    N_("due today") if days == 0 else i18n.fmt(N_('due in {plural}'), plural=_plural(days, 'day')))
+            found.append(i18n.fmt(N_('Request no. {id}: the answer is {when} ({due}).'), id=case['id'], when=when, due=case['due']))
     return found
 
 
 def _profile(data: dict) -> Section:
     org, wizard = data["org"], data.get("wizard")
-    section = Section("profile", "Organisation profile",
-                      basis="FADP art. 12 para. 2 let. a; GDPR art. 30 para. 1 let. a")
+    section = Section("profile", N_("Organisation profile"),
+                      basis=N_("FADP art. 12 para. 2 let. a; GDPR art. 30 para. 1 let. a"))
     section.facts = list(rx.controller_rows(org))
     if not wizard:
-        section.facts.append(("Setup wizard", "Not answered yet"))
+        section.facts.append((N_("Setup wizard"), N_("Not answered yet")))
     elif wizard["status"] != "confirmed":
-        section.facts.append(("Setup wizard", "Answered, results not confirmed yet"))
+        section.facts.append((N_("Setup wizard"), N_("Answered, results not confirmed yet")))
     else:
-        section.facts.append(("Setup wizard", f"Results confirmed by {wizard['confirmed_by']} "
-                              f"on {(wizard['confirmed_at'] or '')[:10]} (rules "
-                              f"{wizard.get('rule_version') or '-'})"))
+        section.facts.append((N_("Setup wizard"), i18n.fmt(N_('Results confirmed by {confirmed_by} on {value} (rules {value2})'), confirmed_by=wizard['confirmed_by'], value=(wizard['confirmed_at'] or '')[:10], value2=wizard.get('rule_version') or '-')))
         results = {r.get("key"): r for r in wizard.get("results") or []}
         for key in progress.LAW_KEYS:
             if key in results:
@@ -257,10 +259,10 @@ def _profile(data: dict) -> Section:
                     results[key]["status"], results[key]["status"])))
         waiting = dashboard.open_dpo_results(data)
         if waiting:
-            section.bullets = [f"Waiting for the DPO: {title}" for title in waiting]
+            section.bullets = [i18n.fmt(N_('Waiting for the DPO: {title}'), title=title) for title in waiting]
     roles = data.get("member_roles") or []
     if roles:
-        section.facts.append(("Team", ", ".join(
+        section.facts.append((N_("Team"), ", ".join(
             f"{roles.count(key)} {label}" for key, label in access.ROLES.items()
             if roles.count(key))))
     return section
@@ -268,36 +270,36 @@ def _profile(data: dict) -> Section:
 
 def _ropa(data: dict) -> Section:
     activities = [a for a in data["activities"] if a.get("status") != "retired"]
-    section = Section("ropa", "Record of processing activities (RoPA)",
-                      basis="FADP art. 12 para. 1 and 2; OPDo art. 24; GDPR art. 30 para. 1 "
-                            "and 4")
+    section = Section("ropa", N_("Record of processing activities (RoPA)"),
+                      basis=N_("FADP art. 12 para. 1 and 2; OPDo art. 24; GDPR art. 30 para. 1 "
+                            "and 4"))
     drafts = [a for a in activities if a.get("status") == "draft"]
     section.facts = [
-        ("Activities", str(len(activities))),
-        ("Active / draft", f"{len(activities) - len(drafts)} / {len(drafts)}"),
-        ("With sensitive data", str(sum(bool(a.get("sensitive")) for a in activities))),
-        ("Disclosed abroad", str(sum(bool(a.get("transfers")) for a in activities))),
-    ] + rx.check_rows(data.get("check"))
+        (N_("Activities"), str(len(activities))),
+        (N_("Active / draft"), f"{len(activities) - len(drafts)} / {len(drafts)}"),
+        (N_("With sensitive data"), str(sum(bool(a.get("sensitive")) for a in activities))),
+        (N_("Disclosed abroad"), str(sum(bool(a.get("transfers")) for a in activities))),
+    ] + rx.check_rows(data.get("check"))  # translated with the rest of the report
     if not activities:
-        section.empty = "No processing activity recorded yet."
+        section.empty = N_("No processing activity recorded yet.")
         return section
-    rows = [(a["ref"], a["name"], "yes" if a.get("sensitive") else "no",
-             ", ".join(t["country"] for t in a.get("transfers") or []) or "no",
+    rows = [(a["ref"], a["name"], N_("yes") if a.get("sensitive") else N_("no"),
+             ", ".join(t["country"] for t in a.get("transfers") or []) or N_("no"),
              rc.ACTIVITY_STATUSES.get(a["status"], a["status"]), a["updated_at"][:10])
             for a in activities]
-    section.tables.append(Table(("Ref", "Activity", "Sensitive", "Abroad", "Status", "Updated"),
+    section.tables.append(Table((N_("Ref"), N_("Activity"), N_("Sensitive"), N_("Abroad"), N_("Status"), N_("Updated")),
                                 rows, (18, 68, 20, 34, 22, 24)))
     if data.get("include_fiches"):
-        section.paragraphs.append("The full record of each activity is in Appendix B.")
+        section.paragraphs.append(N_("The full record of each activity is in Appendix B."))
     return section
 
 
 def _processors(data: dict) -> Section:
-    section = Section("processors", "Processors and transfers",
-                      basis="FADP art. 9, art. 16 and 17; OPDo art. 7 and 8")
+    section = Section("processors", N_("Processors and transfers"),
+                      basis=N_("FADP art. 9, art. 16 and 17; OPDo art. 7 and 8"))
     processors = data["processors"]
     if not processors:
-        section.empty = "No data processor recorded yet."
+        section.empty = N_("No data processor recorded yet.")
         return section
     gdpr = data["org"].get("gdpr_applies") or rc.UNSURE
     rows, todo = [], []
@@ -314,62 +316,59 @@ def _processors(data: dict) -> Section:
                      pr.SUMMARY_LABELS[level]))
         if level == pr.ACTION:
             todo.append(f"{p['name']}: {findings[0][1]} ({findings[0][2]})")
-    section.facts = [("Data processors", str(len(processors))),
-                     ("Action needed", str(levels.count(pr.ACTION))),
-                     ("To check", str(levels.count(pr.CHECK))),
-                     ("In order", str(levels.count("ok"))),
-                     ("Disclosed or possibly disclosed abroad", str(sum(
+    section.facts = [(N_("Data processors"), str(len(processors))),
+                     (N_("Action needed"), str(levels.count(pr.ACTION))),
+                     (N_("To check"), str(levels.count(pr.CHECK))),
+                     (N_("In order"), str(levels.count("ok"))),
+                     (N_("Disclosed or possibly disclosed abroad"), str(sum(
                          pr.abroad_status(p) in (pr.ABROAD, pr.POSSIBLY_ABROAD)
                          for p in processors)))]
-    section.tables.append(Table(("Ref", "Name", "Service", "Where the data goes", "Agreement",
-                                 "Status"), rows, (15, 30, 37, 34, 44, 26)))
+    section.tables.append(Table((N_("Ref"), N_("Name"), N_("Service"), N_("Where the data goes"), N_("Agreement"),
+                                 N_("Status")), rows, (15, 30, 37, 34, 44, 26)))
     section.bullets = todo[:8]
     return section
 
 
 def _notices(data: dict) -> Section:
-    section = Section("notices", "Privacy notices",
-                      basis="FADP art. 19 para. 1 and 2; GDPR art. 13 and 14; LTC art. 45c")
-    for label, versions in (("Privacy notice", data["privacy_versions"]),
-                            ("Cookie notice", data["cookie_versions"])):
+    section = Section("notices", N_("Privacy notices"),
+                      basis=N_("FADP art. 19 para. 1 and 2; GDPR art. 13 and 14; LTC art. 45c"))
+    for label, versions in ((N_("Privacy notice"), data["privacy_versions"]),
+                            (N_("Cookie notice"), data["cookie_versions"])):
         if versions:
             latest = versions[0]
-            text = (f"Version {latest['version']} approved by {latest['approved_by']} on "
-                    f"{latest['approved_at'][:10]}")
+            text = i18n.fmt(N_('Version {version} approved by {approved_by} on {value}'), version=latest['version'], approved_by=latest['approved_by'], value=latest['approved_at'][:10])
             if latest.get("effective_date"):
-                text += f", applies from {latest['effective_date']}"
+                text += i18n.fmt(N_(', applies from {effective_date}'), effective_date=latest['effective_date'])
         else:
-            text = "No approved version yet"
+            text = N_("No approved version yet")
         section.facts.append((label, text))
     if data["privacy_versions"]:
         changed = notices.changed_since(data["privacy_versions"][0]["approved_at"],
                                         data["activities"], data["processors"])
         if changed:
-            section.paragraphs.append(f"{_plural(len(changed), 'change')} in the RoPA or the "
-                                      "data processors since the last approved privacy "
-                                      "notice: check whether the notice needs a new version.")
+            section.paragraphs.append(i18n.fmt(N_('{plural} in the RoPA or the data processors since the last approved privacy notice: check whether the notice needs a new version.'), plural=_plural(len(changed), 'change')))
     return section
 
 
 def _security(data: dict) -> Section:
-    section = Section("security", "Security measures (TOMs)",
-                      basis="FADP art. 8; OPDo art. 1 to 5")
+    section = Section("security", N_("Security measures (TOMs)"),
+                      basis=N_("FADP art. 8; OPDo art. 1 to 5"))
     rows = data.get("security") or []
     if not rows:
-        section.empty = "The security checklist has not been started."
+        section.empty = N_("The security checklist has not been started.")
         return section
     counts = sec.progress(rows)
-    section.facts = [("Essential and legally required measures in place",
-                      f"{counts['done']} of {counts['total']}"),
-                     ("Partly in place", str(counts["partly"])),
-                     ("Open", str(counts["open"])), ("Review due", str(counts["review"]))]
+    section.facts = [(N_("Essential and legally required measures in place"),
+                      i18n.fmt(N_("{done} of {total}"), done=counts["done"], total=counts["total"])),
+                     (N_("Partly in place"), str(counts["partly"])),
+                     (pgettext("status", "Open"), str(counts["open"])), (N_("Review due"), str(counts["review"]))]
     table = []
     for key, title in sc.AREAS.items():
         mine = [r for r in rows if r["area"] == key and r["status"] != sec.NOT_NEEDED]
         if mine:
             table.append((title, *(str(sum(r["status"] == s for r in mine))
                                    for s in (sec.DONE, sec.PARTLY, sec.OPEN, sec.REVIEW))))
-    section.tables.append(Table(("Area", "In place", "Partly", "Open", "Review due"),
+    section.tables.append(Table((N_("Area"), N_("In place"), N_("Partly"), pgettext("status", "Open"), N_("Review due")),
                                 table, (74, 28, 28, 28, 28)))
     section.bullets = [text for _level, text, _key in
                        sec.warnings(data["security_context"], rows)][:6]
@@ -377,11 +376,11 @@ def _security(data: dict) -> Section:
 
 
 def _dpia(data: dict) -> Section:
-    section = Section("dpia", "Data protection impact assessment (DPIA)",
-                      basis="FADP art. 22 and 23; OPDo art. 14; GDPR art. 35 and 36")
+    section = Section("dpia", N_("Data protection impact assessment (DPIA)"),
+                      basis=N_("FADP art. 22 and 23; OPDo art. 14; GDPR art. 35 and 36"))
     rows = data.get("dpia") or []
     if not rows:
-        section.empty = "No RoPA activity to check yet."
+        section.empty = N_("No RoPA activity to check yet.")
         return section
     table, states = [], []
     for row in rows:
@@ -389,27 +388,36 @@ def _dpia(data: dict) -> Section:
         states.append(state)
         item = row["dpia"]
         if item:
-            detail = (f"{item['ref']} version {item['version']}, "
-                      f"{dp.STATUS_LABELS.get(row['status'], row['status']).lower()}")
+            detail = i18n.fmt(N_("{ref} version {version}, {status}"), ref=item["ref"],
+                              version=item["version"],
+                              status=i18n.Joined("", [dp.STATUS_LABELS.get(row["status"],
+                                                                           row["status"])],
+                                                 lower=True))
             if item.get("result"):
-                detail += f", remaining risk {dp.RESIDUAL_LABELS.get(item['result'], '').lower()}"
+                detail = i18n.fmt(N_("{detail}, remaining risk {risk}"), detail=detail,
+                                  risk=i18n.Joined("", [dp.RESIDUAL_LABELS.get(item["result"], "")],
+                                                   lower=True))
             if item.get("review_date"):
-                detail += f", review {item['review_date']}"
+                detail = i18n.fmt(N_("{detail}, review {date}"), detail=detail,
+                                  date=item["review_date"])
             if item.get("result") == dp.RESIDUAL_HIGH:
-                detail += ". High remaining risk: consult the FDPIC or your data protection " \
-                          "adviser (FADP art. 23 para. 1 and 4)"
+                detail = i18n.fmt(N_("{detail}. High remaining risk: consult the FDPIC or your "
+                                     "data protection adviser (FADP art. 23 para. 1 and 4)"),
+                                  detail=detail)
         elif row["check"]:
-            detail = (f"Checked by {row['check']['confirmed_by']} on "
-                      f"{row['check']['confirmed_at'][:10]}: "
-                      f"{dp.RESULT_LABELS[row['check']['result']].lower()}")
+            detail = i18n.fmt(N_("Checked by {who} on {date}: {result}"),
+                              who=row["check"]["confirmed_by"],
+                              date=row["check"]["confirmed_at"][:10],
+                              result=i18n.Joined("", [dp.RESULT_LABELS[row["check"]["result"]]],
+                                                 lower=True))
         else:
-            detail = "Not checked yet"
+            detail = N_("Not checked yet")
         table.append((f"{row['activity']['ref']} {row['activity']['name']}",
                       dp.STATE_LABELS[state], detail))
     counts = dp.summary(rows, states)
-    section.facts = [("In order", str(counts["done"])), ("Open", str(counts["open"])),
-                     ("Not checked yet", str(counts["to_check"]))]
-    section.tables.append(Table(("Activity", "State", "Detail"), table, (58, 34, 88)))
+    section.facts = [(N_("In order"), str(counts["done"])), (pgettext("status", "Open"), str(counts["open"])),
+                     (N_("Not checked yet"), str(counts["to_check"]))]
+    section.tables.append(Table((N_("Activity"), N_("State"), N_("Detail")), table, (58, 34, 88)))
     return section
 
 
@@ -418,31 +426,32 @@ def _consent(data: dict):
     forms = data.get("consent_forms") or []
     if not rows and not forms:
         return None
-    section = Section("consent", "Consent forms", basis="FADP art. 6 para. 6 and 7; GDPR art. 7")
+    section = Section("consent", N_("Consent forms"), basis=N_("FADP art. 6 para. 6 and 7; GDPR art. 7"))
     section.facts = [(label, str(sum(f["status"] == key for f in forms)))
                      for key, label in cf.STATUSES.items()]
     table = [(f"{r['activity']['ref']} {r['activity']['name']}",
               cf.STATE_LABELS.get(r["state"], r["state"]),
-              f"{r['form']['ref']} {r['form']['title']}, version {r['form']['version']}"
+              i18n.fmt(N_("{ref} {title}, version {version}"), ref=r["form"]["ref"],
+                       title=r["form"]["title"], version=r["form"]["version"])
               if r["form"] else "-") for r in rows]
     if table:
-        section.tables.append(Table(("Activity based on consent", "State", "Form"), table,
+        section.tables.append(Table((N_("Activity based on consent"), N_("State"), N_("Form")), table,
                                     (62, 34, 84)))
     return section
 
 
 def _requests(data: dict) -> Section:
     start, end = data["start"], data["end"]
-    section = Section("requests", "Requests from people (DSAR)",
-                      basis="FADP art. 25 para. 7; GDPR art. 12 para. 3")
+    section = Section("requests", N_("Requests from people (DSAR)"),
+                      basis=N_("FADP art. 25 para. 7; GDPR art. 12 para. 3"))
     received = [c for c in data["all_cases"] if in_period(c["received"], start, end)]
     answered = [data["answers"][c["id"]] for c in received if data["answers"].get(c["id"])]
     on_time = sum(a["on_time"] for a in answered)
-    section.facts = [("Received in the period", str(len(received))),
-                     ("Answered within the deadline", str(on_time)),
-                     ("Answered after the deadline", str(len(answered) - on_time))]
+    section.facts = [(N_("Received in the period"), str(len(received))),
+                     (N_("Answered within the deadline"), str(on_time)),
+                     (N_("Answered after the deadline"), str(len(answered) - on_time))]
     if answered:
-        section.facts.append(("Average days to answer",
+        section.facts.append((N_("Average days to answer"),
                               f"{sum(a['days'] for a in answered) / len(answered):.1f}"))
     types = {}
     for case in received:
@@ -452,16 +461,16 @@ def _requests(data: dict) -> Section:
         section.facts.append(("By type", ", ".join(f"{n} {t.lower()}" for t, n in types.items())))
     still_open = [c for c in data["all_cases"] if c["status"] in storage.OPEN]
     today = data["now"].date()
-    section.facts.append(("Open now", str(len(still_open))))
+    section.facts.append((N_("Open now"), str(len(still_open))))
     if still_open:
-        table = [(str(c["id"]), REQUEST_TYPES.get(c.get("request_type"), "Other"),
+        table = [(str(c["id"]), REQUEST_TYPES.get(c.get("request_type"), N_("Other")),
                   c["received"], c["due"],
-                  "Overdue" if date.fromisoformat(c["due"]) < today else "Running")
+                  N_("Overdue") if date.fromisoformat(c["due"]) < today else N_("Running"))
                  for c in sorted(still_open, key=lambda c: c["due"])]
-        section.tables.append(Table(("Request no.", "Type", "Received", "Due", "Deadline"),
+        section.tables.append(Table((N_("Request no."), N_("Type"), N_("Received"), N_("Due"), N_("Deadline")),
                                     table, (26, 40, 36, 36, 42)))
-    section.paragraphs.append("Requests are shown by number only: this report contains no "
-                              "name or contact detail of the people who asked.")
+    section.paragraphs.append(N_("Requests are shown by number only: this report contains no "
+                              "name or contact detail of the people who asked."))
     return section
 
 
@@ -469,7 +478,7 @@ def _duty_text(incident: dict, org: dict, notices_sent: list, kinds: tuple, now:
     states = [inc.duty_state(d, notices_sent, now) for d in inc.duties(incident, org, now)
               if d["kind"] in kinds and d["requirement"] != inc.NOT_NEEDED]
     if not states:
-        return "Not needed"
+        return N_("Not needed")
     for state in ("overdue", "open"):
         if state in states:
             return inc.STATE_LABELS[state]
@@ -478,41 +487,42 @@ def _duty_text(incident: dict, org: dict, notices_sent: list, kinds: tuple, now:
 
 def _incidents(data: dict) -> Section:
     start, end, now = data["start"], data["end"], data["now"]
-    section = Section("incidents", "Incidents (data security breaches)",
-                      basis="FADP art. 24; OPDo art. 15; GDPR art. 33 and 34")
+    section = Section("incidents", N_("Incidents (data security breaches)"),
+                      basis=N_("FADP art. 24; OPDo art. 15; GDPR art. 33 and 34"))
     shown = [i for i in data["all_incidents"]
              if in_period(i["discovered_at"], start, end) or i.get("status") != "closed"]
     in_period_ = [i for i in shown if in_period(i["discovered_at"], start, end)]
     levels = [inc.risk_level(i) for i in in_period_]
-    section.facts = [("Recorded in the period", str(len(in_period_)))] + [
+    section.facts = [(N_("Recorded in the period"), str(len(in_period_)))] + [
         (label, str(levels.count(key))) for key, label in inc.RISK_LEVELS.items()] + [
-        ("Open now", str(sum(i.get("status") != "closed" for i in data["all_incidents"])))]
+        (N_("Open now"), str(sum(i.get("status") != "closed" for i in data["all_incidents"])))]
     if not shown:
-        section.empty = "No incident in the period."
+        section.empty = N_("No incident in the period.")
         return section
     table = []
     for i in sorted(shown, key=lambda i: i["discovered_at"]):
         sent = data["all_notices"].get(i["id"], [])
         table.append((i["ref"], i["discovered_at"][:10],
                       inc.CAUSES.get(i.get("cause"), i.get("cause") or ""),
-                      inc.RISK_LEVELS.get(inc.risk_level(i), "-")
-                      + ("" if i.get("risk_confirmed") else " (not confirmed)"),
+                      inc.RISK_LEVELS.get(inc.risk_level(i), "-") if i.get("risk_confirmed")
+                      else i18n.fmt(N_("{risk} (not confirmed)"),
+                                    risk=inc.RISK_LEVELS.get(inc.risk_level(i), "-")),
                       _duty_text(i, data["org"], sent, (inc.FDPIC, inc.EU), now),
                       _duty_text(i, data["org"], sent, (inc.PEOPLE,), now),
                       inc.STATUSES.get(i.get("status"), i.get("status") or "")))
-    section.tables.append(Table(("Ref", "Discovered", "Cause", "Risk", "Authority notice",
-                                 "People informed", "Status"), table,
+    section.tables.append(Table((N_("Ref"), N_("Discovered"), N_("Cause"), N_("Risk"), N_("Authority notice"),
+                                 N_("People informed"), N_("Status")), table,
                                 (17, 22, 37, 30, 27, 27, 20)))
-    section.paragraphs.append("Incidents are shown by reference only. Each one is documented in "
+    section.paragraphs.append(N_("Incidents are shown by reference only. Each one is documented in "
                               "the incident register and kept at least two years "
-                              "(OPDo art. 15 para. 4).")
+                              "(OPDo art. 15 para. 4)."))
     return section
 
 
-LOG_GROUPS = (("Approvals and confirmations", ("approved", "confirmed")),
-              ("Exports and downloads", ("export",)),
-              ("Deletions", ("deleted", "removed", "purged")),
-              ("Team and access changes", ("member", "role", "support", "invit", "left")))
+LOG_GROUPS = ((N_("Approvals and confirmations"), ("approved", "confirmed")),
+              (N_("Exports and downloads"), ("export",)),
+              (N_("Deletions"), ("deleted", "removed", "purged")),
+              (N_("Team and access changes"), ("member", "role", "support", "invit", "left")))
 
 
 def log_group(action: str) -> str:
@@ -525,23 +535,22 @@ def log_group(action: str) -> str:
 
 
 def _activity_log(data: dict) -> Section:
-    section = Section("log", "Activity log",
-                      basis="OPDo art. 4 para. 4 and 5 (applied by choice); GDPR art. 5 para. 2")
+    section = Section("log", N_("Activity log"),
+                      basis=N_("OPDo art. 4 para. 4 and 5 (applied by choice); GDPR art. 5 para. 2"))
     if not data.get("logging"):
-        section.empty = ("Sign-in with personal accounts is not switched on, so no audit log is "
-                         "written yet.")
+        section.empty = N_(("Sign-in with personal accounts is not switched on, so no audit log is "
+                         "written yet."))
         return section
     start, end = data["start"], data["end"]
     entries = [e for e in data["audit"] if in_period(e["at"], start, end)]
-    section.facts = [("Entries in the period", str(len(entries)))]
+    section.facts = [(N_("Entries in the period"), str(len(entries)))]
     for title, _words in LOG_GROUPS:
         section.facts.append((title, str(sum(log_group(e["action"]) == title for e in entries))))
     if data.get("chain_break") is None:
-        section.facts.append(("Log intact", "Yes: each entry is linked to the one before by a "
-                              "SHA-256 fingerprint, and none was changed or removed"))
+        section.facts.append((N_("Log intact"), N_("Yes: each entry is linked to the one before by a "
+                              "SHA-256 fingerprint, and none was changed or removed")))
     else:
-        section.facts.append(("Log intact", f"No: entry {data['chain_break']} does not match. "
-                              "Contact Castrum DPO support"))
+        section.facts.append((N_("Log intact"), i18n.fmt(N_('No: entry {chain_break} does not match. Contact Castrum DPO support'), chain_break=data['chain_break'])))
     # Only organisation-level entries are listed: entries about a request or an incident can
     # hold a person's details and are counted above, not shown.
     notable = [e for e in entries if log_group(e["action"]) and not e.get("object")]
@@ -555,11 +564,11 @@ def _activity_log(data: dict) -> Section:
 
 
 def _action_plan(open_items: list) -> Section:
-    section = Section("plan", "Action plan")
+    section = Section("plan", N_("Action plan"))
     if not open_items:
-        section.empty = "Nothing open: every area is in order."
+        section.empty = N_("Nothing open: every area is in order.")
         return section
-    section.tables.append(Table(("Area", "Status", "What to do"),
+    section.tables.append(Table((N_("Area"), N_("Status"), N_("What to do")),
                                 [(title, dashboard.STATUS_LABELS[status], detail)
                                  for title, status, detail in open_items], (50, 25, 105)))
     return section
@@ -567,30 +576,32 @@ def _action_plan(open_items: list) -> Section:
 
 def _method(data: dict, report: Report) -> Section:
     wizard = data.get("wizard") or {}
-    section = Section("method", "How this report was made")
+    section = Section("method", N_("How this report was made"))
     section.facts = [
-        ("Source", "The data recorded in Castrum DPO by the organisation"),
-        ("Generated", f"{report.generated_at:%Y-%m-%d %H:%M} by {report.generated_by}"),
-        ("Period", f"{report.start} to {report.end} (requests, incidents, activity log); the "
-                   "other sections show the state on the day of the report"),
-        ("Rules", f"Report {REPORT_VERSION}, setup wizard {wizard.get('rule_version') or '-'}, "
-                  f"incidents {inc.RULE_VERSION}, security catalogue {sec.VERSION}"),
-        ("Status", f"Approved by {report.approved_by} on {report.approved_at[:10]}"
-         if report.approved else "Draft, not approved"),
+        (N_("Source"), N_("The data recorded in Castrum DPO by the organisation")),
+        (N_("Generated"), i18n.fmt(N_("{time} by {who}"),
+                                   time=f"{report.generated_at:%Y-%m-%d %H:%M}",
+                                   who=report.generated_by)),
+        (N_("Period"), i18n.fmt(N_('{start} to {end} (requests, incidents, activity log); the other sections show the state on the day of the report'), start=report.start, end=report.end)),
+        (N_("Rules"), i18n.fmt(N_('Report {report_version}, setup wizard {value}, incidents {rule_version}, security catalogue {version}'), report_version=REPORT_VERSION, value=wizard.get('rule_version') or "-", rule_version=inc.RULE_VERSION, version=sec.VERSION)),
+        (N_("Status"), i18n.fmt(N_('Approved by {approved_by} on {value}'), approved_by=report.approved_by, value=report.approved_at[:10])
+         if report.approved else N_("Draft, not approved")),
     ]
     if report.approved:
-        section.paragraphs.append("The SHA-256 fingerprint of this PDF is kept in Castrum DPO "
+        section.paragraphs.append(N_("The SHA-256 fingerprint of this PDF is kept in Castrum DPO "
                                   "and in the activity log, so any later change to the file "
-                                  "can be detected.")
-    section.paragraphs.append("Legal yes/no checks are made by fixed rules; the persons named "
+                                  "can be detected."))
+    section.paragraphs.append(N_("Legal yes/no checks are made by fixed rules; the persons named "
                               "above confirmed the results. Questions that need judgement go "
-                              "to the data protection adviser.")
+                              "to the data protection adviser."))
     return section
 
 
 def build(data: dict, generated_by: str, now: datetime = None, status: str = DRAFT,
-          number: str = "", approved_by: str = "", approved_at: str = "") -> Report:
-    """The report as data: sections, rows and statuses. Pure: no database, no Streamlit."""
+          number: str = "", approved_by: str = "", approved_at: str = "",
+          lang: str = i18n.DEFAULT) -> Report:
+    """The report as data: sections, rows and statuses, with its texts in the language lang
+    (the organisation's document language). Pure: no database, no Streamlit."""
     now = now or datetime.now()
     data = dict(data, now=now)
     area_list = dashboard.areas(data, now)
@@ -601,7 +612,7 @@ def build(data: dict, generated_by: str, now: datetime = None, status: str = DRA
                     approved_by=approved_by, approved_at=approved_at,
                     percent=progress.percent_in_order(area_list), in_order=in_order,
                     counted=counted, counts=progress.status_counts(area_list),
-                    urgent=_urgent(data, now))
+                    urgent=_urgent(data, now), lang=lang)
     report.open_items = [(a.title, a.status, _area_detail(a, data, now)) for a in area_list
                          if a.status in (dashboard.TODO, dashboard.CHECK)]
     status_of = {a.key: a.status for a in area_list}
@@ -615,8 +626,25 @@ def build(data: dict, generated_by: str, now: datetime = None, status: str = DRA
             report.sections.append(section)
     report.sections.append(_method(data, report))
     if data.get("include_fiches"):
-        report.fiches = [(f"{a['ref']} {a['name']}", rx.fiche_rows(a)[2:])
+        report.fiches = [(f"{a['ref']} {a['name']}", rx.fiche_rows(a, lang)[2:])
                          for a in data.get("fiches", [])]
+    return _in_language(report, lang)
+
+
+def _in_language(report: Report, lang: str) -> Report:
+    """Translate the texts of the report (titles, labels, sentences, table cells), never its
+    codes (status, keys) or dates."""
+    t = lambda value: i18n.translated(value, lang)  # noqa: E731
+    report.urgent = t(report.urgent)
+    report.open_items = [(t(title), status, t(detail)) for title, status, detail in report.open_items]
+    for section in report.sections:
+        section.title, section.basis, section.empty = (t(section.title), t(section.basis),
+                                                       t(section.empty))
+        section.facts = t(section.facts)
+        section.paragraphs, section.bullets = t(section.paragraphs), t(section.bullets)
+        section.tables = [Table(t(table.header), t(table.rows), table.widths)
+                          for table in section.tables]
+    report.fiches = t(report.fiches)
     return report
 
 
@@ -632,17 +660,21 @@ class _ReportPDF(FPDF):
         self.set_auto_page_break(True, margin=18)
         self.set_margins(15, 16, 15)
         self.alias_nb_pages()
-        self.set_title(f"{TITLE} - {report.org_name}")
+        self.set_title(f"{self.t(TITLE)} - {report.org_name}")
         self.set_author("Castrum DPO")
         self.set_creator("Castrum DPO")
+
+    def t(self, text):
+        """A text of the PDF in the report's language (other values stay as they are)."""
+        return i18n.gettext(text, self.report.lang) if isinstance(text, str) else text
 
     def header(self):
         if self.page_no() == 1:
             return
         self.set_font(FONT, "", 8)
         self.set_text_color(*MUTED)
-        label = self.report.number if self.report.approved else "DRAFT"
-        self.cell(0, 5, f"{self.report.org_name} · {TITLE} · {label}", align="R",
+        label = self.report.number if self.report.approved else self.t(N_("DRAFT"))
+        self.cell(0, 5, f"{self.report.org_name} · {self.t(TITLE)} · {label}", align="R",
                   new_x="LMARGIN", new_y="NEXT")
         self.set_draw_color(*RULE)
         self.line(15, self.get_y() + 1, 195, self.get_y() + 1)
@@ -653,9 +685,13 @@ class _ReportPDF(FPDF):
         self.set_y(-13)
         self.set_font(FONT, "", 8)
         self.set_text_color(*MUTED)
-        state = "" if self.report.approved else " · draft, not approved"
-        self.cell(0, 5, f"Castrum DPO · generated {self.report.generated_at:%Y-%m-%d %H:%M}"
-                        f"{state} · page {self.page_no()} of {{nb}}", align="C")
+        template = (N_("Castrum DPO · generated {time} · page {page} of {pages}")
+                    if self.report.approved else
+                    N_("Castrum DPO · generated {time} · draft, not approved · page {page} of "
+                       "{pages}"))
+        self.cell(0, 5, self.t(template).format(
+            time=f"{self.report.generated_at:%Y-%m-%d %H:%M}", page=self.page_no(),
+            pages="{nb}"), align="C")
         self.set_text_color(*INK)
 
 
@@ -663,7 +699,7 @@ def _badge(pdf: FPDF, status: str) -> None:
     """A small coloured status label at the current position."""
     if not status:
         return
-    label = dashboard.STATUS_LABELS[status]
+    label = pdf.t(dashboard.STATUS_LABELS[status])
     pdf.set_font(FONT, "B", 8)
     width = pdf.get_string_width(label) + 6
     pdf.set_fill_color(*TINTS[status])
@@ -681,7 +717,7 @@ def _heading(pdf: FPDF, number: str, section: Section) -> None:
     pdf.set_x(19)
     pdf.set_font(FONT, "B", 13)
     pdf.set_text_color(*BRAND)
-    title = f"{number}. {section.title}" if number else section.title
+    title = f"{number}. {pdf.t(section.title)}" if number else pdf.t(section.title)
     pdf.cell(pdf.get_string_width(title) + 4, 8, title)
     pdf.set_text_color(*INK)
     if section.status:
@@ -693,7 +729,8 @@ def _heading(pdf: FPDF, number: str, section: Section) -> None:
     if section.basis:
         pdf.set_font(FONT, "I", 8)
         pdf.set_text_color(*MUTED)
-        pdf.multi_cell(0, 4.5, f"Legal basis: {section.basis}", align="L", new_x="LMARGIN",
+        pdf.multi_cell(0, 4.5, pdf.t(N_("Legal basis: {basis}")).format(basis=pdf.t(section.basis)),
+                       align="L", new_x="LMARGIN",
                        new_y="NEXT")
         pdf.set_text_color(*INK)
         pdf.ln(1)
@@ -710,8 +747,8 @@ def _facts(pdf: FPDF, rows: list) -> None:
                    text_align="LEFT") as table:
         for label, value in rows:
             row = table.row()
-            row.cell(str(label), style=FontFace(emphasis="BOLD"))
-            row.cell(str(value))
+            row.cell(str(pdf.t(label)), style=FontFace(emphasis="BOLD"))
+            row.cell(str(pdf.t(value)))
     pdf.ln(2)
 
 
@@ -724,22 +761,22 @@ def _table(pdf: FPDF, table: Table) -> None:
                    borders_layout="SINGLE_TOP_LINE", cell_fill_color=(248, 250, 252),
                    cell_fill_mode="ROWS", padding=(1, 1.5),
                    text_align="LEFT") as grid:
-        grid.row([str(h) for h in table.header])
+        grid.row([str(pdf.t(h)) for h in table.header])
         for values in table.rows:
-            grid.row([str(v) for v in values])
+            grid.row([str(pdf.t(v)) for v in values])
     pdf.ln(3)
 
 
 def _text(pdf: FPDF, text: str, size: float = 9, style: str = "") -> None:
     pdf.set_font(FONT, style, size)
-    pdf.multi_cell(0, 5, text, align="L", new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(0, 5, pdf.t(text), align="L", new_x="LMARGIN", new_y="NEXT")
 
 
 def _bullets(pdf: FPDF, items: list) -> None:
     pdf.set_font(FONT, "", 9)
     for item in items:
         pdf.set_x(18)
-        pdf.multi_cell(0, 5, f"•  {item}", align="L", new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(0, 5, f"•  {pdf.t(item)}", align="L", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
 
 
@@ -759,7 +796,7 @@ def _tiles(pdf: FPDF, items: list) -> None:
         pdf.set_xy(x, top + 11)
         pdf.set_font(FONT, "", 8)
         pdf.set_text_color(*INK)
-        pdf.cell(width, 5, label, align="C")
+        pdf.cell(width, 5, pdf.t(label), align="C")
     pdf.set_y(top + 23)
 
 
@@ -773,7 +810,8 @@ def _bar(pdf: FPDF, percent: int, caption: str) -> None:
     pdf.cell(32, 12, f"{percent}%")
     pdf.set_font(FONT, "", 10)
     pdf.set_text_color(*INK)
-    pdf.cell(0, 12, f"in order · {caption}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 12, pdf.t(N_("in order · {caption}")).format(caption=pdf.t(caption)),
+             new_x="LMARGIN", new_y="NEXT")
     pdf.set_fill_color(*RULE)
     pdf.rect(15, top + 14, 180, 4, style="F", round_corners=True, corner_radius=2)
     if percent:
@@ -790,47 +828,52 @@ def _cover(pdf: FPDF, report: Report) -> None:
     pdf.set_xy(15, 14)
     pdf.set_text_color(255, 255, 255)
     pdf.set_font(FONT, "", 10)
-    pdf.cell(0, 6, "Castrum DPO · Swiss data protection", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, pdf.t(N_("Castrum DPO · Swiss data protection")), new_x="LMARGIN",
+             new_y="NEXT")
     pdf.set_font(FONT, "B", 20)
-    pdf.cell(0, 12, TITLE, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 12, pdf.t(TITLE), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font(FONT, "", 13)
     pdf.cell(0, 8, report.org_name, new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(*INK)
     pdf.set_y(60)
-    facts = [("Period", f"{report.start} to {report.end}"),
-             ("Generated", f"{report.generated_at:%Y-%m-%d %H:%M} by {report.generated_by}")]
+    facts = [(N_("Period"), i18n.fmt(N_("{start} to {end}"), start=report.start, end=report.end)),
+             (N_("Generated"), i18n.fmt(N_("{time} by {who}"),
+                                        time=f"{report.generated_at:%Y-%m-%d %H:%M}",
+                                        who=report.generated_by))]
     if report.approved:
-        facts = [("Report number", report.number)] + facts + [
-            ("Approved", f"by {report.approved_by} on {report.approved_at[:10]}")]
+        facts = [(N_("Report number"), report.number)] + facts + [
+            (N_("Approved"), i18n.fmt(N_("by {who} on {date}"), who=report.approved_by,
+                                      date=report.approved_at[:10]))]
     _facts(pdf, facts)
     if not report.approved:
         pdf.set_fill_color(*TINTS[dashboard.CHECK])
         pdf.set_text_color(*COLOURS[dashboard.CHECK])
         pdf.set_font(FONT, "B", 10)
-        pdf.multi_cell(0, 7, "DRAFT: not approved yet. A named Org Admin or DPO / Editor "
-                             "approves the report in Castrum DPO.", fill=True,
+        pdf.multi_cell(0, 7, pdf.t(N_("DRAFT: not approved yet. A named Org Admin or DPO / "
+                                      "Editor approves the report in Castrum DPO.")), fill=True,
                        new_x="LMARGIN", new_y="NEXT", padding=(1, 3))
         pdf.set_text_color(*INK)
     pdf.ln(4)
     pdf.set_font(FONT, "B", 13)
     pdf.set_text_color(*BRAND)
-    pdf.cell(0, 8, "Summary", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 8, pdf.t(N_("Summary")), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(*INK)
-    _bar(pdf, report.percent, f"{report.in_order} of {report.counted} areas")
-    _tiles(pdf, [(len(report.urgent), "Urgent",
+    _bar(pdf, report.percent, i18n.fmt(N_("{done} of {total} areas"), done=report.in_order,
+                                       total=report.counted))
+    _tiles(pdf, [(len(report.urgent), N_("Urgent"),
                   dashboard.TODO if report.urgent else dashboard.SOON),
-                 (report.counts.get(dashboard.TODO, 0), "To do", dashboard.TODO),
-                 (report.counts.get(dashboard.CHECK, 0), "To check", dashboard.CHECK),
-                 (report.counts.get(dashboard.DONE, 0), "In order", dashboard.DONE)])
+                 (report.counts.get(dashboard.TODO, 0), N_("To do"), dashboard.TODO),
+                 (report.counts.get(dashboard.CHECK, 0), N_("To check"), dashboard.CHECK),
+                 (report.counts.get(dashboard.DONE, 0), N_("In order"), dashboard.DONE)])
     if report.urgent:
-        _text(pdf, "Urgent: legal deadlines running", 10, "B")
+        _text(pdf, N_("Urgent: legal deadlines running"), 10, "B")
         _bullets(pdf, report.urgent)
     if report.open_items:
-        _text(pdf, "Most important open items", 10, "B")
-        _bullets(pdf, [f"{title}: {detail}" for title, _status, detail in
-                       report.open_items[:5]])
+        _text(pdf, N_("Most important open items"), 10, "B")
+        _bullets(pdf, [pdf.t(N_("{title}: {detail}")).format(title=title, detail=detail)
+                       for title, _status, detail in report.open_items[:5]])
     else:
-        _text(pdf, "Every area is in order on the day of this report.")
+        _text(pdf, N_("Every area is in order on the day of this report."))
 
 
 def to_pdf(report: Report) -> bytes:
@@ -851,8 +894,8 @@ def to_pdf(report: Report) -> bytes:
         if section.empty:
             _text(pdf, section.empty, style="I")
     pdf.add_page()
-    _heading(pdf, "", Section("appendix", "Appendix A: Legal references and method"))
-    _table(pdf, Table(("Reference", "Subject"), REFERENCES, (72, 108)))
+    _heading(pdf, "", Section("appendix", N_("Appendix A: Legal references and method")))
+    _table(pdf, Table((N_("Reference"), N_("Subject")), REFERENCES, (72, 108)))
     method = next(s for s in report.sections if s.key == "method")
     _text(pdf, method.title, 10, "B")
     _facts(pdf, method.facts)
@@ -860,7 +903,7 @@ def to_pdf(report: Report) -> bytes:
         _text(pdf, paragraph)
     if report.fiches:
         pdf.add_page()
-        _heading(pdf, "", Section("fiches", "Appendix B: Record of processing activities"))
+        _heading(pdf, "", Section("fiches", N_("Appendix B: Record of processing activities")))
         for heading, rows in report.fiches:
             if pdf.get_y() > 235:
                 pdf.add_page()
@@ -897,7 +940,8 @@ def draft(conn, org_id: str, actor: str, start: date, end: date,
     screen when the person clicks it."""
     access.check(conn, org_id, actor, "edit")
     data = collect(conn, org_id, start, end, include_fiches)
-    report = build(data, accounts.who(conn, actor), now)
+    report = build(data, accounts.who(conn, actor), now,
+                   lang=storage.document_language(data["org"]))
     return report, to_pdf(report)
 
 
@@ -911,7 +955,8 @@ def approve(conn, org_id: str, actor: str, start: date, end: date,
     number = storage.next_audit_report_number(conn, org_id, now.year)
     report = build(data, accounts.who(conn, actor), now, APPROVED, number,
                    accounts.signature(conn, actor, org_id),
-                   now.astimezone().isoformat(timespec="seconds"))
+                   now.astimezone().isoformat(timespec="seconds"),
+                   lang=storage.document_language(data["org"]))
     pdf_bytes = to_pdf(report)
     report_id = storage.add_audit_report(
         conn, org_id, actor, number=number, period_start=start.isoformat(),

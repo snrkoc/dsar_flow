@@ -99,7 +99,7 @@ def apply(conn, org_id: str, actor: str, answers: dict, today: date = None) -> d
         conn, org_id, actor, today.year, answers.get("headcount") or {},
         wr.sensitive_large_scale(answers), answers.get("profiling") or wf.UNSURE,
         gdpr_art9_art10=art9, gdpr_occasional_only=occasional, gdpr_likely_risk=risk,
-        note="Answers from the setup wizard")
+        note=N_("Answers from the setup wizard"))
 
     lang = storage.document_language(storage.get_organisation(conn, org_id))
     todo = plan(answers, storage.list_activities(conn, org_id),
@@ -121,11 +121,11 @@ def apply(conn, org_id: str, actor: str, answers: dict, today: date = None) -> d
 
     storage.save_notice_settings(conn, org_id, notices.PRIVACY, actor,
                                  _notice_settings(conn, org_id, notices.PRIVACY, answers),
-                                 "from the setup wizard")
+                                 N_("from the setup wizard"))
     if wf.is_yes(answers, "group_website"):
         storage.save_notice_settings(conn, org_id, notices.COOKIES, actor,
                                      _notice_settings(conn, org_id, notices.COOKIES, answers),
-                                     "from the setup wizard")
+                                     N_("from the setup wizard"))
     storage.save_wizard(conn, org_id, actor, answers, wf.LAST_QUESTION_STEP + 1)
     storage.confirm_wizard(conn, org_id, actor, [asdict(f) for f in findings], wr.RULE_VERSION)
     return {"activities": [d["name"] for d in todo["activities"]],

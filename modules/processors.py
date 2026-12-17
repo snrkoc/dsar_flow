@@ -20,6 +20,7 @@ import storage
 import ui
 import ui_lang
 from ui_lang import _
+from i18n import N_
 
 db = storage.connect()
 
@@ -123,11 +124,11 @@ with st.container(border=True, key="reg_box"):
         with tabs[1]:
             served = pr.controllers_served(activities, processors)
             if served:
-                st.dataframe(pd.DataFrame([{
-                    "Data controller": row["controller"], "Ref": row["ref"],
-                    "What we do for it": row["activity"],
-                    "Our sub-processors": ", ".join(row["sub_processors"]) or "-",
-                    "Countries abroad": ", ".join(row["countries"]) or "-",
+                ui.dataframe(pd.DataFrame([{
+                    N_("Data controller"): row["controller"], N_("Ref"): row["ref"],
+                    N_("What we do for it"): row["activity"],
+                    N_("Our sub-processors"): ", ".join(row["sub_processors"]) or "-",
+                    N_("Countries abroad"): ", ".join(row["countries"]) or "-",
                 } for row in served]), hide_index=True, width="stretch")
                 st.caption(_("From the RoPA: activities with the role “Data processor”. "
                            "Sub-processors are the data processors of this list linked to "
@@ -146,14 +147,14 @@ with st.container(border=True, key="reg_box"):
                        "controller must authorise them (FADP art. 9 para. 3)."))
         if processors:
             table = pd.DataFrame([{
-                "Ref": p["ref"], "Data processor": p["name"],
-                "Service": pr.SERVICE_TYPES[p["service_type"]],
-                "Data stored in": p["hosting_country"] or "-",
-                "Abroad": pr.ABROAD_LABELS[pr.abroad_status(p)],
-                "Contract": pr.CONTRACT_STATUS[p["contract_status"]],
-                "Status": pr.SUMMARY_LABELS[pr.summary(assessed[p["id"]])],
+                N_("Ref"): p["ref"], N_("Data processor"): p["name"],
+                N_("Service"): pr.SERVICE_TYPES[p["service_type"]],
+                N_("Data stored in"): p["hosting_country"] or "-",
+                N_("Abroad"): pr.ABROAD_LABELS[pr.abroad_status(p)],
+                N_("Contract"): pr.CONTRACT_STATUS[p["contract_status"]],
+                N_("Status"): pr.SUMMARY_LABELS[pr.summary(assessed[p["id"]])],
             } for p in processors])
-            st.dataframe(table, hide_index=True, width="stretch", key=wkey("dp_table"),
+            ui.dataframe(table, hide_index=True, width="stretch", key=wkey("dp_table"),
                          selection_mode="single-row",
                          on_select=partial(open_selected_row, [p["id"] for p in processors]))
             st.caption(_("Tick the box at the start of a row to open that data processor below."))
@@ -181,10 +182,10 @@ with st.container(border=True, key="reg_box"):
                                 safeguard=item["safeguard"] or "",
                                 activity_ids=item["activity_ids"])
                             st.session_state["dp_open_next"] = new_id
-                            flash("list", f"{item['name']} added. Complete its entry below.")
+                            flash("list", _('{name} added. Complete its entry below.').format(name=item['name']))
                             st.rerun()
                         except ValueError as error:
-                            st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                            st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
         choices = ["new"] + [p["id"] for p in processors]
         if "dp_open_next" in st.session_state:
@@ -201,7 +202,7 @@ with st.container(border=True, key="reg_box"):
                 show_findings(assessed[chosen])
                 st.caption(_("Suggestions from fixed rules, not legal advice. You decide."))
 
-        title = "New data processor" if chosen == "new" else f"{current['ref']} · {current['name']}"
+        title = _("New data processor") if chosen == "new" else f"{current['ref']} · {current['name']}"
         with card(f"entry_{chosen}", title):
             if chosen != "new":
                 st.caption(_('Last updated {replace} by {plain}').format(replace=current['updated_at'][:16].replace('T', ' '), plain=plain(accounts.who(db, current['updated_by']))))
@@ -315,15 +316,15 @@ with st.container(border=True, key="reg_box"):
                         new_id = storage.add_processor(db, org_id, actor, name, **fields)
                         st.session_state["dp_open_next"] = new_id
                         ref = storage.get_processor(db, org_id, new_id)["ref"]
-                        flash("saved", f"Data processor saved as {ref}.")
+                        flash("saved", _('Data processor saved as {ref}.').format(ref=ref))
                     else:
                         changed = storage.update_processor(db, org_id, chosen, actor,
                                                            name=name, **fields)
-                        flash("saved", f"{current['ref']} saved." if changed
+                        flash("saved", _('{ref} saved.').format(ref=current['ref']) if changed
                               else _("Nothing changed, so nothing was saved."))
                     st.rerun()
                 except ValueError as error:
-                    st.error(_('Not saved: {error}').format(error=error), icon=":material/error:")
+                    st.error(_('Not saved: {error}').format(error=ui_lang.err(error)), icon=":material/error:")
 
             if chosen != "new" and current["activity_ids"]:
                 st.markdown(_("**Used in the RoPA**"))
@@ -331,7 +332,7 @@ with st.container(border=True, key="reg_box"):
                     if activity_id not in activity_names:
                         continue
                     left, right = st.columns([4, 1], vertical_alignment="center")
-                    left.markdown(_(plain(activity_names[activity_id])))
+                    left.markdown(plain(_(activity_names[activity_id])))
                     if right.button(_("Open in RoPA"), key=wkey(f"dp_ropa_{chosen}_{activity_id}"),
                                     icon=":material/open_in_new:"):
                         st.session_state["reg_activity_next"] = activity_id
@@ -345,7 +346,7 @@ with st.container(border=True, key="reg_box"):
                                  type="primary"):
                         storage.delete_processor(db, org_id, chosen, actor)
                         st.session_state["dp_open_next"] = "new"
-                        flash("list", f"{current['ref']} deleted.")
+                        flash("list", _('{ref} deleted.').format(ref=current['ref']))
                         st.rerun()
 
     with tab_abroad:
@@ -354,13 +355,13 @@ with st.container(border=True, key="reg_box"):
                     "list and from the RoPA (section Disclosure abroad). Name these countries in "
                     "your privacy notice (FADP art. 19 para. 4)."))
         if rows:
-            st.dataframe(pd.DataFrame([{
-                "Status": {pr.ACTION: "Action needed", pr.CHECK: "To check",
-                           pr.INFO: "In order"}[row["level"]],
-                "Country": row["country"], "Recipient": row["recipient"],
-                "Source": row["source"],
-                "Safeguard": rc.SAFEGUARDS.get(row["safeguard"], "-"),
-                "What to do": row["note"],
+            ui.dataframe(pd.DataFrame([{
+                N_("Status"): {pr.ACTION: N_("Action needed"), pr.CHECK: N_("To check"),
+                           pr.INFO: N_("In order")}[row["level"]],
+                N_("Country"): row["country"], N_("Recipient"): row["recipient"],
+                N_("Source"): row["source"],
+                N_("Safeguard"): rc.SAFEGUARDS.get(row["safeguard"], "-"),
+                N_("What to do"): row["note"],
             } for row in rows]), hide_index=True, width="stretch")
         else:
             st.info(_("No disclosure abroad recorded."), icon=":material/info:")

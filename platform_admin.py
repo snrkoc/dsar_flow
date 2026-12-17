@@ -6,6 +6,7 @@ never the content of a customer organisation (FADP art. 9 para. 1 let. a): conte
 support grant from the customer's Org Admin (access.grant_support).
 """
 import access
+from i18n import N_
 import auth
 import storage
 
@@ -72,7 +73,7 @@ def link_castrum_dpo(conn, actor: str, org_id: str, dpo_user: str) -> None:
     sees it in Members and can close the access."""
     _require_platform_admin(conn, actor)
     if not access.is_castrum_dpo(conn, dpo_user):
-        raise ValueError("This account is not a Castrum DPO")
+        raise ValueError(N_("This account is not a Castrum DPO"))
     storage.add_member(conn, org_id, dpo_user, "editor", actor)
 
 

@@ -23,6 +23,7 @@ message FF 2017 6565, 6652, on 11 December 2026):
 - GDPR art. 28 (processor contract) and art. 44 ff. (transfers), where the GDPR applies.
 """
 import registre_check as rc
+import i18n
 from i18n import N_
 
 SWITZERLAND = N_("Switzerland")
@@ -119,15 +120,12 @@ def country_status(country: str, safeguard: str) -> tuple:
     """(level, sentence) for one foreign country and the safeguard recorded for the processor."""
     status, note = rc.adequacy(country)
     if status == "adequate":
-        return INFO, f"{country}: adequate protection (OPDo annex 1), no safeguard needed."
+        return INFO, i18n.fmt(N_('{country}: adequate protection (OPDo annex 1), no safeguard needed.'), country=country)
     if status == "conditional":
-        return CHECK, (f"{country}: adequate only under a condition. {note} Otherwise a "
-                       "safeguard is needed (FADP art. 16 para. 2).")
+        return CHECK, i18n.fmt(N_('{country}: adequate only under a condition. {note} Otherwise a safeguard is needed (FADP art. 16 para. 2).'), country=country, note=note)
     if safeguard and safeguard != "adequacy":
-        return INFO, f"{country}: not in OPDo annex 1, covered by: {rc.SAFEGUARDS[safeguard]}."
-    return ACTION, (f"{country}: not in OPDo annex 1. Record the safeguard, for example the "
-                    "standard contractual clauses recognised by the FDPIC (FADP art. 16 para. 2 "
-                    "let. d), or a derogation (art. 17).")
+        return INFO, i18n.fmt(N_('{country}: not in OPDo annex 1, covered by: {value}.'), country=country, value=rc.SAFEGUARDS[safeguard])
+    return ACTION, i18n.fmt(N_('{country}: not in OPDo annex 1. Record the safeguard, for example the standard contractual clauses recognised by the FDPIC (FADP art. 16 para. 2 let. d), or a derogation (art. 17).'), country=country)
 
 
 def assess(processor: dict, gdpr_applies: str = rc.UNSURE) -> list:
@@ -136,46 +134,46 @@ def assess(processor: dict, gdpr_applies: str = rc.UNSURE) -> list:
     findings = []
     contract = processor.get("contract_status") or "missing"
     if contract in ("missing", "in_progress"):
-        findings.append((ACTION, "No data processing agreement yet: the law asks for a contract "
-                                 "(or a law) before the data processor handles the data.",
-                         "FADP art. 9 para. 1" + (", GDPR art. 28 para. 3"
-                                                 if gdpr_applies == rc.YES else "")))
+        findings.append((ACTION, N_("No data processing agreement yet: the law asks for a contract "
+                                 "(or a law) before the data processor handles the data."),
+                         N_("FADP art. 9 para. 1, GDPR art. 28 para. 3")
+                         if gdpr_applies == rc.YES else N_("FADP art. 9 para. 1")))
     elif contract == "online_terms":
-        findings.append((INFO, "Keep a copy (PDF) of the provider's data processing terms as "
-                               "accepted, with the date.", "FADP art. 9 para. 1"))
+        findings.append((INFO, N_("Keep a copy (PDF) of the provider's data processing terms as "
+                               "accepted, with the date."), N_("FADP art. 9 para. 1")))
     if processor.get("security_checked") != rc.YES:
-        findings.append((CHECK, "Check that the data processor can keep the data secure (security "
-                                "page, certification such as ISO 27001, location of backups).",
-                         "FADP art. 9 para. 2"))
+        findings.append((CHECK, N_("Check that the data processor can keep the data secure (security "
+                                "page, certification such as ISO 27001, location of backups)."),
+                         N_("FADP art. 9 para. 2")))
     if (processor.get("sub_processors") or "unknown") == "unknown":
-        findings.append((CHECK, "Find out whether the provider uses other data processors "
-                                "(sub-processors) and how you authorise them.",
-                         "FADP art. 9 para. 3, OPDo art. 7"))
+        findings.append((CHECK, N_("Find out whether the provider uses other data processors "
+                                "(sub-processors) and how you authorise them."),
+                         N_("FADP art. 9 para. 3, OPDo art. 7")))
     if processor.get("secrecy") == rc.YES:
         level = ACTION if abroad_status(processor) in (ABROAD, POSSIBLY_ABROAD) else CHECK
-        findings.append((level, "The data is under a professional secrecy duty (for example "
+        findings.append((level, N_("The data is under a professional secrecy duty (for example "
                                 "health or social work): make sure the secrecy allows this "
                                 "service; a provider abroad is risky. Encryption with keys kept "
-                                "only in Switzerland can help.", "FADP art. 9 para. 1 let. b"))
+                                "only in Switzerland can help."), N_("FADP art. 9 para. 1 let. b")))
     status = abroad_status(processor)
     safeguard = processor.get("safeguard") or ""
     if status == ABROAD:
         for country in foreign_countries(processor):
             level, sentence = country_status(country, safeguard)
-            findings.append((level, sentence, "FADP art. 16 and 17, OPDo art. 8 and annex 1"))
-        findings.append((INFO, "Name these countries in your privacy notice.",
-                         "FADP art. 19 para. 4"))
+            findings.append((level, sentence, N_("FADP art. 16 and 17, OPDo art. 8 and annex 1")))
+        findings.append((INFO, N_("Name these countries in your privacy notice."),
+                         N_("FADP art. 19 para. 4")))
     elif status == UNKNOWN:
-        findings.append((CHECK, "Enter the country where the data is stored, and any country "
-                                "from which it can be accessed.", "FADP art. 16 and 19 para. 4"))
+        findings.append((CHECK, N_("Enter the country where the data is stored, and any country "
+                                "from which it can be accessed."), N_("FADP art. 16 and 19 para. 4")))
     elif status == POSSIBLY_ABROAD:
-        findings.append((CHECK, "Servers in Switzerland but a foreign provider: ask who can "
+        findings.append((CHECK, N_("Servers in Switzerland but a foreign provider: ask who can "
                                 "access the data from abroad (support, parent company, "
-                                "authorities). The FDPIC may see this as a disclosure abroad.",
-                         "FADP art. 16, FDPIC 2022"))
+                                "authorities). The FDPIC may see this as a disclosure abroad."),
+                         N_("FADP art. 16, FDPIC 2022")))
     if not processor.get("activity_ids"):
-        findings.append((INFO, "Link the RoPA activities that use this data processor.",
-                         "FADP art. 12 para. 2 let. d"))
+        findings.append((INFO, N_("Link the RoPA activities that use this data processor."),
+                         N_("FADP art. 12 para. 2 let. d")))
     return sorted(findings, key=lambda finding: LEVEL_ORDER[finding[0]])
 
 
@@ -222,7 +220,7 @@ def disclosures_abroad(processors: list, activities: list) -> list:
     for processor in processors:
         for country in foreign_countries(processor):
             level, sentence = country_status(country, processor.get("safeguard") or "")
-            rows.append({"source": f"Data processor {processor['ref']}",
+            rows.append({"source": i18n.fmt(N_('Data processor {ref}'), ref=processor['ref']),
                          "recipient": processor["name"], "country": country,
                          "safeguard": processor.get("safeguard") or "", "level": level,
                          "note": sentence})
