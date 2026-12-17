@@ -1,7 +1,8 @@
-"""Castrum DPO, home page: what the tool does and one card per module."""
+"""Castrum DPO, home page: what the tool does and one card per module, grouped like the menu."""
 import streamlit as st
 
 import dashboard
+import menu
 import progress
 import registre_check
 import storage
@@ -10,7 +11,7 @@ import ui_lang
 from ui_lang import _
 from i18n import N_
 
-# (page file, title, what it does, built yet?) in the order of the top menu
+# (page file, title, what it does, built yet?); shown under the menu sections (menu.py)
 MODULES = [
     ("modules/dashboard.py", N_("Dashboard"),
      N_("One view of where the organisation stands: open requests, deadlines, the record and "
@@ -42,7 +43,7 @@ MODULES = [
     ("modules/consent_forms.py", N_("Consent forms"),
      N_("Written consent forms built from the RoPA: one box per purpose, an express box for "
      "sensitive data, a parent block for children; approve, then print and sign."), True),
-    ("modules/documents.py", N_("Documents"),
+    ("modules/documents.py", N_("Document library"),
      N_("Exports, templates and other data protection documents of the organisation in one "
      "place."), False),
 ]
@@ -63,11 +64,17 @@ if ui.get_started(db, storage, registre_check.LEGAL_FORMS):
     st.caption(_("Choose an organisation in the top bar, then open a module below or from the "
                "menu."))
 
-MODULES = [module for module in MODULES if ui.can_open(module[0])]  # pages of the role only
-for number, (page, title, text, built) in enumerate(MODULES):
-    if number % 5 == 0:  # one row of five cards, so the rows line up
-        columns = st.columns(5)
-    with columns[number % 5].container(border=True, key=f"home_card_{number}", height="stretch"):
-        st.page_link(page, label=_(title), icon=":material/arrow_forward:")
-        st.caption(_(text))
-        st.markdown(_(":green-badge[Available]") if built else _(":orange-badge[Planned]"))
+BY_PATH = {module[0].removeprefix("modules/").removesuffix(".py").replace("_", "-"): module
+           for module in MODULES}
+for section in menu.SECTIONS:  # one row of cards per section, pages of the role only
+    modules = [BY_PATH[page] for page in section.pages if ui.can_open(BY_PATH[page][0])]
+    if not modules:
+        continue
+    st.markdown(f"##### {_(section.title)}")
+    columns = st.columns(3)
+    for number, (page, title, text, built) in enumerate(modules):
+        with columns[number].container(border=True, key=f"home_card_{page[8:-3]}",
+                                       height="stretch"):
+            st.page_link(page, label=_(title), icon=":material/arrow_forward:")
+            st.caption(_(text))
+            st.markdown(_(":green-badge[Available]") if built else _(":orange-badge[Planned]"))

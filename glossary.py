@@ -25,6 +25,7 @@ TERMS = [
     ("privacy notice", "politique de confidentialité", "Koc's choice"),
     ("cookie notice", "politique en matière de cookies", ""),
     ("Requests", "Droit d'accès", "Tab name only, Koc's choice; not checked in sentences"),
+    ("Document library", "Bibliothèque de documents", "Page name"),
     ("data breach", "violation de la sécurité des données", "FADP art. 24"),
     ("DPIA", "AIPD", "analyse d'impact relative à la protection des données"),
     ("consent form", "formulaire de consentement", ""),

@@ -21,10 +21,11 @@ ROOT = Path(__file__).parent
 APP = str(ROOT / "app.py")
 PLACEHOLDERS = {
     "modules/dpia.py": "DPIA",
-    "modules/documents.py": "Documents",
+    "modules/documents.py": "Document library",
 }
-MENU = ["Dashboard", "Setup wizard", "RoPA", "Processors and transfers", "Privacy notices", "Requests",
-        "Incidents", "Security", "DPIA", "Consent forms", "Documents"]
+MENU = ["Dashboard", "Setup wizard", "RoPA", "Processors and transfers", "DPIA", "Privacy notices",
+        "Consent forms", "Document library", "Requests", "Incidents", "Security"]  # home cards
+SECTIONS = ["Overview", "Records", "Documents", "Requests and incidents", "Security"]
 
 
 def widget(elements, name):
@@ -391,13 +392,40 @@ class AppSmokeTest(unittest.TestCase):
         finally:
             localities.load = original
 
-    def test_top_bar_has_brand_and_eleven_modules(self):
+    def current(self, app):
+        return [m.value for m in app.markdown if 'class="current"' in m.value]
+
+    def test_top_bar_has_brand_and_five_sections_and_a_section_bar(self):
         app = self.run_app("modules/requests.py")
         links = [link.label for link in app.get("page_link")]
-        self.assertEqual(links, ["Castrum DPO"] + [name for name in MENU if name != "Requests"]
-                         + ["DPO inbox"])  # "demo" is a Castrum DPO (apptest_login.FLAGS)
-        self.assertTrue(any('class="current">Requests' in m.value for m in app.markdown))
+        self.assertEqual(links, ["Castrum DPO", "Overview", "Records", "Documents", "Security",
+                                 "Incidents",  # section bar: the other page of the section
+                                 "DPO inbox"])  # "demo" is a Castrum DPO (apptest_login.FLAGS)
+        self.assertEqual(self.current(app), ['<span class="current">Requests and incidents</span>',
+                                             '<span class="current">Requests</span>'])
         self.assertFalse(any("Entreprise Fictive SA" in m.value for m in app.markdown))
+
+    def test_section_with_one_page_has_no_section_bar(self):
+        app = self.run_app("modules/security.py")
+        self.assertEqual(self.current(app), ['<span class="current">Security</span>'])
+        self.assertNotIn("Incidents", [link.label for link in app.get("page_link")])
+
+    def test_home_has_no_current_section_and_no_section_bar(self):
+        app = self.run_app()
+        self.assertEqual(self.current(app), [])
+        top = [link.label for link in app.get("page_link")][:6]
+        self.assertEqual(top, ["Castrum DPO"] + SECTIONS)
+
+    def test_section_link_opens_the_page_last_used_in_it(self):
+        app = self.run_app("modules/security.py")
+        records = next(link for link in app.get("page_link") if link.label == "Records")
+        self.assertEqual(records.proto.page, "ropa")
+        app.switch_page("modules/dpia.py").run()
+        app.switch_page("modules/security.py").run()
+        records = next(link for link in app.get("page_link") if link.label == "Records")
+        self.assertEqual(records.proto.page, "dpia")
+        overview = next(link for link in app.get("page_link") if link.label == "Overview")
+        self.assertEqual(overview.proto.page, "dashboard")
 
 
     def test_processors_add_from_ropa_then_complete(self):

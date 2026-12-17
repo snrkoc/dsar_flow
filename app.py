@@ -8,6 +8,7 @@ import streamlit as st
 
 import access
 import auth_ui
+import menu
 import registre_check
 import storage
 import ui
@@ -83,6 +84,18 @@ st.markdown("""<style>
 .st-key-topnav [data-testid="stPageLink"] a p, .st-key-topnav [data-testid="stPageLink"] a span {
     color:#dbeafe !important; font-size:.92rem; white-space:nowrap;}
 .st-key-topnav [data-testid="stPageLink"] a:hover p {color:#fff !important; text-decoration:underline;}
+/* Section bar: the pages of the open menu section, right under the top bar */
+.st-key-sectionbar {background:#e0e7ff; border:1px solid #c7d2fe; border-radius:8px;
+    padding:.3rem 1.2rem; margin:-.6rem 0 0; row-gap:.2rem; flex-wrap:wrap;}
+.st-key-sectionbar [data-testid="stMarkdownContainer"] p {margin:0;}
+.st-key-sectionbar [data-testid="stMarkdownContainer"] {margin-bottom:0 !important;}
+.st-key-sectionbar .current {color:#1e3a8a; font-weight:700; font-size:.9rem; white-space:nowrap;
+    display:block; line-height:1.6rem; border-bottom:2px solid #1e3a8a;}
+.st-key-sectionbar [data-testid="stPageLink"] a {background:none !important; padding:0;
+    min-height:0; height:1.6rem; display:flex; align-items:center;}
+.st-key-sectionbar [data-testid="stPageLink"] a p {color:#1e3a8a !important; font-size:.9rem;
+    white-space:nowrap;}
+.st-key-sectionbar [data-testid="stPageLink"] a:hover p {text-decoration:underline;}
 [data-testid="stMetric"] {background:#fff; border:1px solid #e5e7eb; border-radius:10px;
                           padding:.4rem .7rem;}
 [data-testid="stMetricLabel"] p {font-size:.74rem; color:#6b7280;}
@@ -118,8 +131,9 @@ ui_lang.settle(DB)  # language of the sign-in screens: browser or the EN / FR sw
 USER = auth_ui.gate(DB, storage)  # sign-in screens; stops here until signed in
 ui_lang.settle(DB, USER)  # after sign-in: the language saved on the account
 
-# Top bar: the brand on the left, then one plain link per module (no buttons).
-# Which links a person gets depends on their role in the chosen organisation (access.py).
+# Top bar: the brand on the left, then the five menu sections (menu.py) as plain links; the pages
+# of the open section show in a second bar below. Which pages a person gets depends on their role
+# in the chosen organisation (access.py); a reporter gets the two report forms as plain links.
 HOME = st.Page("modules/home.py", title=_("Home"), url_path="home", default=True)
 ALL_PAGES = [
     st.Page("modules/dashboard.py", title=_("Dashboard"), url_path="dashboard"),
@@ -132,7 +146,7 @@ ALL_PAGES = [
     st.Page("modules/security.py", title=_("Security"), url_path="security"),
     st.Page("modules/dpia.py", title=_("DPIA"), url_path="dpia"),
     st.Page("modules/consent_forms.py", title=_("Consent forms"), url_path="consent-forms"),
-    st.Page("modules/documents.py", title=_("Documents"), url_path="documents"),
+    st.Page("modules/documents.py", title=_("Document library"), url_path="documents"),
 ]
 # Pages reached from the user menu, not shown in the top bar.
 MEMBERS = st.Page("modules/members.py", title=_("Members"), url_path="members")
@@ -163,18 +177,33 @@ else:
         EXTRA.append(MEMBERS)
     navigation = st.navigation([HOME, *PAGES, *EXTRA], position="hidden")
 st.session_state["nav_paths"] = {page.url_path for page in [HOME, *PAGES, *EXTRA]}
+
+
+def _menu_link(page, label: str, current: bool) -> None:
+    """One link of the top bar or the section bar; the current one is plain text, marked."""
+    if current:
+        st.markdown(f'<span class="current">{label}</span>', unsafe_allow_html=True)
+    else:
+        st.page_link(page, label=label)
+
+
+BY_PATH = {page.url_path: page for page in PAGES}
+SECTIONS = [] if ROLE == "reporter" else menu.sections_for(BY_PATH)
+SECTION = menu.section_of(navigation.url_path, SECTIONS)
+st.session_state["menu_last"] = menu.remember(st.session_state.get("menu_last", {}),
+                                              navigation.url_path)
 with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
     with st.container(key="brand", width="content"):  # the brand opens the home page
         st.page_link(_(HOME), label=_("Castrum DPO"))
-    # The module links wrap inside their own box when space runs out, so the brand and the
+    # The menu links wrap inside their own box when space runs out, so the brand and the
     # organisation and user on the right always stay on the first line.
     with st.container(key="navlinks", horizontal=True, vertical_alignment="center", gap="small"):
-        for page in PAGES:
-            if page.url_path == navigation.url_path:  # current page: plain text, marked
-                st.markdown(f'<span class="current">{page.title}</span>',
-                            unsafe_allow_html=True)
-            else:
-                st.page_link(_(page), label=_(page.title))
+        if ROLE == "reporter":  # the two report forms, no sections
+            for page in PAGES:
+                _menu_link(page, page.title, page.url_path == navigation.url_path)
+        for section in SECTIONS:
+            target = BY_PATH[menu.landing_page(section, st.session_state["menu_last"])]
+            _menu_link(target, _(section.title), section == SECTION)
     with st.container(key="account", horizontal=True, width="content", gap="small",
                       vertical_alignment="center"):
         with st.container(key="langswitch", width="content"):  # EN / FR, saved on the account
@@ -185,6 +214,10 @@ with st.container(key="topnav", horizontal=True, vertical_alignment="center", ga
             with st.popover("", icon=":material/account_circle:", type="tertiary",
                             help=_("Signed in as {name}").format(name=USER["name"])):
                 ui.user_menu(DB, storage, registre_check.LEGAL_FORMS, USER, ROLE)
+if SECTION and len(SECTION.pages) > 1:  # the pages of the open section
+    with st.container(key="sectionbar", horizontal=True, vertical_alignment="center", gap="medium"):
+        for path in SECTION.pages:
+            _menu_link(BY_PATH[path], BY_PATH[path].title, path == navigation.url_path)
 ui.access_banners(DB, ROLE)  # support access open, licence suspended, read only
 ui.dpo_help(DB, storage, ROLE)  # before the page: a page may stop early
 navigation.run()

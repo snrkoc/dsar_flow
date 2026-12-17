@@ -12,7 +12,8 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 
 ### UI layer (Streamlit)
 
-- `app.py`: entry point (`streamlit run app.py`), sign-in gate, top menu by role, page routing
+- `app.py`: entry point (`streamlit run app.py`), sign-in gate, top menu by role (sections from
+  `menu.py`, section bar for the pages of the open section), page routing
 - `auth_ui.py`: sign-in, 2FA code and set-up, forgotten password, reset and invitation links
 - `ui.py`: small shared UI helpers (incl. `ui.dataframe` / `ui.data_editor`, which translate table columns)
 - `ui_lang.py`: language of the browser session (`from ui_lang import _`, `ui_lang.tr`, `ui_lang.err`)
@@ -38,6 +39,7 @@ reads input, calls those modules and shows the result. Only `app.py`, `auth_ui.p
 - `wizard_rules.py`, `wizard_flow.py`, `wizard_apply.py`: setup wizard rules, questions/progress,
   applying confirmed results as drafts in the other modules
 - `progress.py`, `dashboard.py`: onboarding checklist, urgent deadlines, next step
+- `menu.py`: the five top menu sections and their pages, filtered by role; page a section opens
 - `identity.py`: match a request to the (synthetic) customer database
 
 ### Catalogues and fixed texts (templates)
