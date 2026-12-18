@@ -1,4 +1,3 @@
-
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
@@ -15,12 +14,174 @@ msgstr ""
 "Generated-By: Babel 2.19.0\n"
 
 #. js-lingui-explicit-id
+#, python-brace-format
+msgid "{count} draft entry(ies) added. Open each one to adapt it."
+msgstr "{count} projet(s) d'entrée ajouté(s). Ouvrez chacun pour l'adapter."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{count} measure(s)"
+msgstr "{count} mesure(s)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{count} missing"
+msgstr "{count} manquant(s)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{count} not in this list yet"
+msgstr "{count} pas encore dans cette liste"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{count} risk(s)"
+msgstr "{count} risque(s)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{done} of {total} areas"
+msgstr "{done} domaines sur {total}"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{done} of {total} done"
+msgstr "{done} sur {total} faits"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{done} of {total} in order"
+msgstr "{done} sur {total} en ordre"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{inviter} invites you to {organisation}."
+msgstr "{inviter} vous invite à rejoindre {organisation}."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{key} added to Security (answer No, planned) and linked to the risk."
+msgstr "{key} ajoutée à Sécurité (réponse Non, prévue) et liée au risque."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{name} added. Complete its entry below."
+msgstr "{name} ajouté. Complétez son entrée ci-dessous."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{people} people concerned. Also consider the volume per person, how long and how widely the data are processed."
+msgstr "{people} personnes concernées. Tenez aussi compte du volume par personne, de la durée et de l'étendue du traitement des données."
+
+#. js-lingui-explicit-id
+#, python-brace-format,python-format
+msgid "{percent}% complete: {done} of {total} done"
+msgstr "Complété à {percent} % : {done} sur {total}"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{ref} deleted."
+msgstr "{ref} supprimé."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{ref} is waiting for approval."
+msgstr "{ref} attend une approbation."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{ref} saved."
+msgstr "{ref} enregistré."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{ref}, version {version}, approved on {on} by {by}."
+msgstr "{ref}, version {version}, approuvé le {on} par {by}."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "{weak} not in place"
+msgstr "{weak} pas en place"
+
+#. js-lingui-explicit-id
+msgid "1. Collaborators"
+msgstr "1. Collaborateurs"
+
+#. js-lingui-explicit-id
+msgid "1. The service"
+msgstr "1. Le service"
+
+#. js-lingui-explicit-id
+msgid "2. Sensitive data on a large scale?"
+msgstr "2. Données sensibles à grande échelle ?"
+
+#. js-lingui-explicit-id
+msgid "2. Where the data is"
+msgstr "2. Où se trouvent les données"
+
+#. js-lingui-explicit-id
+msgid "3. Contract and checks"
+msgstr "3. Contrat et contrôles"
+
+#. js-lingui-explicit-id
+msgid "3. High-risk profiling?"
+msgstr "3. Profilage à risque élevé ?"
+
+#. js-lingui-explicit-id
+msgid "4 to 6. Risks, measures and residual risks"
+msgstr "4 à 6. Risques, mesures et risques résiduels"
+
+#. js-lingui-explicit-id
+msgid "4. Before the measures"
+msgstr "4. Avant les mesures"
+
+#. js-lingui-explicit-id
+msgid "4. GDPR"
+msgstr "4. RGPD"
+
+#. js-lingui-explicit-id
+msgid "4. Link to the RoPA"
+msgstr "4. Lien avec le registre"
+
+#. js-lingui-explicit-id
+msgid "5. Measures"
+msgstr "5. Mesures"
+
+#. js-lingui-explicit-id
 msgid "6-digit code from the app"
 msgstr "Code à 6 chiffres de l'application"
 
 #. js-lingui-explicit-id
+msgid "6. After the measures"
+msgstr "6. Après les mesures"
+
+#. js-lingui-explicit-id
+msgid "7. Result"
+msgstr "7. Résultat"
+
+#. js-lingui-explicit-id
+msgid "8. Consultation of the authority"
+msgstr "8. Consultation de l'autorité"
+
+#. js-lingui-explicit-id
 msgid "A data protection officer of our team answers your question. Write to us:"
 msgstr "Un DPO de notre équipe répond à votre question. Écrivez-nous :"
+
+#. js-lingui-explicit-id
+msgid "A fictional example to adapt, as in the CNIL template (tab 4)."
+msgstr "Un exemple fictif à adapter, comme dans le modèle de la CNIL (onglet 4)."
+
+#. js-lingui-explicit-id
+msgid "A planned processing that is not in the RoPA yet"
+msgstr "Un traitement prévu qui n'est pas encore dans le registre"
+
+#. js-lingui-explicit-id
+msgid "A Swiss data centre run by a foreign group may still allow access from abroad."
+msgstr "Un centre de données suisse exploité par un groupe étranger peut tout de même permettre un accès depuis l'étranger."
+
+#. js-lingui-explicit-id
+msgid "About how many people are concerned?"
+msgstr "Combien de personnes sont concernées, environ ?"
 
 #. js-lingui-explicit-id
 msgid "Abroad"
@@ -31,8 +192,113 @@ msgid "Accept the invitation"
 msgstr "Accepter l'invitation"
 
 #. js-lingui-explicit-id
+msgid "Action needed"
+msgstr "Action requise"
+
+#. js-lingui-explicit-id
+msgid "Active"
+msgstr "Actif"
+
+#. js-lingui-explicit-id
+msgid "Activities"
+msgstr "Activités"
+
+#. js-lingui-explicit-id
+msgid "Activities checked with no DPIA needed, or with an approved DPIA."
+msgstr "Activités vérifiées sans AIPD nécessaire, ou avec une AIPD approuvée."
+
+#. js-lingui-explicit-id
+msgid "activities on the map"
+msgstr "activités sur la carte"
+
+#. js-lingui-explicit-id
+msgid "Activities to check (several only if they are similar, FADP art. 22 para. 1)"
+msgstr "Activités à vérifier (plusieurs seulement si elles sont similaires, art. 22, al. 1, LPD)"
+
+#. js-lingui-explicit-id
 msgid "Activity"
 msgstr "Activité"
+
+#. js-lingui-explicit-id
+msgid "Activity and purpose"
+msgstr "Activité et finalité"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Activity saved as {ref}."
+msgstr "Activité enregistrée sous {ref}."
+
+#. js-lingui-explicit-id
+msgid "activity(ies) with sensitive data"
+msgstr "activité(s) avec des données sensibles"
+
+#. js-lingui-explicit-id
+msgid "Add"
+msgstr "Ajouter"
+
+#. js-lingui-explicit-id
+msgid "Add a country"
+msgstr "Ajouter un pays"
+
+#. js-lingui-explicit-id
+msgid "Add a data category"
+msgstr "Ajouter une catégorie de données"
+
+#. js-lingui-explicit-id
+msgid "Add a recipient"
+msgstr "Ajouter un destinataire"
+
+#. js-lingui-explicit-id
+msgid "Add a risk"
+msgstr "Ajouter un risque"
+
+#. js-lingui-explicit-id
+msgid "Add an example"
+msgstr "Ajouter un exemple"
+
+#. js-lingui-explicit-id
+msgid "Add as draft RoPA activity"
+msgstr "Ajouter comme activité brouillon au registre"
+
+#. js-lingui-explicit-id
+msgid "Add selected as draft entries"
+msgstr "Ajouter la sélection comme brouillons"
+
+#. js-lingui-explicit-id
+msgid "Add to Security as planned"
+msgstr "Ajouter à Sécurité comme prévue"
+
+#. js-lingui-explicit-id
+msgid "Address"
+msgstr "Adresse"
+
+#. js-lingui-explicit-id
+msgid "address, e-mail or web page"
+msgstr "adresse, e-mail ou page web"
+
+#. js-lingui-explicit-id
+msgid "Adviser consulted on"
+msgstr "Conseiller consulté le"
+
+#. js-lingui-explicit-id
+msgid "Adviser's company (if external)"
+msgstr "Entreprise du conseiller (si externe)"
+
+#. js-lingui-explicit-id
+msgid "Adviser's e-mail"
+msgstr "E-mail du conseiller"
+
+#. js-lingui-explicit-id
+msgid "After"
+msgstr "Après"
+
+#. js-lingui-explicit-id
+msgid "After the measures"
+msgstr "Après les mesures"
+
+#. js-lingui-explicit-id
+msgid "AI"
+msgstr "IA"
 
 #. js-lingui-explicit-id
 msgid "All activities"
@@ -43,52 +309,246 @@ msgid "All data categories"
 msgstr "Toutes les catégories de données"
 
 #. js-lingui-explicit-id
+msgid "already in the record"
+msgstr "déjà dans le registre"
+
+#. js-lingui-explicit-id
+msgid "An approved agreement is in the Document library, but the status above is not \"Signed\"."
+msgstr "Un contrat approuvé se trouve dans la Bibliothèque de documents, mais le statut ci-dessus n'est pas « Signé »."
+
+#. js-lingui-explicit-id
+msgid "Answer received (summary)"
+msgstr "Réponse reçue (résumé)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Approve as {who}"
+msgstr "Approuver en tant que {who}"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Approved by {who} on {date} ({acceptable}). Next review {review}. This version is locked."
+msgstr "Approuvé par {who} le {date} ({acceptable}). Prochaine révision le {review}. Cette version est verrouillée."
+
+#. js-lingui-explicit-id
+msgid "Approved versions"
+msgstr "Versions approuvées"
+
+#. js-lingui-explicit-id
+msgid "Area"
+msgstr "Domaine"
+
+#. js-lingui-explicit-id
+msgid "art. 30 para. 5"
+msgstr "art. 30, par. 5, RGPD"
+
+#. js-lingui-explicit-id
 msgid "Ask your DPO"
 msgstr "Demander à votre DPO"
+
+#. js-lingui-explicit-id
+msgid "Assessment"
+msgstr "Évaluation"
+
+#. js-lingui-explicit-id
+msgid "Assessments"
+msgstr "Analyses"
 
 #. js-lingui-explicit-id
 msgid "Back to sign in"
 msgstr "Retour à la connexion"
 
 #. js-lingui-explicit-id
+msgid "Back to the list"
+msgstr "Retour à la liste"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Basis: {basis}."
+msgstr "Base : {basis}."
+
+#. js-lingui-explicit-id
+msgid "Before"
+msgstr "Avant"
+
+#. js-lingui-explicit-id
+msgid "Before the measures"
+msgstr "Avant les mesures"
+
+#. js-lingui-explicit-id
+msgid "Cancel"
+msgstr "Annuler"
+
+#. js-lingui-explicit-id
 msgid "Castrum DPO helps associations, NGOs and companies in Switzerland meet their duties under the Swiss data protection law (FADP) and, where it applies, the GDPR. Each duty has its own page."
 msgstr "Castrum DPO aide les associations, les ONG et les entreprises en Suisse à remplir leurs obligations selon la loi suisse sur la protection des données (LPD) et, lorsqu'il s'applique, le RGPD. Chaque obligation a sa propre page."
+
+#. js-lingui-explicit-id
+msgid "Categories of people"
+msgstr "Catégories de personnes"
+
+#. js-lingui-explicit-id
+msgid "Categories of personal data and how long they are kept"
+msgstr "Catégories de données personnelles et durée de conservation"
+
+#. js-lingui-explicit-id
+msgid "Category"
+msgstr "Catégorie"
 
 #. js-lingui-explicit-id
 msgid "Change"
 msgstr "Modifier"
 
 #. js-lingui-explicit-id
+#, python-brace-format
+msgid "Changed in the RoPA since approval: {activities}. Review the DPIA (GDPR art. 35 para. 11)."
+msgstr "Modifié dans le registre depuis l'approbation : {activities}. Révisez l'AIPD (art. 35, par. 11, RGPD)."
+
+#. js-lingui-explicit-id
+msgid "Check confirmed and kept as evidence."
+msgstr "Vérification confirmée et conservée comme preuve."
+
+#. js-lingui-explicit-id
+msgid "Check confirmed. The DPIA is started: fill in the sections below."
+msgstr "Vérification confirmée. L'AIPD est commencée : remplissez les sections ci-dessous."
+
+#. js-lingui-explicit-id
+msgid "check for sensitive data"
+msgstr "vérifier les données sensibles"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Check saved: {decision} ({year})."
+msgstr "Vérification enregistrée : {decision} ({year})."
+
+#. js-lingui-explicit-id
+msgid "Check: is a DPIA needed?"
+msgstr "Vérification : une AIPD est-elle nécessaire ?"
+
+#. js-lingui-explicit-id
 msgid "Choose a new password"
 msgstr "Choisissez un nouveau mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Choose activities"
+msgstr "Choisir des activités"
+
+#. js-lingui-explicit-id
+msgid "Choose one or more RoPA activities"
+msgstr "Choisissez une ou plusieurs activités du registre"
+
+#. js-lingui-explicit-id
+msgid "Choose or type a country"
+msgstr "Choisissez ou saisissez un pays"
+
+#. js-lingui-explicit-id
+msgid "click a box to see its activities"
+msgstr "cliquez sur une case pour voir ses activités"
+
+#. js-lingui-explicit-id
+msgid "click a box to see the details"
+msgstr "cliquez sur une case pour voir le détail"
+
+#. js-lingui-explicit-id
+msgid "click a row to open it"
+msgstr "cliquez sur une ligne pour l'ouvrir"
+
+#. js-lingui-explicit-id
+msgid "click a row to open the entry"
+msgstr "cliquez sur une ligne pour ouvrir la fiche"
 
 #. js-lingui-explicit-id
 msgid "Code"
 msgstr "Code"
 
 #. js-lingui-explicit-id
+msgid "Complete these parts before approval"
+msgstr "Complétez ces parties avant l'approbation"
+
+#. js-lingui-explicit-id
 msgid "Compliance progress"
 msgstr "Avancement de la conformité"
+
+#. js-lingui-explicit-id
+msgid "Computed by the rules:"
+msgstr "Calculé par les règles :"
+
+#. js-lingui-explicit-id
+msgid "Confirm and save"
+msgstr "Confirmer et enregistrer"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Confirm as {who}"
+msgstr "Confirmer en tant que {who}"
+
+#. js-lingui-explicit-id
+msgid "Consent"
+msgstr "Consentement"
 
 #. js-lingui-explicit-id
 msgid "Consent forms"
 msgstr "Formulaires de consentement"
 
 #. js-lingui-explicit-id
+msgid "Consultation saved."
+msgstr "Consultation enregistrée."
+
+#. js-lingui-explicit-id
+msgid "Contact (optional)"
+msgstr "Contact (facultatif)"
+
+#. js-lingui-explicit-id
+msgid "Contact e-mail"
+msgstr "E-mail de contact"
+
+#. js-lingui-explicit-id
+msgid "Contact phone"
+msgstr "Téléphone de contact"
+
+#. js-lingui-explicit-id
 msgid "Continue"
 msgstr "Continuer"
+
+#. js-lingui-explicit-id
+msgid "Contract"
+msgstr "Contrat"
 
 #. js-lingui-explicit-id
 msgid "Could not load this page"
 msgstr "Impossible de charger cette page"
 
 #. js-lingui-explicit-id
-msgid "DPIA"
-msgstr "AIPD"
+msgid "Count the people who work for the organisation on 1 January of the reference year."
+msgstr "Comptez les personnes qui travaillent pour l'organisation au 1er janvier de l'année de référence."
 
 #. js-lingui-explicit-id
-msgid "DPO inbox"
-msgstr "Boîte de réception DPO"
+msgid "Counted."
+msgstr "Compté."
+
+#. js-lingui-explicit-id
+msgid "Countries abroad"
+msgstr "Pays à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "Countries from which staff can access the data"
+msgstr "Pays depuis lesquels le personnel peut accéder aux données"
+
+#. js-lingui-explicit-id
+msgid "Country"
+msgstr "Pays"
+
+#. js-lingui-explicit-id
+msgid "Country of the provider or its parent company"
+msgstr "Pays du prestataire ou de sa société mère"
+
+#. js-lingui-explicit-id
+msgid "Country where the data is stored"
+msgstr "Pays où les données sont stockées"
+
+#. js-lingui-explicit-id
+msgid "Creates the data processor, linked to this activity, and opens it."
+msgstr "Crée le sous-traitant, lié à cette activité, et l'ouvre."
 
 #. js-lingui-explicit-id
 msgid "Dashboard"
@@ -99,20 +559,244 @@ msgid "Data"
 msgstr "Données"
 
 #. js-lingui-explicit-id
+msgid "Data abroad"
+msgstr "Données à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "Data categories"
+msgstr "Catégories de données"
+
+#. js-lingui-explicit-id
+msgid "Data controller"
+msgstr "Responsable du traitement"
+
+#. js-lingui-explicit-id
+msgid "Data controller (only for a data processor entry, art. 12 para. 3)"
+msgstr "Responsable du traitement (uniquement pour une entrée de sous-traitant, art. 12, al. 3, LPD)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Data controller: {name}"
+msgstr "Responsable du traitement : {name}"
+
+#. js-lingui-explicit-id
+msgid "Data controllers we work for"
+msgstr "Responsables du traitement pour qui nous travaillons"
+
+#. js-lingui-explicit-id
 msgid "Data flow map"
 msgstr "Carte des flux de données"
+
+#. js-lingui-explicit-id
+msgid "Data processing agreement"
+msgstr "Contrat de sous-traitance"
+
+#. js-lingui-explicit-id
+msgid "Data processing agreement in the Document library"
+msgstr "Contrat de sous-traitance dans la Bibliothèque de documents"
+
+#. js-lingui-explicit-id
+msgid "Data processor"
+msgstr "Sous-traitant"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Data processor saved as {ref}."
+msgstr "Sous-traitant enregistré sous {ref}."
+
+#. js-lingui-explicit-id
+msgid "Data processors"
+msgstr "Sous-traitants"
+
+#. js-lingui-explicit-id
+msgid "Data processors of this activity"
+msgstr "Sous-traitants de cette activité"
+
+#. js-lingui-explicit-id
+msgid "Data protection adviser (optional, FADP art. 10)"
+msgstr "Conseiller à la protection des données (facultatif, art. 10 LPD)"
+
+#. js-lingui-explicit-id
+msgid "Data protection principles"
+msgstr "Principes de protection des données"
+
+#. js-lingui-explicit-id
+msgid "Data stored in"
+msgstr "Données stockées en/au"
+
+#. js-lingui-explicit-id
+msgid "Date of the agreement"
+msgstr "Date du contrat"
+
+#. js-lingui-explicit-id
+msgid "Default language of the privacy notice, consent forms, letters and reports. Each document can still be made in another language."
+msgstr "Langue par défaut de la politique de confidentialité, des formulaires de consentement, des lettres et des rapports. Chaque document peut tout de même être établi dans une autre langue."
+
+#. js-lingui-explicit-id
+msgid "Delete"
+msgstr "Supprimer"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Delete {name} from the list? The journal keeps a line that it was deleted."
+msgstr "Supprimer {name} de la liste ? Le journal garde une ligne indiquant la suppression."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Delete {ref}?"
+msgstr "Supprimer {ref} ?"
+
+#. js-lingui-explicit-id
+msgid "Delete for good"
+msgstr "Supprimer définitivement"
+
+#. js-lingui-explicit-id
+msgid "Delete this DPIA"
+msgstr "Supprimer cette AIPD"
+
+#. js-lingui-explicit-id
+msgid "Delete this draft"
+msgstr "Supprimer ce brouillon"
+
+#. js-lingui-explicit-id
+msgid "Describe the risk"
+msgstr "Décrivez le risque"
+
+#. js-lingui-explicit-id
+msgid "Description"
+msgstr "Description"
+
+#. js-lingui-explicit-id
+msgid "Details on the people"
+msgstr "Détails sur les personnes"
+
+#. js-lingui-explicit-id
+msgid "Disclosed abroad"
+msgstr "Communiqué à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "Disclosure abroad"
+msgstr "Communication à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "Disclosures abroad"
+msgstr "Communications à l'étranger"
 
 #. js-lingui-explicit-id
 msgid "Document library"
 msgstr "Bibliothèque de documents"
 
 #. js-lingui-explicit-id
+msgid "Does the GDPR apply?"
+msgstr "Le RGPD s'applique-t-il ?"
+
+#. js-lingui-explicit-id
+msgid "Does the organisation combine data to assess essential aspects of people's personality automatically (high-risk profiling, FADP art. 5 let. g)?"
+msgstr "L'organisation combine-t-elle des données pour évaluer automatiquement des aspects essentiels de la personnalité (profilage à risque élevé, art. 5, let. g, LPD) ?"
+
+#. js-lingui-explicit-id
+msgid "Does the organisation process sensitive data on a large scale?"
+msgstr "L'organisation traite-t-elle des données sensibles à grande échelle ?"
+
+#. js-lingui-explicit-id
 msgid "Done"
 msgstr "Fait"
 
 #. js-lingui-explicit-id
+msgid "Download (Markdown)"
+msgstr "Télécharger (Markdown)"
+
+#. js-lingui-explicit-id
+msgid "DPIA"
+msgstr "AIPD"
+
+#. js-lingui-explicit-id
+msgid "DPIA approved and locked."
+msgstr "AIPD approuvée et verrouillée."
+
+#. js-lingui-explicit-id
+msgid "DPO inbox"
+msgstr "Boîte de réception DPO"
+
+#. js-lingui-explicit-id
+msgid "Draft activity added to the RoPA. Complete it there later."
+msgstr "Projet d'activité ajouté au registre. Complétez-le plus tard."
+
+#. js-lingui-explicit-id
+msgid "draft in the RoPA"
+msgstr "projet dans le registre"
+
+#. js-lingui-explicit-id
+msgid "Draft the record from a description (uses AI)"
+msgstr "Préparer le registre à partir d'une description (utilise l'IA)"
+
+#. js-lingui-explicit-id
+msgid "Due"
+msgstr "Échéance"
+
+#. js-lingui-explicit-id
 msgid "E-mail"
 msgstr "E-mail"
+
+#. js-lingui-explicit-id
+msgid "e.g. Association in Lausanne giving social aid to migrants, with 40 volunteers. We receive donations and send a newsletter."
+msgstr "p. ex. Association à Lausanne qui apporte une aide sociale aux migrants, avec 40 bénévoles. Nous recevons des dons et envoyons une newsletter."
+
+#. js-lingui-explicit-id
+msgid "e.g. data processing agreement with standard contractual clauses; staff instruction"
+msgstr "p. ex. contrat de sous-traitance avec clauses contractuelles types ; instruction du personnel"
+
+#. js-lingui-explicit-id
+msgid "e.g. encrypt the beneficiary folder"
+msgstr "p. ex. chiffrer le dossier des bénéficiaires"
+
+#. js-lingui-explicit-id
+msgid "e.g. in the newsletter tool, the cookie banner tool, signed forms in a folder"
+msgstr "p. ex. dans l'outil de newsletter, l'outil de bannière de cookies, des formulaires signés dans un classeur"
+
+#. js-lingui-explicit-id
+msgid "e.g. Infomaniak, Microsoft, Bexio"
+msgstr "p. ex. Infomaniak, Microsoft, Bexio"
+
+#. js-lingui-explicit-id
+msgid "e.g. link in every newsletter, e-mail to info@..."
+msgstr "p. ex. lien dans chaque newsletter, e-mail à info@..."
+
+#. js-lingui-explicit-id
+msgid "e.g. protect the building"
+msgstr "p. ex. protéger le bâtiment"
+
+#. js-lingui-explicit-id
+msgid "e.g. stores the member files"
+msgstr "p. ex. stocke les dossiers des membres"
+
+#. js-lingui-explicit-id
+msgid "e.g. support team abroad"
+msgstr "p. ex. équipe de support à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "e.g. the tool keeps date and time of each sign-up"
+msgstr "p. ex. l'outil garde la date et l'heure de chaque inscription"
+
+#. js-lingui-explicit-id
+msgid "e.g. Video cameras at the entrance"
+msgstr "p. ex. Caméras vidéo à l'entrée"
+
+#. js-lingui-explicit-id
+msgid "Empty fields filled."
+msgstr "Champs vides remplis."
+
+#. js-lingui-explicit-id
+msgid "Empty: in 12 months."
+msgstr "Vide : dans 12 mois."
+
+#. js-lingui-explicit-id
+msgid "End date"
+msgstr "Date de fin"
+
+#. js-lingui-explicit-id
+msgid "End date saved: the DPIA is kept two more years (OPDo art. 14)."
+msgstr "Date de fin enregistrée : l'AIPD est conservée encore deux ans (art. 14 OPDo)."
 
 #. js-lingui-explicit-id
 msgid "Enter the 6-digit code from your authenticator app, or one of your recovery codes."
@@ -123,12 +807,102 @@ msgid "Enter the e-mail of your account. If it exists, we send a link to choose 
 msgstr "Saisissez l'e-mail de votre compte. S'il existe, nous envoyons un lien pour choisir un nouveau mot de passe."
 
 #. js-lingui-explicit-id
+#, python-brace-format
+msgid "Entries with sensitive data: {entries}"
+msgstr "Entrées avec des données sensibles : {entries}"
+
+#. js-lingui-explicit-id
+msgid "EU representative (only if the GDPR applies and there is no EU office)"
+msgstr "Représentant dans l'UE (seulement si le RGPD s'applique et qu'il n'y a pas d'établissement dans l'UE)"
+
+#. js-lingui-explicit-id
+msgid "Every country outside Switzerland where your personal data goes, from this list and from the RoPA (section Disclosure abroad). Name these countries in your privacy notice (FADP art. 19 para. 4)."
+msgstr "Chaque pays hors de Suisse où vont vos données personnelles, selon cette liste et le registre (section Communication à l'étranger). Nommez ces pays dans votre politique de confidentialité (art. 19, al. 4, LPD)."
+
+#. js-lingui-explicit-id
+msgid "Everything is filled in. Approve it in section 7."
+msgstr "Tout est rempli. Approuvez-la à la section 7."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Example: {example}"
+msgstr "Exemple : {example}"
+
+#. js-lingui-explicit-id
+msgid "Exemptions (private organisations only)"
+msgstr "Exceptions (organisations privées uniquement)"
+
+#. js-lingui-explicit-id
+msgid "Export Excel"
+msgstr "Exporter en Excel"
+
+#. js-lingui-explicit-id
+msgid "Export PDF"
+msgstr "Exporter en PDF"
+
+#. js-lingui-explicit-id
+msgid "FADP art. 12 para. 2 let. b"
+msgstr "art. 12, al. 2, let. b, LPD"
+
+#. js-lingui-explicit-id
+msgid "FADP art. 12 para. 2 let. c and e"
+msgstr "art. 12, al. 2, let. c et e, LPD"
+
+#. js-lingui-explicit-id
+msgid "FADP art. 12 para. 2 let. d"
+msgstr "art. 12, al. 2, let. d, LPD"
+
+#. js-lingui-explicit-id
+msgid "FADP art. 12 para. 2 let. f"
+msgstr "art. 12, al. 2, let. f, LPD"
+
+#. js-lingui-explicit-id
+msgid "FADP art. 12 para. 2 let. g"
+msgstr "art. 12, al. 2, let. g, LPD"
+
+#. js-lingui-explicit-id
+msgid "FADP art. 9 para. 1 let. b: no secrecy duty may forbid the use of a data processor."
+msgstr "Art. 9, al. 1, let. b, LPD : aucune obligation de secret ne doit interdire le recours à un sous-traitant."
+
+#. js-lingui-explicit-id
+msgid "FADP art. 9 para. 1: a contract or a law."
+msgstr "Art. 9, al. 1, LPD : un contrat ou une loi."
+
+#. js-lingui-explicit-id
+msgid "FADP art. 9 para. 2."
+msgstr "Art. 9, al. 2, LPD."
+
+#. js-lingui-explicit-id
+msgid "FADP art. 9 para. 3, OPDo art. 7."
+msgstr "Art. 9, al. 3, LPD, art. 7 OPDo."
+
+#. js-lingui-explicit-id
+msgid "FADP art. 9, details in Processors and transfers"
+msgstr "art. 9 LPD, détails dans Sous-traitants et communication à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "Fill empty fields from the RoPA and Processors"
+msgstr "Remplir les champs vides depuis le registre et les sous-traitants"
+
+#. js-lingui-explicit-id
+msgid "flow(s) abroad without a safeguard"
+msgstr "flux vers l'étranger sans garantie"
+
+#. js-lingui-explicit-id
 msgid "Forgot your password?"
 msgstr "Mot de passe oublié ?"
 
 #. js-lingui-explicit-id
+msgid "Found in your RoPA"
+msgstr "Trouvé dans votre registre"
+
+#. js-lingui-explicit-id
 msgid "Gap analysis"
 msgstr "Analyse des écarts"
+
+#. js-lingui-explicit-id
+msgid "General note on recipients (optional)"
+msgstr "Remarque générale sur les destinataires (facultatif)"
 
 #. js-lingui-explicit-id
 msgid "Getting started"
@@ -139,8 +913,37 @@ msgid "Go to sign in"
 msgstr "Aller à la connexion"
 
 #. js-lingui-explicit-id
+msgid "Have you checked that it keeps the data secure?"
+msgstr "Avez-vous vérifié qu'il garde les données en sécurité ?"
+
+#. js-lingui-explicit-id
+msgid "Help me decide"
+msgstr "Aidez-moi à décider"
+
+#. js-lingui-explicit-id
+msgid "High when at least one risk stays high or very high after the measures (FADP art. 23 para. 1)."
+msgstr "Élevé lorsqu'au moins un risque reste élevé ou très élevé après les mesures (art. 23, al. 1, LPD)."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Hint: {text}"
+msgstr "Indice : {text}"
+
+#. js-lingui-explicit-id
 msgid "Home"
 msgstr "Accueil"
+
+#. js-lingui-explicit-id
+msgid "How can people withdraw their consent?"
+msgstr "Comment les personnes peuvent-elles retirer leur consentement ?"
+
+#. js-lingui-explicit-id
+msgid "How can you show that a person consented?"
+msgstr "Comment pouvez-vous prouver qu'une personne a consenti ?"
+
+#. js-lingui-explicit-id
+msgid "How to fill in an entry"
+msgstr "Comment remplir une fiche"
 
 #. js-lingui-explicit-id
 msgid "I have saved them"
@@ -149,6 +952,10 @@ msgstr "Je les ai enregistrés"
 #. js-lingui-explicit-id
 msgid "If an account exists for this e-mail, a link is on its way."
 msgstr "Si un compte existe pour cet e-mail, un lien est en route."
+
+#. js-lingui-explicit-id
+msgid "If people give their consent for this activity (e.g. newsletter, photos, non-essential cookies), you must be able to show it and they must be able to withdraw it as easily as they gave it. Record where the consents are kept, not who consented: the tool keeps no list of people."
+msgstr "Si des personnes donnent leur consentement pour cette activité (p. ex. newsletter, photos, cookies non essentiels), vous devez pouvoir le prouver et elles doivent pouvoir le retirer aussi facilement qu'elles l'ont donné. Indiquez où les consentements sont conservés, pas qui a consenti : l'outil ne garde aucune liste de personnes."
 
 #. js-lingui-explicit-id
 msgid "In order"
@@ -163,6 +970,38 @@ msgid "Invitation"
 msgstr "Invitation"
 
 #. js-lingui-explicit-id
+msgid "Is all processing only occasional? (A member list kept all year is not.)"
+msgstr "Tous les traitements sont-ils seulement occasionnels ? (Une liste de membres tenue toute l'année ne l'est pas.)"
+
+#. js-lingui-explicit-id
+msgid "Is the processing likely to result in a risk to people's rights?"
+msgstr "Le traitement est-il susceptible d'entraîner un risque pour les droits des personnes ?"
+
+#. js-lingui-explicit-id
+msgid "Is the remaining risk acceptable?"
+msgstr "Le risque restant est-il acceptable ?"
+
+#. js-lingui-explicit-id
+msgid "Is this activity based on consent?"
+msgstr "Cette activité est-elle fondée sur le consentement ?"
+
+#. js-lingui-explicit-id
+msgid "Is this data under a professional secrecy duty (doctor, psychologist, lawyer, social worker)?"
+msgstr "Ces données sont-elles soumises à un secret professionnel (médecin, psychologue, avocat, travailleur social) ?"
+
+#. js-lingui-explicit-id
+msgid "item(s) to check or fill in"
+msgstr "point(s) à vérifier ou à compléter"
+
+#. js-lingui-explicit-id
+msgid "Joint data controllers, separated by commas (if any)"
+msgstr "Responsables conjoints du traitement, séparés par des virgules (le cas échéant)"
+
+#. js-lingui-explicit-id
+msgid "Journal"
+msgstr "Journal"
+
+#. js-lingui-explicit-id
 msgid "Keep"
 msgstr "Garder"
 
@@ -175,40 +1014,230 @@ msgid "Keep what fits your association, change what is different, and remove wha
 msgstr "Gardez ce qui correspond à votre association, modifiez ce qui est différent et retirez ce que vous ne faites pas. Rien n'est définitif tant que vous ne l'avez pas confirmé dans sa page."
 
 #. js-lingui-explicit-id
+msgid "keywords"
+msgstr "mots-clés"
+
+#. js-lingui-explicit-id
+msgid "Language of documents"
+msgstr "Langue des documents"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Last confirmed check ({year}): {decision}, {collaborators} collaborators, by {who} on {day}."
+msgstr "Dernier contrôle confirmé ({year}) : {decision}, {collaborators} collaborateurs, par {who} le {day}."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Last updated {when} by {who}"
+msgstr "Dernière mise à jour le {when} par {who}"
+
+#. js-lingui-explicit-id
+msgid "Leave out (only if their working relationship does not make them collaborators)"
+msgstr "Ne pas compter (seulement si leur relation de travail n'en fait pas des collaborateurs)"
+
+#. js-lingui-explicit-id
+msgid "Legal form"
+msgstr "Forme juridique"
+
+#. js-lingui-explicit-id
+msgid "Likelihood"
+msgstr "Probabilité"
+
+#. js-lingui-explicit-id
+msgid "Likelihood after"
+msgstr "Probabilité après"
+
+#. js-lingui-explicit-id
+msgid "Location of the servers, as stated in the contract or on the provider's website."
+msgstr "Emplacement des serveurs, tel qu'indiqué dans le contrat ou sur le site du prestataire."
+
+#. js-lingui-explicit-id
 msgid "Main menu"
 msgstr "Menu principal"
+
+#. js-lingui-explicit-id
+msgid "Main purpose (FADP art. 12 para. 2 let. b)"
+msgstr "Finalité principale (art. 12, al. 2, let. b, LPD)"
 
 #. js-lingui-explicit-id
 msgid "Map"
 msgstr "Carte"
 
 #. js-lingui-explicit-id
+msgid "Mark as sensitive"
+msgstr "Marquer comme sensible"
+
+#. js-lingui-explicit-id
+msgid "Marked as sensitive data."
+msgstr "Marqué comme données sensibles."
+
+#. js-lingui-explicit-id
+msgid "Measure"
+msgstr "Mesure"
+
+#. js-lingui-explicit-id
+msgid "Measures"
+msgstr "Mesures"
+
+#. js-lingui-explicit-id
+msgid "Measures are recorded once for the whole organisation in Security. Save this activity first; then it shows the measures that protect it."
+msgstr "Les mesures sont enregistrées une seule fois pour toute l'organisation dans Sécurité. Enregistrez d'abord cette activité ; elle affichera ensuite les mesures qui la protègent."
+
+#. js-lingui-explicit-id
 msgid "Members"
 msgstr "Membres"
+
+#. js-lingui-explicit-id
+msgid "menu.documents"
+msgstr "Documents"
+
+#. js-lingui-explicit-id
+msgid "menu.events"
+msgstr "Demandes et incidents"
+
+#. js-lingui-explicit-id
+msgid "menu.overview"
+msgstr "Vue d'ensemble"
+
+#. js-lingui-explicit-id
+msgid "menu.records"
+msgstr "Registres"
+
+#. js-lingui-explicit-id
+msgid "menu.security"
+msgstr "Sécurité"
+
+#. js-lingui-explicit-id
+msgid "most urgent first"
+msgstr "le plus urgent d'abord"
 
 #. js-lingui-explicit-id
 msgid "My account"
 msgstr "Mon compte"
 
 #. js-lingui-explicit-id
+msgid "Name"
+msgstr "Nom"
+
+#. js-lingui-explicit-id
+msgid "Name each data processor in the description. After saving, they appear under “Data processors of this activity” at the end of this entry, linked to Processors and transfers."
+msgstr "Nommez chaque sous-traitant dans la description. Après l'enregistrement, ils apparaissent sous « Sous-traitants de cette activité » à la fin de cette fiche, liés à Sous-traitants et communication à l'étranger."
+
+#. js-lingui-explicit-id
+msgid "Name of the activity"
+msgstr "Nom de l'activité"
+
+#. js-lingui-explicit-id
+msgid "Name of the data processor"
+msgstr "Nom du sous-traitant"
+
+#. js-lingui-explicit-id
+msgid "Names given as data processors (section Recipients) or as recipients abroad (section Disclosure abroad) in your RoPA."
+msgstr "Noms indiqués comme sous-traitants (section Destinataires) ou comme destinataires à l'étranger (section Communication à l'étranger) dans votre registre."
+
+#. js-lingui-explicit-id
+msgid "Needed only if the data goes to a country that is not in OPDo annex 1 (FADP art. 16 para. 2, art. 17)."
+msgstr "Nécessaire seulement si les données vont dans un pays qui ne figure pas à l'annexe 1 OPDo (art. 16, al. 2, et art. 17 LPD)."
+
+#. js-lingui-explicit-id
+msgid "New activity"
+msgstr "Nouvelle activité"
+
+#. js-lingui-explicit-id
+msgid "New data processor"
+msgstr "Nouveau sous-traitant"
+
+#. js-lingui-explicit-id
+msgid "New draft version started."
+msgstr "Nouvelle version de projet commencée."
+
+#. js-lingui-explicit-id
 msgid "New password"
 msgstr "Nouveau mot de passe"
+
+#. js-lingui-explicit-id
+msgid "Next review"
+msgstr "Prochaine révision"
 
 #. js-lingui-explicit-id
 msgid "Next step"
 msgstr "Prochaine étape"
 
 #. js-lingui-explicit-id
+msgid "no"
+msgstr "non"
+
+#. js-lingui-explicit-id
 msgid "No account exists yet. Create the platform administrator first, in a terminal in the project folder:"
 msgstr "Aucun compte n'existe encore. Créez d'abord l'administrateur de la plateforme, dans un terminal dans le dossier du projet :"
+
+#. js-lingui-explicit-id
+msgid "No activity in the RoPA yet"
+msgstr "Pas encore d'activité dans le registre"
 
 #. js-lingui-explicit-id
 msgid "No activity matches these filters."
 msgstr "Aucune activité ne correspond à ces filtres."
 
 #. js-lingui-explicit-id
+msgid "No activity recorded yet. Start from a description below, add an example, or create a new entry."
+msgstr "Aucune activité enregistrée. Partez d'une description ci-dessous, ajoutez un exemple ou créez une nouvelle fiche."
+
+#. js-lingui-explicit-id
+msgid "No copy stored yet. Keep the signed agreement (or the provider's online terms as PDF) in the Document library."
+msgstr "Aucune copie enregistrée. Conservez le contrat signé (ou les conditions en ligne du prestataire en PDF) dans la Bibliothèque de documents."
+
+#. js-lingui-explicit-id
+msgid "No data processor recorded yet. Think of the services you use: cloud storage, e-mail, accounting, newsletter, member software, IT support."
+msgstr "Aucun sous-traitant enregistré. Pensez aux services que vous utilisez : stockage en ligne, e-mail, comptabilité, newsletter, logiciel de membres, support informatique."
+
+#. js-lingui-explicit-id
+msgid "No disclosure abroad recorded."
+msgstr "Aucune communication à l'étranger enregistrée."
+
+#. js-lingui-explicit-id
+msgid "No DPIA yet. Use the Check tab: when a DPIA is needed, it starts here."
+msgstr "Pas encore d'AIPD. Utilisez l'onglet Vérification : lorsqu'une AIPD est nécessaire, elle commence ici."
+
+#. js-lingui-explicit-id
+msgid "No measure recorded in Security yet."
+msgstr "Aucune mesure enregistrée dans Sécurité."
+
+#. js-lingui-explicit-id
+msgid "No processing activity in the RoPA yet. Add your activities there first, or describe a planned processing in the Check tab."
+msgstr "Aucune activité de traitement dans le registre. Ajoutez-y d'abord vos activités, ou décrivez un traitement prévu dans l'onglet Vérification."
+
+#. js-lingui-explicit-id
+msgid "No processing activity in the RoPA yet. Add your activities there first."
+msgstr "Aucune activité de traitement dans le registre pour l'instant. Ajoutez d'abord vos activités."
+
+#. js-lingui-explicit-id
 msgid "No safeguard"
 msgstr "Sans garantie"
+
+#. js-lingui-explicit-id
+msgid "No service for a data controller recorded yet. In the RoPA, add an activity with the role “Data processor” and the data controller's name (FADP art. 12 para. 3)."
+msgstr "Aucun service pour un responsable du traitement enregistré. Dans le registre, ajoutez une activité avec le rôle « Sous-traitant » et le nom du responsable du traitement (art. 12, al. 3, LPD)."
+
+#. js-lingui-explicit-id
+msgid "none"
+msgstr "aucune"
+
+#. js-lingui-explicit-id
+msgid "None linked. Add a recipient of type “Data processors” in section 3 with its name, or link this activity from Processors and transfers."
+msgstr "Aucun lié. Ajoutez un destinataire du type « Sous-traitants » à la section 3 avec son nom, ou liez cette activité depuis Sous-traitants et communication à l'étranger."
+
+#. js-lingui-explicit-id
+msgid "None needed or not known yet"
+msgstr "Aucune nécessaire ou pas encore connue"
+
+#. js-lingui-explicit-id
+msgid "none yet"
+msgstr "aucune pour l'instant"
+
+#. js-lingui-explicit-id
+msgid "Not counted."
+msgstr "Pas compté."
 
 #. js-lingui-explicit-id
 msgid "Not for us"
@@ -217,6 +1246,46 @@ msgstr "Pas pour nous"
 #. js-lingui-explicit-id
 msgid "Not in processor list"
 msgstr "Absent de la liste des sous-traitants"
+
+#. js-lingui-explicit-id
+msgid "not in Processors and transfers yet"
+msgstr "pas encore dans Sous-traitants et communication à l'étranger"
+
+#. js-lingui-explicit-id
+msgid "Not rated"
+msgstr "Non évalué"
+
+#. js-lingui-explicit-id
+msgid "Not required while the residual risk is not high (FADP art. 23 para. 1). You may still send the DPIA voluntarily."
+msgstr "Pas obligatoire tant que le risque résiduel n'est pas élevé (art. 23, al. 1, LPD). Vous pouvez tout de même envoyer l'AIPD volontairement."
+
+#. js-lingui-explicit-id
+msgid "Not sensitive"
+msgstr "Pas sensible"
+
+#. js-lingui-explicit-id
+msgid "Note"
+msgstr "Remarque"
+
+#. js-lingui-explicit-id
+msgid "Note (optional)"
+msgstr "Remarque (facultatif)"
+
+#. js-lingui-explicit-id
+msgid "Note (required if your decision differs from the suggestion)"
+msgstr "Remarque (obligatoire si votre décision diffère de la proposition)"
+
+#. js-lingui-explicit-id
+msgid "Nothing changed, so nothing was saved."
+msgstr "Rien n'a changé, donc rien n'a été enregistré."
+
+#. js-lingui-explicit-id
+msgid "Nothing missing according to the rules of this tool."
+msgstr "Rien ne manque selon les règles de cet outil."
+
+#. js-lingui-explicit-id
+msgid "Nothing open. Check again when an activity changes or a review date comes."
+msgstr "Rien d'ouvert. Contrôlez à nouveau lorsqu'une activité change ou qu'une date de révision arrive."
 
 #. js-lingui-explicit-id
 msgid "Nothing selected."
@@ -231,6 +1300,19 @@ msgid "Nothing to fix on this map."
 msgstr "Rien à corriger sur cette carte."
 
 #. js-lingui-explicit-id
+msgid "Obligation check"
+msgstr "Vérification de l'obligation"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Official list of Swiss localities ({source})."
+msgstr "Liste officielle des localités suisses ({source})."
+
+#. js-lingui-explicit-id
+msgid "Only an Org Admin can change these details."
+msgstr "Seul un Org Admin peut modifier ces informations."
+
+#. js-lingui-explicit-id
 msgid "Only flows abroad"
 msgstr "Flux vers l'étranger"
 
@@ -239,8 +1321,32 @@ msgid "Only sensitive data"
 msgstr "Données sensibles"
 
 #. js-lingui-explicit-id
+msgid "Only the activities with large-scale sensitive data or high-risk profiling must be in the record; recording the others is recommended."
+msgstr "Seules les activités avec des données sensibles à grande échelle ou un profilage à risque élevé doivent figurer dans le registre ; il est recommandé d'y inscrire les autres."
+
+#. js-lingui-explicit-id
+msgid "OPDo art. 24 let. a"
+msgstr "art. 24, let. a, OPDo"
+
+#. js-lingui-explicit-id
+msgid "OPDo art. 24 let. b"
+msgstr "art. 24, let. b, OPDo"
+
+#. js-lingui-explicit-id
 msgid "Open"
 msgstr "Ouvrir"
+
+#. js-lingui-explicit-id
+msgid "Open in RoPA"
+msgstr "Ouvrir dans le registre"
+
+#. js-lingui-explicit-id
+msgid "Open Security"
+msgstr "Ouvrir Sécurité"
+
+#. js-lingui-explicit-id
+msgid "Open the Document library"
+msgstr "Ouvrir la Bibliothèque de documents"
 
 #. js-lingui-explicit-id
 msgid "Open the RoPA"
@@ -251,16 +1357,56 @@ msgid "Optional"
 msgstr "Facultatif"
 
 #. js-lingui-explicit-id
+msgid "Ordinance on Data Protection, OPDo art. 24"
+msgstr "Ordonnance sur la protection des données, art. 24 OPDo"
+
+#. js-lingui-explicit-id
+msgid "Organisation"
+msgstr "Organisation"
+
+#. js-lingui-explicit-id
+msgid "Organisation saved."
+msgstr "Organisation enregistrée."
+
+#. js-lingui-explicit-id
+msgid "Other kind of data (describe, if you chose Other)"
+msgstr "Autre type de données (décrivez-le si vous avez choisi Autre)"
+
+#. js-lingui-explicit-id
+msgid "Other measures (legal, organisational)"
+msgstr "Autres mesures (juridiques, organisationnelles)"
+
+#. js-lingui-explicit-id
+msgid "Other risk (describe it)"
+msgstr "Autre risque (décrivez-le)"
+
+#. js-lingui-explicit-id
+msgid "Our sub-processors"
+msgstr "Nos sous-traitants ultérieurs"
+
+#. js-lingui-explicit-id
+msgid "Outside our control"
+msgstr "Hors de notre contrôle"
+
+#. js-lingui-explicit-id
 msgid "Overall progress"
 msgstr "Avancement global"
 
 #. js-lingui-explicit-id
-msgid "PDF"
-msgstr "PDF"
+msgid "Overview"
+msgstr "Vue d'ensemble"
+
+#. js-lingui-explicit-id
+msgid "Owner in the organisation"
+msgstr "Responsable dans l'organisation"
 
 #. js-lingui-explicit-id
 msgid "Page not available"
 msgstr "Page non disponible"
+
+#. js-lingui-explicit-id
+msgid "partly"
+msgstr "en partie"
 
 #. js-lingui-explicit-id
 msgid "Pass on a request"
@@ -275,28 +1421,154 @@ msgid "Password saved. Sign in with it now."
 msgstr "Mot de passe enregistré. Connectez-vous maintenant avec celui-ci."
 
 #. js-lingui-explicit-id
+msgid "PDF"
+msgstr "PDF"
+
+#. js-lingui-explicit-id
+msgid "People and data"
+msgstr "Personnes et données"
+
+#. js-lingui-explicit-id
+msgid "Period or criteria, if possible (let. e)"
+msgstr "Durée ou critères, si possible (let. e)"
+
+#. js-lingui-explicit-id
+msgid "Personal data it handles"
+msgstr "Données personnelles qu'il traite"
+
+#. js-lingui-explicit-id
+msgid "Plan a new security measure for this risk"
+msgstr "Prévoir une nouvelle mesure de sécurité pour ce risque"
+
+#. js-lingui-explicit-id
 msgid "Platform"
 msgstr "Plateforme"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Possible sensitive data not yet reviewed in {entries}. Open the entry in Activities to decide."
+msgstr "Données sensibles possibles pas encore examinées dans {entries}. Ouvrez l'entrée dans Activités pour décider."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Possibly abroad, to check with the provider: {names}. The data is stored in Switzerland but the provider is foreign (FDPIC 2022 view on foreign authority access)."
+msgstr "Peut-être à l'étranger, à vérifier avec le prestataire : {names}. Les données sont stockées en Suisse mais le prestataire est étranger (avis 2022 du PFPDT sur l'accès des autorités étrangères)."
+
+#. js-lingui-explicit-id
+msgid "Postcode and town"
+msgstr "NPA et localité"
 
 #. js-lingui-explicit-id
 msgid "Privacy notices"
 msgstr "Politique de confidentialité"
 
 #. js-lingui-explicit-id
+msgid "Processing activities that use this data processor"
+msgstr "Activités de traitement qui font appel à ce sous-traitant"
+
+#. js-lingui-explicit-id
+msgid "Processing ended"
+msgstr "Fin du traitement"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Processing ended on {ended}; keep until {until} (OPDo art. 14)."
+msgstr "Traitement terminé le {ended} ; à conserver jusqu'au {until} (art. 14 OPDo)."
+
+#. js-lingui-explicit-id
 msgid "Processors and transfers"
 msgstr "Sous-traitants et communication à l'étranger"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Protection need: {level}"
+msgstr "Besoin de protection : {level}"
+
+#. js-lingui-explicit-id
+msgid "Purpose"
+msgstr "Finalité"
 
 #. js-lingui-explicit-id
 msgid "QR code for the authenticator app"
 msgstr "Code QR pour l'application d'authentification"
 
 #. js-lingui-explicit-id
+msgid "Questions and answers"
+msgstr "Questions et réponses"
+
+#. js-lingui-explicit-id
+msgid "Rate"
+msgstr "Évaluer"
+
+#. js-lingui-explicit-id
+msgid "Rate each risk before and after the measures. The level comes from a fixed 4 x 4 matrix (likelihood x severity)."
+msgstr "Évaluez chaque risque avant et après les mesures. Le niveau provient d'une matrice fixe de 4 x 4 (vraisemblance x gravité)."
+
+#. js-lingui-explicit-id
+msgid "Reason (required if you do not do a recommended DPIA)"
+msgstr "Raison (obligatoire si vous ne faites pas une AIPD recommandée)"
+
+#. js-lingui-explicit-id
+msgid "Reason for your decision"
+msgstr "Raison de votre décision"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Reason: {reason}"
+msgstr "Motif : {reason}"
+
+#. js-lingui-explicit-id
 msgid "Recent activity"
 msgstr "Activité récente"
 
 #. js-lingui-explicit-id
+msgid "Recipient"
+msgstr "Destinataire"
+
+#. js-lingui-explicit-id
+msgid "Recipients"
+msgstr "Destinataires"
+
+#. js-lingui-explicit-id
+msgid "Record duty"
+msgstr "Obligation de tenir un registre"
+
+#. js-lingui-explicit-id
+msgid "Record of Processing Activities (RoPA)"
+msgstr "Registre des activités de traitement"
+
+#. js-lingui-explicit-id
+msgid "Recorded as not sensitive."
+msgstr "Enregistré comme non sensible."
+
+#. js-lingui-explicit-id
+msgid "Recorded once for the whole organisation in Security, not here."
+msgstr "Enregistrées une seule fois pour toute l'organisation dans Sécurité, pas ici."
+
+#. js-lingui-explicit-id
 msgid "Recovery codes"
 msgstr "Codes de récupération"
+
+#. js-lingui-explicit-id
+msgid "Ref"
+msgstr "Réf."
+
+#. js-lingui-explicit-id
+msgid "Reference year"
+msgstr "Année de référence"
+
+#. js-lingui-explicit-id
+msgid "Regularly and continuously (not only in isolated cases)"
+msgstr "Régulièrement et de manière continue (pas seulement dans des cas isolés)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Remove row {number}"
+msgstr "Supprimer la ligne {number}"
+
+#. js-lingui-explicit-id
+msgid "Remove this risk"
+msgstr "Retirer ce risque"
 
 #. js-lingui-explicit-id
 msgid "Repeat the new password"
@@ -311,6 +1583,22 @@ msgid "Requests"
 msgstr "Droit d'accès"
 
 #. js-lingui-explicit-id
+msgid "Responsible person (e.g. president, director)"
+msgstr "Personne responsable (p. ex. président, directeur)"
+
+#. js-lingui-explicit-id
+msgid "Result"
+msgstr "Résultat"
+
+#. js-lingui-explicit-id
+msgid "Result:"
+msgstr "Résultat :"
+
+#. js-lingui-explicit-id
+msgid "Retention"
+msgstr "Conservation"
+
+#. js-lingui-explicit-id
 msgid "Retention missing"
 msgstr "Durée de conservation manquante"
 
@@ -319,28 +1607,105 @@ msgid "Review the template drafts"
 msgstr "Vérifier les brouillons du modèle"
 
 #. js-lingui-explicit-id
+msgid "Risk"
+msgstr "Risque"
+
+#. js-lingui-explicit-id
+msgid "Risk added."
+msgstr "Risque ajouté."
+
+#. js-lingui-explicit-id
+msgid "Risk removed."
+msgstr "Risque supprimé."
+
+#. js-lingui-explicit-id
+msgid "Risk saved."
+msgstr "Risque enregistré."
+
+#. js-lingui-explicit-id
+msgid "Role in this activity"
+msgstr "Rôle dans cette activité"
+
+#. js-lingui-explicit-id
 msgid "RoPA"
 msgstr "Registre"
 
 #. js-lingui-explicit-id
-msgid "SVG"
-msgstr "SVG"
+msgid "Safeguard"
+msgstr "Garantie"
+
+#. js-lingui-explicit-id
+msgid "Safeguard for countries without adequate protection"
+msgstr "Garantie pour les pays sans protection adéquate"
+
+#. js-lingui-explicit-id
+msgid "Save"
+msgstr "Enregistrer"
+
+#. js-lingui-explicit-id
+msgid "Save activity"
+msgstr "Enregistrer l'activité"
+
+#. js-lingui-explicit-id
+msgid "Save data processor"
+msgstr "Enregistrer le sous-traitant"
+
+#. js-lingui-explicit-id
+msgid "Save end date"
+msgstr "Enregistrer la date de fin"
+
+#. js-lingui-explicit-id
+msgid "Save organisation"
+msgstr "Enregistrer l'organisation"
 
 #. js-lingui-explicit-id
 msgid "Save the password"
 msgstr "Enregistrer le mot de passe"
 
 #. js-lingui-explicit-id
+msgid "Section saved."
+msgstr "Section enregistrée."
+
+#. js-lingui-explicit-id
 msgid "Security measures"
 msgstr "Mesures de sécurité"
+
+#. js-lingui-explicit-id
+msgid "Security measures that reduce this risk"
+msgstr "Mesures de sécurité qui réduisent ce risque"
 
 #. js-lingui-explicit-id
 msgid "Send the link"
 msgstr "Envoyer le lien"
 
 #. js-lingui-explicit-id
+msgid "Sensitive"
+msgstr "Sensibles"
+
+#. js-lingui-explicit-id
 msgid "Sensitive data"
 msgstr "Données sensibles"
+
+#. js-lingui-explicit-id
+msgid "Sensitive data (FADP art. 5 let. c)"
+msgstr "Données sensibles (art. 5, let. c, LPD)"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Sent {sent}; answer expected by {due}."
+msgstr "Envoyée le {sent} ; réponse attendue d'ici au {due}."
+
+#. js-lingui-explicit-id
+msgid "Sent to the EU authority on"
+msgstr "Envoyé à l'autorité de l'UE le"
+
+#. js-lingui-explicit-id
+msgid "Sent to the FDPIC on"
+msgstr "Envoyé au PFPDT le"
+
+#. js-lingui-explicit-id
+msgid "Set the status to Signed"
+msgstr "Mettre le statut sur Signé"
 
 #. js-lingui-explicit-id
 msgid "Set up two-step verification"
@@ -349,6 +1714,22 @@ msgstr "Configurer la vérification en deux étapes"
 #. js-lingui-explicit-id
 msgid "Setup wizard"
 msgstr "Assistant de démarrage"
+
+#. js-lingui-explicit-id
+msgid "Severity"
+msgstr "Gravité"
+
+#. js-lingui-explicit-id
+msgid "Severity after"
+msgstr "Gravité après"
+
+#. js-lingui-explicit-id
+msgid "Severity for the people concerned"
+msgstr "Gravité pour les personnes concernées"
+
+#. js-lingui-explicit-id
+msgid "Short answers for people who look after data protection in an association or a small company. They explain the law; they are not legal advice for your case."
+msgstr "Des réponses courtes pour les personnes qui s'occupent de la protection des données dans une association ou une petite entreprise. Elles expliquent la loi ; ce ne sont pas des conseils juridiques pour votre cas."
 
 #. js-lingui-explicit-id
 msgid "Show all"
@@ -376,12 +1757,108 @@ msgid "Sign out"
 msgstr "Se déconnecter"
 
 #. js-lingui-explicit-id
+msgid "Source"
+msgstr "Source"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Source: {source}"
+msgstr "Source : {source}"
+
+#. js-lingui-explicit-id
+msgid "Special categories (GDPR art. 9) or criminal data (art. 10)?"
+msgstr "Catégories particulières (art. 9 RGPD) ou données pénales (art. 10) ?"
+
+#. js-lingui-explicit-id
+msgid "Start a new version"
+msgstr "Commencer une nouvelle version"
+
+#. js-lingui-explicit-id
+msgid "Status"
+msgstr "Statut"
+
+#. js-lingui-explicit-id
+msgid "Status set to Signed."
+msgstr "Statut mis sur Signé."
+
+#. js-lingui-explicit-id
+msgid "Step 1. Factors that always mean a high risk"
+msgstr "Étape 1. Facteurs qui signifient toujours un risque élevé"
+
+#. js-lingui-explicit-id
+msgid "Step 2. Notable risk factors"
+msgstr "Étape 2. Facteurs de risque notables"
+
+#. js-lingui-explicit-id
+msgid "Step 3. Overall view"
+msgstr "Étape 3. Vue d'ensemble"
+
+#. js-lingui-explicit-id
+msgid "Sub-purposes, one per line"
+msgstr "Sous-finalités, une par ligne"
+
+#. js-lingui-explicit-id
+msgid "Suggest activities"
+msgstr "Proposer des activités"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "suggested by {sources}"
+msgstr "proposé par {sources}"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Suggested for this risk: {measures}. A measure counts fully only when Security shows it as In place."
+msgstr "Proposées pour ce risque : {measures}. Une mesure ne compte pleinement que si Sécurité l'indique comme En place."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Suggested from: {source}"
+msgstr "Proposé à partir de : {source}"
+
+#. js-lingui-explicit-id
+msgid "Suggestion, GDPR"
+msgstr "Proposition, RGPD"
+
+#. js-lingui-explicit-id
+msgid "Suggestion, Swiss law (FADP art. 12, OPDo art. 24)"
+msgstr "Proposition, droit suisse (art. 12 LPD, art. 24 OPDo)"
+
+#. js-lingui-explicit-id
+msgid "Suggestions from fixed rules, not legal advice. You decide."
+msgstr "Propositions issues de règles fixes, pas des conseils juridiques. C'est vous qui décidez."
+
+#. js-lingui-explicit-id
+msgid "Support, maintenance or sub-processors abroad. Leave empty if access is only from Switzerland."
+msgstr "Support, maintenance ou sous-traitants ultérieurs à l'étranger. Laissez vide si l'accès se fait uniquement depuis la Suisse."
+
+#. js-lingui-explicit-id
+msgid "SVG"
+msgstr "SVG"
+
+#. js-lingui-explicit-id
 msgid "The AI suggests and drafts; a person checks and decides at every step. The tool never sends anything by itself."
 msgstr "L'IA propose et rédige ; une personne vérifie et décide à chaque étape. L'outil n'envoie jamais rien de lui-même."
 
 #. js-lingui-explicit-id
 msgid "The chat with your DPO moves to the new app with the other pages."
 msgstr "La discussion avec votre DPO passe dans la nouvelle application avec les autres pages."
+
+#. js-lingui-explicit-id
+msgid "The DPIA, its risks and its approved versions are deleted for good."
+msgstr "L'AIPD, ses risques et ses versions approuvées sont supprimés définitivement."
+
+#. js-lingui-explicit-id
+msgid "The EU authority extended by six weeks"
+msgstr "L'autorité de l'UE a prolongé de six semaines"
+
+#. js-lingui-explicit-id
+msgid "The FDPIC can ask for the record during an investigation (FADP art. 49 para. 3, art. 50); these exports give a copy to send. There is no duty to send it otherwise (only federal bodies declare theirs, art. 12 para. 4)."
+msgstr "Le PFPDT peut demander le registre lors d'une enquête (art. 49, al. 3, et art. 50 LPD) ; ces exports en donnent une copie à envoyer. Il n'y a pas d'autre obligation de l'envoyer (seuls les organes fédéraux déclarent le leur, art. 12, al. 4)."
+
+#. js-lingui-explicit-id
+msgid "The FDPIC extended its deadline by one month"
+msgstr "Le PFPDT a prolongé son délai d'un mois"
 
 #. js-lingui-explicit-id
 msgid "The map as a picture, to put in a presentation or a document."
@@ -396,8 +1873,41 @@ msgid "The two passwords are not the same."
 msgstr "Les deux mots de passe ne sont pas identiques."
 
 #. js-lingui-explicit-id
+msgid "There is no number in the law. Answer these questions; the tool gives a hint, you decide."
+msgstr "La loi ne donne aucun chiffre. Répondez à ces questions ; l'outil donne un indice, vous décidez."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "This activity is based on consent. Still to record: {fields} (section 6, {reference})."
+msgstr "Cette activité est fondée sur le consentement. Reste à enregistrer : {fields} (section 6, {reference})."
+
+#. js-lingui-explicit-id
+msgid "This entry probably contains sensitive data (FADP art. 5 let. c)"
+msgstr "Cette entrée contient probablement des données sensibles (art. 5, let. c, LPD)"
+
+#. js-lingui-explicit-id
+msgid "This feature uses AI. The AI only suggests activities; you decide which ones to keep and check every draft entry before you save it."
+msgstr "Cette fonction utilise l'IA. L'IA ne fait que proposer des activités ; vous décidez lesquelles garder et vérifiez chaque brouillon avant de l'enregistrer."
+
+#. js-lingui-explicit-id
+msgid "This list holds the data processors your organisation uses. For the data you handle for clients, they are sub-processors: each data controller must authorise them (FADP art. 9 para. 3)."
+msgstr "Cette liste contient les sous-traitants auxquels votre organisation fait appel. Pour les données que vous traitez pour des clients, ce sont des sous-traitants ultérieurs : chaque responsable du traitement doit les autoriser (art. 9, al. 3, LPD)."
+
+#. js-lingui-explicit-id
 msgid "This page is moving to the new app"
 msgstr "Cette page passe dans la nouvelle application"
+
+#. js-lingui-explicit-id
+msgid "Three steps from the FDPIC fact sheet: factors that always mean a high risk, notable factors, and an overall view. Answers are suggested from your RoPA, processors and setup wizard; check and change them."
+msgstr "Trois étapes tirées de la fiche du PFPDT : facteurs qui signifient toujours un risque élevé, facteurs notables et vue d'ensemble. Les réponses sont proposées à partir de votre registre, de vos sous-traitants et de l'assistant de démarrage ; vérifiez-les et modifiez-les."
+
+#. js-lingui-explicit-id
+msgid "to check"
+msgstr "à vérifier"
+
+#. js-lingui-explicit-id
+msgid "to confirm"
+msgstr "à confirmer"
 
 #. js-lingui-explicit-id
 msgid "To do"
@@ -412,6 +1922,11 @@ msgid "To fix before the map is complete"
 msgstr "À corriger pour que la carte soit complète"
 
 #. js-lingui-explicit-id
+#, python-brace-format
+msgid "Total counted: {total} collaborators (threshold {threshold}; members who only pay a fee are not counted)."
+msgstr "Total compté : {total} collaborateurs (seuil {threshold} ; les membres qui paient seulement une cotisation ne sont pas comptés)."
+
+#. js-lingui-explicit-id
 msgid "Turn on"
 msgstr "Activer"
 
@@ -424,12 +1939,70 @@ msgid "Two-step verification is on."
 msgstr "La vérification en deux étapes est activée."
 
 #. js-lingui-explicit-id
+msgid "Type"
+msgstr "Type"
+
+#. js-lingui-explicit-id
+msgid "Type a postcode or a town"
+msgstr "Saisissez un NPA ou une localité"
+
+#. js-lingui-explicit-id
+msgid "Type of service"
+msgstr "Type de service"
+
+#. js-lingui-explicit-id
+msgid "UID number (CHE-…)"
+msgstr "Numéro IDE (CHE-…)"
+
+#. js-lingui-explicit-id
 msgid "Until it is ready here, use this page in the current app. Your data is the same in both."
 msgstr "En attendant, utilisez cette page dans l'application actuelle. Vos données sont les mêmes dans les deux."
 
 #. js-lingui-explicit-id
+msgid "Updated"
+msgstr "Mis à jour le"
+
+#. js-lingui-explicit-id
 msgid "Urgent deadlines"
 msgstr "Délais urgents"
+
+#. js-lingui-explicit-id
+msgid "Use of other data processors (sub-processors)"
+msgstr "Recours à d'autres sous-traitants (sous-traitants ultérieurs)"
+
+#. js-lingui-explicit-id
+msgid "Used in the RoPA"
+msgstr "Utilisé dans le registre"
+
+#. js-lingui-explicit-id
+msgid "Usually yes if the organisation is established in the EU, offers its services to people in the EU or monitors their behaviour (GDPR art. 3). A person decides."
+msgstr "En général oui si l'organisation est établie dans l'UE, offre ses services à des personnes dans l'UE ou suit leur comportement (art. 3 RGPD). Une personne décide."
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "version {version}"
+msgstr "version {version}"
+
+#. js-lingui-explicit-id
+#, python-brace-format
+msgid "Version {version}: approved by {who} on {date}, {result}"
+msgstr "Version {version} : approuvée par {who} le {date}, {result}"
+
+#. js-lingui-explicit-id
+msgid "We cannot influence this risk (e.g. access by a foreign authority)"
+msgstr "Nous ne pouvons pas influencer ce risque (p. ex. accès par une autorité étrangère)"
+
+#. js-lingui-explicit-id
+msgid "We consulted our data protection adviser instead of the FDPIC, and the adviser meets the conditions of FADP art. 10 para. 3"
+msgstr "Nous avons consulté notre conseiller à la protection des données au lieu du PFPDT, et le conseiller remplit les conditions de l'art. 10, al. 3, LPD"
+
+#. js-lingui-explicit-id
+msgid "We do a DPIA"
+msgstr "Nous faisons une AIPD"
+
+#. js-lingui-explicit-id
+msgid "We do not do a DPIA"
+msgstr "Nous ne faisons pas d'AIPD"
 
 #. js-lingui-explicit-id
 msgid "Welcome to Castrum DPO"
@@ -440,8 +2013,36 @@ msgid "Welcome! Sign in with your e-mail and password."
 msgstr "Bienvenue ! Connectez-vous avec votre e-mail et votre mot de passe."
 
 #. js-lingui-explicit-id
-msgid "Where personal data comes from and where it goes, drawn from your RoPA and processor list."
-msgstr "D'où viennent les données personnelles et où elles vont, d'après votre registre et votre liste de sous-traitants."
+msgid "What"
+msgstr "Quoi"
+
+#. js-lingui-explicit-id
+msgid "What does your organisation do?"
+msgstr "Que fait votre organisation ?"
+
+#. js-lingui-explicit-id
+msgid "What is missing"
+msgstr "Ce qui manque"
+
+#. js-lingui-explicit-id
+msgid "What it does for you"
+msgstr "Ce qu'il fait pour vous"
+
+#. js-lingui-explicit-id
+msgid "What to do"
+msgstr "Que faire"
+
+#. js-lingui-explicit-id
+msgid "What we do for it"
+msgstr "Ce que nous faisons pour cela"
+
+#. js-lingui-explicit-id
+msgid "When"
+msgstr "Quand"
+
+#. js-lingui-explicit-id
+msgid "When is a record required?"
+msgstr "Quand un registre est-il obligatoire ?"
 
 #. js-lingui-explicit-id
 #, python-brace-format
@@ -449,12 +2050,72 @@ msgid "Where {organisation} stands and what to do next."
 msgstr "Où en est {organisation} et que faire ensuite."
 
 #. js-lingui-explicit-id
+msgid "Where are the consents kept?"
+msgstr "Où les consentements sont-ils conservés ?"
+
+#. js-lingui-explicit-id
+msgid "Where it stands"
+msgstr "Où en est-on"
+
+#. js-lingui-explicit-id
+msgid "Where personal data comes from and where it goes, drawn from your RoPA and processor list."
+msgstr "D'où viennent les données personnelles et où elles vont, d'après votre registre et votre liste de sous-traitants."
+
+#. js-lingui-explicit-id
+msgid "Where your activities stand"
+msgstr "Où en sont vos activités"
+
+#. js-lingui-explicit-id
+msgid "Which sensitive data do you process?"
+msgstr "Quelles données sensibles traitez-vous ?"
+
+#. js-lingui-explicit-id
+msgid "Who"
+msgstr "Qui"
+
+#. js-lingui-explicit-id
+msgid "Who is responsible?"
+msgstr "Qui est responsable ?"
+
+#. js-lingui-explicit-id
+msgid "With sensitive data"
+msgstr "Avec des données sensibles"
+
+#. js-lingui-explicit-id
+msgid "Without contract"
+msgstr "Sans contrat"
+
+#. js-lingui-explicit-id
+msgid "yes"
+msgstr "oui"
+
+#. js-lingui-explicit-id
+msgid "You decide; the choice is recorded in the journal."
+msgstr "Vous décidez ; le choix est enregistré dans le journal."
+
+#. js-lingui-explicit-id
 msgid "Your account needs two-step verification. Install an authenticator app (for example on your phone), scan the code below, then enter the 6-digit code it shows."
 msgstr "Votre compte exige la vérification en deux étapes. Installez une application d'authentification (par exemple sur votre téléphone), scannez le code ci-dessous, puis saisissez le code à 6 chiffres qu'elle affiche."
 
 #. js-lingui-explicit-id
+msgid "Your decision"
+msgstr "Votre décision"
+
+#. js-lingui-explicit-id
+msgid "Your decision (Swiss law)"
+msgstr "Votre décision (droit suisse)"
+
+#. js-lingui-explicit-id
 msgid "Your name"
 msgstr "Votre nom"
+
+#. js-lingui-explicit-id
+msgid "Your next steps"
+msgstr "Vos prochaines étapes"
+
+#. js-lingui-explicit-id
+msgid "Your organisation has a data protection adviser: consult them first."
+msgstr "Votre organisation a un conseiller à la protection des données : consultez-le d'abord."
 
 #. js-lingui-explicit-id
 msgid "Your password"
@@ -467,63 +2128,3 @@ msgstr "Votre rôle dans cette organisation ne comprend pas cette page."
 #. js-lingui-explicit-id
 msgid "Your session has ended. Please sign in again."
 msgstr "Votre session est terminée. Veuillez vous reconnecter."
-
-#. js-lingui-explicit-id
-msgid "activities on the map"
-msgstr "activités sur la carte"
-
-#. js-lingui-explicit-id
-msgid "activity(ies) with sensitive data"
-msgstr "activité(s) avec des données sensibles"
-
-#. js-lingui-explicit-id
-msgid "click a box to see the details"
-msgstr "cliquez sur une case pour voir le détail"
-
-#. js-lingui-explicit-id
-msgid "flow(s) abroad without a safeguard"
-msgstr "flux vers l'étranger sans garantie"
-
-#. js-lingui-explicit-id
-msgid "item(s) to check or fill in"
-msgstr "point(s) à vérifier ou à compléter"
-
-#. js-lingui-explicit-id
-msgid "menu.documents"
-msgstr "Documents"
-
-#. js-lingui-explicit-id
-msgid "menu.events"
-msgstr "Demandes et incidents"
-
-#. js-lingui-explicit-id
-msgid "menu.overview"
-msgstr "Vue d'ensemble"
-
-#. js-lingui-explicit-id
-msgid "menu.records"
-msgstr "Registres"
-
-#. js-lingui-explicit-id
-msgid "menu.security"
-msgstr "Sécurité"
-
-#. js-lingui-explicit-id
-msgid "most urgent first"
-msgstr "le plus urgent d'abord"
-
-#. js-lingui-explicit-id
-#, python-brace-format
-msgid "{done} of {total} areas"
-msgstr "{done} domaines sur {total}"
-
-#. js-lingui-explicit-id
-#, python-brace-format
-msgid "{done} of {total} done"
-msgstr "{done} sur {total} faits"
-
-#. js-lingui-explicit-id
-#, python-brace-format
-msgid "{inviter} invites you to {organisation}."
-msgstr "{inviter} vous invite à rejoindre {organisation}."
-

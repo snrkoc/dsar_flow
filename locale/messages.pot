@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:33+0000\n"
+"POT-Creation-Date: 2026-12-18 09:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2650,6 +2650,9 @@ msgid "Choose at least one RoPA activity"
 msgstr ""
 
 msgid "Choose at least one RoPA activity based on consent"
+msgstr ""
+
+msgid "Choose at least one RoPA activity of this organisation"
 msgstr ""
 
 msgid "Choose at least one activity for this form."
@@ -7198,6 +7201,9 @@ msgstr ""
 msgid "No activity with children."
 msgstr ""
 
+msgid "No approved agreement in the Document library"
+msgstr ""
+
 msgid "No approved document in the library yet."
 msgstr ""
 
@@ -7583,6 +7589,9 @@ msgid "Not answered yet in Security measures."
 msgstr ""
 
 msgid "Not answered yet."
+msgstr ""
+
+msgid "Not applicable"
 msgstr ""
 
 #, python-brace-format
@@ -9376,6 +9385,15 @@ msgstr ""
 msgid "Residual risk"
 msgstr ""
 
+msgid "Residual risk high"
+msgstr ""
+
+msgid "Residual risk not assessed yet"
+msgstr ""
+
+msgid "Residual risk reduced"
+msgstr ""
+
 msgid "Responsible person"
 msgstr ""
 
@@ -9411,6 +9429,9 @@ msgid ""
 msgstr ""
 
 msgid "Retired"
+msgstr ""
+
+msgid "Review"
 msgstr ""
 
 msgid "Review a security measure"
@@ -11476,6 +11497,9 @@ msgstr ""
 msgid "Unknown activity fields: {sorted}"
 msgstr ""
 
+msgid "Unknown activity in the catalogue"
+msgstr ""
+
 msgid "Unknown answer"
 msgstr ""
 
@@ -11495,6 +11519,9 @@ msgid "Unknown channel"
 msgstr ""
 
 msgid "Unknown check"
+msgstr ""
+
+msgid "Unknown choice"
 msgstr ""
 
 #, python-brace-format
@@ -11563,6 +11590,9 @@ msgid "Unknown protection level"
 msgstr ""
 
 msgid "Unknown question"
+msgstr ""
+
+msgid "Unknown question or answer"
 msgstr ""
 
 #, python-brace-format
@@ -13693,6 +13723,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{label}: {name}"
+msgstr ""
+
+#, python-brace-format
+msgid "{legal_form} · {address} · {role} ({ref})"
 msgstr ""
 
 #, python-brace-format

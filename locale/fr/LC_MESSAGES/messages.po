@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:33+0000\n"
+"POT-Creation-Date: 2026-12-18 09:17+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -3143,6 +3143,9 @@ msgstr "Choisissez au moins une activité du registre"
 
 msgid "Choose at least one RoPA activity based on consent"
 msgstr "Choisissez au moins une activité du registre fondée sur le consentement"
+
+msgid "Choose at least one RoPA activity of this organisation"
+msgstr "Choisissez au moins une activité du registre de cette organisation"
 
 msgid "Choose at least one activity for this form."
 msgstr "Choisissez au moins une activité pour ce formulaire."
@@ -8365,6 +8368,9 @@ msgstr "Aucune activité ne nécessite une analyse d'impact."
 msgid "No activity with children."
 msgstr "Aucune activité avec des enfants."
 
+msgid "No approved agreement in the Document library"
+msgstr "Aucun contrat approuvé dans la Bibliothèque de documents"
+
 msgid "No approved document in the library yet."
 msgstr "Aucun document approuvé dans la bibliothèque pour l'instant."
 
@@ -8818,6 +8824,9 @@ msgstr "Pas encore répondu dans les mesures de sécurité."
 
 msgid "Not answered yet."
 msgstr "Pas encore répondu."
+
+msgid "Not applicable"
+msgstr "Non applicable"
 
 #, python-brace-format
 msgid "Not approved: {error}"
@@ -10857,6 +10866,15 @@ msgstr "Niveau résiduel"
 msgid "Residual risk"
 msgstr "Risque résiduel"
 
+msgid "Residual risk high"
+msgstr "Risque résiduel élevé"
+
+msgid "Residual risk not assessed yet"
+msgstr "Risque résiduel pas encore évalué"
+
+msgid "Residual risk reduced"
+msgstr "Risque résiduel réduit"
+
 msgid "Responsible person"
 msgstr "Personne responsable"
 
@@ -10895,6 +10913,9 @@ msgstr ""
 
 msgid "Retired"
 msgstr "Retiré"
+
+msgid "Review"
+msgstr "Réviser"
 
 msgid "Review a security measure"
 msgstr "Réviser une mesure de sécurité"
@@ -13391,6 +13412,9 @@ msgstr "Activité inconnue"
 msgid "Unknown activity fields: {sorted}"
 msgstr "Champs d'activité inconnus : {sorted}"
 
+msgid "Unknown activity in the catalogue"
+msgstr "Activité inconnue dans le catalogue"
+
 msgid "Unknown answer"
 msgstr "Réponse inconnue"
 
@@ -13411,6 +13435,9 @@ msgstr "Canal inconnu"
 
 msgid "Unknown check"
 msgstr "Vérification inconnue"
+
+msgid "Unknown choice"
+msgstr "Choix inconnu"
 
 #, python-brace-format
 msgid "Unknown choice for {qid}"
@@ -13479,6 +13506,9 @@ msgstr "Niveau de protection inconnu"
 
 msgid "Unknown question"
 msgstr "Question inconnue"
+
+msgid "Unknown question or answer"
+msgstr "Question ou réponse inconnue"
 
 #, python-brace-format
 msgid "Unknown question: {qid}"
@@ -15868,6 +15898,10 @@ msgstr "{key} enregistré."
 #, python-brace-format
 msgid "{label}: {name}"
 msgstr "{label} : {name}"
+
+#, python-brace-format
+msgid "{legal_form} · {address} · {role} ({ref})"
+msgstr "{legal_form} · {address} · {role} ({ref})"
 
 #, python-brace-format
 msgid "{legal_form} · {address} · {role} ({ref}), details in the Organisation tab"
