@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Castrum DPO\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:01+0000\n"
+"POT-Creation-Date: 2026-12-17 22:33+0000\n"
 "PO-Revision-Date: 2026-12-17 00:17+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -8858,6 +8858,9 @@ msgstr "Pas fait : {error}"
 msgid "Not for us"
 msgstr "Pas pour nous"
 
+msgid "Not found"
+msgstr "Introuvable"
+
 msgid "Not found in the Document library."
 msgstr "Introuvable dans la bibliothèque de documents."
 
@@ -12329,7 +12332,9 @@ msgid "The code is not correct."
 msgstr "Le code n'est pas correct."
 
 msgid "The code is not correct. Check the time on your phone and try again"
-msgstr "Le code n'est pas correct. Vérifiez l'heure de votre téléphone et réessayez"
+msgstr ""
+"Le code n'est pas correct. Vérifiez l'heure de votre téléphone et "
+"réessayez"
 
 msgid ""
 "The confirmed level differs from the current suggestion. Check whether it"
@@ -13189,7 +13194,9 @@ msgstr "Trop tard : l'information doit être donnée avant l'échéance"
 
 #, python-brace-format
 msgid "Too many attempts. Try again in {minutes} minutes, or reset your password"
-msgstr "Trop de tentatives. Réessayez dans {minutes} minutes ou réinitialisez votre mot de passe"
+msgstr ""
+"Trop de tentatives. Réessayez dans {minutes} minutes ou réinitialisez "
+"votre mot de passe"
 
 msgid "Topic"
 msgstr "Thème"

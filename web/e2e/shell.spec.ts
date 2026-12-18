@@ -16,7 +16,7 @@ test("sign in, open a section, switch to French, sign out", async ({ page }) => 
   const foreign: string[] = []; // nothing may load from another host (data stays in CH)
   page.on("request", (request) => !request.url().startsWith("http://127.0.0.1") && foreign.push(request.url()));
   await signIn(page, "ada@example.test");
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/home$/);
   const nav = page.getByRole("navigation", { name: "Main menu" });
   for (const section of ["Overview", "Records", "Documents", "Requests and incidents", "Security"]) {
     await expect(nav.getByText(section, { exact: true })).toBeVisible();
@@ -52,7 +52,7 @@ test("wrong password: one message, in the chosen language", async ({ page }) => 
 
 test("a viewer sees only the pages of the viewer role", async ({ page }) => {
   await signIn(page, "vic@example.test");
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/home$/);
   await page.getByRole("navigation", { name: "Main menu" }).getByText("Overview", { exact: true }).click();
   await expect(page.getByRole("menuitem", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Setup wizard" })).toHaveCount(0);

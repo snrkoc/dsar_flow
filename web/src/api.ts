@@ -90,6 +90,8 @@ export interface OrgAccess {
   role: string;
   pages: string[];
   menu: Record<string, string[]>;
+  /** False for reporters, viewers and the DPO team itself. */
+  may_ask_dpo: boolean;
 }
 
 export interface AuthStatus {
@@ -116,4 +118,132 @@ export interface Invitation {
   role: string | null;
   existing_account: boolean;
   needs_password: boolean;
+}
+
+// --- Overview pages (api/routes/overview.py) ---------------------------------------------------
+
+export interface OnboardingStep {
+  key: string;
+  title: string;
+  hint: string;
+  page: string;
+  done: boolean;
+  optional: boolean;
+}
+
+export interface Onboarding {
+  steps: OnboardingStep[];
+  done: number;
+  total: number;
+  complete: boolean;
+}
+
+export interface Dashboard {
+  organisation: string;
+  percent: number;
+  in_order: number;
+  counted: number;
+  counts: { todo: number; check: number; done: number };
+  next_step: { text: string; reason: string; page: string };
+  urgent: { text: string; countdown: string; page: string; overdue: boolean }[];
+  onboarding: Onboarding;
+  template_review: { id: number; kind: string; kind_label: string; name: string; hint: string; page: string }[];
+  areas: { key: string; title: string; status: string; status_label: string; detail: string; page: string }[];
+  recent: { when: string; what: string; who: string }[];
+  can_edit: boolean;
+}
+
+export interface HomeData {
+  organisation: string;
+  onboarding: Onboarding;
+}
+
+export interface Look {
+  fill: string;
+  border: string;
+  width: number;
+  dashed: boolean;
+}
+
+export interface RecordLink {
+  page: string;
+  record: string;
+  label: string;
+}
+
+export interface MapBox {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  sub: string;
+  look: Look;
+  pill: { label: string; background: string; ink: string } | null;
+}
+
+export interface MapLayout {
+  width: number;
+  height: number;
+  columns: { key: string; title: string; note: string; x: number; w: number }[];
+  boxes: MapBox[];
+  lines: { d: string; colour: string; width: number; dashed: boolean }[];
+  legend: { colour: string; dashed: boolean; label: string }[];
+  selected_look: Look;
+}
+
+export interface FlowNode {
+  id: string;
+  column: string;
+  column_title: string;
+  label: string;
+  sub: string;
+  flags: string[];
+  details: [string, string][];
+  linked_title: string;
+  linked: string[];
+  link: RecordLink | null;
+}
+
+export interface FlowFix {
+  level: "action" | "check" | "missing";
+  level_label: string;
+  text: string;
+  refs: string[];
+  node: string;
+  link: RecordLink | null;
+}
+
+export interface FlowFilters {
+  activity: string;
+  category: string;
+  only_abroad: boolean;
+  only_sensitive: boolean;
+  only_flagged: boolean;
+}
+
+export interface DataFlow {
+  empty: boolean;
+  counts: { activities: number; no_safeguard: number; sensitive: number; to_check: number; abroad: number };
+  activities: { key: string; label: string }[];
+  categories: { key: string; label: string }[];
+  applied: FlowFilters;
+  total_activities: number;
+  shown_activities: number;
+  layout: MapLayout | null;
+  nodes: FlowNode[];
+  fixes: FlowFix[];
+  first_selected: string;
+}
+
+/** Query string of the map filters, for the page data and the downloads. */
+export function flowQuery(filters: Partial<FlowFilters>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value === undefined || value === "" ) continue;
+    params.set(key, String(value));
+  }
+  const text = params.toString();
+  return text ? `?${text}` : "";
 }

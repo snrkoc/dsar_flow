@@ -9,6 +9,7 @@ from typing import Iterator
 from fastapi import Depends, HTTPException, Request
 
 import access
+import audit
 import auth
 import i18n
 import storage
@@ -80,11 +81,12 @@ def current_user(user=Depends(signed_in_user), conn: sqlite3.Connection = Depend
     return user
 
 
-def org_access(need: str | None = "read"):
+def org_access(need: str | None = "read", page: str | None = None):
     """A dependency that allows the request only if the signed-in user's role in the
     organisation of the path (`org_id`) covers `need` (see access.NEEDS); 403 otherwise.
-    need=None: any role (Reporters included). Organisations the user cannot open answer 404,
-    so their ids are not confirmed. Returns the role."""
+    need=None: any role (Reporters included). page: the role must also have this page, as in
+    the menu (access.PAGES). Organisations the user cannot open answer 404, so their ids are
+    not confirmed. Returns the role."""
     if need is not None and need not in access.NEEDS:
         raise ValueError(f"unknown need {need!r}")
 
@@ -93,9 +95,27 @@ def org_access(need: str | None = "read"):
         current = access.role(conn, org_id, user["id"])
         if current is None:
             raise HTTPException(404, N_("No such organisation"))
+        if page is not None and page not in access.PAGES[current]:
+            raise HTTPException(403, N_("Your role does not allow this"))
         if need is not None and current not in access.NEEDS[need]:
             access.check(conn, org_id, user["id"], need)  # raises with the usual message
             raise HTTPException(403, N_("Your role does not allow this"))
         return current
 
     return check
+
+
+def page_path(module: str) -> str:
+    """The url path of a page from its Streamlit file ("modules/privacy_notices.py" ->
+    "privacy-notices"), as the React router uses it."""
+    if not module:
+        return ""
+    return module.removeprefix("modules/").removesuffix(".py").replace("_", "-")
+
+
+def audit_export(conn, org_id: str, user, what: str) -> None:
+    """Write a download to the audit log, as the Streamlit screens do (ui.log_export)."""
+    if access.enforced(conn):
+        audit.record(conn, f"export downloaded: {what}", user_id=user["id"], org_id=org_id,
+                     role=access.role(conn, org_id, user["id"]),
+                     support=access.via_support(conn, org_id, user["id"]))

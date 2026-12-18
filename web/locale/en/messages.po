@@ -8,6 +8,14 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+msgid "{done} of {total} areas"
+msgstr "{done} of {total} areas"
+
+#. js-lingui-explicit-id
+msgid "{done} of {total} done"
+msgstr "{done} of {total} done"
+
+#. js-lingui-explicit-id
 msgid "{inviter} invites you to {organisation}."
 msgstr "{inviter} invites you to {organisation}."
 
@@ -20,8 +28,32 @@ msgid "A data protection officer of our team answers your question. Write to us:
 msgstr "A data protection officer of our team answers your question. Write to us:"
 
 #. js-lingui-explicit-id
+msgid "Abroad"
+msgstr "Abroad"
+
+#. js-lingui-explicit-id
 msgid "Accept the invitation"
 msgstr "Accept the invitation"
+
+#. js-lingui-explicit-id
+msgid "activities on the map"
+msgstr "activities on the map"
+
+#. js-lingui-explicit-id
+msgid "Activity"
+msgstr "Activity"
+
+#. js-lingui-explicit-id
+msgid "activity(ies) with sensitive data"
+msgstr "activity(ies) with sensitive data"
+
+#. js-lingui-explicit-id
+msgid "All activities"
+msgstr "All activities"
+
+#. js-lingui-explicit-id
+msgid "All data categories"
+msgstr "All data categories"
 
 #. js-lingui-explicit-id
 msgid "Ask your DPO"
@@ -32,12 +64,28 @@ msgid "Back to sign in"
 msgstr "Back to sign in"
 
 #. js-lingui-explicit-id
+msgid "Castrum DPO helps associations, NGOs and companies in Switzerland meet their duties under the Swiss data protection law (FADP) and, where it applies, the GDPR. Each duty has its own page."
+msgstr "Castrum DPO helps associations, NGOs and companies in Switzerland meet their duties under the Swiss data protection law (FADP) and, where it applies, the GDPR. Each duty has its own page."
+
+#. js-lingui-explicit-id
+msgid "Change"
+msgstr "Change"
+
+#. js-lingui-explicit-id
 msgid "Choose a new password"
 msgstr "Choose a new password"
 
 #. js-lingui-explicit-id
+msgid "click a box to see the details"
+msgstr "click a box to see the details"
+
+#. js-lingui-explicit-id
 msgid "Code"
 msgstr "Code"
+
+#. js-lingui-explicit-id
+msgid "Compliance progress"
+msgstr "Compliance progress"
 
 #. js-lingui-explicit-id
 msgid "Consent forms"
@@ -48,8 +96,16 @@ msgid "Continue"
 msgstr "Continue"
 
 #. js-lingui-explicit-id
+msgid "Could not load this page"
+msgstr "Could not load this page"
+
+#. js-lingui-explicit-id
 msgid "Dashboard"
 msgstr "Dashboard"
+
+#. js-lingui-explicit-id
+msgid "Data"
+msgstr "Data"
 
 #. js-lingui-explicit-id
 msgid "Data flow map"
@@ -58,6 +114,10 @@ msgstr "Data flow map"
 #. js-lingui-explicit-id
 msgid "Document library"
 msgstr "Document library"
+
+#. js-lingui-explicit-id
+msgid "Done"
+msgstr "Done"
 
 #. js-lingui-explicit-id
 msgid "DPIA"
@@ -80,12 +140,20 @@ msgid "Enter the e-mail of your account. If it exists, we send a link to choose 
 msgstr "Enter the e-mail of your account. If it exists, we send a link to choose a new password."
 
 #. js-lingui-explicit-id
+msgid "flow(s) abroad without a safeguard"
+msgstr "flow(s) abroad without a safeguard"
+
+#. js-lingui-explicit-id
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
 #. js-lingui-explicit-id
 msgid "Gap analysis"
 msgstr "Gap analysis"
+
+#. js-lingui-explicit-id
+msgid "Getting started"
+msgstr "Getting started"
 
 #. js-lingui-explicit-id
 msgid "Go to sign in"
@@ -104,6 +172,10 @@ msgid "If an account exists for this e-mail, a link is on its way."
 msgstr "If an account exists for this e-mail, a link is on its way."
 
 #. js-lingui-explicit-id
+msgid "In order"
+msgstr "In order"
+
+#. js-lingui-explicit-id
 msgid "Incidents"
 msgstr "Incidents"
 
@@ -112,12 +184,28 @@ msgid "Invitation"
 msgstr "Invitation"
 
 #. js-lingui-explicit-id
+msgid "item(s) to check or fill in"
+msgstr "item(s) to check or fill in"
+
+#. js-lingui-explicit-id
+msgid "Keep"
+msgstr "Keep"
+
+#. js-lingui-explicit-id
 msgid "Keep these recovery codes in a safe place. Each one works once if you lose your phone. They are shown only now."
 msgstr "Keep these recovery codes in a safe place. Each one works once if you lose your phone. They are shown only now."
 
 #. js-lingui-explicit-id
+msgid "Keep what fits your association, change what is different, and remove what you do not do. Nothing is final until you confirm it in its page."
+msgstr "Keep what fits your association, change what is different, and remove what you do not do. Nothing is final until you confirm it in its page."
+
+#. js-lingui-explicit-id
 msgid "Main menu"
 msgstr "Main menu"
+
+#. js-lingui-explicit-id
+msgid "Map"
+msgstr "Map"
 
 #. js-lingui-explicit-id
 msgid "Members"
@@ -144,6 +232,10 @@ msgid "menu.security"
 msgstr "Security"
 
 #. js-lingui-explicit-id
+msgid "most urgent first"
+msgstr "most urgent first"
+
+#. js-lingui-explicit-id
 msgid "My account"
 msgstr "My account"
 
@@ -152,8 +244,64 @@ msgid "New password"
 msgstr "New password"
 
 #. js-lingui-explicit-id
+msgid "Next step"
+msgstr "Next step"
+
+#. js-lingui-explicit-id
 msgid "No account exists yet. Create the platform administrator first, in a terminal in the project folder:"
 msgstr "No account exists yet. Create the platform administrator first, in a terminal in the project folder:"
+
+#. js-lingui-explicit-id
+msgid "No activity matches these filters."
+msgstr "No activity matches these filters."
+
+#. js-lingui-explicit-id
+msgid "No safeguard"
+msgstr "No safeguard"
+
+#. js-lingui-explicit-id
+msgid "Not for us"
+msgstr "Not for us"
+
+#. js-lingui-explicit-id
+msgid "Not in processor list"
+msgstr "Not in processor list"
+
+#. js-lingui-explicit-id
+msgid "Nothing selected."
+msgstr "Nothing selected."
+
+#. js-lingui-explicit-id
+msgid "Nothing to draw yet. The map is drawn from the activities in your RoPA: add your first activity there."
+msgstr "Nothing to draw yet. The map is drawn from the activities in your RoPA: add your first activity there."
+
+#. js-lingui-explicit-id
+msgid "Nothing to fix on this map."
+msgstr "Nothing to fix on this map."
+
+#. js-lingui-explicit-id
+msgid "Only flows abroad"
+msgstr "Only flows abroad"
+
+#. js-lingui-explicit-id
+msgid "Only sensitive data"
+msgstr "Only sensitive data"
+
+#. js-lingui-explicit-id
+msgid "Open"
+msgstr "Open"
+
+#. js-lingui-explicit-id
+msgid "Open the RoPA"
+msgstr "Open the RoPA"
+
+#. js-lingui-explicit-id
+msgid "Optional"
+msgstr "Optional"
+
+#. js-lingui-explicit-id
+msgid "Overall progress"
+msgstr "Overall progress"
 
 #. js-lingui-explicit-id
 msgid "Page not available"
@@ -172,6 +320,10 @@ msgid "Password saved. Sign in with it now."
 msgstr "Password saved. Sign in with it now."
 
 #. js-lingui-explicit-id
+msgid "PDF"
+msgstr "PDF"
+
+#. js-lingui-explicit-id
 msgid "Platform"
 msgstr "Platform"
 
@@ -186,6 +338,10 @@ msgstr "Processors and transfers"
 #. js-lingui-explicit-id
 msgid "QR code for the authenticator app"
 msgstr "QR code for the authenticator app"
+
+#. js-lingui-explicit-id
+msgid "Recent activity"
+msgstr "Recent activity"
 
 #. js-lingui-explicit-id
 msgid "Recovery codes"
@@ -204,6 +360,14 @@ msgid "Requests"
 msgstr "Requests"
 
 #. js-lingui-explicit-id
+msgid "Retention missing"
+msgstr "Retention missing"
+
+#. js-lingui-explicit-id
+msgid "Review the template drafts"
+msgstr "Review the template drafts"
+
+#. js-lingui-explicit-id
 msgid "RoPA"
 msgstr "RoPA"
 
@@ -220,6 +384,10 @@ msgid "Send the link"
 msgstr "Send the link"
 
 #. js-lingui-explicit-id
+msgid "Sensitive data"
+msgstr "Sensitive data"
+
+#. js-lingui-explicit-id
 msgid "Set up two-step verification"
 msgstr "Set up two-step verification"
 
@@ -228,8 +396,16 @@ msgid "Setup wizard"
 msgstr "Setup wizard"
 
 #. js-lingui-explicit-id
+msgid "Show all"
+msgstr "Show all"
+
+#. js-lingui-explicit-id
 msgid "Show the code"
 msgstr "Show the code"
+
+#. js-lingui-explicit-id
+msgid "Showing {shown} of {total} activities: only those with something to fix."
+msgstr "Showing {shown} of {total} activities: only those with something to fix."
 
 #. js-lingui-explicit-id
 msgid "Sign in"
@@ -244,8 +420,24 @@ msgid "Sign out"
 msgstr "Sign out"
 
 #. js-lingui-explicit-id
+msgid "SVG"
+msgstr "SVG"
+
+#. js-lingui-explicit-id
+msgid "The AI suggests and drafts; a person checks and decides at every step. The tool never sends anything by itself."
+msgstr "The AI suggests and drafts; a person checks and decides at every step. The tool never sends anything by itself."
+
+#. js-lingui-explicit-id
 msgid "The chat with your DPO moves to the new app with the other pages."
 msgstr "The chat with your DPO moves to the new app with the other pages."
+
+#. js-lingui-explicit-id
+msgid "The map as a picture, to put in a presentation or a document."
+msgstr "The map as a picture, to put in a presentation or a document."
+
+#. js-lingui-explicit-id
+msgid "The map as shown, with the list of things to fix (A4 landscape)."
+msgstr "The map as shown, with the list of things to fix (A4 landscape)."
 
 #. js-lingui-explicit-id
 msgid "The two passwords are not the same."
@@ -254,6 +446,18 @@ msgstr "The two passwords are not the same."
 #. js-lingui-explicit-id
 msgid "This page is moving to the new app"
 msgstr "This page is moving to the new app"
+
+#. js-lingui-explicit-id
+msgid "To do"
+msgstr "To do"
+
+#. js-lingui-explicit-id
+msgid "To do or to check"
+msgstr "To do or to check"
+
+#. js-lingui-explicit-id
+msgid "To fix before the map is complete"
+msgstr "To fix before the map is complete"
 
 #. js-lingui-explicit-id
 msgid "Turn on"
@@ -272,8 +476,24 @@ msgid "Until it is ready here, use this page in the current app. Your data is th
 msgstr "Until it is ready here, use this page in the current app. Your data is the same in both."
 
 #. js-lingui-explicit-id
+msgid "Urgent deadlines"
+msgstr "Urgent deadlines"
+
+#. js-lingui-explicit-id
+msgid "Welcome to Castrum DPO"
+msgstr "Welcome to Castrum DPO"
+
+#. js-lingui-explicit-id
 msgid "Welcome! Sign in with your e-mail and password."
 msgstr "Welcome! Sign in with your e-mail and password."
+
+#. js-lingui-explicit-id
+msgid "Where {organisation} stands and what to do next."
+msgstr "Where {organisation} stands and what to do next."
+
+#. js-lingui-explicit-id
+msgid "Where personal data comes from and where it goes, drawn from your RoPA and processor list."
+msgstr "Where personal data comes from and where it goes, drawn from your RoPA and processor list."
 
 #. js-lingui-explicit-id
 msgid "Your account needs two-step verification. Install an authenticator app (for example on your phone), scan the code below, then enter the 6-digit code it shows."

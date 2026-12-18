@@ -12,6 +12,9 @@ import { AcceptInvitation, ResetPassword, takeLinkToken } from "./auth/Links";
 import { NoAccountYet, SetupTwoFactor, SignIn } from "./auth/SignIn";
 import { AskDpoButton } from "./components/AskDpoButton";
 import { activate } from "./i18n";
+import { Dashboard } from "./pages/Dashboard";
+import { DataFlow } from "./pages/DataFlow";
+import { Home as HomePage } from "./pages/Home";
 import { NotAllowed, Placeholder } from "./pages/Placeholder";
 import { SECTION_ORDER } from "./labels";
 import { SessionProvider, useSession } from "./shell/session";
@@ -19,6 +22,13 @@ import { TopBar } from "./shell/TopBar";
 import { COLORS } from "./theme";
 
 const ALWAYS = new Set(["account"]); // pages every signed-in person has
+
+/** Pages already moved to the new app; the others show a placeholder. */
+const PAGES: Record<string, () => React.JSX.Element> = {
+  home: HomePage,
+  dashboard: Dashboard,
+  "data-flow": DataFlow,
+};
 
 function firstPage(menu: Record<string, string[]> | undefined): string {
   for (const key of SECTION_ORDER) {
@@ -37,13 +47,22 @@ function PageRoute() {
     (page === "dpo-inbox" && me.castrum_dpo) ||
     (access?.pages.includes(page) ?? false);
   if (!access && me.organisations.length > 0) return null; // role still loading
-  return allowed ? <Placeholder page={page} /> : <NotAllowed />;
+  if (!allowed) return <NotAllowed />;
+  const Page = PAGES[page];
+  return Page ? <Page /> : <Placeholder page={page} />;
 }
 
 function Home() {
   const { me, access } = useSession();
   if (!access && me.organisations.length > 0) return null;
-  return <Navigate to={`/${firstPage(access?.menu)}`} replace />;
+  const start = access?.pages.includes("home") ? "home" : firstPage(access?.menu);
+  return <Navigate to={`/${start}`} replace />;
+}
+
+/** The DPO team does not ask itself; reporters and viewers have no such button either. */
+function AskDpo() {
+  const { access } = useSession();
+  return access?.may_ask_dpo ? <AskDpoButton /> : null;
 }
 
 function SignedInApp() {
@@ -57,7 +76,7 @@ function SignedInApp() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Box>
-      <AskDpoButton />
+      <AskDpo />
     </Box>
   );
 }

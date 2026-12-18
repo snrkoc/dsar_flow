@@ -45,6 +45,7 @@ class OrgAccess(BaseModel):
     role: str
     pages: list[str]
     menu: dict[str, list[str]]
+    may_ask_dpo: bool
 
 
 @router.get("/health")
@@ -86,9 +87,13 @@ def set_language(body: Language, user=Depends(deps.signed_in_user),
 
 
 @router.get("/orgs/{org_id}/access", response_model=OrgAccess)
-def org_access(org_id: str, role: str = Depends(deps.org_access(None))) -> OrgAccess:
-    """Role and allowed pages in the organisation; the menu sections hold only those pages."""
+def org_access(org_id: str, role: str = Depends(deps.org_access(None)),
+               user=Depends(deps.current_user),
+               conn: sqlite3.Connection = Depends(deps.get_db)) -> OrgAccess:
+    """Role and allowed pages in the organisation; the menu sections hold only those pages.
+    may_ask_dpo: the "Ask your DPO" button (not for Viewers, Reporters or the DPO team)."""
     allowed = access.PAGES[role]
     pages = sorted(allowed)
     sections = {section.key: list(section.pages) for section in menu.sections_for(allowed)}
-    return OrgAccess(org_id=org_id, role=role, pages=pages, menu=sections)
+    may_ask = role not in ("reporter", "viewer") and not storage.is_dpo_staff(conn, user["id"])
+    return OrgAccess(org_id=org_id, role=role, pages=pages, menu=sections, may_ask_dpo=may_ask)
