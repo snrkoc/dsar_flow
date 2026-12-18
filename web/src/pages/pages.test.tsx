@@ -77,3 +77,19 @@ describe("data flow map", () => {
     );
   });
 });
+
+describe("Markdown", () => {
+  it("draws bold, paragraphs and lists, never HTML", async () => {
+    const { Markdown } = await import("../components/Markdown");
+    const { container } = render(
+      <MantineProvider theme={theme}>
+        <Markdown text={"**Title** first line\nsame paragraph:\n- one\n- two <b>x</b>\n\nNext"} />
+      </MantineProvider>,
+    );
+    expect(container.querySelector("strong")?.textContent).toBe("Title");
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    expect(container.querySelector("b")).toBeNull();
+    expect(screen.getByText("two <b>x</b>")).toBeTruthy();
+    expect(screen.getByText("Next")).toBeTruthy();
+  });
+});

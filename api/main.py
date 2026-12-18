@@ -16,7 +16,7 @@ import i18n
 from i18n import N_
 
 from api import cookies, deps, errors, settings as api_settings
-from api.routes import auth as auth_routes, overview, session
+from api.routes import auth as auth_routes, overview, ropa, session
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"  # `npm run build` output
@@ -99,6 +99,7 @@ def create_app(settings: api_settings.Settings = None, web_dist: Path = None) ->
     app.include_router(session.router)
     app.include_router(auth_routes.router)
     app.include_router(overview.router)
+    app.include_router(ropa.router)
     dist = web_dist or WEB_DIST
     if (dist / "index.html").is_file():  # after `npm run build`; tests pass their own folder
         serve_web(app, dist)

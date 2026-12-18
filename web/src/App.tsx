@@ -16,6 +16,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { DataFlow } from "./pages/DataFlow";
 import { Home as HomePage } from "./pages/Home";
 import { NotAllowed, Placeholder } from "./pages/Placeholder";
+import { RopaPage } from "./pages/ropa/RopaPage";
 import { SECTION_ORDER } from "./labels";
 import { SessionProvider, useSession } from "./shell/session";
 import { TopBar } from "./shell/TopBar";
@@ -28,6 +29,7 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   home: HomePage,
   dashboard: Dashboard,
   "data-flow": DataFlow,
+  ropa: RopaPage,
 };
 
 function firstPage(menu: Record<string, string[]> | undefined): string {
@@ -111,7 +113,8 @@ export function App() {
     );
   }
   if (status.data && !status.data.accounts_exist) return <NoAccountYet />;
-  if (!status.data?.signed_in || !me.data) return <SignIn onSignedIn={reload} sessionEnded={wasSignedIn && !status.data?.signed_out} />;
+  if (!status.data?.signed_in || !me.data)
+    return <SignIn onSignedIn={reload} sessionEnded={wasSignedIn && !status.data?.signed_out} />;
   if (me.data.must_set_up_2fa) return <SetupTwoFactor signedIn onDone={reload} />;
   return (
     <SessionProvider me={me.data}>
