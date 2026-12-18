@@ -16,6 +16,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { DataFlow } from "./pages/DataFlow";
 import { Home as HomePage } from "./pages/Home";
 import { NotAllowed, Placeholder } from "./pages/Placeholder";
+import { ProcessorsPage } from "./pages/processors/ProcessorsPage";
 import { RopaPage } from "./pages/ropa/RopaPage";
 import { SECTION_ORDER } from "./labels";
 import { SessionProvider, useSession } from "./shell/session";
@@ -30,6 +31,7 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   dashboard: Dashboard,
   "data-flow": DataFlow,
   ropa: RopaPage,
+  processors: ProcessorsPage,
 };
 
 function firstPage(menu: Record<string, string[]> | undefined): string {

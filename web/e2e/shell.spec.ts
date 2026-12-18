@@ -25,7 +25,6 @@ test("sign in, open a section, switch to French, sign out", async ({ page }) => 
   await page.getByRole("menuitem", { name: "Processors and transfers" }).click();
   await expect(page).toHaveURL(/\/processors$/);
   await expect(page.getByRole("heading", { name: "Processors and transfers" })).toBeVisible();
-  await expect(page.getByText("This page is moving to the new app")).toBeVisible();
 
   await page.reload(); // the session survives a reload (cookie)
   await expect(page.getByRole("heading", { name: "Processors and transfers" })).toBeVisible();
